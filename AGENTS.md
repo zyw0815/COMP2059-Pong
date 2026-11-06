@@ -20,7 +20,7 @@
 - 2026-10-28 首次上传保留了整个原目录；**2026-10-29 Yiwei Zhang 已更新规则：新增根目录 `.gitignore`，忽略 macOS/Windows 缓存与文件系统元数据，并停止跟踪已有 `.DS_Store`，保留本机文件及改动**。此规则覆盖先前“不新增根目录忽略规则”的选择。
 - 忽略范围仅为操作系统缓存，例如 `.DS_Store`、AppleDouble、缩略图缓存、`desktop.ini` 和系统回收站目录。不在本任务中扩大到源码、作业资料、IDE 工程配置或构建产物；原项目的 `pong/.idea/.gitignore` 保留。不得因忽略规则而删除本机缓存内容或重写历史。
 - 首次导入是用户明确授权的建仓与原样归档，允许在 `main` 建立初始提交；不为它虚构 PR、review 或此前不存在的 issue。后续开发恢复下面的 issue、任务分支和交叉审查流程。
-- 已向 Zihui Zeng 的 GitHub 账号 `xinguangjun` 发出写权限邀请；截至本次检查仍待接受，不能把邀请发出当成已完成 clone 或审查。
+- 2026-11-06 已核实 Zihui Zeng 的 GitHub 账号 `xinguangjun` 具有仓库写权限。克隆与基线运行由本人确认。
 
 ### 队友的 Codex 克隆后先做什么
 
@@ -36,15 +36,60 @@
 
 提供 GitHub 操作结果时写清真实链接、任务内容、验证和下一步，便于用户跟进。两个平台的 issue/PR 编号可能不同，不能把 GitHub 的编号直接当成 GitLab 编号；AI 分析不能冒充学生之间已经发生的讨论、审查或个人贡献，也不倒填时间或编造同步完成状态。用户保留 AI 专用接手说明在 GitHub 的安排，不等于改变课程原始声明要求。
 
-建议学校 GitLab 保留一份由两人核实的精简计划，展示 Yiwei Zhang 与 Zihui Zeng 分工、日期 milestone、任务依赖、验收条件和进度更新，并将真实 issues/MRs 关联起来。计划是协作证据，不能替代实际提交历史；README 简短链接计划即可，不把长计划挤入 1,000 词正文。`AGENTS.md` 的工具上下文不必充当给老师看的项目计划。是否新增、更新或提交 GitLab 计划由用户自行完成。
+学校 GitLab 用成员本人建立的 issues、milestones 和 MRs 记录分工、依赖、验收条件与进度。README 的链接指向正式仓库内实际存在的资料。私有工作区的 `Plan/`、`Requirement/` 和 AI 接手说明仅供内部使用。
+
+### 仓库目录与手动同步
+
+以下是 2026-11-06 核对过的 GitHub 跟踪结构。对照目录为本地 `../Coursework1(Gitlab)/`，其中 `pong/` 的 42 个项目文件与 GitHub 逐字节一致。学校服务器上的状态由 Yiwei Zhang 在同步时核实。
+
+```text
+仓库根目录/
+├── .gitignore                         # 共享规则，当前为系统缓存忽略
+├── AGENTS.md                          # 私有 GitHub，AI 接手说明
+├── Plan/
+│   └── Two-Person-Plan.md             # 私有 GitHub，双人内部计划
+├── Requirement/                      # 私有 GitHub，三份 PDF 和声明模板
+└── pong/
+    ├── src/org/comp2059/pong/          # Ball、ControlPanel、Customization、GameFrame、
+    │                                  # Main、Paddle、PongGame、PongTable、ScorePanel
+    ├── build.xml                      # 原始 Ant 构建入口
+    ├── manifest.mf
+    ├── nbproject/                     # 原始 NetBeans 项目配置
+    ├── .idea/
+    ├── pong.iml                       # 原始 IntelliJ 项目文件
+    ├── build/classes/                 # 原始 NetBeans 构建标记
+    └── out/production/                # 原始导入中已有的编译产物
+```
+
+| 路径 | 两边如何对应 |
+| --- | --- |
+| `pong/` | 原始结构保持同名同层。以后两位成员实际完成的源码、测试、资源与构建文件，按相同相对路径对应。调整构建布局时先在工程任务内确认新目录和入口 |
+| 根目录 `.gitignore` | 两边采用一致的共享忽略规则。当前本地 GitLab 对照目录尚无根忽略文件，建立正式仓库时由 Yiwei Zhang 核对并同步规则 |
+| 根目录 `README.md`、`diagram/`、`javadocs/`、`video/` | 正式交付路径。GitLab 建仓时初始化 README，后续分别放最终说明、类图 PDF、IDE 生成的 Javadocs、MP4 视频。GitHub 有对应的成员自制交付物时使用同名同层路径。空目录在 Git 中没有记录 |
+| `AGENTS.md`、`Plan/`、`Requirement/`、其他 AI 辅助资料 | 保留在私有 GitHub 工作区，从学校 GitLab 的同步清单排除。完成后的正式声明表通过 Moodle 提交 |
+| `.git/`、系统缓存 | 各自管理。本地目录比对排除 Git 元数据和系统缓存 |
+
+正式提交的根目录布局如下。交付文件随实际任务准备。
+
+```text
+学校 GitLab/
+├── .gitignore
+├── README.md
+├── pong/
+├── diagram/                          # 高层类图 PDF
+├── javadocs/                         # IDE 生成的 Javadocs
+└── video/                            # 演示 MP4
+```
+
+手动同步以单项任务为单位。负责人先列出本次涉及的相对路径和文件变动，再比对学校 GitLab 对应任务的真实内容和验证结果。GitLab 的 issue/MR 链接及提交号从该平台记录。双方碰到同一路径的冲突时，先核对哪一项任务正在修改该文件，再由负责人协调处理。
 
 ## 当前基线
 
-以下是 **2026-10-29 的交接快照**，接手时须重新检查：
+以下是 **2026-11-06 的交接快照**，接手时须重新检查。
 
 | 项目 | 当前情况 |
 | --- | --- |
-| Git | GitHub 私有仓库 `zyw0815/COMP2059-Pong`；首次全目录导入使用 `main`。接手时用 `git status`、`git log`、远程元数据核对实际同步状态；身份文档更新关联 issue #1，系统缓存忽略关联 issue #2；PR、合并及其他工程任务以远程实际状态为准 |
+| Git | GitHub 私有仓库 `zyw0815/COMP2059-Pong`，默认分支 `main`。本轮为正式启动前的文档准备。工程任务以正式启动后的记录为准 |
 | 原始要求 | `Requirement/` 有规范、任务单、评分表三份 PDF，以及声明表 DOCX |
 | 源码 | `pong/src/org/comp2059/pong/` 下 9 个 Java 文件，Swing/AWT，无第三方依赖 |
 | 启动链 | `Main.main()` → `PongGame.run()` → `GameFrame` |
@@ -72,7 +117,9 @@ javac --release 8 -encoding UTF-8 -d "$pong_check_dir" pong/src/org/comp2059/pon
 
 原始文件**没有规定固定分支名、必须使用 `develop`、固定 Git Flow 或必须打版本 tag**。本节取代此前“所有开发从 develop 分支，只有发版才能合入 main”的规则。下面是满足评分要求的双人协作约定，不冒充老师原文。
 
-### 每项任务的操作顺序
+### 正式开发启动与任务流程
+
+正式开发由 Yiwei Zhang 明确通知启动。计划日期用于排期，收到通知后再按以下流程开展工程任务。
 
 1. **核实仓库**：确认 Git 根目录、当前分支、未提交修改、远程 URL 和 GitHub 私有可见性。不得在首次建仓完成后重复创建仓库或套用“尚无 `.git`”的旧快照；发现 GitLab 远程即停止对该远程操作并说明情况。
 2. **建立任务**：实现前创建 issue，写清问题/需求、当前行为、目标行为、范围、负责人、审查人、验收条件与依赖，分配类型 label 和日期 milestone。计划中的 `P01` 等是本地任务编号，不是已创建的远程 issue 编号。
@@ -83,7 +130,35 @@ javac --release 8 -encoding UTF-8 -d "$pong_check_dir" pong/src/org/comp2059/pon
 7. **验收后合并**：相关验证通过，另一位成员完成审查，再合入 `main`。普通功能完成即可集成，不必等发版。本工作区优先使用保留有意义提交的 merge commit，让分支和合并可追溯；这属于团队约定。
 8. **关闭与清理**：合并并满足 issue 验收条件后关闭 issue，删除已合并的临时分支。未确认修好的 bug 继续保留 issue 和分支，等用户测试确认后再合并；等待确认时不用自动关闭 issue 的关键字。`main` 保持可运行，不强推共享历史，不伪造作者、提交时间、review 或任务记录。
 
-使用计划中的 M0–M6 作为 milestone 候选；建议 labels 为 `type:bug`、`type:refactor`、`type:feature`、`type:test`、`type:docs`、`type:build`。标签和里程碑须服务于真实任务，不补造历史。tag 仅在有明确交付节点且用户授权时使用。
+### 双人协作与命名约定
+
+| 谁负责 | 具体工作 |
+| --- | --- |
+| Yiwei Zhang（`zyw0815`） | 排期和集成协调，负责领域状态、碰撞、计分、玩法规则及对应测试。主持模型与控制层的接口确认，审查 Zihui Zeng 的构建、界面和持久化改动 |
+| Zihui Zeng（`xinguangjun`） | 负责工具链、构建、JavaFX 界面和资源，以及计划中分配的排行榜、统计等工作。提供界面输入、事件和状态读取需求，审查 Yiwei Zhang 的领域逻辑与回归测试 |
+| 当期任务负责人 | 用本人账号领 issue、开发、验证和说明变更。开工前在 issue 标出会动的包、接口或构建入口，提交 PR 时附实测命令和结果 |
+| 另一位成员 | 独立检查差异和验收条件，按影响范围复测，并留下实际结论。跨模块改动先确认接口，双方约好接入顺序后分别推进 |
+
+每次联调记录当前提交、通过项、阻塞项和下一次交接。共享接口的 issue 写清读写方向、参数、事件发生顺序及出错行为。模型方先提供双方同意的契约，界面方据此接入。构建配置和共享接口一次由一位负责人修改。发现新的问题时单独登记，由双方确定谁负责和先后次序。
+
+以下格式是团队约定。课程要求有清晰、真实的任务管理记录和有理由的提交。
+
+| 对象 | 格式 | 示例与使用规则 |
+| --- | --- | --- |
+| Issue | `[Pxx][type] <action and outcome>` | `[P02][test] Record legacy Pong behaviour`。每项明确目标、范围、负责人、审查人、依赖、验收步骤和 milestone。缺陷附复现步骤、预期与实际。新增计划外任务时先分配稳定的计划编号 |
+| Label | `type:<kind>` | `type:feature`、`type:fix`、`type:refactor`、`type:test`、`type:docs`、`type:build`、`type:chore`。一个主类型，跨模块协调信息写入 issue |
+| Milestone | `M<n> - <outcome>` | `M0 - Baseline and environment`。按计划的 M0–M6 建立，截止日期使用计划阶段末日，描述包含交付与退出条件。延期时更新日期并记录原因 |
+| 任务分支 | `codex/<本平台 issue 号>-<kebab-case-topic>` | `codex/12-record-legacy-behaviour`。示例编号是占位，创建时取当前平台实际 issue 号 |
+| Commit | `type(scope): <imperative summary>` | `test(model): record paddle boundary behaviour`、`refactor(model): extract collision rules`、`fix(ui): restore focus after resuming`。类型与 label 对应，scope 用实际模块名，正文解释动机、验证及本平台任务引用 |
+| PR / MR | `[Pxx] <action and outcome>` | `[P02] Record legacy Pong behaviour`。写关联 issue、实际改动、验证和余留问题，邀请另一位成员审查。尚需复测的问题用普通引用保留状态 |
+
+一条提交处理一项可解释的变化。先记录行为并验证，再分别提交结构重构、功能变更或修复。需要格式整理时单独记录，便于审查和手动同步。GitHub 与 GitLab 可沿用同一个 `Pxx` 和里程碑名称，各自使用平台分配的编号。tag 在明确交付节点并经 Yiwei Zhang 授权后使用。
+
+### 代码注释与 Javadocs
+
+**课程要求。** 作业规范 §3–4、评分表及任务单要求有意义的 Javadocs，覆盖类职责和方法契约，并在视频展示类描述及适用的 `@param`、`@return`。任务单要求使用 IDE 生成 Javadocs，输出到根目录 `javadocs/`。Lab 1 的重构检查要求在代码含义不显然时才添加注释。Lab 05 第 2.1 节示范通过提取并命名方法去掉只标识代码段的注释。Lab 05 的示例用于理解重构，正式评分仍以本次作业规范为准。
+
+**团队写法。** 公共类和接口说明职责，公共方法的 Javadoc 写清调用者需要知道的参数、返回值、边界、可观察副作用和异常。每个参数用同名 `@param`，有返回值的方法写 `@return`，涉及调用契约的异常写 `@throws`。行内注释简短说明规则、顺序约束或保留旧行为的理由，优先用清晰命名表达普通步骤。改动契约时同步更新注释，删除已过期说明。交叉审查时按方法签名核对标签，生成后抽查关键类和方法是否可读。源码注释统一使用简洁英文，这是团队约定。
 
 ### 学校 GitLab 的独立要求
 
@@ -139,8 +214,8 @@ javac --release 8 -encoding UTF-8 -d "$pong_check_dir" pong/src/org/comp2059/pon
 
 1. 先核对计划末尾的“当前状态与下一步”，更新已变化的事实。
 2. Yiwei Zhang 已确定为当前用户及协调人，Zihui Zeng 为队友；选择一个依赖已满足的任务，确认负责人和另一人的审查职责。已确认姓名与 GitHub 用户名；学号和空闲时间仍待成员提供。
-3. 首次建仓后优先让 Zihui Zeng 取得访问权限并 clone、分析；双方完成接口约定和 P01 尚未完成的 labels/milestones 等准备，再推进 P02/P03。原始源码只是已导入，不代表已通过 GUI 基线或高分要求验收。
-4. 实施前按上文建立 issue 和分支；若相关服务不可用，说明阻碍，不假称已按流程完成。
+3. 由 Zihui Zeng 确认 clone 结果。正式启动后双方按 P01–P03 建立任务，记录基线行为与工具链，再约定接口。
+4. 收到 Yiwei Zhang 的正式启动通知后，按上文建立工程 issue 和分支。若相关服务不可用，报告实际阻碍。
 5. 完成后在计划中登记真实 issue/PR、提交、验证结果、未解决风险与下一项任务，提交前检查差异只包含本任务。
 6. 临时 PDF 提取、截图、日志、测试输出和工具脚本放系统临时目录，结束时清理自己创建的文件；仅保留用户要求的交付物，不删除已有的 `build/`、`out/` 或其他用户文件。
 
