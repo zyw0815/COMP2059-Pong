@@ -63,7 +63,13 @@ git fetch origin develop
 git switch --no-track -c codex/GITLAB_ISSUE_NUMBER-topic origin/develop
 ```
 
-建议把老师可见的阶段计划放在学校 GitLab 的 milestones，按目标、分工、验收和实际调整组织，从正式 README 链接过去。新发现的问题单独开 issue，并按影响归入对应阶段。
+### 老师可见的 README 和项目计划
+
+根目录 `README.md` 使用英文，依次写项目介绍、成员姓名与学校邮箱、项目计划入口。计划入口使用相对链接 `Plan/plan.md`，两个仓库都使用同样的路径。同步这两个文件时核对内容和链接。中文的 `Plan/Two-Person-Plan.md` 是内部协作计划，单独留在私有 GitHub。
+
+`Plan/plan.md` 是逐步更新的英文项目计划。每个 milestone 记录目标、分工、计划日期、实际建立的 issue 和验收条件。发现问题先开实际 issue，再按影响归入相应 milestone 并追加到计划。阶段完成时记录两人核实的结果、调整原因和转入后续阶段的工作，再追加下一阶段及已确认的任务。只记录真实创建的 issue、实际决策和已完成的验收。需要附 issue 链接时使用当前平台的真实链接，便于各自独立查看。
+
+初始化 README 和 `Plan/plan.md` 纳入 P01 验收。同步到学校 GitLab 后，从其 README 打开计划，确认路径、M01 和 P01 对应正确，再更新验收状态。
 
 ### 仓库目录与手动同步
 
@@ -72,9 +78,11 @@ git switch --no-track -c codex/GITLAB_ISSUE_NUMBER-topic origin/develop
 ```text
 私有 GitHub/
 ├── .gitignore
-├── README.md                          # 私有工作区入口
+├── README.md                          # 英文项目入口，两边同步
 ├── AGENTS.md
-├── Plan/Two-Person-Plan.md
+├── Plan/
+│   ├── plan.md                        # 英文项目计划，两边同步
+│   └── Two-Person-Plan.md             # 中文内部计划
 ├── Requirement/                      # 三份 PDF 和声明模板
 └── pong/
     ├── src/org/comp2059/pong/          # 9 个原始 Java 文件
@@ -89,9 +97,9 @@ git switch --no-track -c codex/GITLAB_ISSUE_NUMBER-topic origin/develop
 | --- | --- |
 | `pong/` | 原始源码与共享项目文件同名同层。成员实际完成的源码、测试、资源和构建变更按任务对应。变更构建布局时在对应 issue 说明目录、入口和验证 |
 | 根目录 `.gitignore` | 已按本地 GitLab 对照版本统一缓存与 IDEA 忽略规则。GitLab 基线仍跟踪 `.idea/vcs.xml` 与 `pong/pong.iml`，由 Yiwei Zhang 在学校仓库处理 |
-| 根目录 `README.md` | 两边同名。GitHub 提供内部接手入口，GitLab 保留由学生编写的正式交付文档 |
+| 根目录 `README.md`、`Plan/plan.md` | 英文项目介绍与逐步更新的阶段计划。两边使用相同相对路径，学生核对后手动同步 |
 | 根目录 `diagram/`、`javadocs/`、`video/` | 随实际交付物出现。两边本地已建立目录，空目录在远程不可见 |
-| `AGENTS.md`、`Plan/`、`Requirement/`、其他 AI 辅助资料 | 保留在私有 GitHub 工作区。两位成员各自把签署后的正式声明提交 Moodle |
+| `AGENTS.md`、`Plan/Two-Person-Plan.md`、`Requirement/`、其他 AI 辅助资料 | 保留在私有 GitHub 工作区。两位成员各自把签署后的正式声明提交 Moodle |
 | `.git/`、系统缓存和 IDEA 本机配置 | 各自管理。同步工程变更时排除这些文件 |
 
 正式提交的根目录布局如下。交付文件随实际任务准备。
@@ -100,6 +108,7 @@ git switch --no-track -c codex/GITLAB_ISSUE_NUMBER-topic origin/develop
 学校 GitLab/
 ├── .gitignore
 ├── README.md
+├── Plan/plan.md                       # 英文项目计划
 ├── pong/
 ├── diagram/                          # 高层类图 PDF
 ├── javadocs/                         # IDE 生成的 Javadocs
