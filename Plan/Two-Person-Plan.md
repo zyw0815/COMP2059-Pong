@@ -66,9 +66,9 @@ Yiwei Zhang（学号 20721596，GitHub `zyw0815`）兼任协调人。Zihui Zeng�
 
 | 编号 | 任务 | 主责 / 审查 | 依赖 | 计划完成 | 完成证据 |
 | --- | --- | --- | --- | --- | --- |
-| P01 | 核对双仓启动检查，建立 M01 milestone 和任务标签 | Yiwei Zhang / Zihui Zeng | 基线已推送 | 11/07 | 学校仓库私有、两位老师权限已确认；两边 `main` 和 `develop` 就绪；核对 IDEA 跟踪情况并记录两平台已有 P01 issue 和里程碑链接 |
-| P02 | 旧版运行、行为基线、风险与缺陷复现 | Yiwei Zhang / Zihui Zeng | P01，环境准备 | 11/10 | 两台电脑运行记录、基线提交和待验证的气味清单。按 Lecture 05 记录气味、位置、方案、理由及验证 |
-| P03 | 教学环境、构建决策和统一测试入口 | Zihui Zeng / Yiwei Zhang | P01；与 P02 并行 | 11/17 | M01 核实双方和实验室 JDK、OS 与架构并记录拟用版本；第二阶段 给出全新检出后的构建与测试结果 |
+| P01 | 核对双仓启动检查，建立 M01 milestone 和任务标签 | Yiwei Zhang 主责，Zihui Zeng 独立核对 | 基线已推送 | 11/07 | 学校仓库私有、两位老师权限已确认；两边 `main` 和 `develop` 就绪；核对 IDEA 跟踪情况并记录两平台已有 P01 issue 和里程碑链接 |
+| P02 | 旧版运行、行为基线、风险与缺陷复现 | Yiwei Zhang 主责并汇总，Zihui Zeng 独立复测 | P01，环境准备 | 11/10 | 两台电脑运行记录、基线提交和待验证的气味清单。按 Lecture 05 记录气味、位置、方案、理由及验证 |
+| P03 | 核对两人的开发环境和实验室环境 | Zihui Zeng 主责，Yiwei Zhang 记录本机并复核 | P01；与 P02 并行 | 11/10 | 核实双方和实验室 JDK、OS 与架构，记录构建选项、拟用 JavaFX 版本和阻塞项 |
 | P04 | 领域回归测试及小步职责拆分 | Yiwei Zhang / Zihui Zeng | P02、P03 | 11/17 | 移动、碰撞、计分、重置的前后检查结果。PR 对应 P02 的气味记录并由另一位成员复核 |
 | P05 | JavaFX 纵向切片与 MVC 接口 | Zihui Zeng / Yiwei Zhang | P02、P03；与 P04 约定接口 | 11/17 | 可运行切片、接口说明；不要求先完成全部模型迁移 |
 | P06 | 核心菜单、颜色、说明、游戏及回合得分界面 | Zihui Zeng / Yiwei Zhang | P04、P05 | 11/23 | R02/R03 逐项通过、跨电脑运行 |
@@ -82,6 +82,8 @@ Yiwei Zhang（学号 20721596，GitHub `zyw0815`）兼任协调人。Zihui Zeng�
 | P14 | Javadocs、README 运行信息、ZIP 跨环境验收 | Zihui Zeng / Yiwei Zhang | M4 冻结交付范围；与 P13 互查 | 12/08 | 生成文档、词数和另一台电脑/实验室验收记录 |
 | P15 | 最终回归、视频、个人贡献与签署检查 | 两人 / 互审 | P13、P14 | 12/11 | 完整交付清单、视频时长及顺序检查 |
 | P16 | 正式交付状态复核与应急缓冲 | 两人各自操作 | P15 | 12/14 10:00 目标 | GitLab 内容/权限和两份 Moodle 提交确认，由用户记录 |
+
+P03 的环境核对属于 M01。第二阶段再单独建立可复现构建与统一测试入口任务，由 Zihui Zeng 主责、Yiwei Zhang 复核，11/17 前从全新检出验证构建和测试。P04/P05 依赖构建与测试入口就绪。
 
 P04/P05 可以围绕先确认的最小接口并行，不要求先做完全部重构才开始界面。相同文件的结构变化须提前通知对方，公共接口和构建配置由一个明确负责人修改，再尽快合并。
 
@@ -179,13 +181,14 @@ Lecture 所在目录为 `/Users/yiweizhang/Study/Slides/Year3Autumn/Developing M
 | --- | --- |
 | 课程资料与双人分工 | 已阅读四份作业资料与 Lecture 01–05。两人学号、可用时间和 GitHub 访问已确认 |
 | GitHub | 私有仓库 `zyw0815/COMP2059-Pong`，Zihui Zeng 有写权限，`main` 与 `develop` 从同一初始化基线出发 |
-| GitLab 本地副本 | 基线为 `0b5cc8f`，有根目录 README 和原版 `pong/`，工作树干净。本地远程跟踪记录只有 `main`，两位老师角色、私有可见性和学校服务器上的最新分支由 Yiwei Zhang 从网页核实 |
+| GitLab 本地副本 | 基线为 `0b5cc8f`，有根目录 README 和原版 `pong/`，工作树干净。本地远程跟踪记录已有 `main` 和 `develop`，两位老师角色、私有可见性和学校服务器上的最新分支由 Yiwei Zhang 从网页核实 |
 | GitLab 整理 | 忽略规则已覆盖 IDEA，但 `.idea/vcs.xml` 与 `pong/pong.iml` 仍被跟踪，由 Yiwei Zhang 在 P01 的初始化整理中移出索引并保留本机配置。原始导入还带有历史 `.class` 和 NetBeans 私有配置，构建整理时由 P03 核对是否保留 |
 | 原始游戏 | 使用本机 JDK 26.0.2.1 和 `--release 8` 编译 9 个 Java 文件，已确认原版 Swing 窗口显示。完整玩法、另一台电脑和实验室环境属于 P02/P03 |
-| P01 | 私有 GitHub 的 [仓库启动检查 issue #5](https://github.com/zyw0815/COMP2059-Pong/issues/5) 已开启，关联 [基线与环境里程碑](https://github.com/zyw0815/COMP2059-Pong/milestone/2)。学校 GitLab 的检查和任务链接待 Yiwei Zhang 核实 |
+| P01 | 私有 GitHub 的 [仓库启动检查 issue #5](https://github.com/zyw0815/COMP2059-Pong/issues/5) 已开启，关联 [基线与环境里程碑](https://github.com/zyw0815/COMP2059-Pong/milestone/2)。GitHub 清单已勾选，但本地 GitLab 仍跟踪两份 IDEA 文件。学校 GitLab 权限和剩余验收由 Yiwei Zhang、Zihui Zeng 核实 |
+| P02、P03 | [基线复测 #7](https://github.com/zyw0815/COMP2059-Pong/issues/7) 与 [环境核对 #8](https://github.com/zyw0815/COMP2059-Pong/issues/8) 已列入 M01，均指派两人。正式开始及 P01 验收后可并行 |
 | 正式启动 | 项目尚未正式开始。学校仓库确认私有、两位老师均为 Maintainer、`develop` 已建立且 IDEA 跟踪已处理后，由 Yiwei Zhang 确认启动。JavaFX 切片与跨平台完整验收按里程碑推进 |
 
-先完成 P01。Yiwei Zhang 确认正式启动后，建立 P02 并记录原版启动、按键、计分、重置、关闭及疑似缺陷，Zihui Zeng 在自己的电脑复现。Zihui Zeng 主责 P03，核对双方和实验室的工具版本、构建入口及可用性，由 Yiwei Zhang 审查。M01 联调先确定回合与比赛的定义，记录差异、负责人及下一次验证。每项工作登记真实 issue、PR / MR、结果与后续动作。
+先完成 P01。Yiwei Zhang 确认正式启动后，从已建立的 P02 开始记录原版启动、按键、计分、重置、关闭及疑似缺陷，Zihui Zeng 在自己的电脑复现。Zihui Zeng 主责 P03，核对双方和实验室的工具版本、构建入口及可用性，由 Yiwei Zhang 审查。M01 联调先确定回合与比赛的定义，记录差异、负责人及下一次验证。每项工作登记真实 issue、PR / MR、结果与后续动作。
 
 | 日期 | 任务 | 负责人 / 审查人 | Issue / PR / 提交 | 验证与结果 | 下一步 |
 | --- | --- | --- | --- | --- | --- |

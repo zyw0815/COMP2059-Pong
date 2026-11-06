@@ -15,9 +15,13 @@ Establish a reproducible baseline for the original Pong game before refactoring.
 
 ### Issues
 
-| Task | Scope |
-| --- | --- |
-| [P01] Verify repository setup and development workflow | Check repository access, branches and tracked files. Initialise the README and project plan. |
+| Issue | Scope | Responsibilities |
+| --- | --- | --- |
+| [P01] Verify repository setup and development workflow | Check access, branches and tracked files. Initialise the README and project plan. | **Yiwei Zhang** sets up the repository and documentation. **Zihui Zeng** independently verifies the acceptance checklist. |
+| [P02] Record the original Pong gameplay baseline | Run the same baseline on both computers. Record controls, boundaries, collisions, scoring, reset and exit behaviour. | **Yiwei Zhang** leads the gameplay checklist and consolidates results. **Zihui Zeng** runs the same checks independently and reports differences. |
+| [P03] Verify the development and lab environments | Record each computer's environment, check lab availability and identify build or JavaFX blockers. | **Zihui Zeng** leads the toolchain and lab assessment. **Yiwei Zhang** verifies his own environment and reviews the combined findings. |
+
+P02 and P03 can proceed in parallel after P01 is verified and development starts.
 
 ### Exit criteria
 
