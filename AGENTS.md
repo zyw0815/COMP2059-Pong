@@ -16,10 +16,9 @@
 - **Yiwei Zhang（GitHub：`zyw0815`）兼任项目协调人**：主导领域模型、碰撞、计分和核心玩法，同时拆任务、推动接口决策、更新计划、组织集成与每周验收。
 - **Zihui Zeng（GitHub：`xinguangjun`）**，由队友自己的 Codex 协助：负责构建环境、JavaFX 视图/控制、资源、排行榜与统计等计划任务。双方仍各自承担测试、文档及对另一人的审查。
 - 两人的姓名、GitHub 用户名和学号均已由 Yiwei Zhang 确认。每周各时段均可安排协作，成员信息和排期见 `Plan/Two-Person-Plan.md`。
-- 本仓库地址：`https://github.com/zyw0815/COMP2059-Pong`，所有者 `zyw0815`，必须保持 PRIVATE，长期分支为 `main`。队友须先获得私有仓库访问权限，再 clone。
-- 2026-10-28 首次上传保留了整个原目录；**2026-10-29 Yiwei Zhang 已更新规则：新增根目录 `.gitignore`，忽略 macOS/Windows 缓存与文件系统元数据，并停止跟踪已有 `.DS_Store`，保留本机文件及改动**。此规则覆盖先前“不新增根目录忽略规则”的选择。
-- 忽略范围仅为操作系统缓存，例如 `.DS_Store`、AppleDouble、缩略图缓存、`desktop.ini` 和系统回收站目录。不在本任务中扩大到源码、作业资料、IDE 工程配置或构建产物；原项目的 `pong/.idea/.gitignore` 保留。不得因忽略规则而删除本机缓存内容或重写历史。
-- 首次导入是用户明确授权的建仓与原样归档，允许在 `main` 建立初始提交；不为它虚构 PR、review 或此前不存在的 issue。后续开发恢复下面的 issue、任务分支和交叉审查流程。
+- 本仓库为私有 GitHub 仓库 `zyw0815/COMP2059-Pong`，默认分支为 `main`，`develop` 为长期集成分支。队友获得访问权限后可直接 clone。
+- 两边的根目录 `.gitignore` 使用本轮从本地 GitLab 副本取得的规则，覆盖 macOS、Windows 缓存以及 IntelliJ IDEA 工程和会话文件。停止跟踪已有 IDEA 配置时保留本机文件。
+- 2026-11-06 的基线对齐属于用户授权的启动前初始化。后续工程任务按下文从 `develop` 创建任务分支。
 - 2026-11-06 已核实 Zihui Zeng 的 GitHub 账号 `xinguangjun` 具有仓库写权限。Yiwei Zhang 已确认队友的 GitHub 环境就绪。
 
 ### 队友的 Codex 克隆后先做什么
@@ -40,34 +39,32 @@
 
 ### 仓库目录与手动同步
 
-以下是 2026-11-06 核对过的 GitHub 跟踪结构。对照目录为本地 `../Coursework1(Gitlab)/`，其中 `pong/` 的 42 个项目文件与 GitHub 逐字节一致。学校服务器上的状态由 Yiwei Zhang 在同步时核实。
+2026-11-06 以学校 GitLab 的本地基线 `0b5cc8f` 对照 GitHub。共同路径见下表，学校服务器权限由 Yiwei Zhang 在网页上核实。
 
 ```text
-仓库根目录/
-├── .gitignore                         # 共享规则，当前为系统缓存忽略
-├── AGENTS.md                          # 私有 GitHub，AI 接手说明
-├── Plan/
-│   └── Two-Person-Plan.md             # 私有 GitHub，双人内部计划
-├── Requirement/                      # 私有 GitHub，三份 PDF 和声明模板
+私有 GitHub/
+├── .gitignore
+├── README.md                          # 私有工作区入口
+├── AGENTS.md
+├── Plan/Two-Person-Plan.md
+├── Requirement/                      # 三份 PDF 和声明模板
 └── pong/
-    ├── src/org/comp2059/pong/          # Ball、ControlPanel、Customization、GameFrame、
-    │                                  # Main、Paddle、PongGame、PongTable、ScorePanel
+    ├── src/org/comp2059/pong/          # 9 个原始 Java 文件
     ├── build.xml                      # 原始 Ant 构建入口
     ├── manifest.mf
     ├── nbproject/                     # 原始 NetBeans 项目配置
-    ├── .idea/
-    ├── pong.iml                       # 原始 IntelliJ 项目文件
     ├── build/classes/                 # 原始 NetBeans 构建标记
     └── out/production/                # 原始导入中已有的编译产物
 ```
 
 | 路径 | 两边如何对应 |
 | --- | --- |
-| `pong/` | 原始结构保持同名同层。以后两位成员实际完成的源码、测试、资源与构建文件，按相同相对路径对应。调整构建布局时先在工程任务内确认新目录和入口 |
-| 根目录 `.gitignore` | 两边采用一致的共享忽略规则。当前本地 GitLab 对照目录尚无根忽略文件，建立正式仓库时由 Yiwei Zhang 核对并同步规则 |
-| 根目录 `README.md`、`diagram/`、`javadocs/`、`video/` | 正式交付路径。GitLab 建仓时初始化 README，后续分别放最终说明、类图 PDF、IDE 生成的 Javadocs、MP4 视频。GitHub 有对应的成员自制交付物时使用同名同层路径。空目录在 Git 中没有记录 |
-| `AGENTS.md`、`Plan/`、`Requirement/`、其他 AI 辅助资料 | 保留在私有 GitHub 工作区，从学校 GitLab 的同步清单排除。完成后的正式声明表通过 Moodle 提交 |
-| `.git/`、系统缓存 | 各自管理。本地目录比对排除 Git 元数据和系统缓存 |
+| `pong/` | 原始源码与共享项目文件同名同层。成员实际完成的源码、测试、资源和构建变更按任务对应。变更构建布局时在对应 issue 说明目录、入口和验证 |
+| 根目录 `.gitignore` | 已按本地 GitLab 对照版本统一缓存与 IDEA 忽略规则。GitLab 基线仍跟踪 `.idea/vcs.xml` 与 `pong/pong.iml`，由 Yiwei Zhang 在学校仓库处理 |
+| 根目录 `README.md` | 两边同名。GitHub 提供内部接手入口，GitLab 保留由学生编写的正式交付文档 |
+| 根目录 `diagram/`、`javadocs/`、`video/` | 随实际交付物出现。两边本地已建立目录，空目录在远程不可见 |
+| `AGENTS.md`、`Plan/`、`Requirement/`、其他 AI 辅助资料 | 保留在私有 GitHub 工作区。两位成员各自把签署后的正式声明提交 Moodle |
+| `.git/`、系统缓存和 IDEA 本机配置 | 各自管理。同步工程变更时排除这些文件 |
 
 正式提交的根目录布局如下。交付文件随实际任务准备。
 
@@ -89,13 +86,13 @@
 
 | 项目 | 当前情况 |
 | --- | --- |
-| Git | GitHub 私有仓库 `zyw0815/COMP2059-Pong`，默认分支 `main`。本轮为正式启动前的文档准备。工程任务以正式启动后的记录为准 |
+| Git | GitHub 私有仓库 `zyw0815/COMP2059-Pong`，默认分支 `main`。已完成启动前基线对齐，`develop` 从同一基线建立。正式启动按计划末尾的启动检查确认 |
 | 原始要求 | `Requirement/` 有规范、任务单、评分表三份 PDF，以及声明表 DOCX |
 | 源码 | `pong/src/org/comp2059/pong/` 下 9 个 Java 文件，Swing/AWT，无第三方依赖 |
 | 启动链 | `Main.main()` → `PongGame.run()` → `GameFrame` |
 | 现有职责 | `PongTable` 混合状态、输入、计时、碰撞与绘制；`Ball`、`Paddle` 同时包含状态和绘制；`GameFrame`、`ScorePanel` 有静态跨组件访问 |
 | 配置与构建 | `Customization` 是常量接口；NetBeans/Ant 文件位于 `pong/build.xml`、`pong/nbproject/`，配置目标为 Java 8、UTF-8 |
-| 验证 | 现有源码已通过 `javac --release 8` 兼容编译；未验证桌面运行和完整玩法；没有发现测试源文件 |
+| 验证 | 本机用 JDK 26.0.2.1 和 `javac --release 8` 编译全部 9 个源码文件，并确认原版 Swing 窗口显示。按键、计分、重置和跨机器运行留给 P02/P03；基线暂无测试源文件 |
 | 尚未实施 | Maven/Gradle、JavaFX MVC、JUnit 测试、主菜单、颜色选项、回合得分弹窗、排行榜等计划内容 |
 
 `pong/build/`、`pong/out/` 是现有产物，不手工修改。`.idea/`、`*.iml`、`nbproject/private/` 属于环境相关文件，不能将其中的本机路径作为运行前提。不得改动原始要求文件或破坏用户已有修改。
@@ -115,20 +112,20 @@ javac --release 8 -encoding UTF-8 -d "$pong_check_dir" pong/src/org/comp2059/pon
 
 依据规范第 2–4 节及评分表：持续、真实使用版本控制；有清楚说明修改及理由的提交；正确使用分支、push 和 merge；使用 issues、labels、milestones 和适当的 `.gitignore`；视频中展示这些证据。Lecture 04 第 22–24 页要求先运行并提交旧版基线，此后每次聚焦一项重构，验证后作描述性提交并记录改动位置、原因。
 
-原始文件**没有规定固定分支名、必须使用 `develop`、固定 Git Flow 或必须打版本 tag**。本节取代此前“所有开发从 develop 分支，只有发版才能合入 main”的规则。下面是满足评分要求的双人协作约定，不冒充老师原文。
+老师要求分支与合并可追溯。以下 `main`、`develop` 与发布规则由 Yiwei Zhang 指定，属于团队约定。
 
 ### 正式开发启动与任务流程
 
-正式开发由 Yiwei Zhang 明确通知启动。计划日期用于排期，收到通知后再按以下流程开展工程任务。
+正式开发在启动检查通过且 Yiwei Zhang 确认后开始。排期用于协调，启动检查和第一轮分工见计划末尾。
 
 1. **核实仓库**：确认 Git 根目录、当前分支、未提交修改、远程 URL 和 GitHub 私有可见性。不得在首次建仓完成后重复创建仓库或套用“尚无 `.git`”的旧快照；发现 GitLab 远程即停止对该远程操作并说明情况。
 2. **建立任务**：实现前创建 issue，写清问题/需求、当前行为、目标行为、范围、负责人、审查人、验收条件与依赖，分配类型 label 和日期 milestone。计划中的 `P01` 等是本地任务编号，不是已创建的远程 issue 编号。
-3. **创建分支**：从最新、可运行的 `main` 创建一项任务对应的短期分支，默认 `codex/<issue号>-<简短主题>`。`main` 是长期集成分支；不预设或额外建立 `develop`。若接手时已有其他约定或分支，先核实迁移方式，不直接删除。
+3. **创建分支**：从最新的 `origin/develop` 创建一项任务对应的短期分支，默认 `codex/<issue号>-<简短主题>`。`develop` 长期保留，`main` 保持可运行并指向已验证的基线或发布版本。
 4. **小步提交**：先保存原始 Pong 可运行基线，再依次做测试、聚焦重构、修复或新增功能。不要把界面迁移、行为修复和新功能混成一个难以核查的提交。提交主题描述做了什么，正文按需解释为什么、关联 issue 和如何验证，避免 `update`、`final` 等空泛信息。
-5. **持续推送并发起 PR**：PR 关联 issue，列出变更、验证结果、文档影响和剩余问题。GitHub 用 PR；老师在 GitLab 检查时的对应概念是 merge request，代理不代操作 GitLab。
+5. **持续推送并发起 PR**：工程 PR / MR 以 `develop` 为目标，引用实际 issue，列出变更、验证命令与结果、文档影响和剩余问题。平台各自记录真实审查。
 6. **交叉审查**：Yiwei Zhang 的实现由 Zihui Zeng 审查，Zihui Zeng 的实现由 Yiwei Zhang 审查。审查人检查差异、构建、相关测试和受影响的界面。AI 的自查不能冒充另一名学生的审查或贡献。
-7. **验收后合并**：相关验证通过，另一位成员完成审查，再合入 `main`。普通功能完成即可集成，不必等发版。本工作区优先使用保留有意义提交的 merge commit，让分支和合并可追溯；这属于团队约定。
-8. **关闭与清理**：合并并满足 issue 验收条件后关闭 issue，删除已合并的临时分支。未确认修好的 bug 继续保留 issue 和分支，等用户测试确认后再合并；等待确认时不用自动关闭 issue 的关键字。`main` 保持可运行，不强推共享历史，不伪造作者、提交时间、review 或任务记录。
+7. **验收后合并**：相关验证通过且另一位成员完成审查后，将普通任务合入 `develop`。优先使用保留有意义提交的 merge commit。仅在发布版本或打 tag 时，经双人复核后发起 `develop` → `main` 的发布 PR / MR，并在发布提交上打经授权的 tag。
+8. **关闭与清理**：合并并满足 issue 验收条件后关闭 issue，删除已合并的临时分支。未确认修好的 bug 继续保留 issue 和分支，等用户测试确认后再合并；PR / MR 用普通引用关联 issue，合入 `develop` 并满足验收条件后在当前平台手动关闭。`main` 保持可运行，不强推共享历史，不伪造作者、提交时间、review 或任务记录。
 
 ### 双人协作与命名约定
 
@@ -164,6 +161,10 @@ javac --release 8 -encoding UTF-8 -d "$pong_check_dir" pong/src/org/comp2059/pon
 
 老师要求学校服务器上的私有仓库，命名为 `AE2DMS-CW-ID1-ID2`，初始化时带 README，再 clone、放入提供的 `pong/`、运行验证、建立 `diagram/`、`javadocs/`、`video/` 并 push、核对远程内容；目录有文件才会被 Git 跟踪。须将 `z2019017` 和 `z2025091` 设为 Maintainers。这些是用户自行维护的 GitLab 作业要求，不能把 GitHub 的状态当成已经满足，也不将学校账户当成 GitHub 账户直接添加。
 
+## 课程规范 §5 与两位成员的助手
+
+两位成员本人实现正式交付的生产代码、重构、测试、构建脚本和配置，并自行撰写反思、声明及视频内容。Codex 可解释概念、报错、验证方法，或协助私有仓库整理与交接。规范允许辅助 Javadoc、类图等文档，采用时由两位成员核对内容，并在视频和声明中如实说明。仅把成员本人完成且符合规范的工程成果手动对应到学校 GitLab。更换仓库或账号时同样遵循 §5。
+
 ## 必须遵守的设计和验证原则
 
 - **维护现有程序**：沿提供的 Pong 代码演进，保留可解释的改动过程，不重新做一款无关的新游戏替代旧代码。
@@ -171,7 +172,7 @@ javac --release 8 -encoding UTF-8 -d "$pong_check_dir" pong/src/org/comp2059/pon
 - **按 Lecture 04 小步重构**：建立可运行基线 → 补相关测试 → 选择一项结构变化 → 修改 → 回归 → 审查并提交。重构保持可观察行为；新增功能、修复错误、改变算法精度要单独说明。
 - **围绕责任划分**：使用有意义的包、封装状态、清楚的接口、组合与多态；依据 SOLID 判断责任与依赖。避免主入口包揽规则、静态全局访问和为了命名模式而增加空壳类。
 - **目标是 JavaFX MVC**：当前 Swing 是遗留基线，高分目标为 JavaFX MVC。模型承载状态和规则，视图展示，控制器处理输入和协调；领域逻辑应可在无 GUI 条件下测试。迁移分阶段验证，不把“移动文件”描述为已经实现 MVC。
-- **统一环境**：两位成员均使用 IntelliJ IDEA。Yiwei Zhang 的 IDEA 项目 SDK 已选为 Oracle OpenJDK 26.0.2（macOS aarch64）。JavaFX 26.0.1 仍是拟用版本。按阶段记录旧版 Swing 和后续 JavaFX 各自的构建与启动方式。引入 JavaFX 后，从同一份远程 ZIP 在双方电脑与实验室桌面解压，记录实际 JDK、系统与架构，使用项目声明的依赖执行构建，实测窗口启动和关键玩法。
+- **统一环境**：两位成员均使用 IntelliJ IDEA。Yiwei Zhang 此前在 IDEA 选择 Oracle OpenJDK 26；本轮命令行基线实测使用 26.0.2.1（macOS arm64）。JavaFX 26.0.1 仍是拟用版本。按阶段记录旧版 Swing 和后续 JavaFX 各自的构建与启动方式。引入 JavaFX 后，从同一份远程 ZIP 在双方电脑与实验室桌面解压，记录实际 JDK、系统与架构，使用项目声明的依赖执行构建，实测窗口启动和关键玩法。
 - **模式须有实际作用**：说明问题、参与对象、协作、收益和代价。Simple Factory 不等于 Factory Method；MVC 不计入额外模式数；自制空接口、改类名或框架已有实现不能充数。Observer 如计分须自己实现订阅、取消及通知，不能用内置 listener 替代。
 - **避免凑数**：README 只评前五个 distinct additions 和前五个 distinct patterns；五个模式至少四个为本模块讲授。按预期评审顺序记录，不能把颜色选项拆成多项功能，或把相同模式的多个实例算作不同模式。候选见计划，不因计划列出就声称完成。
 - **测试验证行为**：测试覆盖状态、边界、碰撞、计分、重置、持久化和相关接口契约，不只复述实现；随机、时间和文件依赖按需要隔离。JUnit 用于自动测试；仅在存在真实隔离需求时使用 Mockito，不为展示框架制造依赖。
@@ -198,7 +199,7 @@ javac --release 8 -encoding UTF-8 -d "$pong_check_dir" pong/src/org/comp2059/pon
 | 声明 | 两人填写并签署同一份声明，转成 PDF，各自提交 Moodle；模板中的示例姓名/学号不是真实成员信息，不代填或代签 |
 | 评分分工 | Bryan 负责 Git、文档和视频；Nazia 负责重构与新增。向对应老师询问并抄送另一位，不虚构老师已确认的答复 |
 
-交付前核对真实文件格式、文件名和目录。规范列明：错误文档格式每项扣 5 分、错误媒体格式每项扣 5 分，错误文件名/文件夹名/目录结构每项扣 2 分；README 超过 1,000 词每多一词扣 1 分；视频超过 10 分钟即使仅 0.1 秒也扣 2 分。删除或改名 README 被视为没有 README。公开仓库、缺少任一指定老师 Maintainer、用新游戏替代旧代码、声明未签署/提交及违反规范第 5 节，均有明确零分后果。学校 GitLab 和 Moodle 是正式交付渠道，GitHub 上传不替代正式提交。
+交付前核对真实文件格式、文件名和目录。规范列明：错误文档格式每项扣 5 分、错误媒体格式每项扣 5 分，错误文件名/文件夹名/目录结构每项扣 2 分；README 超过 1,000 词每多一词扣 1 分；视频超过 10 分钟即使仅 0.1 秒也扣 2 分。删除或改名 README 被视为没有 README。公开仓库、缺少任一指定老师 Maintainer、用新游戏替代旧代码、声明未签署/提交及违反规范第 5 节，均有明确零分后果。学校 GitLab 和 Moodle 是正式交付渠道。
 
 声明表要求两人确认共同成绩，且不接受因个人贡献差异提出的申诉。个人贡献仍须真实记录并在视频说明，不能因此省略分工和双人参与。
 
@@ -221,14 +222,6 @@ javac --release 8 -encoding UTF-8 -d "$pong_check_dir" pong/src/org/comp2059/pon
 1. 先核对计划末尾的“当前状态与下一步”，更新已变化的事实。
 2. Yiwei Zhang 负责协调。选择一个依赖已满足的任务，确认负责人和另一位成员的审查职责。
 3. 正式启动后双方按 P01–P03 建立任务，记录基线行为与工具链，再约定接口。
-4. 收到 Yiwei Zhang 的正式启动通知后，按上文建立工程 issue 和分支。若相关服务不可用，报告实际阻碍。
+4. 开工前核对学校 GitLab 的可见性、老师权限与 `develop`，然后按上文建立实际工程 issue 和分支。
 5. 完成后在计划中登记真实 issue/PR、提交、验证结果、未解决风险与下一项任务，提交前检查差异只包含本任务。
 6. 临时 PDF 提取、截图、日志、测试输出和工具脚本放系统临时目录，结束时清理自己创建的文件；仅保留用户要求的交付物，不删除已有的 `build/`、`out/` 或其他用户文件。
-
-2026-10-27 的文档整理仅更新本文件并新增 `Plan/Two-Person-Plan.md`，没有创建 issue/分支、改动工程或课程原件，也未执行提交、推送、合并或 GitLab 操作。后续开发按用户当时授权的任务与本文件流程推进，不把本次文档工作范围误作永久禁止开发。
-
-2026-10-28 用户进一步授权补全接手信息、创建 GitHub 私有仓库并上传本目录全部文件，供队友 clone 分析。本次建仓不表示已经授权代理替队友作出 review，或已经完成后续 JavaFX、测试、玩法开发。
-
-2026-10-29 Yiwei Zhang 确认本人姓名与 `zyw0815` 账号，以及 Zihui Zeng 的 `xinguangjun` 账号；两份文档中的负责人、审查人、里程碑交付列和接手步骤统一使用真实姓名。
-
-同日 Yiwei Zhang 授权增加 macOS/Windows 缓存忽略规则；相关 Git 索引清理只停止跟踪缓存，不删除本机副本，不改源码、课程原件或其他已提交产物。

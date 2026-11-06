@@ -1,8 +1,8 @@
 # Pong 双人协作计划
 
-计划从 **2026-11-06** 起排期，时区为 Asia/Shanghai。正式开发由 Yiwei Zhang 另行通知启动。课程截止为 **2026-12-14 周一中午 12:00**，依据当前本地任务单和规范。
+计划从 **2026-11-06** 起排期，时区为 Asia/Shanghai。正式开发以末尾的启动检查为准。课程截止为 **2026-12-14 周一中午 12:00**，依据当前本地任务单和规范。
 
-这份计划用于当前 GitHub 私有工作区，目标是在提供的旧版 Pong 上完成可解释、可验证的维护与扩展，兼顾最低要求和评分表高分目标。GitLab 作业由两名成员自行维护；本计划不表示其远程仓库、历史或交付已经完成，也不安排自动同步。
+这份计划用于当前 GitHub 私有工作区，目标是在提供的旧版 Pong 上完成可解释、可验证的维护与扩展，兼顾最低要求和评分表高分目标。GitLab 作业由两名成员自行维护；学校仓库的权限、分支和交付状态由两名成员核实。
 
 ## 1 两人的角色与投入
 
@@ -66,9 +66,9 @@ Yiwei Zhang（学号 20721596，GitHub `zyw0815`）兼任协调人。Zihui Zeng�
 
 | 编号 | 任务 | 主责 / 审查 | 依赖 | 计划完成 | 完成证据 |
 | --- | --- | --- | --- | --- | --- |
-| P01 | 明确成员、GitHub 私有目标、任务标签及 milestones；记录 GitLab 独立待办 | 两人 / 互审 | 无 | 11/10 | 真实仓库与任务链接，角色明确 |
+| P01 | 核对双仓启动检查，建立 M0 milestone 和任务标签 | Yiwei Zhang / Zihui Zeng | 基线已推送 | 11/10 | 学校仓库私有、两位老师权限已确认；两边 `main` 和 `develop` 就绪；P02/P03 有真实任务链接 |
 | P02 | 旧版运行、行为基线、风险与缺陷复现 | Yiwei Zhang / Zihui Zeng | P01，环境准备 | 11/10 | 两台电脑运行记录、基线提交和待验证的气味清单。按 Lecture 05 记录气味、位置、方案、理由及验证 |
-| P03 | 教学环境、构建决策和统一测试入口 | Zihui Zeng / Yiwei Zhang | P01 | 11/17 | 工具版本、冷启动构建和测试记录 |
+| P03 | 教学环境、构建决策和统一测试入口 | Zihui Zeng / Yiwei Zhang | P01；与 P02 并行 | 11/17 | M0 核实双方和实验室 JDK、OS 与架构并记录拟用版本；M1 给出全新检出后的构建与测试结果 |
 | P04 | 领域回归测试及小步职责拆分 | Yiwei Zhang / Zihui Zeng | P02、P03 | 11/17 | 移动、碰撞、计分、重置的前后检查结果。PR 对应 P02 的气味记录并由另一位成员复核 |
 | P05 | JavaFX 纵向切片与 MVC 接口 | Zihui Zeng / Yiwei Zhang | P02、P03；与 P04 约定接口 | 11/17 | 可运行切片、接口说明；不要求先完成全部模型迁移 |
 | P06 | 核心菜单、颜色、说明、游戏及回合得分界面 | Zihui Zeng / Yiwei Zhang | P04、P05 | 11/23 | R02/R03 逐项通过、跨电脑运行 |
@@ -117,11 +117,11 @@ P04/P05 可以围绕先确认的最小接口并行，不要求先做完全部重
 
 ## 7 Git 协作与每项任务的完成标准
 
-Yiwei Zhang 正式通知启动后，按 `AGENTS.md` 执行 **issue → 从 main 开短期分支 → 小步提交及验证 → push/PR → 对方审查 → 合并 main → 关闭 issue 和删除已合并分支**。GitHub PR 与学校 GitLab MR 各自记录成员实际完成的工作。
+启动检查通过后，按 `AGENTS.md` 执行 **issue → 从 `develop` 开短期分支 → 小步提交与验证 → PR / MR → 对方审查 → 合入 `develop` → 关闭 issue 和删除已合并分支**。`develop` 长期保留，只有发布版本或打 tag 时才经审查合到 `main`。尚未确认修好的 bug 保留 issue 和分支，等 Yiwei Zhang 实测确认再合并。
 
 每个 issue 应有验收清单、负责人、审查人、类型标签和 M0–M6 中的一个 milestone。变更/设计理由可留在 issue 与 PR；README 只保留精炼且对应最终实现的说明，避免超过词数。没有服务访问时写明阻碍，不在本地填入虚构链接。
 
-Yiwei Zhang 负责学校 GitLab 的手动同步，按任务核对相对路径、实际改动、验证记录及两平台各自的编号。AI 辅助资料、本计划及 `Requirement/` 保留在私有 GitHub 工作区。目录对应表见 `AGENTS.md`。
+Yiwei Zhang 负责学校 GitLab 的手动同步，按任务核对相对路径、实际改动、验证记录及两平台各自的编号。两位成员本人完成正式代码、测试、构建和配置。AI 辅助资料、本计划及 `Requirement/` 保留在私有 GitHub 工作区。课程 §5 的使用边界与目录对应表见 `AGENTS.md`。
 
 只有以下事项满足，才标记完成：
 
@@ -173,22 +173,18 @@ Lecture 所在目录为 `/Users/yiweizhang/Study/Slides/Year3Autumn/Developing M
 
 ## 10 当前状态与下一步
 
-截至 2026-11-06 的筹备状态。
+截至 2026-11-06 的启动检查。
 
 | 事项 | 实际状态 |
 | --- | --- |
-| 阅读 Requirement 全部四份文件和五份 lecture | 已完成，索引已更新至 Lecture 05 |
-| 更新 AGENTS 与本计划 | 已补充评分细节、Yiwei Zhang 为用户兼协调人、Zihui Zeng 为队友、clone 接手步骤和 GitLab 手动流程 |
-| 旧版源码 Java 8 兼容编译 | 已通过；不代表 GUI、玩法或目标 JavaFX 环境已验证 |
-| GitHub 仓库 | 私有仓库 `zyw0815/COMP2059-Pong`，长期分支为 `main`。筹备文档和原版项目已就绪 |
-| GitLab 对照 | 本地 `Coursework1(Gitlab)/pong/` 与 GitHub 的 42 个跟踪文件路径和内容一致。正式仓库由 Yiwei Zhang 建立及核验 |
-| 团队筹备 | 学号与每周可排期情况已确认。Yiwei Zhang 已确认 Zihui Zeng 的 GitHub 环境就绪 |
-| IDE 与本机 JDK | 两人均使用 IntelliJ IDEA。Yiwei Zhang 的项目 SDK 已选为 Oracle OpenJDK 26.0.2（macOS aarch64） |
-| 正式启动 | 待 Yiwei Zhang 通知。启动后安排旧版运行和目标工具链验证 |
-| P02–P16 实施、JavaFX/构建/测试开发、实际双人审查 | 未开始，不得提前标记完成 |
-| 最先推进 | 正式启动后由两人核实旧版运行、工具链和回合语义，再按 P01–P03 展开 |
+| 课程资料与双人分工 | 已阅读四份作业资料与 Lecture 01–05。两人学号、可用时间和 GitHub 访问已确认 |
+| GitHub | 私有仓库 `zyw0815/COMP2059-Pong`，Zihui Zeng 有写权限，`main` 与 `develop` 从同一初始化基线出发 |
+| GitLab 本地副本 | 基线为 `0b5cc8f`，有根目录 README 和原版 `pong/`，工作树干净。本地远程跟踪记录只有 `main`，两位老师角色、私有可见性和学校服务器上的最新分支由 Yiwei Zhang 从网页核实 |
+| GitLab 整理 | 忽略规则已覆盖 IDEA，但 `.idea/vcs.xml` 与 `pong/pong.iml` 仍被跟踪，由 Yiwei Zhang 在 P01 的初始化整理中移出索引并保留本机配置。原始导入还带有历史 `.class` 和 NetBeans 私有配置，构建整理时由 P03 核对是否保留 |
+| 原始游戏 | 使用本机 JDK 26.0.2.1 和 `--release 8` 编译 9 个 Java 文件，已确认原版 Swing 窗口显示。完整玩法、另一台电脑和实验室环境属于 P02/P03 |
+| 正式启动 | 学校仓库确认私有、两位老师均为 Maintainer、`develop` 已建立且 IDEA 跟踪已处理后，由 Yiwei Zhang 确认启动。JavaFX 切片与跨平台完整验收按里程碑推进 |
 
-正式启动后，在此记录实际任务、负责人、审查人、对应 issue/PR、验证结果和下一步。
+启动后第一轮由 Yiwei Zhang 开 M0 和 P02，记录原版启动、按键、计分、重置、关闭及疑似缺陷，Zihui Zeng 在自己的电脑复现。Zihui Zeng 主责 P03，核对双方和实验室的工具版本、构建入口及可用性，由 Yiwei Zhang 审查。M0 联调先确定回合与比赛的定义，记录差异、负责人及下一次验证。每项工作登记真实 issue、PR / MR、结果与后续动作。
 
 | 日期 | 任务 | 负责人 / 审查人 | Issue / PR / 提交 | 验证与结果 | 下一步 |
 | --- | --- | --- | --- | --- | --- |

@@ -1,18 +1,16 @@
-# macOS filesystem metadata and caches
+# macOS
 .DS_Store
 .AppleDouble
-.LSOverride
 ._*
-.Spotlight-V100/
-.Trashes/
-.fseventsd/
-.TemporaryItems/
 
-# Windows Explorer thumbnails and filesystem metadata
+# Windows
 Thumbs.db
-Thumbs.db:encryptable
 ehthumbs.db
 ehthumbs_vista.db
-Desktop.ini
-desktop.ini
-$RECYCLE.BIN/
+[Dd]esktop.ini
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.ipr
+*.iws
