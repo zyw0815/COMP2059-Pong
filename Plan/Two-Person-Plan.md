@@ -33,10 +33,10 @@ Yiwei Zhang（GitHub：`zyw0815`）兼任协调人；Zihui Zeng（GitHub：`xing
 
 | 编号 | 目标与可检查证据 | 依据 |
 | --- | --- | --- |
-| H01 | JavaFX MVC：规则/状态与界面分离，清楚显示模型、视图、控制器及关系，有可运行界面和无 GUI 领域测试 | 评分表 Refactoring；规范 §3 Note 2；Lab 1 pp.3–11 |
+| H01 | JavaFX MVC：规则/状态与界面分离，清楚显示模型、视图、控制器及关系，有可运行界面和无 GUI 领域测试 | 评分表 Refactoring；规范 §3 Note 2；Lecture 05 p.20 |
 | H02 | 最多先聚焦五个不同 OO 模式；至少四个来自本模块；每个能指出问题、具体参与者、调用关系、理由、代价和来源，MVC 另算 | 规范 §4；评分表 Refactoring |
 | H03 | 排行榜/历史有玩家姓名、日期和成绩，验证首次启动、重启加载、排序及异常文件处理 | 规范 §3 Note 2 |
-| H04 | Maven 或 Gradle 可复现构建，JUnit 测试有实际断言；用远程 ZIP 在另一台电脑尤其是实验室环境验证 | 规范 §3–4；Lab 1；Lecture 04 |
+| H04 | Maven 或 Gradle 可复现构建，JUnit 测试有实际断言；用远程 ZIP 在另一台电脑尤其是实验室环境验证 | 规范 §3–4；Lecture 04 |
 | H05 | 五项 distinct additions 各有功能、实现位置和验证；按希望被评分的顺序进入 README，确认与核心要求的边界 | 规范 §4；评分表 Additions |
 | H06 | 学术依据和准确术语；README、类图、Javadocs、测试记录和最终实现一致；视频能清楚展示评分项 | 评分表 Refactoring、Documentation、Video |
 
@@ -67,9 +67,9 @@ Yiwei Zhang（GitHub：`zyw0815`）兼任协调人；Zihui Zeng（GitHub：`xing
 | 编号 | 任务 | 主责 / 审查 | 依赖 | 计划完成 | 完成证据 |
 | --- | --- | --- | --- | --- | --- |
 | P01 | 明确成员、GitHub 私有目标、任务标签及 milestones；记录 GitLab 独立待办 | 两人 / 互审 | 无 | 11/10 | 真实仓库与任务链接，角色明确 |
-| P02 | 旧版运行、行为基线、风险与缺陷复现 | Yiwei Zhang / Zihui Zeng | P01，环境准备 | 11/10 | 两台电脑运行记录、基线提交；编译与 GUI 分开记 |
+| P02 | 旧版运行、行为基线、风险与缺陷复现 | Yiwei Zhang / Zihui Zeng | P01，环境准备 | 11/10 | 两台电脑运行记录、基线提交和待验证的气味清单。按 Lecture 05 记录气味、位置、方案、理由及验证 |
 | P03 | 教学环境、构建决策和统一测试入口 | Zihui Zeng / Yiwei Zhang | P01 | 11/17 | 工具版本、冷启动构建和测试记录 |
-| P04 | 领域回归测试及小步职责拆分 | Yiwei Zhang / Zihui Zeng | P02、P03 | 11/17 | 移动/碰撞/计分/重置检查，聚焦重构 PR |
+| P04 | 领域回归测试及小步职责拆分 | Yiwei Zhang / Zihui Zeng | P02、P03 | 11/17 | 移动、碰撞、计分、重置的前后检查结果。PR 对应 P02 的气味记录并由另一位成员复核 |
 | P05 | JavaFX 纵向切片与 MVC 接口 | Zihui Zeng / Yiwei Zhang | P02、P03；与 P04 约定接口 | 11/17 | 可运行切片、接口说明；不要求先完成全部模型迁移 |
 | P06 | 核心菜单、颜色、说明、游戏及回合得分界面 | Zihui Zeng / Yiwei Zhang | P04、P05 | 11/23 | R02/R03 逐项通过、跨电脑运行 |
 | P07 | 模型与控制整合、核心缺陷修复和回归 | Yiwei Zhang / Zihui Zeng | P04、P05；与 P06 联调 | 11/23 | 复现和修复前后证据、相关测试；用户确认 bug |
@@ -153,11 +153,11 @@ Yiwei Zhang 负责学校 GitLab 的手动同步，按任务核对相对路径、
 | JDK 26、JavaFX 26.0.1 和实验室桌面能否一致运行 | Zihui Zeng 主责，Yiwei Zhang 复核 | M0–M1 | 先验证课程环境；本机 JDK 27 的旧版编译成功不构成目标环境证明 |
 | 每回合 SCORE 的回合/比赛语义及 F3 规则边界 | 两人，必要时向老师询问 | M0–M1 | 先写可检查的定义，再实现，不把自行解释当老师答复 |
 | 高分候选五项 additions 是否彼此 distinct、模式是否合适 | 两人，必要时向老师询问 | M1 初审、M4 终审 | 表中均是候选，不保证被认可或一定拿到相应分数 |
-| 是否有新的课件、通知或截止变更 | 两人 | 每周验收和提交前 | 本次只核实本地文件；尚无 Lecture 05，不能假称已经读过 |
+| 是否有新的课件、通知或截止变更 | 两人 | 每周验收和提交前 | 本地课件索引已更新至 Lecture 05。截止以课程正式通知核对 |
 
 ## 9 阅读依据与定位
 
-本次已读取下列完整文件的文字；对课件中的关键类图、重构流程图以及评分表另作了图像核对。页码为 PDF 的实际页序。课件与 Lab 只作只读参考，没有复制到项目；换电脑若路径不可用，应向用户确认资料位置，不能声称已读取不存在的文件。
+下表记录已读取的原件。页码按 PDF 的实际页序。换电脑时按课程资料位置取得课件。
 
 | 文件 | 页数或形式 | 与本计划相关的内容 |
 | --- | --- | --- |
@@ -169,13 +169,9 @@ Yiwei Zhang 负责学校 GitLab 的手动同步，按任务核对相对路径、
 | Lecture 02 — Export | 19 页 | 变化封装、接口/组合、Strategy、OCP、Decorator、成本与 YAGNI；pp.4–8、11–17 |
 | Lecture 03 — Design Principles and Patterns 2 | 23 页 | SOLID、Simple Factory 与 Factory Method 的区别、模式分类、Singleton、Adapter、自定义 Observer、MVC；pp.2–21 |
 | Lecture 04 — Export | 26 页 | 重构保持行为、测试脚手架、mock、代码气味、具体重构、Template Method、Pong 小步提交；pp.3–10、11–24 |
-| Lab 01 — Export | 25 页 | 规范 §4 引用；JDK 26、JavaFX 26.0.1 与 Scene Builder、可维护性、测试和交接；pp.3–11、13、18–22 |
+| Lecture 05 — Refactoring Skills 2 | 22 页 | 五类气味和普通注释，pp.2–11；人工排查与 IDE 检查，pp.12–14；Pong 气味记录、行为验证和评分要求，pp.19–20 |
 
-Lecture 所在目录：`/Users/yiweizhang/Study/Slides/Year3Autumn/Developing Maintainable Software (COMP2059)/`，文件名分别是 `Lecture 01 - Export.pdf`、`Lecture 02 - Export.pdf`、`Lecture 03 - Design Principles and Patterns 2.pdf`、`Lecture 04 - Export.pdf`。
-
-Lab 文件：`/Users/yiweizhang/Study/Java/Developing Maintainable Software/Lab/Lab1/Lab 01 - Export.pdf`。Lab 的 BikeShop 业务任务不转为 Pong 功能，Lecture 04 示例所用的较新 JDK 建议也不替代 Lab 1 的教学环境。课堂材料提到的 ZIP、外链和后续 Lecture 05 不属于本次已读文件。
-
-注释规范补充参考同一课件目录的 `Lab 05 - Refactoring a Legacy Project- Fleet Management.pdf` 第 2.1 节，示例通过提取并命名方法替代仅标识代码段的注释。
+Lecture 所在目录为 `/Users/yiweizhang/Study/Slides/Year3Autumn/Developing Maintainable Software (COMP2059)/`。文件名依次为 `Lecture 01 - Export.pdf`、`Lecture 02 - Export.pdf`、`Lecture 03 - Design Principles and Patterns 2.pdf`、`Lecture 04 - Export.pdf` 和 `Lecture 05 - Refactoring Skills 2.pdf`。
 
 ## 10 当前状态与下一步
 
@@ -183,7 +179,7 @@ Lab 文件：`/Users/yiweizhang/Study/Java/Developing Maintainable Software/Lab/
 
 | 事项 | 实际状态 |
 | --- | --- |
-| 阅读 Requirement 全部四份文件、四份 lecture，补读 Lab 1 | 已完成 |
+| 阅读 Requirement 全部四份文件和五份 lecture | 已完成，索引已更新至 Lecture 05 |
 | 更新 AGENTS 与本计划 | 已补充评分细节、Yiwei Zhang 为用户兼协调人、Zihui Zeng 为队友、clone 接手步骤和 GitLab 手动流程 |
 | 旧版源码 Java 8 兼容编译 | 已通过；不代表 GUI、玩法或目标 JavaFX 环境已验证 |
 | GitHub 仓库 | 私有仓库 `zyw0815/COMP2059-Pong`，长期分支为 `main`。筹备文档和原版项目已就绪 |
