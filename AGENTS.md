@@ -284,7 +284,7 @@ javac --release 8 -encoding UTF-8 -d "$pong_check_dir" pong/src/org/comp2059/pon
 - Lecture 04：代码气味是调查线索，不等同于 bug；测试通过仅覆盖已测场景。Extract Method/Class/Interface、字段封装、命名、常量、继承层级和 Form Template Method 都须小步回归；返回可变集合的 getter 不自动保证状态安全；改变常量精度或修正行为不属于纯结构重构。
 - Lecture 05：用五类代码气味组织排查，分别为 Bloaters、OO Abusers、Change Preventers、Dispensables 和 Couplers。区分 Divergent Change（一处代码因多种原因改动）与 Shotgun Surgery（同一改动分散到多处）。结合调用关系、变更影响和行为基线解释发现，IDE 检查结果可作为定位线索。
 
-正式启动后，P02 在重构 issue 中按 Lecture 05 第 19 页记录五项内容。P04 实施前补齐原有行为的验证方式，完成后填写实际结果，由另一位成员复核。
+正式启动后，P02 在重构 issue 中按 Lecture 05 第 19 页记录五项内容。P05 实施前补齐原有行为的验证方式，完成后填写实际结果，由另一位成员复核。
 
 | 气味或维护困难 | 位置 | 重构方案 | 理由 | 验证 |
 | --- | --- | --- | --- | --- |
