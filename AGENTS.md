@@ -1,94 +1,58 @@
-# Pong handoff and collaboration guide
+# Pong 项目接手与协作指南
 
-## Scope and language
+## 适用范围与阅读顺序
 
-This directory is the private GitHub workspace for the COMP2059 legacy Pong project. The assistant may change files here and operate on `zyw0815/COMP2059-Pong`. Yiwei Zhang manages the school's GitLab separately. Provide manual instructions for that repository and keep its write operations with the students.
+本文件适用于本目录及子目录，默认用中文交流。这里是基于 COMP2059 旧版 Pong 的 GitHub 私有仓库工作区；文件修改和 Git 操作只限本目录，远程操作只限关联的 GitHub 私有仓库。GitLab 作业由用户自行完成和维护，不操作该仓库，不自动同步文件、提交、分支或 issues。
 
-**Use English for every project artifact and every GitHub or GitLab operation that creates project text.** This includes issue titles, descriptions and discussions, milestone titles and descriptions, labels, branch names, commit messages, PRs and MRs, reviews, release notes, documentation, code comments, Javadocs and verification records. Preserve original course materials and identifiers. Conversation with Yiwei Zhang may follow his preferred language. Write any project text supplied for entry on either platform in English.
+### 语言约定
 
-On handoff, read this guide, the [two-person plan](Plan/Two-Person-Plan.md) and the four original files in `Requirement/`. Check the actual working tree, remote and task state. Consult the lecture index for design questions. Course specifications and official announcements take precedence over summaries. Distinguish observed results from plans and report the next task with a named owner and acceptance criteria.
+`AGENTS.md` 和 `Plan/Two-Person-Plan.md` 用中文，供两位成员和各自的 AI 助手在私有 GitHub 内部阅读。两份文件中的任务标题、命令和其他需要在平台录入的值保留英文，方便照着操作。
 
-## Team and handoff
+两个平台上的 issue、milestone、label、分支、commit、PR / MR、讨论、审查、发布记录和项目验证记录均用英文。老师可见的计划、正式交付文档、代码注释和 Javadocs 也用英文。原始课程材料和标识符按原样保留。
 
-| Member | Responsibility | Cross-review |
-| --- | --- | --- |
-| Yiwei Zhang (`zyw0815`) | Coordinates planning and integration. Leads domain state, collision, scoring, gameplay rules and related tests | Reviews Zihui Zeng's build, UI, persistence and documentation work |
-| Zihui Zeng (`xinguangjun`) | Leads toolchain, JavaFX views and controllers, assets, leaderboard and statistics. Raises interface and integration needs early | Reviews Yiwei Zhang's model, gameplay, tests and documentation |
+### 接手顺序
 
-Both members implement, verify, document and explain their own work. They are available to arrange work throughout the week. Zihui Zeng has GitHub write access. After cloning, report the current implementation, open verification gaps, the next assigned task and shared interfaces that need a decision.
+1. 阅读本文件及 `Plan/Two-Person-Plan.md`，确认任务状态、负责人和依赖。
+2. 检查工作区、真实源码、Git 状态及远程地址；计划中的目标不得当作已经实现的功能。
+3. 阅读 `Requirement/` 中的原始文件；涉及设计判断时查阅计划末尾索引中的课件。原始文件或老师的正式更新优先于本文件的摘要，发现冲突应指出来源，不自行编造结论。
+4. 先报告当前事实和下一项有验收条件的任务，再开始用户授权的工作。
 
-Agree on read-only game state, available actions, scoring events and lifecycle before parallel work. Document event order, boundaries and error behaviour. Give shared interfaces and build entry points one owner at a time. At each joint check, record the commit, passing cases, blockers and next handoff.
+## 已确认的角色与交接范围
 
-## Repository layout
+- **Yiwei Zhang（GitHub：`zyw0815`）兼任项目协调人**：主导领域模型、碰撞、计分和核心玩法，同时拆任务、推动接口决策、更新计划、组织集成与每周验收。
+- **Zihui Zeng（GitHub：`xinguangjun`）**，由队友自己的 Codex 协助：负责构建环境、JavaFX 视图/控制、资源、排行榜与统计等计划任务。双方仍各自承担测试、文档及对另一人的审查。
+- 两人的姓名、GitHub 用户名和学号均已由 Yiwei Zhang 确认。每周各时段均可安排协作，成员信息和排期见 `Plan/Two-Person-Plan.md`。
+- 本仓库为私有 GitHub 仓库 `zyw0815/COMP2059-Pong`，默认分支为 `main`，`develop` 为长期集成分支。队友获得访问权限后可直接 clone。
+- 两边的根目录 `.gitignore` 使用本轮从本地 GitLab 副本取得的规则，覆盖 macOS、Windows 缓存以及 IntelliJ IDEA 工程和会话文件。停止跟踪已有 IDEA 配置时保留本机文件。
+- 2026-11-06 的基线对齐属于用户授权的启动前初始化。后续工程任务按下文从 `develop` 创建任务分支。
+- 2026-11-06 已核实 Zihui Zeng 的 GitHub 账号 `xinguangjun` 具有仓库写权限。Yiwei Zhang 已确认队友的 GitHub 环境就绪。
 
-```text
-Private GitHub/
-├── .gitignore
-├── README.md
-├── AGENTS.md
-├── Plan/Two-Person-Plan.md
-├── Requirement/
-└── pong/
-    ├── src/org/comp2059/pong/
-    ├── build.xml
-    ├── manifest.mf
-    ├── nbproject/
-    ├── build/classes/
-    └── out/production/
-```
+### 队友的 Codex 克隆后先做什么
 
-The school GitLab root contains `.gitignore`, `README.md`, and `pong/`. Put the final PDF class diagram in `diagram/`, the IDE-generated Javadocs in `javadocs/`, and the MP4 in `video/`. Empty directories appear in the remote tree when they contain tracked files. Keep eligible coursework files at the same relative paths on both platforms. GitHub's README is the internal entry point. Students maintain the formal GitLab README.
+先读本文件，再读 `Plan/Two-Person-Plan.md` 和仓库内 `Requirement/` 的全部原件；检查源码、真实 Git 状态、远程及最新任务记录，然后向队友报告“已有实现、尚未验证、Zihui Zeng 的下一项任务、需要 Yiwei Zhang 确认的接口”。首次交接以分析为主，不直接同时重构公共模型或更改构建布局。
 
-`AGENTS.md`, `Plan/`, `Requirement/` and other AI handoff materials are private GitHub material. Keep the two repositories' Git metadata, local caches and IntelliJ settings separate. Both root ignore files cover macOS and Windows metadata and IDEA configuration. If IDEA files are already tracked, remove them from the index while retaining the working copies. The original import includes NetBeans markers and compiled classes. Review those in the build task before changing their tracking. Build and launch from source without relying on those files or on paths in `nbproject/private/`.
+双方先约定可读取的游戏状态、可调用的操作、计分/回合事件和生命周期。Yiwei Zhang 推进接口决策，Zihui Zeng 说明界面和构建需求；公共文件变更由一个明确负责人负责，另一方通过 PR 审查。不要把 Zihui Zeng 解释为只能等待指令，Zihui Zeng 应主动反馈设计和集成风险。
 
-## Baseline and verification
+课件 PDF 位于原作者电脑上的外部目录。计划末尾列出文件名、页数和路径。换电脑时按课程资料位置取得原件。仓库内的作业规范、任务单、评分表和声明模板位于 `Requirement/`。
 
-The original baseline is GitHub commit `608f5a3` and school GitLab local baseline `0b5cc8f`. GitHub `main` and `develop` started from the same verified baseline. Nine Java files under `pong/src/org/comp2059/pong/` implement Swing/AWT Pong without third-party dependencies. `Main.main()` calls `PongGame.run()`, which opens `GameFrame`. `PongTable` combines state, input, timing, collision and drawing. `Ball` and `Paddle` combine state and drawing, and `GameFrame` and `ScorePanel` use static cross-component access. The original Ant/NetBeans project targets Java 8 and UTF-8. There are no baseline test sources.
+### 每次 GitHub 操作后的 GitLab 同步说明
 
-All nine sources compiled using JDK 26.0.2.1 on macOS arm64 with `--release 8`. The original Swing window was observed. Full gameplay, the second computer and the lab desktop remain pending. Both members use IntelliJ IDEA. JavaFX 26.0.1 is a candidate for the migration, pending the target JDK, OS and architecture checks.
+每次在私有 GitHub 完成一项操作，都向 Yiwei Zhang 说明实际改动、结果及链接，涉及分支或提交时给出真实名称或哈希。随后逐项说明是否有学校 GitLab 对应操作。私有文档等只在 GitHub 内部使用的内容，明确列出涉及文件和下一项可在 GitLab 执行的工作。
 
-From the repository root, compile the baseline into a temporary directory and launch its actual entry point.
+有对应操作时，提供可依次执行的步骤，包括网页入口、要填的英文内容、负责人和审查人、分支方向、在 **GitLab 克隆目录** 运行的命令、占位符替换方式、前置条件和成功标志。GitLab 使用它实际生成的 issue / MR 编号。学生本人操作学校 GitLab，按课程 §5 独立完成正式改动、讨论、审查与结果记录。
 
-```sh
-pong_check_dir=$(mktemp -d)
-javac --release 8 -encoding UTF-8 -d "$pong_check_dir" pong/src/org/comp2059/pong/*.java &&
-  java -cp "$pong_check_dir" org.comp2059.pong.Main
-```
-
-Remove the temporary output after use. The Ant path has yet to be verified. Report compilation, automated tests, window launch, gameplay and cross-machine results separately. For the final build, test an archive downloaded from the remote on both computers and the lab desktop. Record the commit, OS, architecture, JDK, command, expected outcome and actual outcome.
-
-## Git workflow
-
-The coursework requires descriptive commits, effective branching and merges, useful issues, labels and milestones, an appropriate ignore file, and demonstrable history. The following branch rules are the team's convention.
-
-1. Confirm the private remote, branch, worktree and task state. Open an issue before development. Give it an English title that describes the work, plus scope, owner, reviewer, dependencies and acceptance criteria. Use the platform-assigned issue number for links and branches. Plan references such as `P01` help match work across repositories and belong in the plan or issue body.
-2. Use the latest `origin/develop` to create one short-lived branch per task, such as `codex/12-verify-repository-setup`. Keep `develop` long-lived. Keep `main` runnable as the baseline or release branch.
-3. Commit small, coherent changes. Use an English imperative summary such as `docs(workflow): explain GitLab handoff`. Explain the reason and actual verification in the body when needed. Separate behaviour-preserving refactors from fixes and features.
-4. Open a PR or MR targeting `develop`. Refer to the real issue number and report the changes, tests, remaining gaps and documentation impact. Use ordinary references when closing criteria still need to be checked.
-5. The other team member reviews the diff and relevant verification. Record actual review and follow-up. Merge ordinary changes into `develop` after review, preferably preserving meaningful commits. Close the issue only when its acceptance criteria are met. Delete the merged task branch.
-6. For a bug whose fix still needs Yiwei Zhang's test, keep the issue and branch open. Wait for confirmation before merging, closing or deleting.
-7. Only release work merges `develop` into `main`. Review the release diff, run the release checks, and apply the agreed tag to the verified release commit when applicable. Preserve shared history.
-
-Use English labels such as `type:chore`, `type:test`, `type:refactor`, `type:fix`, `type:feature`, `type:build` and `type:docs`. Use descriptive milestone names with dates and exit criteria. A PR or MR title describes the actual change. An AI check is distinct from the other student's review.
-
-## Required GitLab handoff after every GitHub operation
-
-After each GitHub action, tell Yiwei Zhang what actually happened and what he should do in GitLab next. Give the real GitHub link or commit and the branch when applicable. State whether the action has an eligible GitLab counterpart. For GitHub-only work, name the files or actions that stay private and identify the next eligible GitLab step.
-
-For work that belongs in GitLab, provide ordered, concrete steps. Include the exact page or menu, English field values, role or assignee, source and target branches, commands to run in the **GitLab clone**, and what success looks like. Include prerequisites and stop conditions. Use the GitLab issue or MR number only after Yiwei Zhang has the real number. Explain what to replace in placeholders. Provide English titles and procedural fields as needed. The students write their own coursework discussion, reasoning, review and results.
-
-| GitHub action | What to tell Yiwei Zhang to do in GitLab |
+| GitHub 操作 | 给 Yiwei Zhang 的 GitLab 对应步骤 |
 | --- | --- |
-| Check project setup | Open the school project settings and verify Private visibility. Open project membership and confirm both instructors' Maintainer roles. Check the repository branches and baseline |
-| Create a milestone or label | Open the project's milestones or labels page. Give the exact English name, date, description or colour used, and show how to verify it exists |
-| Open or update an issue | Open Issues and create or update the corresponding task. Provide its English title, owner, reviewer, milestone, label, scope and acceptance criteria. Record the actual GitLab issue link |
-| Create or push a task branch | Verify the GitLab remote, fetch `origin/develop`, and create a short-lived branch using the actual GitLab issue number. Provide the exact commands and tell the user to inspect the branch and diff before pushing |
-| Commit an eligible change | List the eligible relative paths. Tell the user to implement and verify their own changes, stage those paths, inspect the staged diff, use an English commit summary, and push to the GitLab task branch |
-| Open, review or merge a PR | In Merge Requests, choose the GitLab task branch and target `develop`. Use the real GitLab issue reference, add the other student as reviewer, and record their actual checks. Merge only after acceptance and review. Release MRs instead target `main` from `develop` |
-| Close an issue, delete a branch, or publish a release | Give the correct GitLab item and the completion evidence. Close and delete only after the applicable acceptance checks. For a release, verify the target commit and agreed tag |
-| Replace an issue or milestone | Identify the old and replacement items. Explain the impact on linked work. Delete existing GitLab items only with explicit direction and after checking for contributions or references that need preserving |
+| 检查仓库 | 核对项目为 Private、两位老师为 Maintainer、`main` 有原版基线且 `develop` 已建立 |
+| 建 milestone 或 label | 给出入口、英文名称、描述、截止日期或颜色，以及创建后如何核对 |
+| 建立或更新 issue | 给出英文标题、范围、负责人、审查人、标签、里程碑和验收条件，请用户记录 GitLab 的实际链接 |
+| 建分支或推送 | 从学校仓库的 `origin/develop` 开分支，使用本平台 issue 编号。列明命令和推送前要检查的差异 |
+| 提交改动 | 列出涉及的相对路径，说明如何独立完成、验证和暂存，并给出英文提交标题和推送命令 |
+| 开 PR、审查或合并 | 说明 GitLab MR 的源分支、目标分支、issue 引用和审查人。普通任务以 `develop` 为目标，发版从 `develop` 到 `main` |
+| 关闭 issue、删分支或发版本 | 说明应核对的 GitLab 对象和验收证据。按实际状态关闭、清理或打 tag |
+| 替换 issue 或里程碑 | 指明旧项和新项，解释影响。先确认现有讨论及关联工作是否应保留，由用户明确决定学校 GitLab 是否删除 |
 
-Start by checking the remote and working tree in the GitLab clone. For an eligible task on an existing `develop` branch, use the following sequence with the real school GitLab issue number and topic.
+在 GitLab 克隆目录确认远程正确、工作树干净后，可按实际 issue 编号创建任务分支。把 `GITLAB_ISSUE_NUMBER` 换成本平台编号，把 `topic` 换成英文任务短名。
 
 ```sh
 git remote get-url origin
@@ -97,36 +61,193 @@ git fetch origin develop
 git switch --no-track -c codex/GITLAB_ISSUE_NUMBER-topic origin/develop
 ```
 
-Verify the remote is the school project and the working tree is clean before creating a branch. Report missing prerequisites before advancing. After each handoff, state what is still pending. Keep platform-specific issue numbers, commits and links separate. Record review, tests and discussion only after they actually occur. Private documentation and AI-generated analysis stay on GitHub. Students independently reproduce eligible operations and work in GitLab.
+建议把老师可见的阶段计划放在学校 GitLab 的 milestones，按目标、分工、验收和实际调整组织，从正式 README 链接过去。新发现的问题单独开 issue，并按影响归入对应阶段。
 
-## School submission and GenAI
+### 仓库目录与手动同步
 
-Create a private school GitLab project named `AE2DMS-CW-20721596-20721430` with a root README. Both `z2019017` and `z2025091` must be Maintainers. Clone the school repository, import the Moodle `pong/`, run it in IntelliJ IDEA, create the delivery folders, push, and verify the remote contents. School repository permissions and branch state must be verified by the students.
+2026-11-06 以学校 GitLab 的本地基线 `0b5cc8f` 对照 GitHub。共同路径见下表，学校服务器权限由 Yiwei Zhang 在网页上核实。
 
-Follow coursework specification §5 on both platforms. Students write the assessed code, refactors, tests, build scripts and configuration. They also write their own reflective content, declaration and video content. The assistant can explain concepts, errors and verification methods and organise the private handoff. The specification allows assistance with documentation such as Javadocs and the high-level class diagram. Students verify any such assistance and declare it in their video and declaration. Both sign the same form, convert it to PDF and individually submit it on Moodle.
+```text
+私有 GitHub/
+├── .gitignore
+├── README.md                          # 私有工作区入口
+├── AGENTS.md
+├── Plan/Two-Person-Plan.md
+├── Requirement/                      # 三份 PDF 和声明模板
+└── pong/
+    ├── src/org/comp2059/pong/          # 9 个原始 Java 文件
+    ├── build.xml                      # 原始 Ant 构建入口
+    ├── manifest.mf
+    ├── nbproject/                     # 原始 NetBeans 项目配置
+    ├── build/classes/                 # 原始 NetBeans 构建标记
+    └── out/production/                # 原始导入中已有的编译产物
+```
 
-## Engineering and documentation principles
-
-- Extend the provided Pong code. Observe existing behaviour and protect it with focused checks before changing structure. Record a smell, location, intended refactoring, rationale and verification as in Lecture 05. Treat reproducible defects separately.
-- Use meaningful packages and explicit responsibilities. JavaFX MVC should separate model state and rules, rendering, and input coordination. Maintain a testable model and a repeatable build. Evaluate Maven or Gradle in the build task.
-- Apply OO patterns where they solve a demonstrated problem. Explain the participants, interactions, alternatives, benefits, tradeoffs and evidence. MVC is separate from the extra OO patterns. A Simple Factory is distinct from Factory Method. The assessed Observer implementation must be custom.
-- Write concise English comments explaining decisions, constraints and non-obvious rules. Use Javadoc for public responsibilities and contracts. Add applicable `@param`, `@return` and `@throws` tags, and update them when signatures or contracts change. Generate the final Javadocs in the IDE.
-- Record the actual issue, implementation location, verification, documentation impact and reviewer. Use temporary directories for extraction, scripts and build checks and clean them up at the end.
-
-## Assessment and deliverables
-
-The coursework is 75% of the module. Its assessment is Git 30%, refactoring 40%, additions 10%, documentation 10% and video 10%. The deadline in the current specification is 12:00 on Monday, 14 December 2026 (Asia/Shanghai). Check official updates.
-
-| Area | What to verify |
+| 路径 | 两边如何对应 |
 | --- | --- |
-| Core game | Continue the legacy Pong game. Include a main screen with a game image, START, OPTION and INFO. OPTION offers at least eight background colours. Show a SCORE pop-up after each round. Agree on round semantics before implementation |
-| Refactoring | Preserve expected behaviour, use meaningful responsibilities and support the result with tests and explanations. Higher bands require JavaFX MVC and progressively at least three, four and five distinct OO patterns, with accurate academic reasoning. At least four of the five must come from the module |
-| Additions | Aim for up to five distinct and justified additions. A leaderboard with names, dates and persistent results is a specification example. Present only implemented additions that can be demonstrated |
-| README and tests | Keep root `README.md` within 1,000 words, excluding test cases and tables. Use inline code for source references. Record framework, objective, test type, environment, tested method, input, expected and actual result |
-| Diagram and Javadocs | Provide a high-level PDF class diagram of final classes, interfaces, packages and relationships. Publish IDE-generated Javadocs under `javadocs/` |
-| Video | MP4, at most ten minutes. Show gameplay, then Git, then documentation, design and additions, then personal contributions. Use clear audio and captions |
-| Declaration | Both students sign the same form and individually submit the PDF on Moodle. Keep role, contribution and AI disclosures factual |
+| `pong/` | 原始源码与共享项目文件同名同层。成员实际完成的源码、测试、资源和构建变更按任务对应。变更构建布局时在对应 issue 说明目录、入口和验证 |
+| 根目录 `.gitignore` | 已按本地 GitLab 对照版本统一缓存与 IDEA 忽略规则。GitLab 基线仍跟踪 `.idea/vcs.xml` 与 `pong/pong.iml`，由 Yiwei Zhang 在学校仓库处理 |
+| 根目录 `README.md` | 两边同名。GitHub 提供内部接手入口，GitLab 保留由学生编写的正式交付文档 |
+| 根目录 `diagram/`、`javadocs/`、`video/` | 随实际交付物出现。两边本地已建立目录，空目录在远程不可见 |
+| `AGENTS.md`、`Plan/`、`Requirement/`、其他 AI 辅助资料 | 保留在私有 GitHub 工作区。两位成员各自把签署后的正式声明提交 Moodle |
+| `.git/`、系统缓存和 IDEA 本机配置 | 各自管理。同步工程变更时排除这些文件 |
 
-Wrong document or media format costs five marks per item. Wrong file or folder names or structure costs two marks per item. The README incurs a mark per excess word. Exceeding the video limit costs two marks. The specification lists zero-mark conditions for a public repository, missing required Maintainers, replacing the original game, missing the signed declaration and prohibited GenAI use. Bryan handles Git, documentation and video, while Nazia handles refactoring and additions. Copy both when seeking an official clarification.
+正式提交的根目录布局如下。交付文件随实际任务准备。
 
-Lectures 01–03 cover maintainability, responsibility, composition, SOLID and patterns. Lecture 04 covers the running baseline and small, verified refactorings. Lecture 05 covers smell categories and the record of rationale and verification. See the [plan's source index](Plan/Two-Person-Plan.md#9-source-index) for page references.
+```text
+学校 GitLab/
+├── .gitignore
+├── README.md
+├── pong/
+├── diagram/                          # 高层类图 PDF
+├── javadocs/                         # IDE 生成的 Javadocs
+└── video/                            # 演示 MP4
+```
+
+手动同步以单项任务为单位。负责人先列出本次涉及的相对路径和文件变动，再比对学校 GitLab 对应任务的真实内容和验证结果。GitLab 的 issue/MR 链接及提交号从该平台记录。双方碰到同一路径的冲突时，先核对哪一项任务正在修改该文件，再由负责人协调处理。
+
+## 当前基线
+
+以下是 **2026-11-06 的交接快照**，接手时须重新检查。
+
+| 项目 | 当前情况 |
+| --- | --- |
+| Git | GitHub 私有仓库 `zyw0815/COMP2059-Pong`，默认分支 `main`。已完成启动前基线对齐，`develop` 从同一基线建立。正式启动按计划末尾的启动检查确认 |
+| 原始要求 | `Requirement/` 有规范、任务单、评分表三份 PDF，以及声明表 DOCX |
+| 源码 | `pong/src/org/comp2059/pong/` 下 9 个 Java 文件，Swing/AWT，无第三方依赖 |
+| 启动链 | `Main.main()` → `PongGame.run()` → `GameFrame` |
+| 现有职责 | `PongTable` 混合状态、输入、计时、碰撞与绘制；`Ball`、`Paddle` 同时包含状态和绘制；`GameFrame`、`ScorePanel` 有静态跨组件访问 |
+| 配置与构建 | `Customization` 是常量接口；NetBeans/Ant 文件位于 `pong/build.xml`、`pong/nbproject/`，配置目标为 Java 8、UTF-8 |
+| 验证 | 本机用 JDK 26.0.2.1 和 `javac --release 8` 编译全部 9 个源码文件，并确认原版 Swing 窗口显示。按键、计分、重置和跨机器运行留给 P02/P03；基线暂无测试源文件 |
+| 尚未实施 | Maven/Gradle、JavaFX MVC、JUnit 测试、主菜单、颜色选项、回合得分弹窗、排行榜等计划内容 |
+
+`pong/build/`、`pong/out/` 是现有产物，不手工修改。`.idea/`、`*.iml`、`nbproject/private/` 属于环境相关文件，不能将其中的本机路径作为运行前提。不得改动原始要求文件或破坏用户已有修改。
+
+旧版基线可从项目根目录编译到临时目录，避免覆盖用户产物：
+
+```sh
+pong_check_dir=$(mktemp -d)
+javac --release 8 -encoding UTF-8 -d "$pong_check_dir" pong/src/org/comp2059/pong/*.java
+```
+
+仅在编译成功且需要桌面验证时，执行 `java -cp "$pong_check_dir" org.comp2059.pong.Main`；程序退出后删除本次的 `$pong_check_dir`。Ant 路线应先确认工具可用，再在 `pong/` 下运行 `ant jar` 或 `ant run`；当前未验证这条路线。迁移后按真实构建配置更新此说明，不继续套用 Java 8 命令。
+
+## 教师要求与本项目的 Git 流程
+
+### 老师明确要求的证据
+
+依据规范第 2–4 节及评分表：持续、真实使用版本控制；有清楚说明修改及理由的提交；正确使用分支、push 和 merge；使用 issues、labels、milestones 和适当的 `.gitignore`；视频中展示这些证据。Lecture 04 第 22–24 页要求先运行并提交旧版基线，此后每次聚焦一项重构，验证后作描述性提交并记录改动位置、原因。
+
+老师要求分支与合并可追溯。以下 `main`、`develop` 与发布规则由 Yiwei Zhang 指定，属于团队约定。
+
+### 正式开发启动与任务流程
+
+正式开发在启动检查通过且 Yiwei Zhang 确认后开始。排期用于协调，启动检查和第一轮分工见计划末尾。
+
+1. **核实仓库**：确认 Git 根目录、当前分支、未提交修改、远程 URL 和 GitHub 私有可见性。不得在首次建仓完成后重复创建仓库或套用“尚无 `.git`”的旧快照；发现 GitLab 远程即停止对该远程操作并说明情况。
+2. **建立任务**：实现前创建 issue，写清问题/需求、当前行为、目标行为、范围、负责人、审查人、验收条件与依赖，分配类型 label 和日期 milestone。计划中的 `P01` 等是本地任务编号，不是已创建的远程 issue 编号。
+3. **创建分支**：从最新的 `origin/develop` 创建一项任务对应的短期分支，默认 `codex/<issue号>-<简短主题>`。`develop` 长期保留，`main` 保持可运行并指向已验证的基线或发布版本。
+4. **小步提交**：先保存原始 Pong 可运行基线，再依次做测试、聚焦重构、修复或新增功能。不要把界面迁移、行为修复和新功能混成一个难以核查的提交。提交主题描述做了什么，正文按需解释为什么、关联 issue 和如何验证，避免 `update`、`final` 等空泛信息。
+5. **持续推送并发起 PR**：工程 PR / MR 以 `develop` 为目标，引用实际 issue，列出变更、验证命令与结果、文档影响和剩余问题。平台各自记录真实审查。
+6. **交叉审查**：Yiwei Zhang 的实现由 Zihui Zeng 审查，Zihui Zeng 的实现由 Yiwei Zhang 审查。审查人检查差异、构建、相关测试和受影响的界面。AI 的自查不能冒充另一名学生的审查或贡献。
+7. **验收后合并**：相关验证通过且另一位成员完成审查后，将普通任务合入 `develop`。优先使用保留有意义提交的 merge commit。仅在发布版本或打 tag 时，经双人复核后发起 `develop` → `main` 的发布 PR / MR，并在发布提交上打经授权的 tag。
+8. **关闭与清理**：合并并满足 issue 验收条件后关闭 issue，删除已合并的临时分支。未确认修好的 bug 继续保留 issue 和分支，等用户测试确认后再合并；PR / MR 用普通引用关联 issue，合入 `develop` 并满足验收条件后在当前平台手动关闭。`main` 保持可运行，不强推共享历史，不伪造作者、提交时间、review 或任务记录。
+
+### 双人协作与命名约定
+
+| 谁负责 | 具体工作 |
+| --- | --- |
+| Yiwei Zhang（`zyw0815`） | 排期和集成协调，负责领域状态、碰撞、计分、玩法规则及对应测试。主持模型与控制层的接口确认，审查 Zihui Zeng 的构建、界面和持久化改动 |
+| Zihui Zeng（`xinguangjun`） | 负责工具链、构建、JavaFX 界面和资源，以及计划中分配的排行榜、统计等工作。提供界面输入、事件和状态读取需求，审查 Yiwei Zhang 的领域逻辑与回归测试 |
+| 当期任务负责人 | 用本人账号领 issue、开发、验证和说明变更。开工前在 issue 标出会动的包、接口或构建入口，提交 PR 时附实测命令和结果 |
+| 另一位成员 | 独立检查差异和验收条件，按影响范围复测，并留下实际结论。跨模块改动先确认接口，双方约好接入顺序后分别推进 |
+
+每次联调记录当前提交、通过项、阻塞项和下一次交接。共享接口的 issue 写清读写方向、参数、事件发生顺序及出错行为。模型方先提供双方同意的契约，界面方据此接入。构建配置和共享接口一次由一位负责人修改。发现新的问题时单独登记，由双方确定谁负责和先后次序。
+
+以下格式是团队约定。课程要求有清晰、真实的任务管理记录和有理由的提交。
+
+| 对象 | 格式 | 示例与使用规则 |
+| --- | --- | --- |
+| Issue | 描述动作和预期结果的英文标题 | `Record legacy Pong behaviour`。计划编号放在正文，类型放在 label。每项明确目标、范围、负责人、审查人、依赖、验收步骤和 milestone。缺陷附复现步骤、预期与实际。新增计划外任务时先分配稳定的计划编号 |
+| Label | `type:<kind>` | `type:feature`、`type:fix`、`type:refactor`、`type:test`、`type:docs`、`type:build`、`type:chore`。一个主类型，跨模块协调信息写入 issue |
+| Milestone | 描述阶段目标的英文标题 | `Legacy Pong baseline and environment`。按双人计划的标题建立，截止日期使用计划阶段末日，描述包含交付与退出条件。延期时更新日期并记录原因 |
+| 任务分支 | `codex/<本平台 issue 号>-<kebab-case-topic>` | `codex/12-record-legacy-behaviour`。示例编号是占位，创建时取当前平台实际 issue 号 |
+| Commit | `type(scope): <imperative summary>` | `test(model): record paddle boundary behaviour`、`refactor(model): extract collision rules`、`fix(ui): restore focus after resuming`。类型与 label 对应，scope 用实际模块名，正文解释动机、验证及本平台任务引用 |
+| PR / MR | 描述实际变更的英文标题 | `Record legacy Pong behaviour`。写关联 issue、实际改动、验证和余留问题，邀请另一位成员审查。尚需复测的问题用普通引用保留状态 |
+
+一条提交处理一项可解释的变化。先记录行为并验证，再分别提交结构重构、功能变更或修复。需要格式整理时单独记录，便于审查和手动同步。GitHub 与 GitLab 可沿用同一个 `Pxx` 和里程碑名称，各自使用平台分配的编号。tag 在明确交付节点并经 Yiwei Zhang 授权后使用。
+
+### 代码注释与 Javadocs
+
+**课程要求。** 作业规范 §3–4、评分表及任务单要求有意义的 Javadocs，覆盖类职责和方法契约，并在视频展示类描述及适用的 `@param`、`@return`。任务单要求使用 IDE 生成 Javadocs，输出到根目录 `javadocs/`。Lecture 05 第 9 页建议用命名和方法提取澄清实现，保留解释设计意图、限制和关键决策的注释。
+
+**团队写法。** 公共类和接口说明职责，公共方法的 Javadoc 写清调用者需要知道的参数、返回值、边界、可观察副作用和异常。每个参数用同名 `@param`，有返回值的方法写 `@return`，涉及调用契约的异常写 `@throws`。行内注释简短说明规则、顺序约束或保留旧行为的理由，优先用清晰命名表达普通步骤。改动契约时同步更新注释，删除已过期说明。交叉审查时按方法签名核对标签，生成后抽查关键类和方法是否可读。源码注释统一使用简洁英文，这是团队约定。
+
+### 学校 GitLab 的独立要求
+
+老师要求学校服务器上的私有仓库，命名为 `AE2DMS-CW-ID1-ID2`，初始化时带 README，再 clone、放入提供的 `pong/`、运行验证、建立 `diagram/`、`javadocs/`、`video/` 并 push、核对远程内容；目录有文件才会被 Git 跟踪。须将 `z2019017` 和 `z2025091` 设为 Maintainers。这些是用户自行维护的 GitLab 作业要求，不能把 GitHub 的状态当成已经满足，也不将学校账户当成 GitHub 账户直接添加。
+
+## 课程规范 §5 与两位成员的助手
+
+两位成员本人实现正式交付的生产代码、重构、测试、构建脚本和配置，并自行撰写反思、声明及视频内容。Codex 可解释概念、报错、验证方法，或协助私有仓库整理与交接。规范允许辅助 Javadoc、类图等文档，采用时由两位成员核对内容，并在视频和声明中如实说明。仅把成员本人完成且符合规范的工程成果手动对应到学校 GitLab。更换仓库或账号时同样遵循 §5。
+
+## 必须遵守的设计和验证原则
+
+- **维护现有程序**：沿提供的 Pong 代码演进，保留可解释的改动过程，不重新做一款无关的新游戏替代旧代码。
+- **先理解再改动**：从真实调用链、对象关系和行为找问题；区分确定的 bug、代码气味和待调查的风险。阅读、解释请求默认只读。
+- **按 Lecture 04 小步重构**：建立可运行基线 → 补相关测试 → 选择一项结构变化 → 修改 → 回归 → 审查并提交。重构保持可观察行为；新增功能、修复错误、改变算法精度要单独说明。
+- **围绕责任划分**：使用有意义的包、封装状态、清楚的接口、组合与多态；依据 SOLID 判断责任与依赖。避免主入口包揽规则、静态全局访问和为了命名模式而增加空壳类。
+- **目标是 JavaFX MVC**：当前 Swing 是遗留基线，高分目标为 JavaFX MVC。模型承载状态和规则，视图展示，控制器处理输入和协调；领域逻辑应可在无 GUI 条件下测试。迁移分阶段验证，不把“移动文件”描述为已经实现 MVC。
+- **统一环境**：两位成员均使用 IntelliJ IDEA。Yiwei Zhang 此前在 IDEA 选择 Oracle OpenJDK 26；本轮命令行基线实测使用 26.0.2.1（macOS arm64）。JavaFX 26.0.1 仍是拟用版本。按阶段记录旧版 Swing 和后续 JavaFX 各自的构建与启动方式。引入 JavaFX 后，从同一份远程 ZIP 在双方电脑与实验室桌面解压，记录实际 JDK、系统与架构，使用项目声明的依赖执行构建，实测窗口启动和关键玩法。
+- **模式须有实际作用**：说明问题、参与对象、协作、收益和代价。Simple Factory 不等于 Factory Method；MVC 不计入额外模式数；自制空接口、改类名或框架已有实现不能充数。Observer 如计分须自己实现订阅、取消及通知，不能用内置 listener 替代。
+- **避免凑数**：README 只评前五个 distinct additions 和前五个 distinct patterns；五个模式至少四个为本模块讲授。按预期评审顺序记录，不能把颜色选项拆成多项功能，或把相同模式的多个实例算作不同模式。候选见计划，不因计划列出就声称完成。
+- **测试验证行为**：测试覆盖状态、边界、碰撞、计分、重置、持久化和相关接口契约，不只复述实现；随机、时间和文件依赖按需要隔离。JUnit 用于自动测试；仅在存在真实隔离需求时使用 Mockito，不为展示框架制造依赖。
+- **验证分层**：编译通过、自动测试通过、实际 GUI 操作通过分别报告。回归覆盖启动、菜单、操作、得分、重置、关闭及新增功能。没有执行的检查必须标为未执行，测试记录的 Actual result 不可预填通过。
+- **可迁移运行**：采用可复现构建，Maven/Gradle 二选一，计划推荐 Maven；版本、入口和资源相对路径明确。最终必须从远程下载 ZIP，在另一台电脑尤其是实验室桌面独立构建运行，不能依赖本地缓存、绝对路径或未提交文件。
+- **同步证据**：每项任务维护“问题 → 改动 → 类/方法 → 验证 → 文档”的对应关系。设计引用使用真实学术/课程来源；不虚构引用、性能收益、覆盖率或测试结果。
+- **两人都参与工程**：每个人都应实际承担源码、测试、审查与文档工作，不能固定为一人写程序、一人只做视频。使用本人账户提交，记录真实贡献，不由 AI 伪装任何成员。
+
+## 交付约束
+
+| 项目 | 必须检查的内容 |
+| --- | --- |
+| 时间 | 原始任务单与规范均写明 2026-12-14 周一中午 12:00 截止；本计划按 Asia/Shanghai 排期，若正式通知更新则重新核实 |
+| 比例 | Git 30%、重构 40%、新增 10%、文档 10%、视频 10%；本 coursework 占课程 75% |
+| Git 高分 | 持续且可解释的历史，提交说明修改理由，正确分支与合并，真实使用 issues、labels、milestones；不是只在最后一次性上传全部代码 |
+| 重构档位 | 26–30/40：JavaFX MVC 和至少 3 种 OO 模式；31–35/40：良好 MVC、至少 4 种模式、准确术语与引用；36–40/40：MVC、至少 5 种模式、充分学术依据。数量不是自动得分条件 |
+| 新增高分 | 评分表最高档要求 5 项有创意、解释和论证充分的新增，考虑难度与复杂度；主菜单和颜色等核心要求不能简单拆分凑数 |
+| 核心功能 | 主画面含游戏图片、START、OPTION、INFO；OPTION 至少 8 种背景颜色；INFO 说明操作；每回合后弹出 SCORE 界面；正常玩法与错误修复 |
+| 高分目标 | JavaFX MVC、合适的不同 OO 模式、学术依据、有意义的 JUnit 测试与可复现构建；排行榜含玩家名与日期，可存文件；五项有实际价值的新增 |
+| README | 保留根目录 `README.md` 名称，正文最多 1,000 词，测试用例与表格不计；文字说明开发变化，图片不能替代；类、方法和文件引用用行内代码；不能把计划当成实现说明 |
+| 图与 Javadocs | `diagram/` 放最终高层类图 PDF，只展示类/接口及相关关系并清楚表现包；`javadocs/` 放与最终源码匹配的生成文档，描述和适用的 `@param`、`@return` 准确 |
+| 测试文档 | 框架、目标、测试类型、环境；每例含测试类、被测方法、输入、预期、实际结果 |
+| 视频 | `video/` 放 MP4，最长 10 分钟；顺序为游戏演示 → Git → 文档、原则、模式和新增 → 个人贡献；未清楚展示说明的实现不计分；质量目标含清楚音频与字幕 |
+| 声明 | 两人填写并签署同一份声明，转成 PDF，各自提交 Moodle；模板中的示例姓名/学号不是真实成员信息，不代填或代签 |
+| 评分分工 | Bryan 负责 Git、文档和视频；Nazia 负责重构与新增。向对应老师询问并抄送另一位，不虚构老师已确认的答复 |
+
+交付前核对真实文件格式、文件名和目录。规范列明：错误文档格式每项扣 5 分、错误媒体格式每项扣 5 分，错误文件名/文件夹名/目录结构每项扣 2 分；README 超过 1,000 词每多一词扣 1 分；视频超过 10 分钟即使仅 0.1 秒也扣 2 分。删除或改名 README 被视为没有 README。公开仓库、缺少任一指定老师 Maintainer、用新游戏替代旧代码、声明未签署/提交及违反规范第 5 节，均有明确零分后果。学校 GitLab 和 Moodle 是正式交付渠道。
+
+声明表要求两人确认共同成绩，且不接受因个人贡献差异提出的申诉。个人贡献仍须真实记录并在视频说明，不能因此省略分工和双人参与。
+
+## 已读课件对开发的具体含义
+
+- Lecture 01：从理解现有系统、类关系和维护风险开始，关注模块性、可分析性、可修改性和可测试性；先保留旧版行为记录。
+- Lecture 02：封装变化、面向接口、优先组合；Strategy 替换算法，Decorator 组合附加行为；OCP 不表示禁止修正旧代码，YAGNI 要求衡量抽象成本。
+- Lecture 03：SRP 按变化原因分责任，LSP 要求子类型履行基类型行为契约，ISP 保持客户端所需接口聚焦，DIP 让高层规则依赖抽象。Simple Factory、Factory Method 和 Template Method 不得混淆；Singleton 有隐藏依赖与测试成本，Adapter 转换接口，Observer 定义一对多通知；MVC 不强制所有实现都采用同一组模式。
+- Lecture 04：代码气味是调查线索，不等同于 bug；测试通过仅覆盖已测场景。Extract Method/Class/Interface、字段封装、命名、常量、继承层级和 Form Template Method 都须小步回归；返回可变集合的 getter 不自动保证状态安全；改变常量精度或修正行为不属于纯结构重构。
+- Lecture 05：用五类代码气味组织排查，分别为 Bloaters、OO Abusers、Change Preventers、Dispensables 和 Couplers。区分 Divergent Change（一处代码因多种原因改动）与 Shotgun Surgery（同一改动分散到多处）。结合调用关系、变更影响和行为基线解释发现，IDE 检查结果可作为定位线索。
+
+正式启动后，P02 在重构 issue 中按 Lecture 05 第 19 页记录五项内容。P04 实施前补齐原有行为的验证方式，完成后填写实际结果，由另一位成员复核。
+
+| 气味或维护困难 | 位置 | 重构方案 | 理由 | 验证 |
+| --- | --- | --- | --- | --- |
+| 写观察到的具体困难 | 类、方法及文件 | 一次聚焦一项结构变化 | 说明此次变更怎样解决该困难 | 写预期保持的行为、实际执行的检查和结果 |
+
+## 接手时如何继续
+
+1. 先核对计划末尾的“当前状态与下一步”，更新已变化的事实。
+2. Yiwei Zhang 负责协调。选择一个依赖已满足的任务，确认负责人和另一位成员的审查职责。
+3. 先完成 P01 启动检查。Yiwei Zhang 确认正式开始后，再开 P02、P03，记录基线行为与工具链并约定接口。
+4. 开工前核对学校 GitLab 的可见性、老师权限与 `develop`，然后按上文建立实际工程 issue 和分支。
+5. 完成后在计划中登记真实 issue/PR、提交、验证结果、未解决风险与下一项任务，提交前检查差异只包含本任务。
+6. 临时 PDF 提取、截图、日志、测试输出和工具脚本放系统临时目录，结束时清理自己创建的文件；仅保留用户要求的交付物，不删除已有的 `build/`、`out/` 或其他用户文件。
