@@ -148,7 +148,7 @@ Yiwei Zhang 负责学校 GitLab 的手动同步，按任务核对相对路径、
 
 | 问题 | 负责人 | 最晚处理 | 暂定办法 |
 | --- | --- | --- | --- |
-| JDK 26、JavaFX 26.0.1 和实验室桌面能否一致运行 | Zihui Zeng 主责，Yiwei Zhang 复核 | M0–M1 | 先验证课程环境；本机 JDK 27 的旧版编译成功不构成目标环境证明 |
+| 队友与实验室的 JDK，以及 JavaFX 26.0.1 的跨机器构建和运行 | Zihui Zeng 主责，Yiwei Zhang 复核 | M0 核对 JDK，M1 验证 JavaFX 切片，M5 复测交付版本 | 从同一份远程 ZIP 解压，记录各机器的操作系统、架构及构建实际使用的 JDK。引入 JavaFX 后用项目声明的依赖执行构建，检查窗口启动，交付前再验证关键玩法和资源加载 |
 | 每回合 SCORE 的回合/比赛语义及 F3 规则边界 | 两人，必要时向老师询问 | M0–M1 | 先写可检查的定义，再实现，不把自行解释当老师答复 |
 | 高分候选五项 additions 是否彼此 distinct、模式是否合适 | 两人，必要时向老师询问 | M1 初审、M4 终审 | 表中均是候选，不保证被认可或一定拿到相应分数 |
 | 是否有新的课件、通知或截止变更 | 两人 | 每周验收和提交前 | 本地课件索引已更新至 Lecture 05。截止以课程正式通知核对 |
@@ -183,6 +183,7 @@ Lecture 所在目录为 `/Users/yiweizhang/Study/Slides/Year3Autumn/Developing M
 | GitHub 仓库 | 私有仓库 `zyw0815/COMP2059-Pong`，长期分支为 `main`。筹备文档和原版项目已就绪 |
 | GitLab 对照 | 本地 `Coursework1(Gitlab)/pong/` 与 GitHub 的 42 个跟踪文件路径和内容一致。正式仓库由 Yiwei Zhang 建立及核验 |
 | 团队筹备 | 学号与每周可排期情况已确认。Yiwei Zhang 已确认 Zihui Zeng 的 GitHub 环境就绪 |
+| IDE 与本机 JDK | 两人均使用 IntelliJ IDEA。Yiwei Zhang 的项目 SDK 已选为 Oracle OpenJDK 26.0.2（macOS aarch64） |
 | 正式启动 | 待 Yiwei Zhang 通知。启动后安排旧版运行和目标工具链验证 |
 | P02–P16 实施、JavaFX/构建/测试开发、实际双人审查 | 未开始，不得提前标记完成 |
 | 最先推进 | 正式启动后由两人核实旧版运行、工具链和回合语义，再按 P01–P03 展开 |
