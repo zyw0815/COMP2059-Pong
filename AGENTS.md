@@ -39,6 +39,8 @@
 
 每次在私有 GitHub 完成一项操作，都向 Yiwei Zhang 说明实际改动、结果及链接，涉及分支或提交时给出真实名称或哈希。随后逐项说明是否有学校 GitLab 对应操作。私有文档等只在 GitHub 内部使用的内容，明确列出涉及文件和下一项可在 GitLab 执行的工作。
 
+可同步给老师看的 issue、里程碑和其他项目记录直接写英文工程内容。正文聚焦目标、计划工作或验收，内部 AI 协作、GitHub 镜像和双人计划的说明留在私有交接文档。负责人、标签、里程碑和可设置的日期直接填平台字段。当前 GitHub issue 没有可用日期字段时，在正文末尾加 `Dates`，列出计划起止日期。同步到 GitLab 后，把日期填入侧栏并删除正文的日期段。
+
 有对应操作时，提供可依次执行的步骤，包括网页入口、要填的英文内容、负责人和审查人、分支方向、在 **GitLab 克隆目录** 运行的命令、占位符替换方式、前置条件和成功标志。GitLab 使用它实际生成的 issue / MR 编号。学生本人操作学校 GitLab，按课程 §5 独立完成正式改动、讨论、审查与结果记录。
 
 | GitHub 操作 | 给 Yiwei Zhang 的 GitLab 对应步骤 |
@@ -168,9 +170,9 @@ javac --release 8 -encoding UTF-8 -d "$pong_check_dir" pong/src/org/comp2059/pon
 
 | 对象 | 格式 | 示例与使用规则 |
 | --- | --- | --- |
-| Issue | 描述动作和预期结果的英文标题 | `Record legacy Pong behaviour`。计划编号放在正文，类型放在 label。每项明确目标、范围、负责人、审查人、依赖、验收步骤和 milestone。缺陷附复现步骤、预期与实际。新增计划外任务时先分配稳定的计划编号 |
-| Label | `type:<kind>` | `type:feature`、`type:fix`、`type:refactor`、`type:test`、`type:docs`、`type:build`、`type:chore`。一个主类型，跨模块协调信息写入 issue |
-| Milestone | 描述阶段目标的英文标题 | `Legacy Pong baseline and environment`。按双人计划的标题建立，截止日期使用计划阶段末日，描述包含交付与退出条件。延期时更新日期并记录原因 |
+| Issue | `[Pxx] <English task title>` | `[P01] Verify repository setup and development workflow`。正文写 `Goal` 和 `Acceptance checklist`，必要时注明工程依赖和复现信息。负责人、类型和里程碑填平台字段 |
+| Label | 简短的英文类型 | `chore`、`feature`、`fix`、`refactor`、`test`、`docs`、`build`。在两个平台使用相同类型名称 |
+| Milestone | `[Mxx] <English phase title>` | `[M01] Legacy Pong baseline and environment`。正文写阶段目标、计划工作、验收条件和实际调整。平台有日期字段时直接设置 |
 | 任务分支 | `codex/<本平台 issue 号>-<kebab-case-topic>` | `codex/12-record-legacy-behaviour`。示例编号是占位，创建时取当前平台实际 issue 号 |
 | Commit | `type(scope): <imperative summary>` | `test(model): record paddle boundary behaviour`、`refactor(model): extract collision rules`、`fix(ui): restore focus after resuming`。类型与 label 对应，scope 用实际模块名，正文解释动机、验证及本平台任务引用 |
 | PR / MR | 描述实际变更的英文标题 | `Record legacy Pong behaviour`。写关联 issue、实际改动、验证和余留问题，邀请另一位成员审查。尚需复测的问题用普通引用保留状态 |
