@@ -1,190 +1,151 @@
-# Pong 双人协作计划
+# Pong two-person plan
 
-计划从 **2026-11-06** 起排期，时区为 Asia/Shanghai。正式开发以末尾的启动检查为准。课程截止为 **2026-12-14 周一中午 12:00**，依据当前本地任务单和规范。
+The plan starts on 6 November 2026. The coursework deadline is 12:00 on Monday, 14 December 2026. All dates and meeting times use Asia/Shanghai. This plan is private to GitHub. The students maintain the school GitLab and its own project records.
 
-这份计划用于当前 GitHub 私有工作区，目标是在提供的旧版 Pong 上完成可解释、可验证的维护与扩展，兼顾最低要求和评分表高分目标。GitLab 作业由两名成员自行维护；学校仓库的权限、分支和交付状态由两名成员核实。
+## 1 Roles and time
 
-## 1 两人的角色与投入
-
-Yiwei Zhang（学号 20721596，GitHub `zyw0815`）兼任协调人。Zihui Zeng（学号 20721430，GitHub `xinguangjun`）负责界面、构建等分工，由自己的 Codex 协助。每周各时段均可安排协作。建议每人每周投入 8–10 小时，其中约 1 小时用于审查。实际工时不足时优先保留核心玩法、验证和交付质量。
-
-| 成员 | 初始主责 | 必须同时承担 | 交叉审查 |
-| --- | --- | --- | --- |
-| Yiwei Zhang（用户、协调人） | 领域状态、碰撞与计分、模型解耦、玩法行为；拆任务、推动接口决策和集成、更新总体进度 | 领域单元测试、部分新增、类图与开发说明 | 审查 Zihui Zeng 的界面、持久化、构建与文档 |
-| Zihui Zeng | 构建环境、JavaFX 界面与控制、资源、文件记录 | 界面相关规则测试、部分模型接口、Javadocs 与开发说明 | 审查 Yiwei Zhang 的模型、碰撞、玩法与测试 |
-| 两人 | 环境互测、接口决策、集成、最终验收 | 各自真实提交、解释自己的改动、核对共同交付 | 自己的实现必须有对方审查，不能以 AI 自查代替 |
-
-建议固定协作时间：周二 20:00–22:00 联调与接口确认，周四 20:00–22:00 实现及交叉审查，周日 15:00–18:00 回归、集成和下周计划；另有 1–3 小时个人任务。遇到课表冲突可改时段，保留每周一次共同验收。
-
-## 2 需求与验收清单
-
-### 核心范围先完成
-
-| 编号 | 需求与验收 | 依据 |
+| Member | Lead work | Shared work and review |
 | --- | --- | --- |
-| R01 | 沿用旧版 Pong，建立可运行基线；记录启动、键位、球拍、碰撞、计分、重置和关闭的实际表现 | 规范 §1、§2、§6；Lecture 04 pp.22–24 |
-| R02 | 主画面显示游戏图片，START 进入游戏，OPTION 打开至少 8 种背景颜色选项，INFO 可查看操作说明 | 规范 §3 Note 1 |
-| R03 | 每回合结束后弹出 SCORE 界面；测试连续回合、重新开始和计分一致性。回合定义先由两人明确，必要时向老师确认 | 规范 §3 Note 1 |
-| R04 | 有意义的包、封装与职责划分，减少大类混合职责，现有玩法正常工作；修复有复现证据的错误 | 规范 §3；Lecture 01、03、04 |
-| R05 | 持续使用 issues、labels、milestones、分支、提交、push、merge 和适当忽略规则，有真实双人协作记录 | 规范 §3–4；评分表 Git Use |
-| R06 | README、最终类图 PDF、生成的 Javadocs、MP4 视频和两人签署的声明 PDF 格式正确；分别核对 GitLab 与 Moodle 的交付去向 | 任务单；规范 §4、§6；声明表 |
+| Yiwei Zhang (20721596, `zyw0815`) | Coordinates planning and integration. Leads domain state, collision, scoring, gameplay and model extraction | Writes domain tests, contributes to additions and the diagram, and reviews UI, build, persistence and documentation |
+| Zihui Zeng (20721430, `xinguangjun`) | Leads build, JavaFX views and controllers, assets and persistent records | Writes relevant tests, contributes to shared interfaces and Javadocs, and reviews model and gameplay changes |
+| Both | Agree on interfaces, test on both machines and verify delivery | Use their own accounts and document their own contributions. Each person's work receives review from the other |
 
-### 高分目标逐项验证
+Both members are available to arrange work throughout the week. The suggested schedule is Tuesday 20:00–22:00 for integration and interfaces, Thursday 20:00–22:00 for implementation and review, and Sunday 15:00–18:00 for regression, integration and planning. Allow another one to three hours each for individual work. Reserve one joint check each week and adjust the schedule as needed.
 
-| 编号 | 目标与可检查证据 | 依据 |
+## 2 Requirements and acceptance
+
+| Reference | Required result | Source |
 | --- | --- | --- |
-| H01 | JavaFX MVC：规则/状态与界面分离，清楚显示模型、视图、控制器及关系，有可运行界面和无 GUI 领域测试 | 评分表 Refactoring；规范 §3 Note 2；Lecture 05 p.20 |
-| H02 | 最多先聚焦五个不同 OO 模式；至少四个来自本模块；每个能指出问题、具体参与者、调用关系、理由、代价和来源，MVC 另算 | 规范 §4；评分表 Refactoring |
-| H03 | 排行榜/历史有玩家姓名、日期和成绩，验证首次启动、重启加载、排序及异常文件处理 | 规范 §3 Note 2 |
-| H04 | Maven 或 Gradle 可复现构建，JUnit 测试有实际断言；用远程 ZIP 在另一台电脑尤其是实验室环境验证 | 规范 §3–4；Lecture 04 |
-| H05 | 五项 distinct additions 各有功能、实现位置和验证；按希望被评分的顺序进入 README，确认与核心要求的边界 | 规范 §4；评分表 Additions |
-| H06 | 学术依据和准确术语；README、类图、Javadocs、测试记录和最终实现一致；视频能清楚展示评分项 | 评分表 Refactoring、Documentation、Video |
+| R01 | Run the original Pong and record startup, keys, paddles, collisions, scoring, reset and exit | Specification §§1–2, 6 and Lecture 04 pp. 22–24 |
+| R02 | Main screen shows a game image, START, OPTION and INFO. OPTION offers at least eight background colours. INFO explains controls | Specification §3, Note 1 |
+| R03 | Display SCORE after each round. Verify consecutive rounds, reset and consistent scoring. Agree on round semantics before implementation | Specification §3, Note 1 |
+| R04 | Introduce meaningful packages, encapsulation and responsibilities. Preserve working gameplay and reproduce defects before fixing them | Specification §3 and Lectures 01, 03 and 04 |
+| R05 | Show ongoing work through meaningful issues, labels, milestones, branches, commits, pushes and merges | Specification §§3–4 and marking rubric |
+| R06 | Deliver the final root README, PDF diagram, IDE-generated Javadocs, MP4 and signed declaration PDF through the correct channels | Issue sheet, specification §§4 and 6 and declaration form |
 
-评分权重是 Git 30%、重构 40%、新增 10%、文档 10%、视频 10%，本 coursework 占课程 75%。因此先解决可维护性和真实协作证据，再扩展功能；不以计划中的数量保证分数。
-
-## 3 日期与里程碑
-
-表中的日期和产物均为计划。正式启动后按表中的英文标题建立 milestones，截止日取相应阶段末日。每阶段结束时由两人共同检查退出条件。若启动推迟，优先保留核心功能、跨电脑验证和交付缓冲，并调整可选范围。
-
-| Milestone 标题 | 计划日期 | Yiwei Zhang 的交付 | Zihui Zeng 的交付 | 阶段退出条件 |
-| --- | --- | --- | --- | --- |
-| M0 - Baseline and environment | 11/06–11/10 | 阅读调用链，记录原版玩法、疑似问题及模型职责；拟定领域测试点 | 核实 JDK 26/JavaFX 26.0.1/IDE/Scene Builder；完成构建路线评估和资源清单 | 两台电脑原版可运行；有基线提交与行为记录；确认仓库、issue 规则、分工及回合含义；环境问题有明确处理方案 |
-| M1 - Regression tests and model boundary | 11/11–11/17 | 先保护移动、边界、碰撞、计分、重置，再聚焦提取领域职责与通知边界 | 选定可复现构建方案，落实测试运行；协作定义 UI/模型接口，完成一个 JavaFX 纵向运行切片 | 有真实通过的相关测试；旧版可观察行为有对照；JavaFX 可启动且能调用已有模型；接口经双人审查 |
-| M2 - JavaFX MVC and core gameplay | 11/18–11/23 | 完成领域/控制接口，检查碰撞、计分与回合结束事件，回归旧行为 | 完成游戏视图、MAIN/START/OPTION/INFO、至少 8 色设置和 SCORE 弹窗 | 核心 R01–R04 可演示；JavaFX MVC 有实际边界；首次跨电脑完整运行；无阻断主流程的问题 |
-| M3 - Leaderboard, difficulty and match rules | 11/24–11/29 | 实现候选 F2 的行为差异，审查存储与比赛规则；补相关测试 | 主做 F1 排行榜及 F3 比赛规则配置，Yiwei Zhang 协作规则边界；补持久化和界面验证 | 三项各有 issue、验收记录和实现说明；模型接口稳定，历史重启后可读，规则变更不会污染旧状态 |
-| M4 - Optional additions and design review | 11/30–12/03 | 主做 F4 组合效果；审查全部模式是否真有作用，补组合/过期回归 | 主做 F5 对局统计；检查模式适用性和 UI 完整性，补统计/输出回归 | 已选候选项通过各自验收。核查设计模式和课程来源，记录取舍并冻结功能 |
-| M5 - Cross-platform verification and documentation | 12/04–12/08 | 核对最终类图、设计依据、测试策略和实际用例结果；审查 Javadocs | 核对 Javadocs、构建运行说明、资源与存储路径；审查类图和测试说明 | 从远程 ZIP 在双方电脑及实验室桌面验证；README ≤1,000 词；类图 PDF、Javadocs 与源码一致；所有严重问题有结论 |
-| M6 - Release candidate and demo | 12/09–12/11 | 完成本人贡献核对，复测玩法与功能；与 Zihui Zeng 共同制作和检查视频 | 完成本人贡献核对，复测构建与文件；与 Yiwei Zhang 共同核对声明及目录 | 最终候选冻结；MP4 ≤10分钟且内容顺序正确；两人共同确认全部交付和真实贡献；GitLab/Moodle 待办清楚 |
-| 交付缓冲 | 12/12–12/13 | 只处理阻断交付的问题和必要回归 | 核对最终文件、远程可见性、权限与下载结果 | 不再增加功能或大改架构；由用户在 GitLab 核实提交状态，两人各自核实 Moodle 声明状态 |
-| 提交截止 | 12/14 | 两人建议于 10:00 前完成个人提交状态检查 | 保留 10:00–12:00 处理上传或访问问题 | 12:00 前完成正式要求的提交；10:00 是团队缓冲目标，不是老师截止时间 |
-
-若 11/17 前 JavaFX 切片或构建未跑通，优先解决环境和接口阻塞。若 11/23 核心未完成，先缩减 F4/F5，再按价值安排其余新增。12/03 阶段结束时冻结新增范围，12/08 前完成跨电脑验证和文档，保留 12/12–12/13 的交付缓冲。
-
-## 4 可转为 issues 的任务列表
-
-`Pxx` 是两边共用的本地计划编号。正式启动后按 `AGENTS.md` 的格式建立实际任务，登记各平台分配的编号与链接。每项工程任务按关联 PR、实际检查结果和对方审查验收。
-
-| 编号 | 任务 | 主责 / 审查 | 依赖 | 计划完成 | 完成证据 |
-| --- | --- | --- | --- | --- | --- |
-| P01 | 核对双仓启动检查，建立 M0 milestone 和任务标签 | Yiwei Zhang / Zihui Zeng | 基线已推送 | 11/10 | 学校仓库私有、两位老师权限已确认；两边 `main` 和 `develop` 就绪；P02/P03 有真实任务链接 |
-| P02 | 旧版运行、行为基线、风险与缺陷复现 | Yiwei Zhang / Zihui Zeng | P01，环境准备 | 11/10 | 两台电脑运行记录、基线提交和待验证的气味清单。按 Lecture 05 记录气味、位置、方案、理由及验证 |
-| P03 | 教学环境、构建决策和统一测试入口 | Zihui Zeng / Yiwei Zhang | P01；与 P02 并行 | 11/17 | M0 核实双方和实验室 JDK、OS 与架构并记录拟用版本；M1 给出全新检出后的构建与测试结果 |
-| P04 | 领域回归测试及小步职责拆分 | Yiwei Zhang / Zihui Zeng | P02、P03 | 11/17 | 移动、碰撞、计分、重置的前后检查结果。PR 对应 P02 的气味记录并由另一位成员复核 |
-| P05 | JavaFX 纵向切片与 MVC 接口 | Zihui Zeng / Yiwei Zhang | P02、P03；与 P04 约定接口 | 11/17 | 可运行切片、接口说明；不要求先完成全部模型迁移 |
-| P06 | 核心菜单、颜色、说明、游戏及回合得分界面 | Zihui Zeng / Yiwei Zhang | P04、P05 | 11/23 | R02/R03 逐项通过、跨电脑运行 |
-| P07 | 模型与控制整合、核心缺陷修复和回归 | Yiwei Zhang / Zihui Zeng | P04、P05；与 P06 联调 | 11/23 | 复现和修复前后证据、相关测试；用户确认 bug |
-| P08 | F1 排行榜、历史与文件边界 | Zihui Zeng / Yiwei Zhang | P06、P07 | 11/29 | 重启持久化、排序和异常场景通过 |
-| P09 | F2 难度与控制策略 | Yiwei Zhang / Zihui Zeng | P06、P07 | 11/29 | 可观察难度差异与确定性规则测试 |
-| P10 | F3 比赛规则设置 | Zihui Zeng / Yiwei Zhang | P06、P07 | 11/29 | 规则切换、胜负、重开与计分检查 |
-| P11 | F4 可组合临时效果 | Yiwei Zhang / Zihui Zeng | P09；核心稳定 | 12/03 | 单个、组合、失效和重置场景通过 |
-| P12 | F5 对局统计与摘要 | Zihui Zeng / Yiwei Zhang | P07、P08；统计事件约定 | 12/03 | 统计值、重置隔离及摘要一致性 |
-| P13 | 模式/新增清单、最终类图、引用与测试用例表 | Yiwei Zhang / Zihui Zeng | M4 冻结交付范围 | 12/08 | 逐一核查已纳入交付的功能和模式，确保图、文字和实现一致 |
-| P14 | Javadocs、README 运行信息、ZIP 跨环境验收 | Zihui Zeng / Yiwei Zhang | M4 冻结交付范围；与 P13 互查 | 12/08 | 生成文档、词数和另一台电脑/实验室验收记录 |
-| P15 | 最终回归、视频、个人贡献与签署检查 | 两人 / 互审 | P13、P14 | 12/11 | 完整交付清单、视频时长及顺序检查 |
-| P16 | 正式交付状态复核与应急缓冲 | 两人各自操作 | P15 | 12/14 10:00 目标 | GitLab 内容/权限和两份 Moodle 提交确认，由用户记录 |
-
-P04/P05 可以围绕先确认的最小接口并行，不要求先做完全部重构才开始界面。相同文件的结构变化须提前通知对方，公共接口和构建配置由一个明确负责人修改，再尽快合并。
-
-## 5 五项新增候选
-
-以下是团队建议，尚未实现，也不声称老师已确认它们各自独立计分。先在 M0/M1 确认范围；主菜单、8 色、INFO、回合得分弹窗属于核心要求，不能重复当成五项独立创新。最终 README 的前五项以真实完成且可演示的功能为准。
-
-| 顺序 | 候选功能 | 功能边界 | 最低验收 |
-| --- | --- | --- | --- |
-| F1 | 玩家排行榜和历史记录 | 存储玩家名、日期、成绩，提供排序和历史查看；属于规范明确提出的高分方向 | 首次无文件可启动；有效记录保存后重启可读；相同成绩排序规则明确；损坏文件不会直接使游戏崩溃 |
-| F2 | 可选择难度的电脑对手 | 不仅切换标签，实际控制行为随难度改变；确认与双人模式切换边界 | 至少两档有明确差别；正常与边界位置行为可测；切换/重开不会保留不应保留的控制状态 |
-| F3 | 可配置的比赛规则 | 目标分数/局制等作为一个整体功能，定义回合、局、比赛的关系 | 非法设置处理明确；胜负与比分一致；重开后规则与状态正确；不能将多个选项拆成多项创新 |
-| F4 | 可组合的临时效果 | 例如球拍/球行为效果；先选少量有意义且可组合的效果，再决定叠加、持续和恢复规则 | 单效果、组合、重复添加、到期和重置有明确定义及检查，不能破坏碰撞或得分 |
-| F5 | 对局统计和赛后摘要 | 统计回合数、持续时间、击球/往返等过程信息；与 F1 的名次持久化界面有清楚区别 | 用已知事件序列核对统计，重开不串局；摘要与实际状态一致；若无法形成独立价值则缩减并确认替代项 |
-
-排序是当前建议，不是最终评分声明。F1 是规范中的高分示例，F4/F5 的开发价值和复杂度须在实现前检查；不为了五项而牺牲核心正确性。
-
-## 6 模式候选与采用门槛
-
-希望争取五个独立模式且至少四个课程所授。下表五项在现有课件中均有明确讲授，MVC 单独展示。模式候选必须在实际问题出现时才采用；无法说明收益或测试协作关系时不应硬套，也不把规划的参与者写成现存类。
-
-| 候选顺序 | 模式及课程来源 | 本项目可能解决的问题 | 必须满足的判断 |
-| --- | --- | --- | --- |
-| 1 | Strategy，Lecture 02 pp.4–8 | 不同电脑控制/难度算法互换 | 上下文通过行为契约委托，不只在一处增加大型条件分支；可分别验证策略 |
-| 2 | 自定义 Observer，Lecture 03 pp.17–21 | 分数、回合、统计等状态变化向多个独立使用者通知 | 自己实现注册、取消和通知契约；验证移除与避免重复通知；JavaFX 内置 listener 不算这项 |
-| 3 | Decorator，Lecture 02 pp.11–17 | F4 中需要独立组合的效果 | 包装对象共享组件契约并持有被包装对象，通过委托叠加行为；仅有布尔选项不构成 Decorator |
-| 4 | Factory Method，Lecture 03 pp.4–9 | 不同模式创建不同具体控制或规则对象，同时保留共同创建工作流 | 必须有创建者及由子类覆盖的创建操作；一个集中 `switch` 的 Simple Factory 不计为 Factory Method；若只有固定构造步骤则不强加继承层级 |
-| 5 | Template Method，Lecture 04 pp.18–22 | 真实存在的多种摘要输出具有同一流程、不同格式步骤 | 先确认确有重复流程，再提取稳定模板与差异步骤；没有自然第二种输出就先不采用，不为凑模式先制造重复 |
-
-若第五项不适合，M1–M4 设计审查时可重新评估 Lecture 03 的 Adapter 等课程模式，但必须有真实接口适配问题，不增加无用途的包装。Singleton 有全局依赖、测试隔离及并发代价，不能把现有静态字段自动命名为 Singleton。最终只报告被实际实现、解释并验证的不同模式。
-
-五项的 README 顺序在 M4 冻结后确定；每项记录具体类/方法、原问题、协作关系、替代选择、成本、测试和真实来源。高分表要求准确的学术引用，不能仅写“使用了 SOLID/MVC”。
-
-## 7 Git 协作与每项任务的完成标准
-
-启动检查通过后，按 `AGENTS.md` 执行 **issue → 从 `develop` 开短期分支 → 小步提交与验证 → PR / MR → 对方审查 → 合入 `develop` → 关闭 issue 和删除已合并分支**。`develop` 长期保留，只有发布版本或打 tag 时才经审查合到 `main`。尚未确认修好的 bug 保留 issue 和分支，等 Yiwei Zhang 实测确认再合并。
-
-每个 issue 应有验收清单、负责人、审查人、类型标签和 M0–M6 中的一个 milestone。变更/设计理由可留在 issue 与 PR；README 只保留精炼且对应最终实现的说明，避免超过词数。没有服务访问时写明阻碍，不在本地填入虚构链接。
-
-Yiwei Zhang 负责学校 GitLab 的手动同步，按任务核对相对路径、实际改动、验证记录及两平台各自的编号。两位成员本人完成正式代码、测试、构建和配置。AI 辅助资料、本计划及 `Requirement/` 保留在私有 GitHub 工作区。课程 §5 的使用边界与目录对应表见 `AGENTS.md`。
-
-只有以下事项满足，才标记完成：
-
-- 真实实现符合该任务的需求与范围；未完成项没有隐藏在“已完成”描述中。
-- 构建及相关自动测试通过；涉及 UI 的任务有人工操作记录；涉 bug 的不确定修复等待用户测试确认。
-- 审查人检查差异、接口与回归，发现的问题已处理。
-- issue、提交、PR、必要的文档、图和测试记录可以互相对应。
-- 正常任务已合并，issue 已关闭并清理已合并分支；等待用户确认的任务保留 issue 和分支，不能提前合并。
-- 计划登记实际结果与下一步；不保留本任务的提取文本、截图、工具脚本或临时构建产物。
-
-## 8 最终验收与已知待确认事项
-
-### 最终验收
-
-- 从真实远程下载 ZIP，核对 `pong/`、`diagram/`、`javadocs/`、`video/` 和根目录 `README.md` 的内容；空文件夹不算已提交。GitHub 工作区通过不代表 GitLab 已满足要求。
-- 在两人电脑和实验室桌面核对教学环境、相对资源路径、构建、测试及完整游戏流程，记录机器与实际结果。
-- README 正文不超过 1,000 词，测试用例和表格不计；文字不能由截图代替；类名、方法和文件引用用行内代码。
-- 测试说明包含框架、目标、类型、环境及每例的测试类、被测方法、输入、预期、实际结果，不预写“全部通过”。
-- 最终高层类图为 PDF，与包、类/接口和关系对应；Javadocs 从最终源码生成，描述、参数和返回值正确。
-- MP4 时长不超过 10 分钟，顺序为游戏 → Git → 文档/原则/模式/新增 → 个人贡献；所有希望计分的内容均须清楚呈现。此处只列验收范围，不是视频脚本。
-- 用户核实学校 GitLab 仓库私有、名称及两位老师 Maintainer；两人签同一声明 PDF，并各自上传 Moodle、检查成功状态。代理不代操作上述平台。
-
-### 待确认
-
-| 问题 | 负责人 | 最晚处理 | 暂定办法 |
-| --- | --- | --- | --- |
-| 队友与实验室的 JDK，以及 JavaFX 26.0.1 的跨机器构建和运行 | Zihui Zeng 主责，Yiwei Zhang 复核 | M0 核对 JDK，M1 验证 JavaFX 切片，M5 复测交付版本 | 从同一份远程 ZIP 解压，记录各机器的操作系统、架构及构建实际使用的 JDK。引入 JavaFX 后用项目声明的依赖执行构建，检查窗口启动，交付前再验证关键玩法和资源加载 |
-| 每回合 SCORE 的回合/比赛语义及 F3 规则边界 | 两人，必要时向老师询问 | M0–M1 | 先写可检查的定义，再实现，不把自行解释当老师答复 |
-| 高分候选五项 additions 是否彼此 distinct、模式是否合适 | 两人，必要时向老师询问 | M1 初审、M4 终审 | 表中均是候选，不保证被认可或一定拿到相应分数 |
-| 是否有新的课件、通知或截止变更 | 两人 | 每周验收和提交前 | 本地课件索引已更新至 Lecture 05。截止以课程正式通知核对 |
-
-## 9 阅读依据与定位
-
-下表记录已读取的原件。页码按 PDF 的实际页序。换电脑时按课程资料位置取得课件。
-
-| 文件 | 页数或形式 | 与本计划相关的内容 |
-| --- | --- | --- |
-| `Requirement/specification_sheet.pdf` | 5 页 | §1 日期/双人；§2 仓库 setup；§3 权重/核心及高分要求；§4 交付；§5 声明相关条款；§6 扣分 |
-| `Requirement/issue_sheet.pdf` | 1 页 | 课程占比 75%、学校 GitLab、截止时间、格式及 Moodle 声明提交 |
-| `Requirement/marking_rubric.pdf` | 1 页 | 各分档标准，JavaFX MVC、不同 OO 模式、学术依据、五项新增及文档/视频质量 |
-| `Requirement/declaration_form.docx` | DOCX，全篇 | 示例身份、共同成绩确认、同一表格两人签名、PDF、各自 Moodle 提交 |
-| Lecture 01 — Export | 13 页 | 可维护性、维护类型、理解遗留代码、类关系与协作；pp.1–2、8–12 支撑工作原则 |
-| Lecture 02 — Export | 19 页 | 变化封装、接口/组合、Strategy、OCP、Decorator、成本与 YAGNI；pp.4–8、11–17 |
-| Lecture 03 — Design Principles and Patterns 2 | 23 页 | SOLID、Simple Factory 与 Factory Method 的区别、模式分类、Singleton、Adapter、自定义 Observer、MVC；pp.2–21 |
-| Lecture 04 — Export | 26 页 | 重构保持行为、测试脚手架、mock、代码气味、具体重构、Template Method、Pong 小步提交；pp.3–10、11–24 |
-| Lecture 05 — Refactoring Skills 2 | 22 页 | 五类气味和普通注释，pp.2–11；人工排查与 IDE 检查，pp.12–14；Pong 气味记录、行为验证和评分要求，pp.19–20 |
-
-Lecture 所在目录为 `/Users/yiweizhang/Study/Slides/Year3Autumn/Developing Maintainable Software (COMP2059)/`。文件名依次为 `Lecture 01 - Export.pdf`、`Lecture 02 - Export.pdf`、`Lecture 03 - Design Principles and Patterns 2.pdf`、`Lecture 04 - Export.pdf` 和 `Lecture 05 - Refactoring Skills 2.pdf`。
-
-## 10 当前状态与下一步
-
-截至 2026-11-06 的启动检查。
-
-| 事项 | 实际状态 |
+| Reference | Higher-mark target |
 | --- | --- |
-| 课程资料与双人分工 | 已阅读四份作业资料与 Lecture 01–05。两人学号、可用时间和 GitHub 访问已确认 |
-| GitHub | 私有仓库 `zyw0815/COMP2059-Pong`，Zihui Zeng 有写权限，`main` 与 `develop` 从同一初始化基线出发 |
-| GitLab 本地副本 | 基线为 `0b5cc8f`，有根目录 README 和原版 `pong/`，工作树干净。本地远程跟踪记录只有 `main`，两位老师角色、私有可见性和学校服务器上的最新分支由 Yiwei Zhang 从网页核实 |
-| GitLab 整理 | 忽略规则已覆盖 IDEA，但 `.idea/vcs.xml` 与 `pong/pong.iml` 仍被跟踪，由 Yiwei Zhang 在 P01 的初始化整理中移出索引并保留本机配置。原始导入还带有历史 `.class` 和 NetBeans 私有配置，构建整理时由 P03 核对是否保留 |
-| 原始游戏 | 使用本机 JDK 26.0.2.1 和 `--release 8` 编译 9 个 Java 文件，已确认原版 Swing 窗口显示。完整玩法、另一台电脑和实验室环境属于 P02/P03 |
-| 正式启动 | 学校仓库确认私有、两位老师均为 Maintainer、`develop` 已建立且 IDEA 跟踪已处理后，由 Yiwei Zhang 确认启动。JavaFX 切片与跨平台完整验收按里程碑推进 |
+| H01 | JavaFX MVC with separate model, view and controller responsibilities, a runnable UI and domain tests independent of the UI |
+| H02 | Up to five distinct OO patterns, with at least four taught in the module for the five-pattern target. Explain the concrete participants, problem, rationale, interactions, tradeoffs and sources. MVC is assessed separately |
+| H03 | Leaderboard or history with names, dates and scores. Verify first launch, persistence after restarting, ordering and invalid data |
+| H04 | Reproducible Maven or Gradle build, meaningful JUnit assertions and verification from the remote ZIP on both computers and the lab desktop |
+| H05 | Five distinct additions with evidence and explanations. Order the final README by the additions the team wants assessed |
+| H06 | Accurate academic reasoning, consistent README, class diagram, Javadocs and tests, and clear video coverage of the assessed work |
 
-启动后第一轮由 Yiwei Zhang 开 M0 和 P02，记录原版启动、按键、计分、重置、关闭及疑似缺陷，Zihui Zeng 在自己的电脑复现。Zihui Zeng 主责 P03，核对双方和实验室的工具版本、构建入口及可用性，由 Yiwei Zhang 审查。M0 联调先确定回合与比赛的定义，记录差异、负责人及下一次验证。每项工作登记真实 issue、PR / MR、结果与后续动作。
+Git accounts for 30%, refactoring 40%, additions 10%, documentation 10% and video 10%. The coursework is 75% of the module. Prioritise correctness, maintainability and genuine verification evidence.
 
-| 日期 | 任务 | 负责人 / 审查人 | Issue / PR / 提交 | 验证与结果 | 下一步 |
+## 3 Milestones
+
+Use the English titles and milestone end dates below. Each milestone closes after its exit criteria have been checked by both members.
+
+| Milestone | Dates | Yiwei Zhang | Zihui Zeng | Exit criteria |
+| --- | --- | --- | --- | --- |
+| Legacy Pong baseline and environment | 6–10 Nov | Confirm repository setup, trace and run the original, record observed behaviour and candidate test cases | Reproduce the baseline and check candidate JDK, JavaFX, IDEA and Scene Builder environments | Setup checked, original runnable on both computers, behaviour recorded, round semantics and toolchain blockers documented |
+| Regression tests and model boundary | 11–17 Nov | Protect movement, bounds, collisions, scoring and reset before extracting responsibilities | Verify the build and test entry point, agree on the UI-model interface and run a JavaFX slice | Checks pass, the old behaviour has a comparison record, and the slice exercises an agreed model interface |
+| JavaFX MVC and core gameplay | 18–23 Nov | Integrate domain and control interfaces, verify collision and round events | Implement the game view, START, OPTION, INFO, eight colours and SCORE | Core acceptance checks pass and the complete flow runs on both computers |
+| Leaderboard, difficulty and match rules | 24–29 Nov | Lead difficulty and model-level checks, review storage and match rules | Lead leaderboard and match settings, verify storage and UI | Each addition has its own acceptance evidence. Records survive restart and rules keep state isolated |
+| Optional additions and design review | 30 Nov–3 Dec | Evaluate and implement eligible effects, review pattern evidence | Evaluate and implement eligible statistics, review UI and output | Review pattern use and freeze the implemented feature scope |
+| Cross-platform verification and documentation | 4–8 Dec | Verify final diagram, design sources and test evidence | Verify Javadocs, launch instructions, assets and storage paths | Remote ZIP runs on both computers and the lab desktop. README and documentation match the source |
+| Release candidate and demo | 9–11 Dec | Verify gameplay and personal contributions, work jointly on the video | Verify packaging and personal contributions, work jointly on the video | Freeze the candidate and verify the MP4, signed declaration and delivery contents |
+| Delivery buffer | 12–13 Dec | Address delivery blockers and regressions | Verify remote permissions, files and downloads | Students confirm GitLab and individual Moodle submission states |
+| Submission | 14 Dec | Aim to confirm submission by 10:00 | Keep 10:00–12:00 for resolving upload issues | Complete formal delivery by 12:00 |
+
+If the JavaFX slice or build is blocked on 17 November, resolve the toolchain and interface first. If the core flow is incomplete on 23 November, trim F4 and F5 first. Freeze new scope on 3 December and retain the delivery buffer.
+
+## 4 Task sequence
+
+Plan references identify tasks across platforms. Issue titles describe the work in English. Use each platform's assigned number for branches and links. Reviewers are the other member unless the row is joint work.
+
+| Plan ref | Task | Owner | Dependencies | Target | Completion evidence |
 | --- | --- | --- | --- | --- | --- |
+| P01 | Verify repository setup and development workflow | Yiwei Zhang | Baseline pushed | 10 Nov | Verify permissions, branches and ignore rules, review the private English handoff, and record the actual GitLab issue and milestone |
+| P02 | Record legacy Pong behaviour | Yiwei Zhang | P01, working environments | 10 Nov | Two run records with commit, OS, JDK and gameplay results, reproducible defects, and a separate smell list |
+| P03 | Select a repeatable build and test entry point | Zihui Zeng | P01, alongside P02 | 17 Nov | Check JDK, OS and architecture during the baseline milestone. Record a clean build and test run during the next milestone. Review original generated output and machine-specific NetBeans configuration |
+| P04 | Protect domain behaviour and extract responsibilities | Yiwei Zhang | P02, P03 | 17 Nov | Verify movement, collision, scoring and reset before and after focused changes |
+| P05 | Run a JavaFX slice through the model interface | Zihui Zeng | P02, P03 and an interface agreed with P04 | 17 Nov | Working slice and documented interface |
+| P06 | Implement core menu, colours, instructions and score screen | Zihui Zeng | P04, P05 | 23 Nov | R02 and R03 checks and cross-computer results |
+| P07 | Integrate model and controllers and verify gameplay fixes | Yiwei Zhang | P04, P05 and integration with P06 | 23 Nov | Reproductions, before-and-after results and confirmed fixes |
+| P08 | Persist leaderboard and history | Zihui Zeng | P06, P07 | 29 Nov | Restart, ranking and error handling checks |
+| P09 | Add difficulty and computer control strategies | Yiwei Zhang | P06, P07 | 29 Nov | Observable differences and deterministic rule checks |
+| P10 | Make match rules configurable | Zihui Zeng | P06, P07 | 29 Nov | Rule changes, winner, scoring and restart checks |
+| P11 | Evaluate composable temporary effects | Yiwei Zhang | P09 and a stable core | 3 Dec | Individual, combined, repeated, expired and reset cases |
+| P12 | Evaluate match statistics and summary | Zihui Zeng | P07, P08 and agreed events | 3 Dec | Known event sequence, isolated resets and accurate summary |
+| P13 | Verify pattern evidence, diagram, references and test table | Yiwei Zhang | Feature freeze | 8 Dec | Evidence matches implemented classes and behaviour |
+| P14 | Verify Javadocs, README and remote ZIP | Zihui Zeng | Feature freeze and review with P13 | 8 Dec | Generated docs, word count and lab/computer results |
+| P15 | Verify final regression, video, contributions and declaration | Both | P13, P14 | 11 Dec | Final checklist and verified video order and length |
+| P16 | Confirm formal delivery | Both individually | P15 | 14 Dec, 10:00 target | GitLab contents and permissions and both individual Moodle receipts |
+
+P04 and P05 can progress in parallel after the smallest shared interface is agreed. Give a shared file one active owner and integrate changes in the agreed order.
+
+## 5 Candidate additions
+
+| Ref | Candidate | Minimum verification |
+| --- | --- | --- |
+| F1 | Persistent leaderboard and player history | First launch works without a file. Records survive restart, tie rules are clear and invalid data is handled |
+| F2 | Selectable computer opponent difficulty | At least two meaningfully different strategies. Switching and restarting clear irrelevant control state |
+| F3 | Configurable match rules | Validate settings and verify scoring, winner and restart. Define the relationship between a point, round and match |
+| F4 | Composable temporary effects | Verify single, combined, repeated and expired effects and reset. Collision and scoring remain correct |
+| F5 | Match statistics and summary | Verify known events, session isolation and consistency between summary and actual state |
+
+Core menu, colour, information and score features have their own requirements. Decide the value and independence of additions before counting them. Freeze the final selection after the design review and describe implemented features only.
+
+## 6 Candidate patterns
+
+| Pattern | Source and possible use | Adoption condition |
+| --- | --- | --- |
+| Strategy | Lecture 02 pp. 4–8. Computer controls or difficulty | Delegate through a clear behavioural contract and verify each strategy |
+| Custom Observer | Lecture 03 pp. 17–21. Score, round or statistics notifications | Implement subscription, unsubscription and notification. Verify removal and duplicates |
+| Decorator | Lecture 02 pp. 11–17. Composable effects | Use a shared component contract and delegate to the wrapped object |
+| Factory Method | Lecture 03 pp. 4–9. Shared creation workflow with varied concrete creation | A creator and overridden creation operation solve a real problem. A switch-based Simple Factory is separate |
+| Template Method | Lecture 04 pp. 18–22. Distinct summary output flows | Establish real shared steps and useful variation before adding a template |
+
+Reassess candidates at design review. An Adapter is suitable when a real interface mismatch needs translation. For each implemented pattern, record its source, concrete location, problem, participants, tradeoffs and verification. Order the final README by the five patterns to be assessed.
+
+## 7 Workflow and completion
+
+Follow the [handoff guide](../AGENTS.md). Open an issue, branch from `develop`, make small verified commits, and request cross-review in a PR or MR targeting `develop`. Merge ordinary work into `develop`, close the issue when acceptance is met, and remove the merged branch. Release work alone targets `main` from `develop`. Keep unconfirmed bug fixes open and unmerged until Yiwei Zhang confirms the result.
+
+Record actual checks, commands, interface impacts, reviewer feedback and follow-up. Include the GitLab steps after every GitHub operation, including the explicit treatment of private work. Use English for all project artifacts and platform text. Students keep formal coursework work and review within the course's §5 rules.
+
+## 8 Final acceptance and open checks
+
+- Download the real GitLab ZIP. Verify root `README.md`, `pong/`, final PDF under `diagram/`, generated Javadocs under `javadocs/`, and the MP4 under `video/`. Build and run from the archive on both computers and a lab desktop.
+- Keep the README within 1,000 words, excluding test cases and tables. Record the test framework, objectives, types, environment and each test's class, method, input, expected and actual result.
+- Verify the final diagram shows classes, interfaces, packages and relationships. Generate Javadocs from final source and check descriptions and applicable tags.
+- Keep the MP4 at ten minutes or less. Show gameplay, Git, documentation/design/additions, and personal contributions in order.
+- Confirm the project is private and that both specified teachers are Maintainers. Both students sign one declaration and separately upload the signed PDF to Moodle.
+
+| Open check | Owner | When |
+| --- | --- | --- |
+| Both computers and lab OS, architecture and JDK. Candidate JavaFX 26.0.1 build and launch | Zihui Zeng, reviewed by Yiwei Zhang | Baseline toolchain check, JavaFX slice, then final ZIP |
+| Round versus match semantics and the score pop-up | Both | Baseline milestone before implementing changes |
+| Distinct additions and appropriate patterns | Both | Initial design and final scope review |
+| Official announcements and deadline updates | Both | Weekly and before submission |
+
+## 9 Source index
+
+| Source | Relevant sections |
+| --- | --- |
+| `Requirement/specification_sheet.pdf` (5 pages) | §§1–6, setup, grading, deliverables, AI rules and penalties |
+| `Requirement/issue_sheet.pdf` (1 page) | Coursework weight, delivery formats, deadline and Moodle |
+| `Requirement/marking_rubric.pdf` (1 page) | Grade bands and evidence for each criterion |
+| `Requirement/declaration_form.docx` | Shared declaration, signatures and individual submission |
+| Lecture 01 - Export (13 pages) | pp. 1–2 and 8–12, maintainability and understanding the existing system |
+| Lecture 02 - Export (19 pages) | pp. 4–8 and 11–17, Strategy, composition and Decorator |
+| Lecture 03 - Design Principles and Patterns 2 (23 pages) | pp. 2–21, SOLID, Factory Method, Singleton, Adapter, Observer and MVC |
+| Lecture 04 - Export (26 pages) | pp. 3–24, behaviour preservation, small verified refactorings, Template Method and Pong baseline |
+| Lecture 05 - Refactoring Skills 2 (22 pages) | pp. 2–14 and 19–20, smell categories, inspections and verification records |
+
+The lecture PDFs are available separately in the course materials. Use the original slides and latest official announcements when confirming requirements.
+
+## 10 Current status and next step
+
+| Item | Verified status or remaining action |
+| --- | --- |
+| GitHub | Private. Zihui Zeng has write access. Both long-lived branches start from verified baseline `608f5a3` |
+| School GitLab | Local baseline `0b5cc8f` includes the root README and original Pong. At the last local check the worktree was clean, only `origin/main` was recorded, and `.idea/vcs.xml` and `pong/pong.iml` were still tracked. Yiwei Zhang verifies current remote permissions and branches |
+| Original Swing app | Nine Java sources compiled on macOS arm64 with JDK 26.0.2.1 and `--release 8`. The Swing window was visible. Gameplay and the second machine are pending |
+| P01 | [Verify repository setup and development workflow](https://github.com/zyw0815/COMP2059-Pong/issues/5) is open in [Legacy Pong baseline and environment](https://github.com/zyw0815/COMP2059-Pong/milestone/2). Yiwei Zhang owns setup and Zihui Zeng reviews. GitLab links and actual review are pending |
+| Next | Complete P01 before opening P02. Yiwei Zhang records baseline behaviour, Zihui Zeng reproduces it independently and leads P03 after setup |
+
+Record actual task links, verification, review and remaining work as each task progresses.
