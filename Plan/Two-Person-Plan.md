@@ -15,7 +15,7 @@
 | M03 | JavaFX MVC and core gameplay | 11/18–11/23 | 主界面、游戏、颜色、说明和回合计分全部可演示。核心缺陷逐项复现、修复并复测。两个开发环境实跑 |
 | M04 | Leaderboard, difficulty and match rules | 11/24–11/29 | F1–F3 分别具备可演示价值、规则边界、正反用例和真实贡献记录 |
 | M05 | Optional additions and design review | 11/30–12/03 | 验收实际选做的 F4/F5，核对五项新增与五种 OO 模式的证据，冻结功能范围 |
-| M06 | Cross-platform verification and documentation | 12/04–12/08 | 学校远程 ZIP 可在两人电脑和实验室桌面运行。类图、Javadocs、README 和测试记录对应最终候选版本 |
+| M06 | Cross-platform verification and documentation | 12/04–12/08 | 从学校仓库下载的 ZIP 可在两人各自的电脑上运行。类图、Javadocs、README 和测试记录对应最终候选版本 |
 | M07 | Release candidate and demo | 12/09–12/11 | 冻结并回归发布候选。视频顺序、音频、字幕和时长通过检查，两人的贡献证据和声明材料齐备 |
 | M08 | Delivery and contingency | 12/12–12/14 12:00 | 12–13 日只处理交付阻断。14 日 10:00 为团队目标，12:00 前核对学校 GitLab 交付和各自 Moodle 提交 |
 
@@ -27,7 +27,7 @@
 | --- | --- | --- | --- |
 | P01 | M01 | 仓库与协作流程初始化 | Yiwei 主责，Zihui 独立复核 |
 | P02 | M01 | 原版行为基线与缺陷复现 | Yiwei 主责汇总，两人分别运行 |
-| P03 | M01 | 两人及实验室开发环境核对 | Zihui 主责，两人分别记录环境 |
+| P03 | M01 | 两人各自电脑的开发环境核对 | Zihui 主责，两人分别记录环境 |
 | P04 | M02 | 可复现构建与 JUnit 入口 | Zihui 主责，Yiwei 用干净检出复测 |
 | P05 | M02 | 领域回归、边界和职责提取 | Yiwei 主责，Zihui 审查模型与界面契约 |
 | P06 | M02 | JavaFX 切片与 MVC 接入契约 | Zihui 主责，Yiwei 审查规则是否仍由模型拥有 |
@@ -55,7 +55,7 @@
 | --- | --- | --- | --- |
 | P01.1 | [\[P01\] Verify repository setup and development workflow](https://github.com/zyw0815/COMP2059-Pong/issues/5) | 核对学校仓库 Private、两位教师 Maintainer、基线分支与忽略规则。确认两份 IDEA 文件停止跟踪，README 可打开 `Plan/plan.md`。记录学校 issue 与 milestone 的真实链接 | Yiwei 初始化。Zihui 独立复核。当前 GitHub 两人已指派，是否改为单人见末尾状态 |
 | P02.1 | [\[P02\] Record the original Pong gameplay baseline](https://github.com/zyw0815/COMP2059-Pong/issues/7) | P01。两人记录同一源码提交的启动、键位、球拍、碰撞、得分、重置、关闭。对照本计划 §4 的风险，记录哪些复现，约定 point、round、match，按独立缺陷另开 issue | 两人各自运行，Yiwei 汇总，Zihui 对照 |
-| P03.1 | [\[P03\] Verify the development and lab environments](https://github.com/zyw0815/COMP2059-Pong/issues/8) | P01。记录两人及实验室的 OS、架构、JDK、IDEA、可用构建工具和依赖获取方式。标明 JavaFX 候选版本、Scene Builder 是否需要、未测试事项及负责人 | 两人各报本机环境，Zihui 牵头查实验室，Yiwei 复核 |
+| P03.1 | [\[P03\] Verify both development environments](https://github.com/zyw0815/COMP2059-Pong/issues/8) | P01。记录两人各自电脑的 OS、架构、JDK、IDEA、可用构建工具和依赖获取方式。标明 JavaFX 候选版本、Scene Builder 是否需要、未测试事项及负责人 | 两人各报本机环境，Zihui 汇总至基线文档，Yiwei 复核 |
 
 ### M02 — Build, regression and model boundary
 
@@ -120,7 +120,7 @@
 | M06 / P14.4 | [P14] Assemble and verify the test and design evidence | P14.2。填写测试目标、类型、环境、类、方法、输入、预期和实际。核查学术来源、术语、对应实现与结果 | Yiwei，Zihui 复核 |
 | M06 / P15.1 | [P15] Generate and verify the Javadocs | P14.2。从最终源码在 IDE 生成到 `javadocs/`。抽查关键类、公开方法的契约与适用标签，核对页面入口和链接 | Zihui，Yiwei 复核 |
 | M06 / P15.2 | [P15] Verify the README and final navigation | P14.4、P15.1。核对字数、构建命令、运行入口、测试表、前五项新增和模式、文件路径及英文链接 | Zihui，Yiwei 复核 |
-| M06 / P15.3 | [P15] Run the school repository ZIP on both computers and a lab desktop | 候选提交确定。记录实际下载来源、提交、OS、架构、JDK、构建与游戏结果。覆盖资源、写入位置、重启和学校实验室兼容性 | 两人各测本机，Zihui 牵头实验室，Yiwei 汇总 |
+| M06 / P15.3 | [P15] Run the school repository ZIP on both computers | 候选提交确定。记录实际下载来源、提交、OS、架构、JDK、构建与游戏结果。覆盖资源、写入位置、重启和两台电脑的兼容性 | 两人各测本机，Yiwei 汇总 |
 | M07 / P16.1 | [P16] Verify the release candidate and each member’s contributions | M06。两人从候选提交做关键回归，核对实际贡献与 issue/MR/测试证据，标注未验证项 | 两人各自提供证据，互审 |
 | M07 / P16.2 | [P16] Record and review the assessed demonstration | P16.1。学生本人录制并审核 MP4，顺序及内容按 §7。验证可播放、字幕、音频和实际时长。覆盖希望计分的实现 | 两人分别演示本人工作，合审成片 |
 | M07 / P16.3 | [P16] Complete the joint declaration and verify the signed PDF | P16.1。两人按真实使用情况完成同一表格、共同成绩确认和签名。核对文件可打开 | 两人本人确认并签署 |
@@ -145,7 +145,7 @@ M03 物理修复若同时出现限速与重叠挂起等独立现象，可在 `P0
 
 ## 4 遗留源码分析
 
-分析对象为源码树 `54694275f3a70c84b5301d421ec5fca576a59151`，与初始基线 `608f5a3` 的 `pong/src` 一致。九个 Java 文件都在 `org.comp2059.pong`。源链接的行号对应当前旧版，迁移后可从该基线提交复查。运行观察来自一台 macOS arm64 电脑上的原版程序。队友机器、实验室桌面、自然对打及实际键盘操作由成员在 P02/P03 复测。
+分析对象为源码树 `54694275f3a70c84b5301d421ec5fca576a59151`，与初始基线 `608f5a3` 的 `pong/src` 一致。九个 Java 文件都在 `org.comp2059.pong`。源链接的行号对应当前旧版，迁移后可从该基线提交复查。运行观察来自一台 macOS arm64 电脑上的原版程序。队友机器、自然对打及实际键盘操作由成员在 P02/P03 复测。
 
 ### 九个类的职责与依赖
 
@@ -205,7 +205,7 @@ M03 物理修复若同时出现限速与重叠挂起等独立现象，可在 `P0
 | E07 | 主界面、颜色、说明、SCORE | 按钮目标、8 种颜色实际变化、返回保持、真实键位、SCORE 显示与次数、焦点 | P07、P08.4、P08.6 |
 | E08 | 规则、难度和事件 | 策略差异、非法配置、回合和整局区分、取消订阅、重开隔离 | P10、P11、P13 |
 | E09 | 数据和失败边界 | 首次空文件、并列、重启、无权限、损坏数据、重复保存、摘要与事件一致 | P09、P13 |
-| E10 | 正式候选和交付 | 从学校 ZIP 在两人电脑与实验室桌面解压、构建、运行关键流程，确认资源、路径和权限 | P15.3、P16.1、P17.1 |
+| E10 | 正式候选和交付 | 从学校 ZIP 在两人各自的电脑上解压、构建、运行关键流程，确认资源、路径和权限 | P15.3、P16.1、P17.1 |
 
 先在 Swing 保留行为对照，再建立不依赖 GUI 的状态和规则，让 JavaFX 切片读取同一模型，最后接入完整场景和事件流程。每次记录旧位置、改动目的、新职责、用例和实际结果。JavaFX 负责输入与渲染，模型负责运动、碰撞、计分、胜负和回合状态，控制器把命令传给模型并协调场景。包依赖由视图与控制器指向模型，模型的规则无需知道窗口、控件或文件存储。资产、持久化与构建入口分别验证。随机、时间和文件依赖按真实测试需要隔离。临时兼容层由实际迁移和交付需要决定。
 
@@ -273,7 +273,7 @@ M03 物理修复若同时出现限速与重叠挂起等独立现象，可在 `P0
 | 待确认 | 负责人 | 节点与下一步 |
 | --- | --- | --- |
 | 两位老师权限、IDEA 跟踪及学校仓库状态 | Yiwei 核对，Zihui 复核 | P01，以真实项目设置与追踪结果验收 |
-| JavaFX 26.0.1、JDK、实验室架构、构建网络 | Zihui 主责，Yiwei 复核 | M01 记录事实，M02 实测切片，M06 用学校 ZIP 验证候选。版本依据结果选择 |
+| JavaFX 26.0.1、JDK、两台电脑的架构、构建网络 | Zihui 主责，Yiwei 复核 | M01 记录事实，M02 实测切片，M06 用学校 ZIP 验证候选。版本依据结果选择 |
 | 回合定义、分数显示和数据入榜时机 | 两人 | M01–M02 约定，必要时询问教师，M03 用实际场景验收 |
 | 原版缺陷优先级和复现范围 | Yiwei 主责，Zihui 复测 | M01 记录观察，M02 保留行为证据，M03 修复已确认项 |
 | 五项功能和模式的独立性 | 两人 | M02 定候选，M04 核对证据，M05 冻结。有老师回复时留真实记录 |
@@ -302,7 +302,7 @@ M03 物理修复若同时出现限速与重叠挂起等独立现象，可在 `P0
 | GitHub | `zyw0815/COMP2059-Pong` 私有。M01 开启，P01 #5、P02 #7、P03 #8 均开启，目前 GitHub 上都指派两人。只有这三条实际 issue 进入当前 M01 记录 |
 | 学校 GitLab 本地副本 | 有 `main`、`develop`、README 与英文项目计划。两份 IDEA 文件仍为已跟踪的忽略文件。学校服务器权限和实际验收由两人核对 |
 | M01 英文计划 | 私有 GitHub 工作区已有区分 Task 与 Issue 的本地预览。P01 暂拟 Yiwei 主责、Zihui 复核，仍待确认是否对齐平台指派 |
-| 原版运行 | 九个 Java 源文件在本机编译并打开 Swing 窗口。受控观察见 §4。两人的实际玩法与实验室结果待 P02/P03 |
+| 原版运行 | 九个 Java 源文件在本机编译并打开 Swing 窗口。受控观察见 §4。两人的实际玩法与本机环境待 P02/P03 核实 |
 | 正式开发 | 先确认 P01，再由 Yiwei 确认启动和文档对齐。P02、P03 可并行。后续候选按阶段和独立验收边界创建 |
 
 | 日期 | 任务 | 实际 issue / PR / 提交 | 验证证据、阻塞与下一步 |

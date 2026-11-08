@@ -52,6 +52,8 @@
 
 老师要求分支与合并可追溯。以下 `main`、`develop` 与发布规则由 Yiwei Zhang 指定，属于团队约定。
 
+课程规范第 4 节要求从远程仓库下载 ZIP，在不同电脑上验证路径依赖，并特别提到实验室桌面。团队的开发与验证计划以 Yiwei Zhang 和 Zihui Zeng 的两台个人电脑为范围。P03 只记录两位成员的环境。课程条文单独保留，交付前由成员向老师确认这两台电脑的验证是否满足该项要求。
+
 ### 正式开发启动与任务流程
 
 正式开发在启动检查通过且 Yiwei Zhang 确认后开始。排期用于协调，启动检查和第一轮分工见计划末尾。
@@ -116,6 +118,13 @@ Review: I verified <specific criteria and evidence>. <Outcome or remaining item>
 
 交接时，先更新有新证据的 issue，再更新需要反映此次变化的文档。涉及两人协作时，把实际链接、当前状态、下一步和负责人留在私有计划中。两位助手都从仓库和 issue 读取交接内容，避免依赖任何一方的聊天记录。
 
+### 需要长期引用的验证记录
+
+- 原版行为、跨机器验证、发布候选测试等有独立复核价值的结果，按主题在 `Plan/` 新建英文 Markdown 文件，命名为 `mNN-<topic>.md`。相关 issue 在验收清单写明文件路径、应记录的范围和汇总人。`Plan/plan.md` 链接到对应记录，保留阶段摘要。当前构建与运行要求、课程规定的测试用例说明放在 `README.md`。
+- 每位成员在对应 issue 留下本人的实测记录，写明日期、提交、环境、操作及结果。汇总人把核实的信息整理进文档，另一人复核。文档链接到所在平台的原始记录或缺陷 issue。未执行、受阻和通过分开记录。计划版本与实际验证版本分开，本机路径和 IDEA 配置留在本地。
+- M01 使用 `Plan/m01-baseline.md`。两人从同一份旧版基线运行。P02 由 Yiwei Zhang 汇总双方实际观察与差异，Zihui Zeng 复核。P03 由 Zihui Zeng 汇总双方各自电脑的环境与验证状态，Yiwei Zhang 复核。两人各自在 issue 评论里先写本人的结果，交接时由对应汇总人更新文件内约定的章节。
+- 验证记录保留对应里程碑和提交的快照。后续版本的结果写入对应任务的新记录，原记录仅补齐当时缺失的证据或更正错误。可同步的文件在两边使用同一相对路径，学校 GitLab 的 issue 链接和提交号用该平台的真实值。
+
 ### 代码注释与 Javadocs
 
 **课程要求。** 作业规范 §3–4、评分表及任务单要求有意义的 Javadocs，覆盖类职责和方法契约，并在视频展示类描述及适用的 `@param`、`@return`。任务单要求使用 IDE 生成 Javadocs，输出到根目录 `javadocs/`。Lecture 05 第 9 页建议用命名和方法提取澄清实现，保留解释设计意图、限制和关键决策的注释。
@@ -173,6 +182,7 @@ git switch --no-track -c codex/GITLAB_ISSUE_NUMBER-topic origin/develop
 ├── AGENTS.md
 ├── Plan/
 │   ├── plan.md                        # 英文项目计划，两边同步
+│   ├── m01-baseline.md                # 原版运行与环境记录，两边同步
 │   └── Two-Person-Plan.md             # 中文内部计划
 ├── Requirement/                      # 三份 PDF 和声明模板
 └── pong/
@@ -189,6 +199,7 @@ git switch --no-track -c codex/GITLAB_ISSUE_NUMBER-topic origin/develop
 | `pong/` | 原始源码与共享项目文件同名同层。成员实际完成的源码、测试、资源和构建变更按任务对应。变更构建布局时在对应 issue 说明目录、入口和验证 |
 | 根目录 `.gitignore` | 已按本地 GitLab 对照版本统一缓存与 IDEA 忽略规则。GitLab 基线仍跟踪 `.idea/vcs.xml` 与 `pong/pong.iml`，由 Yiwei Zhang 在学校仓库处理 |
 | 根目录 `README.md`、`Plan/plan.md` | 英文项目介绍与逐步更新的阶段计划。两边使用相同相对路径，学生核对后手动同步 |
+| `Plan/mNN-<topic>.md` | 英文验证记录，按对应任务手动同步。平台链接和提交号各用本平台的实际值 |
 | 根目录 `diagram/`、`javadocs/`、`video/` | 随实际交付物出现。两边本地已建立目录，空目录在远程不可见 |
 | `AGENTS.md`、`Plan/Two-Person-Plan.md`、`Requirement/`、其他 AI 辅助资料 | 保留在私有 GitHub 工作区。两位成员各自把签署后的正式声明提交 Moodle |
 | `.git/`、系统缓存和 IDEA 本机配置 | 各自管理。同步工程变更时排除这些文件 |
@@ -199,7 +210,9 @@ git switch --no-track -c codex/GITLAB_ISSUE_NUMBER-topic origin/develop
 学校 GitLab/
 ├── .gitignore
 ├── README.md
-├── Plan/plan.md                       # 英文项目计划
+├── Plan/
+│   ├── plan.md                        # 英文项目计划
+│   └── m01-baseline.md                # 原版运行与环境记录
 ├── pong/
 ├── diagram/                          # 高层类图 PDF
 ├── javadocs/                         # IDE 生成的 Javadocs
@@ -245,12 +258,12 @@ javac --release 8 -encoding UTF-8 -d "$pong_check_dir" pong/src/org/comp2059/pon
 - **按 Lecture 04 小步重构**：建立可运行基线 → 补相关测试 → 选择一项结构变化 → 修改 → 回归 → 审查并提交。重构保持可观察行为；新增功能、修复错误、改变算法精度要单独说明。
 - **围绕责任划分**：使用有意义的包、封装状态、清楚的接口、组合与多态；依据 SOLID 判断责任与依赖。避免主入口包揽规则、静态全局访问和为了命名模式而增加空壳类。
 - **目标是 JavaFX MVC**：当前 Swing 是遗留基线，高分目标为 JavaFX MVC。模型承载状态和规则，视图展示，控制器处理输入和协调；领域逻辑应可在无 GUI 条件下测试。迁移分阶段验证，不把“移动文件”描述为已经实现 MVC。
-- **统一环境**：两位成员均使用 IntelliJ IDEA。Yiwei Zhang 此前在 IDEA 选择 Oracle OpenJDK 26；本轮命令行基线实测使用 26.0.2.1（macOS arm64）。JavaFX 26.0.1 仍是拟用版本。按阶段记录旧版 Swing 和后续 JavaFX 各自的构建与启动方式。引入 JavaFX 后，从同一份远程 ZIP 在双方电脑与实验室桌面解压，记录实际 JDK、系统与架构，使用项目声明的依赖执行构建，实测窗口启动和关键玩法。
+- **统一环境**：两位成员均使用 IntelliJ IDEA。Yiwei Zhang 此前在 IDEA 选择 Oracle OpenJDK 26；本轮命令行基线实测使用 26.0.2.1（macOS arm64）。JavaFX 26.0.1 仍是拟用版本。按阶段记录旧版 Swing 和后续 JavaFX 各自的构建与启动方式。引入 JavaFX 后，从同一份远程 ZIP 在双方各自的电脑上解压，记录实际 JDK、系统与架构，使用项目声明的依赖执行构建，实测窗口启动和关键玩法。
 - **模式须有实际作用**：说明问题、参与对象、协作、收益和代价。Simple Factory 不等于 Factory Method；MVC 不计入额外模式数；自制空接口、改类名或框架已有实现不能充数。Observer 如计分须自己实现订阅、取消及通知，不能用内置 listener 替代。
 - **避免凑数**：README 只评前五个 distinct additions 和前五个 distinct patterns；五个模式至少四个为本模块讲授。按预期评审顺序记录，不能把颜色选项拆成多项功能，或把相同模式的多个实例算作不同模式。候选见计划，不因计划列出就声称完成。
 - **测试验证行为**：测试覆盖状态、边界、碰撞、计分、重置、持久化和相关接口契约，不只复述实现；随机、时间和文件依赖按需要隔离。JUnit 用于自动测试；仅在存在真实隔离需求时使用 Mockito，不为展示框架制造依赖。
 - **验证分层**：编译通过、自动测试通过、实际 GUI 操作通过分别报告。回归覆盖启动、菜单、操作、得分、重置、关闭及新增功能。没有执行的检查必须标为未执行，测试记录的 Actual result 不可预填通过。
-- **可迁移运行**：采用可复现构建，Maven/Gradle 二选一，计划推荐 Maven；版本、入口和资源相对路径明确。最终必须从远程下载 ZIP，在另一台电脑尤其是实验室桌面独立构建运行，不能依赖本地缓存、绝对路径或未提交文件。
+- **可迁移运行**：采用可复现构建，Maven/Gradle 二选一，计划推荐 Maven；版本、入口和资源相对路径明确。最终必须从远程下载 ZIP，由双方在各自的电脑上独立构建运行，不能依赖本地缓存、绝对路径或未提交文件。
 - **同步证据**：每项任务维护“问题 → 改动 → 类/方法 → 验证 → 文档”的对应关系。设计引用使用真实学术/课程来源；不虚构引用、性能收益、覆盖率或测试结果。
 - **两人都参与工程**：每个人都应实际承担源码、测试、审查与文档工作，不能固定为一人写程序、一人只做视频。使用本人账户提交，记录真实贡献，不由 AI 伪装任何成员。
 
