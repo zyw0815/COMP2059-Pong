@@ -116,6 +116,13 @@ Review: I verified <specific criteria and evidence>. <Outcome or remaining item>
 
 交接时，先更新有新证据的 issue，再更新需要反映此次变化的文档。涉及两人协作时，把实际链接、当前状态、下一步和负责人留在私有计划中。两位助手都从仓库和 issue 读取交接内容，避免依赖任何一方的聊天记录。
 
+### 需要长期引用的验证记录
+
+- 原版行为、跨机器验证、实验室测试等有独立复核价值的结果，按主题在 `Plan/` 新建英文 Markdown 文件，命名为 `mNN-<topic>.md`。相关 issue 在验收清单写明文件路径、应记录的范围和汇总人。`Plan/plan.md` 链接到对应记录，保留阶段摘要。当前构建与运行要求、课程规定的测试用例说明放在 `README.md`。
+- 每位成员在对应 issue 留下本人的实测记录，写明日期、提交、环境、操作及结果。汇总人把核实的信息整理进文档，另一人复核。文档链接到所在平台的原始记录或缺陷 issue。未执行、受阻和通过分开记录。计划版本与实际验证版本分开，本机路径和 IDEA 配置留在本地。
+- M01 使用 `Plan/m01-baseline.md`。两人从同一份旧版基线运行。P02 由 Yiwei Zhang 汇总双方实际观察与差异，Zihui Zeng 复核。P03 由 Zihui Zeng 汇总双方电脑及实验室的环境与验证状态，Yiwei Zhang 复核。两人各自在 issue 评论里先写本人的结果，交接时由对应汇总人更新文件内约定的章节。
+- 验证记录保留对应里程碑和提交的快照。后续版本的结果写入对应任务的新记录，原记录仅补齐当时缺失的证据或更正错误。可同步的文件在两边使用同一相对路径，学校 GitLab 的 issue 链接和提交号用该平台的真实值。
+
 ### 代码注释与 Javadocs
 
 **课程要求。** 作业规范 §3–4、评分表及任务单要求有意义的 Javadocs，覆盖类职责和方法契约，并在视频展示类描述及适用的 `@param`、`@return`。任务单要求使用 IDE 生成 Javadocs，输出到根目录 `javadocs/`。Lecture 05 第 9 页建议用命名和方法提取澄清实现，保留解释设计意图、限制和关键决策的注释。
@@ -173,6 +180,7 @@ git switch --no-track -c codex/GITLAB_ISSUE_NUMBER-topic origin/develop
 ├── AGENTS.md
 ├── Plan/
 │   ├── plan.md                        # 英文项目计划，两边同步
+│   ├── m01-baseline.md                # 原版运行与环境记录，两边同步
 │   └── Two-Person-Plan.md             # 中文内部计划
 ├── Requirement/                      # 三份 PDF 和声明模板
 └── pong/
@@ -189,6 +197,7 @@ git switch --no-track -c codex/GITLAB_ISSUE_NUMBER-topic origin/develop
 | `pong/` | 原始源码与共享项目文件同名同层。成员实际完成的源码、测试、资源和构建变更按任务对应。变更构建布局时在对应 issue 说明目录、入口和验证 |
 | 根目录 `.gitignore` | 已按本地 GitLab 对照版本统一缓存与 IDEA 忽略规则。GitLab 基线仍跟踪 `.idea/vcs.xml` 与 `pong/pong.iml`，由 Yiwei Zhang 在学校仓库处理 |
 | 根目录 `README.md`、`Plan/plan.md` | 英文项目介绍与逐步更新的阶段计划。两边使用相同相对路径，学生核对后手动同步 |
+| `Plan/mNN-<topic>.md` | 英文验证记录，按对应任务手动同步。平台链接和提交号各用本平台的实际值 |
 | 根目录 `diagram/`、`javadocs/`、`video/` | 随实际交付物出现。两边本地已建立目录，空目录在远程不可见 |
 | `AGENTS.md`、`Plan/Two-Person-Plan.md`、`Requirement/`、其他 AI 辅助资料 | 保留在私有 GitHub 工作区。两位成员各自把签署后的正式声明提交 Moodle |
 | `.git/`、系统缓存和 IDEA 本机配置 | 各自管理。同步工程变更时排除这些文件 |
@@ -199,7 +208,9 @@ git switch --no-track -c codex/GITLAB_ISSUE_NUMBER-topic origin/develop
 学校 GitLab/
 ├── .gitignore
 ├── README.md
-├── Plan/plan.md                       # 英文项目计划
+├── Plan/
+│   ├── plan.md                        # 英文项目计划
+│   └── m01-baseline.md                # 原版运行与环境记录
 ├── pong/
 ├── diagram/                          # 高层类图 PDF
 ├── javadocs/                         # IDE 生成的 Javadocs
