@@ -28,7 +28,7 @@ P02 and P03 can proceed in parallel after P01 is verified and development starts
 ### Exit criteria
 
 - Both members can launch the original game from the same baseline commit and have recorded their results.
-- The team has compared gameplay observations, agreed on what counts as a round and a match, and reviewed the shared baseline record.
+- The team has compared gameplay observations and reviewed the shared baseline record, including how the original game awards points and whether it defines any round or match end conditions.
 - The baseline record identifies the tested environments and any outstanding build or JavaFX checks.
 - Reproducible defects and environment blockers have their own issues.
 
