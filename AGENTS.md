@@ -60,7 +60,7 @@
 
 1. **核实仓库**：确认 Git 根目录、当前分支、未提交修改、远程 URL 和 GitHub 私有可见性。不得在首次建仓完成后重复创建仓库或套用“尚无 `.git`”的旧快照；发现 GitLab 远程即停止对该远程操作并说明情况。
 2. **建立任务**：需要分工或新开 issue 时，先向 Yiwei Zhang 说明范围、负责人、复核人以及 GitLab 同步方式。实现前创建 issue，写清问题/需求、当前行为、目标行为、范围、负责人、审查人、验收条件与依赖，分配类型 label 和日期 milestone。计划中的 `P01` 等是本地任务编号，不是已创建的远程 issue 编号。
-3. **创建分支**：为每条进入实施的 issue 从最新的 `origin/develop` 创建短期分支，默认 `codex/<issue号>-<简短主题>`。`develop` 长期保留，`main` 保持可运行并指向上一个已验收的稳定基线或版本。
+3. **创建分支**：为每条进入实施的 issue 从最新的 `origin/develop` 创建短期分支，命名为 `<owner>/pNN-<topic>`，按主责成员和 P 任务编号分组。`develop` 长期保留，`main` 保持可运行并指向上一个已验收的稳定基线或版本。
 4. **小步提交**：先保存原始 Pong 可运行基线，再依次做测试、聚焦重构、修复或新增功能。不要把界面迁移、行为修复和新功能混成一个难以核查的提交。提交主题描述做了什么，正文按需解释为什么、关联 issue 和如何验证，避免 `update`、`final` 等空泛信息。
 5. **持续推送并发起 PR**：任务 PR / MR 以 `develop` 为目标，引用实际 issue，列出变更、验证命令与结果、文档影响和剩余问题。平台各自记录真实审查。
 6. **交叉审查**：Yiwei Zhang 的实现由 Zihui Zeng 审查，Zihui Zeng 的实现由 Yiwei Zhang 审查。审查人检查差异、构建、相关测试和受影响的界面。AI 的自查不能冒充另一名学生的审查或贡献。
@@ -91,7 +91,7 @@
 | Issue | `[Pxx] <English task title>` | `[P01] Verify repository setup and development workflow`。正文写 `Goal` 和 `Acceptance checklist`，必要时注明工程依赖和复现信息。负责人、类型和里程碑填平台字段 |
 | Label | 简短的英文类型 | `chore`、`feature`、`fix`、`refactor`、`test`、`docs`、`build`。在两个平台使用相同类型名称 |
 | Milestone | `[Mxx] <English phase title>` | `[M01] Legacy Pong baseline and environment`。正文写阶段目标、计划工作、验收条件和实际调整。平台有日期字段时直接设置 |
-| 任务分支 | `codex/<本平台 issue 号>-<kebab-case-topic>` | `codex/12-record-legacy-behaviour`。示例编号是占位，创建时取当前平台实际 issue 号 |
+| 任务分支 | `<owner>/pNN-<kebab-case-topic>` | P02 由 Yiwei Zhang 主责，分支为 `yiwei-zhang/p02-record-legacy-behaviour`。P03 由 Zihui Zeng 主责，分支为 `zihui-zeng/p03-verify-development-environments`。同一 P 的多条 issue 用不同英文主题区分，实际 issue 号写在对应的 PR / MR 中 |
 | Commit | `type(scope): <imperative summary>` | `test(model): record paddle boundary behaviour`、`refactor(model): extract collision rules`、`fix(ui): restore focus after resuming`。类型与 label 对应，scope 用实际模块名，正文解释动机、验证及本平台任务引用 |
 | PR / MR | 描述实际变更的英文标题 | `Record legacy Pong behaviour`。写关联 issue、实际改动、验证和余留问题，邀请另一位成员审查。尚需复测的问题用普通引用保留状态 |
 
@@ -155,19 +155,19 @@ Review: I verified <specific criteria and evidence>. <Outcome or remaining item>
 | 检查仓库 | 核对项目为 Private、两位老师为 Maintainer、`main` 有原版基线且 `develop` 已建立 |
 | 建 milestone 或 label | 给出入口、英文名称、描述、截止日期或颜色，以及创建后如何核对 |
 | 建立或更新 issue | 给出英文标题、范围、负责人、审查人、标签、里程碑和验收条件，请用户记录 GitLab 的实际链接 |
-| 建分支或推送 | 从学校仓库的 `origin/develop` 开分支，使用本平台 issue 编号。列明命令和推送前要检查的差异 |
+| 建分支或推送 | 从学校仓库的 `origin/develop` 开分支，按负责人和 P 编号命名。列明命令和推送前要检查的差异 |
 | 提交改动 | 列出涉及的相对路径，说明如何独立完成、验证和暂存，并给出英文提交标题和推送命令 |
 | 开 PR、审查或合并 | 说明 GitLab MR 的源分支、目标分支、issue 引用和审查人。普通任务以 `develop` 为目标，重要阶段验收或发版从 `develop` 到 `main`。tag 按版本需要单独决定 |
 | 关闭 issue、删分支或发版本 | 说明应核对的 GitLab 对象和验收证据。按实际状态关闭、清理或打 tag |
 | 替换 issue 或里程碑 | 指明旧项和新项，解释影响。先确认现有讨论及关联工作是否应保留，由用户明确决定学校 GitLab 是否删除 |
 
-在 GitLab 克隆目录确认远程正确、工作树干净后，可按实际 issue 编号创建任务分支。把 `GITLAB_ISSUE_NUMBER` 换成本平台编号，把 `topic` 换成英文任务短名。
+在 GitLab 克隆目录确认远程正确、工作树干净后，按同一命名规则创建任务分支。负责人前缀使用小写英文姓名，空格用连字符。P 编号写成小写，例如 `p02`。以下以 Yiwei Zhang 负责的 P02 为例。
 
 ```sh
 git remote get-url origin
 git status --short --branch
 git fetch origin develop
-git switch --no-track -c codex/GITLAB_ISSUE_NUMBER-topic origin/develop
+git switch --no-track -c yiwei-zhang/p02-record-legacy-behaviour origin/develop
 ```
 
 ### 老师可见的 README 和项目计划
