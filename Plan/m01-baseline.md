@@ -13,7 +13,7 @@ This record captures the original Swing game and the checks on both team members
 
 ## Test environments
 
-Zihui Zeng consolidated the environment checks for P03 (Issue 8). The macOS results come from Yiwei Zhang's environment report in that issue. Yiwei will review the consolidated record.
+Zihui Zeng consolidated the P03 environment checks using Yiwei Zhang's macOS report and his own Windows results. Yiwei will review the consolidated record.
 
 | Environment | OS and architecture | JDK | IntelliJ IDEA and build tools | Swing launch result | JavaFX version and verification | Blockers or next check |
 | --- | --- | --- | --- | --- | --- | --- |
