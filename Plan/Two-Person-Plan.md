@@ -53,8 +53,8 @@
 
 | 索引 | 英文 issue 标题 | 依赖与验收 | 分工 |
 | --- | --- | --- | --- |
-| P01.1 | [\[P01\] Verify repository setup and development workflow](https://github.com/zyw0815/COMP2059-Pong/issues/5) | 核对学校仓库 Private、两位教师 Maintainer、基线分支与忽略规则。确认两份 IDEA 文件停止跟踪，README 可打开 `Plan/plan.md`。记录学校 issue 与 milestone 的真实链接 | Yiwei 初始化。Zihui 独立复核。当前 GitHub 两人已指派，是否改为单人见末尾状态 |
-| P02.1 | [\[P02\] Record the original Pong gameplay baseline](https://github.com/zyw0815/COMP2059-Pong/issues/7) | P01。两人记录同一源码提交的启动、键位、球拍、碰撞、得分、重置、关闭。对照本计划 §4 的风险，记录哪些复现，约定 point、round、match，按独立缺陷另开 issue | 两人各自运行，Yiwei 汇总，Zihui 对照 |
+| P01.1 | [\[P01\] Verify repository setup and development workflow](https://github.com/zyw0815/COMP2059-Pong/issues/5) | 核对学校仓库 Private、两位教师 Maintainer、基线分支、忽略规则和仍被跟踪的 IDEA 文件。确认 README 可打开 `Plan/plan.md`。记录学校 issue 与 milestone 的真实链接 | Yiwei 初始化并领 issue，Zihui 独立复核 |
+| P02.1 | [\[P02\] Record the original Pong gameplay baseline](https://github.com/zyw0815/COMP2059-Pong/issues/7) | P01。两人记录同一源码提交的启动、键位、球拍、碰撞、得分、重置、关闭。对照本计划 §4 的风险，记录哪些复现，并记录原版计分和是否有回合或比赛结束条件。缺陷移交到实际处理的阶段 | 两人各自运行，Yiwei 汇总，Zihui 对照 |
 | P03.1 | [\[P03\] Verify both development environments](https://github.com/zyw0815/COMP2059-Pong/issues/8) | P01。记录两人各自电脑的 OS、架构、JDK、IDEA、可用构建工具和依赖获取方式。标明 JavaFX 候选版本、Scene Builder 是否需要、未测试事项及负责人 | 两人各报本机环境，Zihui 汇总至基线文档，Yiwei 复核 |
 
 ### M02 — Build, regression and model boundary
@@ -298,14 +298,23 @@ M03 物理修复若同时出现限速与重叠挂起等独立现象，可在 `P0
 
 ## 10 当前状态与下一步
 
+### M01 已核对的状态
+
 | 事项 | 已核对状态 |
 | --- | --- |
-| GitHub | `zyw0815/COMP2059-Pong` 私有。M01 开启，P01 #5、P02 #7、P03 #8 均开启，目前 GitHub 上都指派两人。只有这三条实际 issue 进入当前 M01 记录 |
-| 学校 GitLab 本地副本 | 有 `main`、`develop`、README 与英文项目计划。两份 IDEA 文件仍为已跟踪的忽略文件。学校服务器权限和实际验收由两人核对 |
-| M01 英文计划 | 私有 GitHub 工作区已有区分 Task 与 Issue 的本地预览。P01 暂拟 Yiwei 主责、Zihui 复核，仍待确认是否对齐平台指派 |
-| 原版运行 | 九个 Java 源文件在本机编译并打开 Swing 窗口。受控观察见 §4。两人的实际玩法与本机环境待 P02/P03 核实 |
-| 正式开发 | 先确认 P01，再由 Yiwei 确认启动和文档对齐。P02、P03 可并行。后续候选按阶段和独立验收边界创建 |
+| GitHub | [M01](https://github.com/zyw0815/COMP2059-Pong/milestone/2) 已关闭。P01 `#5`、P02 `#7`、P03 `#8` 均已关闭。P01、P02 指派 Yiwei，P03 指派 Zihui。M01 通过 [MR #11](https://github.com/zyw0815/COMP2059-Pong/pull/11) 从 `develop` 合入 `main`，合并提交为 `889b961`。P02、P03 远程任务分支均保留 |
+| 学校 GitLab | 用户提供的看板显示 P01 `#1`、P02 `#2`、P03 `#3` 均已关闭，MR 列表显示 `!1`、`!2`、`!3` 均已合并。本地缓存的 `origin/main` 上有 M01 合并提交 `a18f05c` 和更新后的验收标准，且仍有两条任务分支的远程跟踪引用。截图未显示 GitLab 里程碑本身的关闭状态 |
+| 英文记录 | 两边的 `main` 均有 `Plan/plan.md` 和 `Plan/m01-baseline.md`。M01 记录可复现缺陷与环境阻塞，按实际处理阶段建立对应任务 |
+| GitLab 本地跟踪检查 | `.idea/vcs.xml` 和 `pong/pong.iml` 仍被跟踪且命中本地忽略规则。这是本地副本的观察结果 |
 
-| 日期 | 任务 | 实际 issue / PR / 提交 | 验证证据、阻塞与下一步 |
+| 任务 | GitHub | GitLab | 已完成与移交 |
 | --- | --- | --- | --- |
-| 待成员记录 | P01 → P02/P03 | 分平台登记真实链接 | 先确认权限、追踪文件和计划链接，再登记两人独立运行与环境结果 |
+| P01 | [Issue #5](https://github.com/zyw0815/COMP2059-Pong/issues/5) | Issue `#1` | 仓库设置和协作流程检查已关闭，README 和项目计划入口已建立 |
+| P02 | [Issue #7](https://github.com/zyw0815/COMP2059-Pong/issues/7)、[MR #9](https://github.com/zyw0815/COMP2059-Pong/pull/9) | Issue `#2`、MR `!1` | 两人于 11 月 9 日各自运行原版 Swing。两台电脑均复现右球拍不可见，右拍操作和碰撞未验证。原版累加比分，无自动结束回合或比赛的规则 |
+| P03 | [Issue #8](https://github.com/zyw0815/COMP2059-Pong/issues/8)、[MR #10](https://github.com/zyw0815/COMP2059-Pong/pull/10) | Issue `#3`、MR `!2` | 已汇总 macOS 和 Windows 环境。macOS 独立 JavaFX 窗口检查通过。Windows 已解析 JavaFX 模块，窗口启动待验证。Pong 的 Maven 干净构建及 JavaFX 启动留待后续任务 |
+
+### 下一步
+
+1. 等 Yiwei 确认启动 M02 后，两人确认阶段范围、分工和验收。GitHub 尚未创建 M02 或 P04 issue。本文件前面的日期和后续任务仍是候选排期。
+2. 第一项候选是 P04。Zihui 主责，Yiwei 复测。按基线记录的约定，两人从同一 Pong 版本的干净检出使用同一 Maven 入口，确认 Maven 实际使用 JDK 26，并记录 macOS arm64 和 Windows x64 的构建结果。
+3. 构建和测试入口就绪后，先补能区分原版行为与缺陷的回归检查，再逐项修复已确认的缺陷并复测，最后进入结构重构。右球拍不可见已有两台电脑的复现证据。其他源码风险按各自的证据核实，随后更新候选任务的顺序和验收边界。
