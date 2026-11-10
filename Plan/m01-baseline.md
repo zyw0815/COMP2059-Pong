@@ -13,12 +13,16 @@ This record captures the original Swing game and the checks on both team members
 
 ## Test environments
 
-Zihui Zeng consolidates the P03 environment records. Yiwei Zhang reviews them. List the available build tools and distinguish a candidate JavaFX version from an actual build or launch result. Mark unperformed checks as `Not tested` and explain any blocker.
+Zihui Zeng consolidated the P03 environment checks using Yiwei Zhang's macOS report and his own Windows results. Yiwei will review the consolidated record.
 
 | Environment | OS and architecture | JDK | IntelliJ IDEA and build tools | Swing launch result | JavaFX version and verification | Blockers or next check |
 | --- | --- | --- | --- | --- | --- | --- |
-| Yiwei Zhang's computer | Pending | Pending | Pending | Pending | Pending | Pending |
-| Zihui Zeng's computer | Pending | Pending | Pending | Pending | Pending | Pending |
+| Yiwei Zhang's computer | macOS `27.0.1`, Apple M3 (arm64) | IDEA Project SDK: JDK 26 (arm64). Swing and standalone JavaFX ran on Oracle JDK `26.0.2.1`. Terminal `java` and `javac`: JDK 27. | IntelliJ IDEA `2026.3`. Maven worked in a separate IDEA sample project. `mvn`, `gradle` and `ant` were unavailable on the terminal `PATH`. Pong build with these tools: Not tested. | In IDEA, `Main.java` opened the Pong window, **Start Game** started play, and closing the window returned exit code `0`. | JavaFX SDK `26.0.2`: standalone sample compiled, opened a window and exited normally. Pong JavaFX build and launch: Not tested. | Confirm which JDK Maven uses for the clean Pong build. |
+| Zihui Zeng's computer | Windows 11 Home (Chinese edition) `10.0.26300` (build `26300`), x64 | IDEA Project SDK displays Eclipse Temurin `26.0.2`. The `Main` launch used Temurin `26.0.2.1+1`. PowerShell: Oracle Java `25.0.2` LTS (build `25.0.2+10-LTS-69`) and `javac 25.0.2`. | IntelliJ IDEA `2026.1.5.1` (build `IU-261.27258.136`) has bundled Maven `3.9.11` selected. `mvn`, `gradle` and `ant` were unavailable in PowerShell. No Ant plugin was found in IDEA's Installed list. Pong build with these tools: Not tested. | The Swing window opened and closed normally from `Main.main()` in IDEA during P02. The P03 rerun with identical game sources exited with code `0`. | Windows x64 SDK `26.0.2+3` is installed. Temurin 26 resolved the controls and FXML modules. The IDEA Swing launch classpath included the Windows SDK JARs. JavaFX build and window launch: Not tested. | Verify that the P04 build runs on JDK 26 even though PowerShell defaults to JDK 25. |
+
+The planned JavaFX candidate was `26.0.1`. The installed SDKs recorded here are `26.0.2`. A Windows JavaFX window check and Pong's JavaFX build and launch on both computers remain open.
+
+**P04 first check.** Use the same Maven entry point with JDK 26 from a clean checkout of the same Pong revision on Windows x64 and macOS arm64. The check passes when Maven reports JDK 26 on each computer and the clean build exits with code `0` on both. The current Pong checkout has a legacy Ant build file and no Maven or Gradle build files or wrappers. The build configuration belongs to P04.
 
 ## Observed behaviour
 
