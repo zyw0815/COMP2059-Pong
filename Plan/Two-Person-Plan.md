@@ -292,6 +292,7 @@ M03 物理修复若同时出现限速与重叠挂起等独立现象，可在 `P0
 | Lecture 03 - Design Principles and Patterns 2 | 23 页 | pp.2–21 SOLID、Factory Method、Singleton、Adapter、Observer、MVC |
 | Lecture 04 - Export | 26 页 | pp.3–24 行为保持、回归、Template Method、Pong 小步重构 |
 | Lecture 05 - Refactoring Skills 2 | 22 页 | pp.2–14 气味与 IDE 检查，pp.19–20 Pong 记录和验证 |
+| Lecture 06 - Export.pdf（Maintainable GUI Development (1/2)） | 26 页 | pp.4–6 界面一致性与状态反馈，pp.7–15 事件、JavaFX 启动与场景图，pp.16–21 布局、属性绑定、监听器与 lambda，pp.22–25 MVC 职责、Observer 与主从视图。供 JavaFX 迁移和界面审查时查阅 |
 
 课件位于课程资料目录。原工作站路径为 `/Users/yiweizhang/Study/Slides/Year3Autumn/Developing Maintainable Software (COMP2059)/`。Lecture 05 的记录格式包含气味、位置、拟做改动、理由和验证。每条都需说明受影响的维护场景，并区分已复现缺陷、源码可证明的行为、待验证风险和结构气味。
 

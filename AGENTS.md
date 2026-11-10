@@ -101,9 +101,24 @@
 | 任务分支 | `<owner>/pNN-<kebab-case-topic>` | P02 由 Yiwei Zhang 主责，分支为 `yiwei-zhang/p02-record-legacy-behaviour`。P03 由 Zihui Zeng 主责，分支为 `zihui-zeng/p03-verify-development-environments`。同一 P 的多条 Issue 用不同英文主题区分，实际 Issue 编号按 MR 引用规则填写 |
 | Commit | `type(scope): <imperative summary>` | `test(model): record paddle boundary behaviour`、`refactor(model): extract collision rules`、`fix(ui): restore focus after resuming`。类型与 label 对应，scope 用实际模块名，正文解释动机和验证，以纯文本 P 编号关联任务 |
 | MR | 描述实际变更的英文标题 | `Record legacy Pong behaviour`。写实际改动、验证和余留问题，邀请另一位成员审查。平台 Issue 编号集中在 `Related issue` 小节 |
-| MR 合并提交 | `merge(pNN): <imperative summary>` | 阶段合并可用 `merge(mNN)`。说明需要的实际 Issue 和 MR 编号，填写前按下文核对平台编号 |
+| MR 合并提交 | `merge(pNN): <imperative summary>` 或 `merge(mNN): <imperative summary>` | 任务用 `pNN`，里程碑用 `mNN`。标题用英文动词开头，正文格式见下节 |
 
 一条提交处理一项可解释的变化。先记录行为并验证，再分别提交结构重构、功能变更或修复。需要格式整理时单独记录，便于审查和手动同步。GitHub 与 GitLab 可沿用同一个 `Pxx` 和里程碑名称，各自使用平台分配的编号。
+
+### MR 合并提交格式
+
+在合并确认界面用团队格式填写 Commit message 和 Extended description。标题概括实际合并内容。正文第一行是 MR 编号，第二行是相关 Issue 编号。一条写 `Related issue`，多条写 `Related issues`，用逗号和空格分隔。正文只写这两行。MR 正文另行记录变更和验证。
+
+GitHub 上的 M01 已使用这个格式。
+
+```text
+merge(m01): integrate the verified legacy Pong baseline
+
+MR #11
+Related issues #5, #7, #8
+```
+
+GitLab 复用同一英文标题，正文第一行写 `MR !<GitLab MR 编号>`，第二行使用 GitLab 上实际关联的 `#<GitLab Issue 编号>`。即使任务号相同，也要分别核对两边的 MR 和 Issue 编号。
 
 ### 每个 issue 都要留下本人评论
 
@@ -125,7 +140,7 @@ Review: I verified <specific criteria and evidence>. <Outcome or remaining item>
 
 | 文档 | 更新触发点和负责人 | 更新内容 |
 | --- | --- | --- |
-| `AGENTS.md` | 两人确认协作规则、仓库边界、命名、交接、验收流程或课程约束变化时，由提出变化的人更新并让另一人知悉 | 记录以后两边助手都应遵守的规则。日常进度写到 issue 和计划 |
+| `AGENTS.md` | 两人确认协作规则、仓库边界、命名、交接、验收流程或课程约束变化时，由提出变化的人更新并让另一人知悉。新增课件影响设计或验证时，在此补要点，并更新内部计划的来源索引 | 记录两边助手须遵守的规则，以及课件对设计和验收的实际影响。日常进度写到 issue 和计划 |
 | `Plan/Two-Person-Plan.md` | 协调人在分工、依赖、排期、接口决定或阶段风险改变后更新。两人联调、复核及阶段结束时补进度 | 写明主责与复核、依赖、双方平台实际链接、真实结果、阻塞和下一项工作 |
 | `Plan/plan.md` | 阶段或 issue 实际建立后，由阶段负责人登记。分工或范围改变时同步修改；阶段验收后补实际结果和后续事项 | 用英文记录 milestone、issue、验收和右栏分工。阶段结束后追加下一阶段已确认的任务 |
 | `README.md` | 项目介绍、成员、计划链接、构建运行方式或可交付功能发生实际变化时，由相关改动负责人随任务一起更新，发版前复核 | 用英文维护项目入口和当前用法。逐个 issue 的进度留在项目计划和 issue |
@@ -154,14 +169,18 @@ Review: I verified <specific criteria and evidence>. <Outcome or remaining item>
 
 每次在私有 GitHub 完成一项操作，都向 Yiwei Zhang 说明实际改动、结果及链接，涉及分支或提交时给出真实名称或哈希。随后逐项说明是否有学校 GitLab 对应操作。私有文档等只在 GitHub 内部使用的内容，明确列出涉及文件和下一项可在 GitLab 执行的工作。
 
-可同步给老师看的 issue、里程碑和其他项目记录直接写英文工程内容。正文聚焦目标、计划工作或验收，内部 AI 协作、GitHub 镜像和双人计划的说明留在私有交接文档。负责人、标签、里程碑和可设置的日期直接填平台字段。当前 GitHub issue 没有可用日期字段时，在正文末尾加 `Dates`，列出计划起止日期。同步到 GitLab 后，把日期填入侧栏并删除正文的日期段。
+在 GitHub 上准备可同步的 issue、评论、里程碑、MR、提交说明和项目文档时，从学校 GitLab 的读者视角写英文。以学校仓库的对应任务和可核查的工程改动为范围，写清目标、实际改动和已有的验证证据。混合了私有文档与共享改动的 MR，只在可同步的正文列出 GitLab 对应的共享改动。仅涉及私有工作区的操作在给 Yiwei Zhang 的交接中单独说明。
+
+GitLab 上没有的课件、`Requirement/`、`AGENTS.md`、内部双人计划和本机路径只在私有交接或来源索引中引用。检查可同步文案中的每个文件、链接和验证结论在 GitLab 对应任务中是否有实际依据。需要按课程要求引用来源或声明辅助使用时，按规定在相应正式材料中如实说明。
+
+负责人、标签、里程碑和可设置的日期直接填平台字段。当前 GitHub issue 没有可用日期字段时，在正文末尾加 `Dates`，列出计划起止日期。同步到 GitLab 后，把日期填入侧栏并删除正文的日期段。
 
 有对应操作时，提供可依次执行的步骤，包括网页入口、要填的英文内容、负责人和审查人、分支方向、在 **GitLab 克隆目录** 运行的命令、占位符替换方式、前置条件和成功标志。GitLab 使用它实际生成的 issue / MR 编号。学生本人操作学校 GitLab，按课程 §5 独立完成正式改动、讨论、审查与结果记录。
 
 在以下两步主动提醒 Yiwei Zhang，GitHub 和 GitLab 的 Issue 与 MR 分别编号。同步时查看学校 GitLab 上的实际编号，逐项替换。
 
 1. **填写 MR 的 `Related issue` 时**，把 GitHub 的 Issue 引用换成 GitLab 上同一 P 任务的实际 Issue 编号，格式为 `#<GitLab Issue 编号>`。
-2. **确认 MR 合并提交前**，检查提交信息里的 Issue 和 MR 引用。GitHub 用 `Related issue #<GitHub Issue 编号>` 和 `MR #<GitHub MR 编号>`，GitLab 用 `Related issue #<GitLab Issue 编号>` 和 `MR !<GitLab MR 编号>`。有对应记录时填写两项实际编号。GitHub 自动生成的合并信息也统一写成 MR。
+2. **确认 MR 合并提交前**，按上面的 [MR 合并提交格式](#mr-合并提交格式) 替换自动生成的标题和正文。同步到 GitLab 时，分别从 MR 和各关联 Issue 页面核对实际编号，再填两行正文。
 
 | GitHub 操作 | 给 Yiwei Zhang 的 GitLab 对应步骤 |
 | --- | --- |
@@ -316,6 +335,7 @@ javac --release 8 -encoding UTF-8 -d "$pong_check_dir" pong/src/org/comp2059/pon
 - Lecture 03：SRP 按变化原因分责任，LSP 要求子类型履行基类型行为契约，ISP 保持客户端所需接口聚焦，DIP 让高层规则依赖抽象。Simple Factory、Factory Method 和 Template Method 不得混淆；Singleton 有隐藏依赖与测试成本，Adapter 转换接口，Observer 定义一对多通知；MVC 不强制所有实现都采用同一组模式。
 - Lecture 04：代码气味是调查线索，不等同于 bug；测试通过仅覆盖已测场景。Extract Method/Class/Interface、字段封装、命名、常量、继承层级和 Form Template Method 都须小步回归；返回可变集合的 getter 不自动保证状态安全；改变常量精度或修正行为不属于纯结构重构。
 - Lecture 05：用五类代码气味组织排查，分别为 Bloaters、OO Abusers、Change Preventers、Dispensables 和 Couplers。区分 Divergent Change（一处代码因多种原因改动）与 Shotgun Surgery（同一改动分散到多处）。结合调用关系、变更影响和行为基线解释发现，IDE 检查结果可作为定位线索。
+- Lecture 06（*Maintainable GUI Development (1/2)*）讲解界面一致性与状态反馈、JavaFX 应用线程与场景图、布局、属性绑定和 MVC。评审 JavaFX 迁移时，检查视图和控制器能否围绕模型状态协作，模型能否独立于具体界面测试，界面能否正确反映比分和设置变化。课件的浏览器演示是概念示例，桌面运行结果以项目实测为准。页码见内部计划。
 
 正式启动后，P02 在重构 issue 中按 Lecture 05 第 19 页记录五项内容。P05 实施前补齐原有行为的验证方式，完成后填写实际结果，由另一位成员复核。
 
