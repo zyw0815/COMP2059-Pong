@@ -8,11 +8,18 @@
 
 `AGENTS.md` 和 `Plan/Two-Person-Plan.md` 用中文，供两位成员和各自的 AI 助手在私有 GitHub 内部阅读。两份文件中的任务标题、命令和其他需要在平台录入的值保留英文，方便照着操作。
 
-两个平台上的 issue、milestone、label、分支、commit、PR / MR、讨论、审查、发布记录和项目验证记录均用英文。老师可见的计划、正式交付文档、代码注释和 Javadocs 也用英文。原始课程材料和标识符按原样保留。
+两个平台上的 issue、milestone、label、分支、commit、MR、讨论、审查、发布记录和项目验证记录均用英文。老师可见的计划、正式交付文档、代码注释和 Javadocs 也用英文。原始课程材料和标识符按原样保留。
+
+### 可同步的 Issue、评论与 MR 写法
+
+- GitHub 和 GitLab 的 Issue、评论、审查记录及 MR 标题和正文中，提到合并请求时统一写 **MR**，方便直接复制。称呼队友时写名字。
+- Issue 的标题与正文、所有评论、MR 的标题与正文及普通提交信息都用纯文本任务号（如 `P03`、`M01`）或仓库相对路径说明关联。禁止粘贴 Markdown 超链接、裸 URL、带仓库路径的引用，以及会被平台自动链接的编号（如 `#8`、`!10`）。需要定位证据时，用 P/M 编号、分支名和文件路径说明。
+- 只有两处可写当前平台实际的 Issue 或 MR 编号。第一处是 MR 正文的 `Related issue` 小节，用普通 Issue 引用。第二处是 MR 的合并提交信息，可写普通 Issue 引用和当前 MR 编号。用 `Related issue` 保留关联，验收后手动关闭 Issue。
+- 给 Yiwei Zhang 的私有交接说明和内部计划可保留查阅链接及平台编号。用于同步的正文另行按上面的格式提供。仓库文档之间的相对链接和验证表中的实际基线提交照常保留。
 
 ### 两边的 Codex 每次接手先做什么
 
-1. 先确认所在目录及远程是私有 GitHub，查看当前分支和工作区。刷新远程引用，读取最新的 `origin/main` 上的协作指南，并与当前开发分支上的文档核对。启动前的规则可能已更新到 `main`，而任务分支仍基于较旧的 `develop`。正式开始前由协调人把 `main` 上已核对的初始化文档同步到 `develop`，确认两人从同一基线开工。正式开发后，`develop` 按任务推进，`main` 保留上一个已验收的稳定版本。
+1. 先确认所在目录及远程是私有 GitHub，查看当前分支和工作区。刷新远程引用，核对 `origin/main`、`origin/develop` 和当前分支的协作指南。协作规则可能先更新到其中一个长期分支。以最新课程原件和已确认的团队约定为准。正式开始前由协调人把 `main` 上已核对的初始化文档同步到 `develop`，确认两人从同一基线开工。正式开发后，`develop` 按任务推进，`main` 保留上一个已验收的稳定版本。
 2. 读 [内部计划的当前状态](Plan/Two-Person-Plan.md#10-当前状态与下一步)、[英文项目计划](Plan/plan.md)、当前 milestone 和实际 issue。确认当前阶段、计划编号、本人子任务、审查人、依赖、最近一条交接及已知阻塞。以真实 issue、提交和验证为准，任务入计划只代表已排期。
 3. 查看涉及的源码和实际差异。首次接手读完 `Requirement/` 原件，涉及设计时查计划末尾的课件索引。课程原件和老师正式更新优先于摘要。
 4. 向各自成员说明当前任务、自己下一步、需要另一人提供什么，以及哪些验证尚未做。双方共用 issue 时先在 issue 写明各自工作范围和谁负责汇总。需要动公共文件时先约定负责人和接入顺序。
@@ -23,7 +30,7 @@
 - **Zihui Zeng（GitHub：`xinguangjun`）**，由队友自己的 Codex 协助：负责构建环境、JavaFX 视图/控制、资源、排行榜与统计等计划任务。双方仍各自承担测试、文档及对另一人的审查。
 - 两人的姓名、GitHub 用户名和学号均已由 Yiwei Zhang 确认。每周各时段均可安排协作，成员信息和排期见 `Plan/Two-Person-Plan.md`。
 - 本仓库为私有 GitHub 仓库 `zyw0815/COMP2059-Pong`，默认分支为 `main`，`develop` 为长期集成分支。队友获得访问权限后可直接 clone。
-- 两边的根目录 `.gitignore` 使用本轮从本地 GitLab 副本取得的规则，覆盖 macOS、Windows 缓存以及 IntelliJ IDEA 工程和会话文件。停止跟踪已有 IDEA 配置时保留本机文件。
+- 两边的根目录 `.gitignore` 均覆盖 macOS、Windows 缓存以及 IntelliJ IDEA 工程和会话文件。私有 GitHub 另忽略根目录的 IDEA 编译输出 `out/`。停止跟踪已有 IDEA 配置时保留本机文件。
 - 2026-11-06 的基线对齐属于用户授权的启动前初始化。后续工程任务按下文从 `develop` 创建任务分支。
 - 2026-11-06 已核实 Zihui Zeng 的 GitHub 账号 `xinguangjun` 具有仓库写权限。Yiwei Zhang 已确认队友的 GitHub 环境就绪。
 
@@ -31,7 +38,7 @@
 
 首次交接以核对现状和明确任务为主。需要改公共模型、接口或构建布局时，由双方先约定顺序和负责人。
 
-双方先约定可读取的游戏状态、可调用的操作、计分/回合事件和生命周期。Yiwei Zhang 推进接口决策，Zihui Zeng 说明界面和构建需求；公共文件变更由一个明确负责人负责，另一方通过 PR 审查。不要把 Zihui Zeng 解释为只能等待指令，Zihui Zeng 应主动反馈设计和集成风险。
+双方先约定可读取的游戏状态、可调用的操作、计分/回合事件和生命周期。Yiwei Zhang 推进接口决策，Zihui Zeng 说明界面和构建需求；公共文件变更由一个明确负责人负责，另一方通过 MR 审查。不要把 Zihui Zeng 解释为只能等待指令，Zihui Zeng 应主动反馈设计和集成风险。
 
 课件 PDF 位于原作者电脑上的外部目录。计划末尾列出文件名、页数和路径。换电脑时按课程资料位置取得原件。仓库内的作业规范、任务单、评分表和声明模板位于 `Requirement/`。
 
@@ -41,18 +48,18 @@
 2. Yiwei Zhang 负责协调。选择一个依赖已满足的任务，确认负责人和另一位成员的审查职责。
 3. 先完成 P01 启动检查。P02、P03 可以提前列入 M01 待办，等 P01 验收并由 Yiwei Zhang 确认正式开始后，再做基线和环境检查。
 4. 开工前核对学校 GitLab 的可见性、老师权限与 `develop`，然后按上文建立实际工程 issue 和分支。
-5. 完成后在计划中登记真实 issue/PR、提交、验证结果、未解决风险与下一项任务，提交前检查差异只包含本任务。
+5. 完成后在计划中登记真实 issue/MR、提交、验证结果、未解决风险与下一项任务，提交前检查差异只包含本任务。
 6. 临时 PDF 提取、截图、日志、测试输出和工具脚本放系统临时目录，结束时清理自己创建的文件；仅保留用户要求的交付物，不删除已有的 `build/`、`out/` 或其他用户文件。
 
 ## 教师要求与本项目的 Git 流程
 
 ### 老师明确要求的证据
 
-依据规范第 2–4 节及评分表：持续、真实使用版本控制；有清楚说明修改及理由的提交；正确使用分支、push 和 merge；使用 issues、labels、milestones 和适当的 `.gitignore`；视频中展示这些证据。Lecture 04 第 22–24 页要求先运行并提交旧版基线，此后每次聚焦一项重构，验证后作描述性提交并记录改动位置、原因。
+依据[新版课程规范](Requirement/Specification%20Sheet.pdf)及评分表：持续、真实使用版本控制；有清楚说明修改及理由的提交；正确使用分支、push 和 merge；使用 issues、labels、milestones 和适当的 `.gitignore`；视频中展示这些证据。Lecture 04 第 22–24 页要求先运行并提交旧版基线，此后每次聚焦一项重构，验证后作描述性提交并记录改动位置、原因。
 
-老师要求分支与合并可追溯。以下 `main`、`develop`、阶段合并与版本标签规则由 Yiwei Zhang 指定，属于团队约定。
+新版课程规范第 8–9 页明确要求保留供评估的分支，包括已合并的任务分支。学校 GitLab 及私有 GitHub 都保留远程任务分支。团队同时约定保留 Issue 和讨论历史，任务完成后关闭 Issue。以下 `main`、`develop`、阶段合并与版本标签规则属于团队约定。
 
-课程规范第 4 节要求从远程仓库下载 ZIP，在不同电脑上验证路径依赖，并特别提到实验室桌面。P03、日常开发和阶段回归使用两位成员各自的电脑。实验室桌面验证安排在 M08 / P17.1，针对最终待交付的 GitLab 提交，完成后再提交 Moodle。
+新版规范的 Deliverables 部分要求从远程仓库下载 ZIP，在不同电脑上验证路径依赖，并特别提到实验室桌面。P03、日常开发和阶段回归使用两位成员各自的电脑。实验室桌面验证安排在 M08 / P17.1，针对最终待交付的 GitLab 提交，完成后再提交 Moodle。
 
 ### 正式开发启动与任务流程
 
@@ -60,17 +67,17 @@
 
 1. **核实仓库**：确认 Git 根目录、当前分支、未提交修改、远程 URL 和 GitHub 私有可见性。不得在首次建仓完成后重复创建仓库或套用“尚无 `.git`”的旧快照；发现 GitLab 远程即停止对该远程操作并说明情况。
 2. **建立任务**：需要分工或新开 issue 时，先向 Yiwei Zhang 说明范围、负责人、复核人以及 GitLab 同步方式。实现前创建 issue，写清问题/需求、当前行为、目标行为、范围、负责人、审查人、验收条件与依赖，分配类型 label 和日期 milestone。计划中的 `P01` 等是本地任务编号，不是已创建的远程 issue 编号。
-3. **创建分支**：为每条进入实施的 issue 从最新的 `origin/develop` 创建短期分支，命名为 `<owner>/pNN-<topic>`，按主责成员和 P 任务编号分组。`develop` 长期保留，`main` 保持可运行并指向上一个已验收的稳定基线或版本。
-4. **小步提交**：先保存原始 Pong 可运行基线，再依次做测试、聚焦重构、修复或新增功能。不要把界面迁移、行为修复和新功能混成一个难以核查的提交。提交主题描述做了什么，正文按需解释为什么、关联 issue 和如何验证，避免 `update`、`final` 等空泛信息。
-5. **持续推送并发起 PR**：任务 PR / MR 以 `develop` 为目标，引用实际 issue，列出变更、验证命令与结果、文档影响和剩余问题。平台各自记录真实审查。
+3. **创建分支**：为每条进入实施的 issue 从最新的 `origin/develop` 创建任务分支，命名为 `<owner>/pNN-<topic>`，按主责成员和 P 任务编号分组。`develop` 长期保留，`main` 保持可运行并指向上一个已验收的稳定基线或版本。
+4. **小步提交**：先保存原始 Pong 可运行基线，再依次做测试、聚焦重构、修复或新增功能。不要把界面迁移、行为修复和新功能混成一个难以核查的提交。提交主题描述做了什么，正文按需解释为什么、相关 P 任务和如何验证，避免 `update`、`final` 等空泛信息。
+5. **持续推送并发起 MR**。任务 MR 以 `develop` 为目标，列出变更、验证命令与结果、文档影响和剩余问题。在 `Related issue` 小节填本平台的实际 Issue 编号。平台各自记录真实审查。
 6. **交叉审查**：Yiwei Zhang 的实现由 Zihui Zeng 审查，Zihui Zeng 的实现由 Yiwei Zhang 审查。审查人检查差异、构建、相关测试和受影响的界面。AI 的自查不能冒充另一名学生的审查或贡献。
 7. **验收后合并**：相关验证通过且另一位成员完成审查后，将任务分支合入 `develop`。优先使用保留有意义提交的 merge commit。重要阶段成果的集成按下节执行。
-8. **关闭与清理**：合并并满足 issue 验收条件后关闭 issue，删除已合并的临时分支。未确认修好的 bug 继续保留 issue 和分支，等用户测试确认后再合并；PR / MR 用普通引用关联 issue，合入 `develop` 并满足验收条件后在当前平台手动关闭。`main` 保持可运行，不强推共享历史，不伪造作者、提交时间、review 或任务记录。
+8. **关闭 Issue 与保留分支**：MR 在 `Related issue` 小节用普通引用关联 Issue。合入 `develop` 并满足验收条件后，在当前平台手动关闭 Issue。禁止删除 Issue，保留讨论、复核和关联记录。所有远程任务分支在合并后继续保留，合并界面取消勾选 **Delete source branch**，也不使用合并后的 **Delete branch**。未确认修好的 bug 保持 Issue 开启并保留分支，等用户实测确认后再合并。`main` 保持可运行，不强推共享历史，不伪造作者、提交时间、review 或任务记录。
 
 ### 里程碑合并与版本标签
 
-- 重要阶段成果完成验收后，可以发起 `develop` → `main` 的 PR / MR。两人核对阶段范围、关联 issue 和实际验证结果，并确认待合入版本可运行。阶段结束时判断是否值得纳入稳定基线。
-- M01 可作为第一次阶段合并。P02 和 P03 各自在验收通过后合回 `develop`。P01–P03 均验收通过后，两人复核基线记录，并确认原版 Pong 能从待合入的 `develop` 提交启动。阶段 PR / MR 可用 `[M01] Integrate the verified legacy Pong baseline`。
+- 重要阶段成果完成验收后，可以发起 `develop` → `main` 的 MR。两人核对阶段范围、关联 issue 和实际验证结果，并确认待合入版本可运行。阶段结束时判断是否值得纳入稳定基线。
+- M01 可作为第一次阶段合并。P02 和 P03 各自在验收通过后合回 `develop`。P01–P03 均验收通过后，两人复核基线记录，并确认原版 Pong 能从待合入的 `develop` 提交启动。阶段 MR 可用 `[M01] Integrate the verified legacy Pong baseline`。
 - 阶段合并与 tag 分开决定。正式交付或需要给一个稳定版本固定编号时，经 Yiwei Zhang 授权，在 `main` 上对应的已验证提交打 tag，记录标签和提交号。
 
 ### 双人协作与命名约定
@@ -79,7 +86,7 @@
 | --- | --- |
 | Yiwei Zhang（`zyw0815`） | 排期和集成协调，负责领域状态、碰撞、计分、玩法规则及对应测试。主持模型与控制层的接口确认，审查 Zihui Zeng 的构建、界面和持久化改动 |
 | Zihui Zeng（`xinguangjun`） | 负责工具链、构建、JavaFX 界面和资源，以及计划中分配的排行榜、统计等工作。提供界面输入、事件和状态读取需求，审查 Yiwei Zhang 的领域逻辑与回归测试 |
-| 当期任务负责人 | 用本人账号领 issue、开发、验证和说明变更。开工前在 issue 标出会动的包、接口或构建入口，提交 PR 时附实测命令和结果 |
+| 当期任务负责人 | 用本人账号领 issue、开发、验证和说明变更。开工前在 issue 标出会动的包、接口或构建入口，提交 MR 时附实测命令和结果 |
 | 另一位成员 | 独立检查差异和验收条件，按影响范围复测，并留下实际结论。跨模块改动先确认接口，双方约好接入顺序后分别推进 |
 
 每次联调记录当前提交、通过项、阻塞项和下一次交接。共享接口的 issue 写清读写方向、参数、事件发生顺序及出错行为。模型方先提供双方同意的契约，界面方据此接入。构建配置和共享接口一次由一位负责人修改。发现新的问题时单独登记，由双方确定谁负责和先后次序。
@@ -91,24 +98,25 @@
 | Issue | `[Pxx] <English task title>` | `[P01] Verify repository setup and development workflow`。正文写 `Goal` 和 `Acceptance checklist`，必要时注明工程依赖和复现信息。负责人、类型和里程碑填平台字段 |
 | Label | 简短的英文类型 | `chore`、`feature`、`fix`、`refactor`、`test`、`docs`、`build`。在两个平台使用相同类型名称 |
 | Milestone | `[Mxx] <English phase title>` | `[M01] Legacy Pong baseline and environment`。正文写阶段目标、计划工作、验收条件和实际调整。平台有日期字段时直接设置 |
-| 任务分支 | `<owner>/pNN-<kebab-case-topic>` | P02 由 Yiwei Zhang 主责，分支为 `yiwei-zhang/p02-record-legacy-behaviour`。P03 由 Zihui Zeng 主责，分支为 `zihui-zeng/p03-verify-development-environments`。同一 P 的多条 issue 用不同英文主题区分，实际 issue 号写在对应的 PR / MR 中 |
-| Commit | `type(scope): <imperative summary>` | `test(model): record paddle boundary behaviour`、`refactor(model): extract collision rules`、`fix(ui): restore focus after resuming`。类型与 label 对应，scope 用实际模块名，正文解释动机、验证及本平台任务引用 |
-| PR / MR | 描述实际变更的英文标题 | `Record legacy Pong behaviour`。写关联 issue、实际改动、验证和余留问题，邀请另一位成员审查。尚需复测的问题用普通引用保留状态 |
+| 任务分支 | `<owner>/pNN-<kebab-case-topic>` | P02 由 Yiwei Zhang 主责，分支为 `yiwei-zhang/p02-record-legacy-behaviour`。P03 由 Zihui Zeng 主责，分支为 `zihui-zeng/p03-verify-development-environments`。同一 P 的多条 Issue 用不同英文主题区分，实际 Issue 编号按 MR 引用规则填写 |
+| Commit | `type(scope): <imperative summary>` | `test(model): record paddle boundary behaviour`、`refactor(model): extract collision rules`、`fix(ui): restore focus after resuming`。类型与 label 对应，scope 用实际模块名，正文解释动机和验证，以纯文本 P 编号关联任务 |
+| MR | 描述实际变更的英文标题 | `Record legacy Pong behaviour`。写实际改动、验证和余留问题，邀请另一位成员审查。平台 Issue 编号集中在 `Related issue` 小节 |
+| MR 合并提交 | `merge(pNN): <imperative summary>` | 阶段合并可用 `merge(mNN)`。说明需要的实际 Issue 和 MR 编号，填写前按下文核对平台编号 |
 
 一条提交处理一项可解释的变化。先记录行为并验证，再分别提交结构重构、功能变更或修复。需要格式整理时单独记录，便于审查和手动同步。GitHub 与 GitLab 可沿用同一个 `Pxx` 和里程碑名称，各自使用平台分配的编号。
 
 ### 每个 issue 都要留下本人评论
 
 - **开工时**，任务负责人用英文说明自己接手哪一项、准备怎么验收、依赖谁。两人都实际承担工作时，侧栏同时指派两人，各自写自己负责的部分，并明确由谁汇总。如果第二人仅承担审查，则按审查人记录。
-- **交接或遇到阻塞时**，参与者只在有新结果、决定或问题时补充。写清检查的分支或提交、实际结果、待处理项和下一步由谁做。可以链接相关提交、PR / MR、后续 issue 或真实验证记录。
+- **交接或遇到阻塞时**，参与者只在有新结果、决定或问题时补充。写清检查的范围、分支或文件、实际结果、待处理项和下一步由谁做。用纯文本 P/M 编号或文件路径定位相关记录。
 - **关闭前**，至少有一条负责人结果评论和一条对方的独立复核评论。负责人说明验收范围和证据，复核人说明自己实际核对了哪些项目及结论。发现问题时列出剩余项并保持 issue 开启。共同任务也要区分本人结果和对对方工作的复核。
-- 评论是成员本人对实际工作的记录。助手可以协助整理草稿，成员本人核对并发布自己的检查结果。只有亲自核对通过的项目才写成完成；从截图看到勾选或收到口头确认时，明确说明证据来源。缺少证据的项目写成待核实。
+- 评论是成员本人对实际工作的记录。称呼队友时直接写名字。助手可以协助整理草稿，成员本人核对并发布自己的检查结果。只有亲自核对通过的项目才写成完成；从截图看到勾选或收到口头确认时，明确说明证据来源。缺少证据的项目写成待核实。
 
 英文评论可以沿用以下结构，把尖括号换成本人实际内容。
 
 ```text
 Start: I will handle <scope> and verify <checks>.
-Progress: I checked <scope or commit>. The result was <observed result>.
+Progress: I checked <scope or branch>. The result was <observed result>.
 Next: <person or role> will handle <remaining work>.
 Review: I verified <specific criteria and evidence>. <Outcome or remaining item>.
 ```
@@ -127,10 +135,10 @@ Review: I verified <specific criteria and evidence>. <Outcome or remaining item>
 ### 需要长期引用的验证记录
 
 - 原版行为、跨机器验证、发布候选测试等有独立复核价值的结果，按主题在 `Plan/` 新建英文 Markdown 文件，命名为 `mNN-<topic>.md`。相关 issue 在验收清单写明文件路径、应记录的范围和汇总人。`Plan/plan.md` 链接到对应记录，保留阶段摘要。当前构建与运行要求、课程规定的测试用例说明放在 `README.md`。
-- 每位成员在对应 issue 留下本人的实测记录，写明日期、提交、环境、操作及结果。汇总人把核实的信息整理进文档，另一人复核。文档链接到所在平台的原始记录或缺陷 issue。未执行、受阻和通过分开记录。计划版本与实际验证版本分开，本机路径和 IDEA 配置留在本地。
+- 每位成员在对应 issue 留下本人的实测记录，写明日期、检查范围、环境、操作及结果。汇总人把核实的信息和实际测试提交整理进文档，另一人复核。可同步的验证文档通过 P 编号指向对应评论或缺陷记录。未执行、受阻和通过分开记录。计划版本与实际验证版本分开，本机路径和 IDEA 配置留在本地。
 - M01 使用 `Plan/m01-baseline.md`。两人从同一份旧版基线运行，各自在 P02、P03 的 issue 评论中留下本人的实测结果。P02 与 P03 各从最新 `origin/develop` 开一条任务分支。P02 由 Yiwei Zhang 汇总 `Baseline version` 和 `Observed behaviour`，Zihui Zeng 复核。P03 由 Zihui Zeng 汇总 `Test environments`，Yiwei Zhang 复核。
-- 并行编辑同一份 Markdown 时按章节分工。同一表格行的各列共享一行源文本，由该章节负责人填写。提交前检查 diff，避免重排其他章节。先合并验收通过的任务，后一条 PR / MR 合并前对照最新的 `develop` 核对合并后的文档。
-- 验证记录保留对应里程碑和提交的快照。后续版本的结果写入对应任务的新记录，原记录仅补齐当时缺失的证据或更正错误。可同步的文件在两边使用同一相对路径，学校 GitLab 的 issue 链接和提交号用该平台的真实值。
+- 并行编辑同一份 Markdown 时按章节分工。同一表格行的各列共享一行源文本，由该章节负责人填写。提交前检查 diff，避免重排其他章节。先合并验收通过的任务，后一条 MR 合并前对照最新的 `develop` 核对合并后的文档。
+- 验证记录保留对应里程碑和提交的快照。后续版本的结果写入对应任务的新记录，原记录仅补齐当时缺失的证据或更正错误。可同步的文件在两边使用同一相对路径。文档中的基线提交号用实际测试的平台记录，跨平台关联通过 P/M 编号定位。
 
 ### 代码注释与 Javadocs
 
@@ -150,16 +158,21 @@ Review: I verified <specific criteria and evidence>. <Outcome or remaining item>
 
 有对应操作时，提供可依次执行的步骤，包括网页入口、要填的英文内容、负责人和审查人、分支方向、在 **GitLab 克隆目录** 运行的命令、占位符替换方式、前置条件和成功标志。GitLab 使用它实际生成的 issue / MR 编号。学生本人操作学校 GitLab，按课程 §5 独立完成正式改动、讨论、审查与结果记录。
 
+在以下两步主动提醒 Yiwei Zhang，GitHub 和 GitLab 的 Issue 与 MR 分别编号。同步时查看学校 GitLab 上的实际编号，逐项替换。
+
+1. **填写 MR 的 `Related issue` 时**，把 GitHub 的 Issue 引用换成 GitLab 上同一 P 任务的实际 Issue 编号，格式为 `#<GitLab Issue 编号>`。
+2. **确认 MR 合并提交前**，检查提交信息里的 Issue 和 MR 引用。GitHub 用 `Related issue #<GitHub Issue 编号>` 和 `MR #<GitHub MR 编号>`，GitLab 用 `Related issue #<GitLab Issue 编号>` 和 `MR !<GitLab MR 编号>`。有对应记录时填写两项实际编号。GitHub 自动生成的合并信息也统一写成 MR。
+
 | GitHub 操作 | 给 Yiwei Zhang 的 GitLab 对应步骤 |
 | --- | --- |
 | 检查仓库 | 核对项目为 Private、两位老师为 Maintainer、`main` 有原版基线且 `develop` 已建立 |
 | 建 milestone 或 label | 给出入口、英文名称、描述、截止日期或颜色，以及创建后如何核对 |
-| 建立或更新 issue | 给出英文标题、范围、负责人、审查人、标签、里程碑和验收条件，请用户记录 GitLab 的实际链接 |
+| 建立或更新 issue | 给出英文标题、范围、负责人、审查人、标签、里程碑和验收条件。可复制正文按纯文本规则提供 |
 | 建分支或推送 | 从学校仓库的 `origin/develop` 开分支，按负责人和 P 编号命名。列明命令和推送前要检查的差异 |
 | 提交改动 | 列出涉及的相对路径，说明如何独立完成、验证和暂存，并给出英文提交标题和推送命令 |
-| 开 PR、审查或合并 | 说明 GitLab MR 的源分支、目标分支、issue 引用和审查人。普通任务以 `develop` 为目标，重要阶段验收或发版从 `develop` 到 `main`。tag 按版本需要单独决定 |
-| 关闭 issue、删分支或发版本 | 说明应核对的 GitLab 对象和验收证据。按实际状态关闭、清理或打 tag |
-| 替换 issue 或里程碑 | 指明旧项和新项，解释影响。先确认现有讨论及关联工作是否应保留，由用户明确决定学校 GitLab 是否删除 |
+| 开 MR、审查或合并 | 说明 GitLab MR 的源分支、目标分支、`Related issue` 引用和审查人。填写关联 Issue 与合并提交信息时分别提醒替换编号。普通任务以 `develop` 为目标，重要阶段验收或发版从 `develop` 到 `main`。合并时保留源分支。tag 按版本需要单独决定 |
+| 关闭 Issue、保留分支或发版本 | 核对验收证据与合并状态。验收后关闭 Issue，保留讨论及远程任务分支。需要标记版本时单独决定 tag |
+| 调整 Issue 或里程碑 | 优先更新现有条目并说明原因。重复或被替代的 Issue 可注明原因后关闭，用 P 编号和任务标题指出后续条目。保留原有 Issue 与讨论 |
 
 在 GitLab 克隆目录确认远程正确、工作树干净后，按同一命名规则创建任务分支。负责人前缀使用小写英文姓名，空格用连字符。P 编号写成小写，例如 `p02`。以下以 Yiwei Zhang 负责的 P02 为例。
 
@@ -204,7 +217,7 @@ git switch --no-track -c yiwei-zhang/p02-record-legacy-behaviour origin/develop
 | 路径 | 两边如何对应 |
 | --- | --- |
 | `pong/` | 原始源码与共享项目文件同名同层。成员实际完成的源码、测试、资源和构建变更按任务对应。变更构建布局时在对应 issue 说明目录、入口和验证 |
-| 根目录 `.gitignore` | 已按本地 GitLab 对照版本统一缓存与 IDEA 忽略规则。GitLab 基线仍跟踪 `.idea/vcs.xml` 与 `pong/pong.iml`，由 Yiwei Zhang 在学校仓库处理 |
+| 根目录 `.gitignore` | 两边均使用缓存与 IDEA 忽略规则。私有 GitHub 单独忽略根目录 `out/`。GitLab 基线仍跟踪 `.idea/vcs.xml` 与 `pong/pong.iml`，由 Yiwei Zhang 在学校仓库处理 |
 | 根目录 `README.md`、`Plan/plan.md` | 英文项目介绍与逐步更新的阶段计划。两边使用相同相对路径，学生核对后手动同步 |
 | `Plan/mNN-<topic>.md` | 英文验证记录，按对应任务手动同步。平台链接和提交号各用本平台的实际值 |
 | 根目录 `diagram/`、`javadocs/`、`video/` | 随实际交付物出现。两边本地已建立目录，空目录在远程不可见 |
