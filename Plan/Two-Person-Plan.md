@@ -6,12 +6,12 @@
 
 ## 1 阶段与进度
 
-**当前进度。** GitHub 的 M01 已关闭并合入 `main`。下一阶段是 M02，第一项是 P04.1。M02–M07 的日期、任务和分工是工作安排，实际开工、验证和合并以平台记录为准。
+**当前进度。** GitHub 的 M01 已关闭并合入 `main`。M02 已发布，第一项是 P04.1。排期与分工见下表，实际开工、验证和合并以平台记录为准。
 
 | 编号与英文名称 | 北京时间 | 状态 | 完成条件 |
 | --- | --- | --- | --- |
 | M01 · Legacy Pong baseline and environment | 11/06–11/10 | GitHub 已关闭 | 两人分别运行旧版，汇总可复现行为、缺陷和环境差异，基线记录合入 `main` |
-| M02 · Reproducible build and legacy tests | 11/11–11/14 | 待启动 | 两人在 macOS arm64 和 Windows x64 用同一 Maven 入口与 JDK 26 从干净检出运行 JUnit。已认可的旧版行为有回归，已确认缺陷有复现，英文测试计划开始维护 |
+| M02 · Reproducible build and legacy tests | 11/11–11/14 | GitHub 已发布，7 条 Issue 已建立 | 两人在 macOS arm64 和 Windows x64 用同一 Maven 入口与 JDK 26 从干净检出运行 JUnit。已认可的旧版行为有回归，已确认缺陷有复现，英文测试计划开始维护 |
 | M03 · Confirmed legacy defect fixes | 11/15–11/18 | 计划 | 逐项修复已确认的旧版缺陷。每项都有修前复现、修后结果和回归。对待验证问题给出实测结论或继续跟踪的理由 |
 | M04 · Behaviour-preserving refactoring and JavaFX MVC | 11/19–11/24 | 计划 | 从修复后的 Swing 版本小步重构，JavaFX Pong 可以运行。模型可脱离界面测试，玩法回归通过，架构和关键关系可追溯 |
 | M05 · Game features, UI and acceptance | 11/25–12/06 | 计划 | 课程必做界面与选定玩法同阶段开发、测试和互审。各项可独立演示，核对评分所需的设计证据，冻结交付范围 |
@@ -22,7 +22,7 @@
 
 ## 2 按阶段拆分 Issue
 
-`Pxx` 是任务包，`Pxx.n` 是内部候选 Issue 的索引。多个 Issue 可共用同一个 `[Pxx]` 前缀。按能独立分工、验证或合并的边界建单，同一结果下的测试情形放在验收清单里。下表的英文标题可作开单起点。除 M01 的链接外，编号均为计划项，开单时由负责人核对依赖和实际平台编号。
+`Pxx` 是任务包。M02 起，每条 Issue 标题使用完整的 `[Pxx.n]`，同一任务包内从 `.1` 编号。依赖指向具体 Issue，编号与平台实际 Issue 编号分别记录。按能独立分工、验证或合并的边界建单，同一结果下的测试情形放在验收清单里。M01 和 M02 已建单，M03–M07 的英文标题为候选。
 
 **分工读法。** 下表的 Yiwei 是 Yiwei Zhang，Zihui 是 Zihui Zeng。每条 Issue 在 GitHub 和学校 GitLab 都只指派一名主责。“主责 / 复核”左侧就是两边要设置的唯一 Assignee，右侧是复核人。共同任务在同一格注明两人的具体产出与汇总分工。建议标签取自仓库已有的 `build`、`test`、`bug`、`documentation`、`enhancement`、`chore`，开单和合并时按实际范围选择。
 
@@ -36,86 +36,88 @@
 
 ### M02 · 编写测试代码
 
-| 索引与英文标题 | 依赖 | 范围和验收 | 主责 / 复核 | 标签 |
+GitHub [M02](https://github.com/zyw0815/COMP2059-Pong/milestone/3) 已发布。P04.1–P04.3 对应 Issue `#12`–`#14`，P05.1–P05.4 对应 `#15`–`#18`。
+
+| 英文 Issue 标题 | 依赖 | 范围和验收 | 主责 / 复核 | 标签 |
 | --- | --- | --- | --- | --- |
-| P04.1 · [P04] Verify a clean Maven build on both development machines | P03.1 | 两边从同一提交的干净检出使用同一 Maven 入口。记录实际 Maven/JDK、架构、命令与退出码，确认由 JDK 26 编译源码并能运行原 Swing 入口。两套旧字节码不能充当编译结果 | Zihui / Yiwei | `build`, `test` |
-| P04.2 · [P04] Establish a repeatable JUnit entry point | P04.1 | 两台机器用同一命令运行测试，能区分发现的测试数、通过、失败及报告。用常规构建入口运行无需窗口的用例，保存结果 | Zihui / Yiwei | `build`, `test` |
-| P04.3 · [P04] Remove tracked build output and machine-specific metadata | P04.1 | 清点 18 个旧 `.class`、NetBeans 生成标记、个人项目属性与 GitLab 中仍跟踪的 IDEA 元数据。先确认边界，保留项目源文件、用户本机配置和历史。清理后重做干净构建并确认生成物不再进入暂存区 | Zihui / Yiwei | `build`, `chore` |
-| P05.1 · [P05] Establish the shared test plan | P04.1 | 在两边的 `Plan/test-plan.md` 建英文测试计划，从 `Plan/plan.md` 链接。登记目标、框架、环境、用例 ID、验收方式与实际结果字段。首次列出 M02–M06 的测试范围和 TDD 候选，未执行项注明状态 | Yiwei / Zihui | `documentation`, `test` |
-| P05.2 · [P05] Characterise legacy movement, collision and scoring | P04.2、P05.1 | 覆盖球拍边界、发球四种方向、正负速度、正常墙拍反弹、左右漏接、计分、重置和得分后的下一球。用受控输入分开记录旧行为和预期正确行为，右拍、限速及碰撞异常留可复查证据 | Yiwei / Zihui | `test` |
-| P05.3 · [P05] Reproduce legacy input and window lifecycle issues | P04.2、P05.1 | 验证 Q/A、↑/↓、按住、同时输入、无关键、失焦恢复、重复 Start/Reset、窗口关闭和程序调用关闭。记录平台、提交、输入顺序和计时现象，区分窗口检查与 JUnit | Zihui / Yiwei | `test` |
-| P05.4 · [P05] Review legacy defect evidence before starting fixes | P05.2–P05.3 | 对照 §3 核定缺陷范围。对可稳定复现的问题记录预期、实际、验证方式和归属。对极端状态采用受控且限时的复现，保留证据强度和未达到的条件 | Yiwei / Zihui。两人分别核对各自范围，Yiwei 汇总缺陷证据 | `test`, `documentation` |
+| [P04.1] Verify a clean Maven build on both development machines | P03.1 | 两边从同一提交的干净检出使用同一 Maven 入口。记录实际 Maven/JDK、架构、命令与退出码，确认由 JDK 26 编译源码并能运行原 Swing 入口。两套旧字节码不能充当编译结果 | Zihui / Yiwei | `build`, `test` |
+| [P04.2] Establish a repeatable JUnit entry point | P04.1 | 两台机器用同一命令运行测试，能区分发现的测试数、通过、失败及报告。用常规构建入口运行无需窗口的用例，保存结果 | Zihui / Yiwei | `build`, `test` |
+| [P04.3] Remove tracked build output and machine-specific metadata | P04.1 | 清点 18 个旧 `.class`、NetBeans 生成标记、个人项目属性与 GitLab 中仍跟踪的 IDEA 元数据。先确认边界，保留项目源文件、用户本机配置和历史。清理后重做干净构建并确认生成物不再进入暂存区 | Zihui / Yiwei | `build`, `chore` |
+| [P05.1] Establish the shared test plan | P04.1 | 在两边的 `Plan/test-plan.md` 建英文测试计划，从 `Plan/plan.md` 链接。登记目标、框架、环境、用例 ID、验收方式与实际结果字段。首次列出 M02–M06 的测试范围和 TDD 候选，未执行项注明状态 | Yiwei / Zihui | `documentation`, `test` |
+| [P05.2] Characterise legacy movement, collision and scoring | P04.2、P05.1 | 覆盖球拍边界、发球四种方向、正负速度、正常墙拍反弹、左右漏接、计分、重置和得分后的下一球。用受控输入分开记录旧行为和预期正确行为，右拍、限速及碰撞异常留可复查证据 | Yiwei / Zihui | `test` |
+| [P05.3] Reproduce legacy input and window lifecycle issues | P04.2、P05.1 | 验证 Q/A、↑/↓、按住、同时输入、无关键、失焦恢复、重复 Start/Reset、窗口关闭和程序调用关闭。记录平台、提交、输入顺序和计时现象，区分窗口检查与 JUnit | Zihui / Yiwei | `test` |
+| [P05.4] Review legacy defect evidence before starting fixes | P05.2–P05.3 | 对照 §3 核定缺陷范围。对可稳定复现的问题记录预期、实际、验证方式和归属。对极端状态采用受控且限时的复现，保留证据强度和未达到的条件 | Yiwei / Zihui。两人分别核对各自范围，Yiwei 汇总缺陷证据 | `test`, `documentation` |
 
 ### M03 · 修复已确认的旧版缺陷
 
 先处理已双机复现的右球拍。以下其余修复依 P05 实测结果或明确契约开单，复现与修复可在同一条缺陷 Issue 维护。若确认当前用例属于预期行为，记录判断依据并保留相应用例。复核人在对应机器复测后再合入。
 
-| 索引与英文标题 | 依赖 | 范围和验收 | 主责 / 复核 | 标签 |
+| 英文 Issue 标题 | 依赖 | 范围和验收 | 主责 / 复核 | 标签 |
 | --- | --- | --- | --- | --- |
-| P06.1 · [P06] Restore the right paddle and align the playable bounds | P05.2、P05.4 | A01、A08、A09。左右拍都在可玩区域，绘制与碰撞区域一致，两套键位可验证。核对有边框、奇数尺寸、居中和上下夹取。位置修复后回归墙、拍和左右计分 | Yiwei / Zihui | `bug`, `test` |
-| P06.2 · [P06] Correct directional speed limits and verify serves | P05.2、P05.4 | A02、A03。给定正负超限、等于限值和零速，确认同一限速契约。区分普通对打可达输入、受控方法输入和未来道具输入。随机速度幅值变化要有明确玩法依据，原发球方向和速度回归照常保留 | Yiwei / Zihui | `bug`, `test` |
-| P06.3 · [P06] Resolve reproducible collision stalls and contact errors | P05.2、P05.4、P06.1 | A04、A05。覆盖重叠且零速、已离墙方向、墙角、球拍侧面、同 tick 多接触及高速漏碰。先确认哪种能复现，再验证处理会结束、碰撞与位移契约一致、命中不会误计分 | Yiwei / Zihui | `bug`, `test` |
-| P06.4 · [P06] Correct scoring and serve transition defects | P05.2、P05.4、P06.1 | A06、A17。以左右漏接、方向与越界侧不一致、连续得分、计分后重置为样例。确认得分侧与次数、延迟语义、下一球何时移动、标签何时更新。课程的回合弹窗和比赛规则归 M05 | Yiwei / Zihui | `bug`, `test` |
-| P06.5 · [P06] Fix reproduced keyboard and focus defects | P05.3、P05.4、P06.1 | A10、A18。复测按住一侧时按无关键、双方同时按键、同侧上下同时按、失焦后释放、Reset 后再次开局。确认可操作、无粘键、无意外额外移动，记录两台机器的差异 | Zihui / Yiwei | `bug`, `test` |
-| P06.6 · [P06] Resolve verified startup, reset and close lifecycle defects | P05.3–P05.4 | A12、A19。检查 Swing 启动线程、创建窗口与显示顺序、重复 Start、窗口关闭和 `dispose()` 路径。按可复现问题修复，验证时钟和输入不残留，关闭一局后重开仍正常 | Zihui / Yiwei | `bug`, `test` |
+| [P06.1] Restore the right paddle and align the playable bounds | P05.2、P05.4 | A01、A08、A09。左右拍都在可玩区域，绘制与碰撞区域一致，两套键位可验证。核对有边框、奇数尺寸、居中和上下夹取。位置修复后回归墙、拍和左右计分 | Yiwei / Zihui | `bug`, `test` |
+| [P06.2] Correct directional speed limits and verify serves | P05.2、P05.4 | A02、A03。给定正负超限、等于限值和零速，确认同一限速契约。区分普通对打可达输入、受控方法输入和未来道具输入。随机速度幅值变化要有明确玩法依据，原发球方向和速度回归照常保留 | Yiwei / Zihui | `bug`, `test` |
+| [P06.3] Resolve reproducible collision stalls and contact errors | P05.2、P05.4、P06.1 | A04、A05。覆盖重叠且零速、已离墙方向、墙角、球拍侧面、同 tick 多接触及高速漏碰。先确认哪种能复现，再验证处理会结束、碰撞与位移契约一致、命中不会误计分 | Yiwei / Zihui | `bug`, `test` |
+| [P06.4] Correct scoring and serve transition defects | P05.2、P05.4、P06.1 | A06、A17。以左右漏接、方向与越界侧不一致、连续得分、计分后重置为样例。确认得分侧与次数、延迟语义、下一球何时移动、标签何时更新。课程的回合弹窗和比赛规则归 M05 | Yiwei / Zihui | `bug`, `test` |
+| [P06.5] Fix reproduced keyboard and focus defects | P05.3、P05.4、P06.1 | A10、A18。复测按住一侧时按无关键、双方同时按键、同侧上下同时按、失焦后释放、Reset 后再次开局。确认可操作、无粘键、无意外额外移动，记录两台机器的差异 | Zihui / Yiwei | `bug`, `test` |
+| [P06.6] Resolve verified startup, reset and close lifecycle defects | P05.3–P05.4 | A12、A19。检查 Swing 启动线程、创建窗口与显示顺序、重复 Start、窗口关闭和 `dispose()` 路径。按可复现问题修复，验证时钟和输入不残留，关闭一局后重开仍正常 | Zihui / Yiwei | `bug`, `test` |
 
 ### M04 · 小步重构与 JavaFX MVC
 
 M03 验收后的运行结果是本阶段的对照基线。每条重构 Issue 说明具体维护困难、位置、改动理由和要保持的行为，完成后记录实际回归。一个 MR 聚焦一项结构变化或一个可运行的迁移步骤。
 
-| 索引与英文标题 | 依赖 | 范围和验收 | 主责 / 复核 | 标签 |
+| 英文 Issue 标题 | 依赖 | 范围和验收 | 主责 / 复核 | 标签 |
 | --- | --- | --- | --- | --- |
-| P07.1 · [P07] Separate session state from Swing components | M03 验收 | S01、S02、S05。确定状态、操作、通知和所有权边界，隔离静态窗口、比分标签、球拍尺寸及边界。验证两局状态互不影响，修复后的 Swing 仍可运行 | Yiwei / Zihui | `test` |
-| P07.2 · [P07] Separate motion, collision, scoring and timing responsibilities | P07.1 | S01、S03、S06。记录原事件次序，把相应状态和操作交给合适的所有者。对照修复后的接触、位移、计分、下一球和重置结果，模型回归无需 Swing 窗口 | Yiwei / Zihui | `test` |
-| P07.3 · [P07] Separate geometry, input bindings and presentation settings | P07.1 | S04、S07、S08。封装球拍可变几何，清楚区分球场边界、按键、计时和样式，合并同义常量，保留现有数值、默认键和可观察行为 | Yiwei / Zihui | `test` |
-| P07.4 · [P07] Remove verified unused paths and clarify names | P07.2–P07.3 | S08–S10。核对调用者、历史和反射入口后，分步处理未用加速度、重复发球路径、未接通控制标志及冗余转发，改进含糊命名。清理前后核对编译、调用和行为 | Yiwei / Zihui | `test`, `chore` |
-| P08.1 · [P08] Verify a JavaFX slice against the Pong model | P04.1、P07.1 | 双方确认 JDK、JavaFX 依赖和包边界。真实球桌状态能绘制，按键能调用同一模型，比分能刷新。两台机器分别实测 JavaFX 窗口，记录依赖解析、编译和启动结果 | Zihui / Yiwei | `build`, `test` |
-| P08.2 · [P08] Migrate the playable legacy flow to JavaFX MVC | P07.2–P07.3、P08.1 | 原双人 Pong 可从新入口启动，验证按键、边界、计分、重置和退出。核对 JavaFX 应用线程、计时与监听器的释放。规则在模型，控制器协调输入，视图展示状态 | Zihui / Yiwei | `test` |
-| P08.3 · [P08] Review MVC boundaries and capture class diagram inputs | P07.4、P08.2 | 逐包核对模型、视图、控制器和生命周期，记录供 P18.1 使用的类、接口、真实依赖和依据，验证默认启动入口。说明移除过渡代码的前提，记录实际采用的模式及待补证据 | Yiwei / Zihui。Yiwei 核对模型并汇总，Zihui 核对 JavaFX 界面和控制边界 | `documentation`, `test` |
+| [P07.1] Separate session state from Swing components | M03 验收 | S01、S02、S05。确定状态、操作、通知和所有权边界，隔离静态窗口、比分标签、球拍尺寸及边界。验证两局状态互不影响，修复后的 Swing 仍可运行 | Yiwei / Zihui | `test` |
+| [P07.2] Separate motion, collision, scoring and timing responsibilities | P07.1 | S01、S03、S06。记录原事件次序，把相应状态和操作交给合适的所有者。对照修复后的接触、位移、计分、下一球和重置结果，模型回归无需 Swing 窗口 | Yiwei / Zihui | `test` |
+| [P07.3] Separate geometry, input bindings and presentation settings | P07.1 | S04、S07、S08。封装球拍可变几何，清楚区分球场边界、按键、计时和样式，合并同义常量，保留现有数值、默认键和可观察行为 | Yiwei / Zihui | `test` |
+| [P07.4] Remove verified unused paths and clarify names | P07.2–P07.3 | S08–S10。核对调用者、历史和反射入口后，分步处理未用加速度、重复发球路径、未接通控制标志及冗余转发，改进含糊命名。清理前后核对编译、调用和行为 | Yiwei / Zihui | `test`, `chore` |
+| [P08.1] Verify a JavaFX slice against the Pong model | P04.1、P07.1 | 双方确认 JDK、JavaFX 依赖和包边界。真实球桌状态能绘制，按键能调用同一模型，比分能刷新。两台机器分别实测 JavaFX 窗口，记录依赖解析、编译和启动结果 | Zihui / Yiwei | `build`, `test` |
+| [P08.2] Migrate the playable legacy flow to JavaFX MVC | P07.2–P07.3、P08.1 | 原双人 Pong 可从新入口启动，验证按键、边界、计分、重置和退出。核对 JavaFX 应用线程、计时与监听器的释放。规则在模型，控制器协调输入，视图展示状态 | Zihui / Yiwei | `test` |
+| [P08.3] Review MVC boundaries and capture class diagram inputs | P07.4、P08.2 | 逐包核对模型、视图、控制器和生命周期，记录供 P18.1 使用的类、接口、真实依赖和依据，验证默认启动入口。说明移除过渡代码的前提，记录实际采用的模式及待补证据 | Yiwei / Zihui。Yiwei 核对模型并汇总，Zihui 核对 JavaFX 界面和控制边界 | `documentation`, `test` |
 
 ### M05 · 新功能开发与验收
 
 先约定 `point`、`round`、`match` 的具体含义、不同模式可设置的规则、入榜条件和导航顺序。旧版只观测到得分后继续发球，课程的回合比分和新比赛规则在这一阶段定义并实现。M05 开始先对齐 P11.1 的规则、P09.1 的导航和 P12.1 的共用边界，再按依赖并行推进 P09–P15。每项新增随任务写测试并更新测试计划。
 
-| 索引与英文标题 | 依赖 | 范围和验收 | 主责 / 复核 | 标签 |
+| 英文 Issue 标题 | 依赖 | 范围和验收 | 主责 / 复核 | 标签 |
 | --- | --- | --- | --- | --- |
-| P09.1 · [P09] Redesign the home screen and mode navigation | M04 验收 | 首页可进入单人、双人、设置及退出，单人可选 Pong 或打砖块。明确课程 START 的进入路径、展示游戏图片。统一布局与视觉层级，检查返回、重进、退出和窗口缩放 | Zihui / Yiwei | `enhancement`, `test` |
-| P09.2 · [P09] Add game settings and accurate instructions | P09.1 | OPTION 提供至少八种背景颜色并实际应用，设置在预期场景生效。INFO 说明实际键位、玩法、道具与结束条件，返回导航正常。区分全局设置和模式开局配置 | Zihui / Yiwei | `enhancement`, `test` |
-| P09.3 · [P09] Display the required score popup after each round | P09.1、P11.1 | 每回合恰好一次，显示正确的回合分数。普通回合、最后一回合、重开、关闭、焦点恢复及暂停/继续符合双方约定，避免重复事件或后台继续推进 | Zihui / Yiwei | `enhancement`, `test` |
-| P10.1 · [P10] Add a computer opponent with distinct Pong difficulties | M04 验收 | 玩家与电脑对战，至少两档有可验证的行为差异。受控输入测试反应、移动边界、切换与重置。沿用 Pong 的规则和碰撞基础并回归本地双人 | Yiwei / Zihui | `enhancement`, `test` |
-| P10.2 · [P10] Connect single-player difficulty and rule settings | P09.1、P10.1、P11.1 | 开局前选择难度和适用规则，默认值、非法输入、返回重开和跨模式状态清理均有用例。界面选项与真实采用的难度、规则一致 | Zihui / Yiwei | `enhancement`, `test` |
-| P11.1 · [P11] Define and test configurable Pong match rules | M04 验收 | 约定点、回合与整场语义，确认允许的目标分数或局制、胜负边界及设置何时生效。用 TDD 核对边界、连续得分、结束条件和重开 | Yiwei / Zihui | `enhancement`, `test` |
-| P11.2 · [P11] Integrate local two-player rule selection and match completion | P09.1、P09.3、P11.1 | 两组控制继续可用。开局配置实际改变双人比赛的判定，完成、弹窗、返回、重开和恢复默认有端到端验收 | Zihui / Yiwei | `enhancement`, `test` |
-| P12.1 · [P12] Add playable single-player Breakout | M04 验收 | 作为 Pong 项目的附加模式。约定球拍、砖块、得分及失败条件，验证反弹、砖块只计一次、漏球、重试与清场。共享有相同契约的球拍和碰撞能力 | Yiwei / Zihui | `enhancement`, `test` |
-| P12.2 · [P12] Add and verify Breakout level progression | P12.1 | 定义可玩的多关卡、布局和过关条件。验证首关、最后一关、清砖、失败重试、状态继承与重置。按实际内容决定选关入口和开放条件 | Yiwei / Zihui | `enhancement`, `test` |
-| P12.3 · [P12] Connect Breakout navigation and level feedback | P09.1、P12.2 | 单人可进入打砖块并选择适用设置及关卡。显示关卡、得分、过关及失败结果，支持继续、重试和退出，来回切换 Pong 与打砖块时不会留下旧局状态 | Zihui / Yiwei | `enhancement`, `test` |
-| P13.1 · [P13] Add a distinct Breakout boss encounter | P12.2 | Boss 至少有一种区别于普通清砖的行为和独立胜负条件。验证命中、行为或阶段切换、通关、失败、重试和退出。由双方选定实际场景与可演示范围 | Yiwei / Zihui | `enhancement`, `test` |
-| P13.2 · [P13] Integrate boss battle feedback and completion flow | P12.3、P13.1 | 从约定的入口进入 Boss 战，能辨认 Boss 状态和结束结果。验证反馈与模型一致，返回或重试无残留计时和重复完成事件 | Zihui / Yiwei | `enhancement`, `test` |
-| P14.1 · [P14] Define and test random power-up drops and catches | P12.1 | 约定掉落和接取规则，以受控随机与时间测试生成、接住、漏接、重复触发和清理。球拍接住后才触发效果，同一掉落只触发一次 | Yiwei / Zihui | `enhancement`, `test` |
-| P14.2 · [P14] Add ball splitting and ball enlargement effects | P14.1 | 验证新增球、尺寸变化、叠加、到期、换关和重置。明确多球的失球、碰撞和计分规则，覆盖靠墙变大、速度边界及旧效果清除 | Yiwei / Zihui | `enhancement`, `test` |
-| P14.3 · [P14] Show active power-ups and gameplay feedback | P12.3、P14.2 | 玩家能看出掉落、接住及生效状态。连续触发、到期、Boss 转场或退出时，界面与真实效果一致 | Zihui / Yiwei | `enhancement`, `test` |
-| P15.1 · [P15] Store comparable scores and match history | P11.1、P12.2 的适用范围 | 选定有可比成绩或历史价值的模式，记录玩家名、日期、模式、规则或难度及结果。验证首次空数据、并列、重启、损坏、无法写入和只保存一次。按模式和难度比较榜单 | Zihui / Yiwei | `enhancement`, `test` |
-| P15.2 · [P15] Display high scores and relevant match history | P09.1、P15.1 | 适用模式能查看正确排名与对局历史，空状态和错误提示可理解。分别核对跨场次排名和单次对局记录的展示，避免混排不可比成绩 | Zihui / Yiwei | `enhancement`, `test` |
-| P16.1 · [P16] Verify selected additions and freeze the release scope | 所有纳入交付的 M05 Issue | 两人复测主界面、双人、单人、打砖块及所选功能。逐项核对独立用户价值、实际用例、演示和贡献。确认前五项新增、实际采用的设计模式、学术来源与类图所需信息，记录候选取舍 | Yiwei / Zihui。两人各自验证，Yiwei 汇总结果和功能范围 | `test`, `documentation` |
+| [P09.1] Redesign the home screen and mode navigation | M04 验收 | 首页可进入单人、双人、设置及退出，单人可选 Pong 或打砖块。明确课程 START 的进入路径、展示游戏图片。统一布局与视觉层级，检查返回、重进、退出和窗口缩放 | Zihui / Yiwei | `enhancement`, `test` |
+| [P09.2] Add game settings and accurate instructions | P09.1 | OPTION 提供至少八种背景颜色并实际应用，设置在预期场景生效。INFO 说明实际键位、玩法、道具与结束条件，返回导航正常。区分全局设置和模式开局配置 | Zihui / Yiwei | `enhancement`, `test` |
+| [P09.3] Display the required score popup after each round | P09.1、P11.1 | 每回合恰好一次，显示正确的回合分数。普通回合、最后一回合、重开、关闭、焦点恢复及暂停/继续符合双方约定，避免重复事件或后台继续推进 | Zihui / Yiwei | `enhancement`, `test` |
+| [P10.1] Add a computer opponent with distinct Pong difficulties | M04 验收 | 玩家与电脑对战，至少两档有可验证的行为差异。受控输入测试反应、移动边界、切换与重置。沿用 Pong 的规则和碰撞基础并回归本地双人 | Yiwei / Zihui | `enhancement`, `test` |
+| [P10.2] Connect single-player difficulty and rule settings | P09.1、P10.1、P11.1 | 开局前选择难度和适用规则，默认值、非法输入、返回重开和跨模式状态清理均有用例。界面选项与真实采用的难度、规则一致 | Zihui / Yiwei | `enhancement`, `test` |
+| [P11.1] Define and test configurable Pong match rules | M04 验收 | 约定点、回合与整场语义，确认允许的目标分数或局制、胜负边界及设置何时生效。用 TDD 核对边界、连续得分、结束条件和重开 | Yiwei / Zihui | `enhancement`, `test` |
+| [P11.2] Integrate local two-player rule selection and match completion | P09.1、P09.3、P11.1 | 两组控制继续可用。开局配置实际改变双人比赛的判定，完成、弹窗、返回、重开和恢复默认有端到端验收 | Zihui / Yiwei | `enhancement`, `test` |
+| [P12.1] Add playable single-player Breakout | M04 验收 | 作为 Pong 项目的附加模式。约定球拍、砖块、得分及失败条件，验证反弹、砖块只计一次、漏球、重试与清场。共享有相同契约的球拍和碰撞能力 | Yiwei / Zihui | `enhancement`, `test` |
+| [P12.2] Add and verify Breakout level progression | P12.1 | 定义可玩的多关卡、布局和过关条件。验证首关、最后一关、清砖、失败重试、状态继承与重置。按实际内容决定选关入口和开放条件 | Yiwei / Zihui | `enhancement`, `test` |
+| [P12.3] Connect Breakout navigation and level feedback | P09.1、P12.2 | 单人可进入打砖块并选择适用设置及关卡。显示关卡、得分、过关及失败结果，支持继续、重试和退出，来回切换 Pong 与打砖块时不会留下旧局状态 | Zihui / Yiwei | `enhancement`, `test` |
+| [P13.1] Add a distinct Breakout boss encounter | P12.2 | Boss 至少有一种区别于普通清砖的行为和独立胜负条件。验证命中、行为或阶段切换、通关、失败、重试和退出。由双方选定实际场景与可演示范围 | Yiwei / Zihui | `enhancement`, `test` |
+| [P13.2] Integrate boss battle feedback and completion flow | P12.3、P13.1 | 从约定的入口进入 Boss 战，能辨认 Boss 状态和结束结果。验证反馈与模型一致，返回或重试无残留计时和重复完成事件 | Zihui / Yiwei | `enhancement`, `test` |
+| [P14.1] Define and test random power-up drops and catches | P12.1 | 约定掉落和接取规则，以受控随机与时间测试生成、接住、漏接、重复触发和清理。球拍接住后才触发效果，同一掉落只触发一次 | Yiwei / Zihui | `enhancement`, `test` |
+| [P14.2] Add ball splitting and ball enlargement effects | P14.1 | 验证新增球、尺寸变化、叠加、到期、换关和重置。明确多球的失球、碰撞和计分规则，覆盖靠墙变大、速度边界及旧效果清除 | Yiwei / Zihui | `enhancement`, `test` |
+| [P14.3] Show active power-ups and gameplay feedback | P12.3、P14.2 | 玩家能看出掉落、接住及生效状态。连续触发、到期、Boss 转场或退出时，界面与真实效果一致 | Zihui / Yiwei | `enhancement`, `test` |
+| [P15.1] Store comparable scores and match history | P11.1、P12.2 的适用范围 | 选定有可比成绩或历史价值的模式，记录玩家名、日期、模式、规则或难度及结果。验证首次空数据、并列、重启、损坏、无法写入和只保存一次。按模式和难度比较榜单 | Zihui / Yiwei | `enhancement`, `test` |
+| [P15.2] Display high scores and relevant match history | P09.1、P15.1 | 适用模式能查看正确排名与对局历史，空状态和错误提示可理解。分别核对跨场次排名和单次对局记录的展示，避免混排不可比成绩 | Zihui / Yiwei | `enhancement`, `test` |
+| [P16.1] Verify selected additions and freeze the release scope | 所有纳入交付的 M05 Issue | 两人复测主界面、双人、单人、打砖块及所选功能。逐项核对独立用户价值、实际用例、演示和贡献。确认前五项新增、实际采用的设计模式、学术来源与类图所需信息，记录候选取舍 | Yiwei / Zihui。两人各自验证，Yiwei 汇总结果和功能范围 | `test`, `documentation` |
 
 ### M06 · 跨平台验证与演示
 
-| 索引与英文标题 | 依赖 | 范围和验收 | 主责 / 复核 | 标签 |
+| 英文 Issue 标题 | 依赖 | 范围和验收 | 主责 / 复核 | 标签 |
 | --- | --- | --- | --- | --- |
-| P17.1 · [P17] Validate one school GitLab ZIP across three environments | P16.1 | macOS、Windows 和实验室桌面均从同一学校 GitLab 提交下载 ZIP，解压、构建、运行并检查核心及新增玩法。记录提交、OS、架构、JDK、命令、资源路径、持久化写入和结果。失败项复现并复测 | Yiwei / Zihui。各验本机，Yiwei 协调实验室验证并汇总，Zihui 复核三端记录 | `build`, `test`, `documentation` |
-| P17.2 · [P17] Verify release evidence and prepare the demonstration | P16.1、P17.1 | 两人核对候选提交、实际贡献、Git 历史、测试和设计依据。录制前备好要展示的 README、类图、Javadocs 与测试证据草稿，核对每项希望得分的内容有对应实际实现 | Zihui / Yiwei。各备本人证据，Zihui 汇总演示所需材料 | `documentation` |
-| P17.3 · [P17] Record and review the assessed demonstration | P17.2 | 两位学生本人录制并互审 MP4。顺序为游戏演示、Git、文档与原则/模式/新增、个人贡献。核对候选版本、可播放性、音频、字幕和实际时长不超过十分钟 | Zihui / Yiwei。两人各录本人内容，Zihui 汇总成片，Yiwei 复核 | `documentation` |
+| [P17.1] Validate one school GitLab ZIP across three environments | P16.1 | macOS、Windows 和实验室桌面均从同一学校 GitLab 提交下载 ZIP，解压、构建、运行并检查核心及新增玩法。记录提交、OS、架构、JDK、命令、资源路径、持久化写入和结果。失败项复现并复测 | Yiwei / Zihui。各验本机，Yiwei 协调实验室验证并汇总，Zihui 复核三端记录 | `build`, `test`, `documentation` |
+| [P17.2] Verify release evidence and prepare the demonstration | P16.1、P17.1 | 两人核对候选提交、实际贡献、Git 历史、测试和设计依据。录制前备好要展示的 README、类图、Javadocs 与测试证据草稿，核对每项希望得分的内容有对应实际实现 | Zihui / Yiwei。各备本人证据，Zihui 汇总演示所需材料 | `documentation` |
+| [P17.3] Record and review the assessed demonstration | P17.2 | 两位学生本人录制并互审 MP4。顺序为游戏演示、Git、文档与原则/模式/新增、个人贡献。核对候选版本、可播放性、音频、字幕和实际时长不超过十分钟 | Zihui / Yiwei。两人各录本人内容，Zihui 汇总成片，Yiwei 复核 | `documentation` |
 
 ### M07 · 文档整理与正式交付
 
-| 索引与英文标题 | 依赖 | 范围和验收 | 主责 / 复核 | 标签 |
+| 英文 Issue 标题 | 依赖 | 范围和验收 | 主责 / 复核 | 标签 |
 | --- | --- | --- | --- | --- |
-| P18.1 · [P18] Produce and verify the final high-level class diagram PDF | P08.3、P16.1 | 以 P17.2 演示草图和最终代码为依据，导出最终高层类图 PDF 放在根目录 `diagram/`。按真实包展示相关类、接口和关系，标出 MVC、Pong 与附加模式及主要模式协作。逐条与候选代码核对，检查 PDF 能打开、可读，类图和视频引用同一设计版本 | Yiwei / Zihui | `documentation` |
-| P18.2 · [P18] Generate and verify final Javadocs | P16.1 | 核对 P17.2 演示中展示的契约，从最终源码用 IDE 生成至根目录 `javadocs/`。抽查公开类、接口、方法契约和适用的 `@param`、`@return`、`@throws`，检查入口和链接 | Zihui / Yiwei | `documentation` |
-| P18.3 · [P18] Finalise README and reconcile the test evidence | P16.1、P17.1 | 将测试计划中的实际范围、框架、类型、环境及测试用例整理进 README。核对构建、运行说明、关键变更、前五项新增和前五个模式的顺序与依据。校验行内代码、相对链接和 1,000 词口径 | Zihui / Yiwei。两人各写本人部分，Zihui 汇总 README，Yiwei 复核 | `documentation`, `test` |
-| P18.4 · [P18] Complete and verify the signed joint declaration | P17.2、P17.3 | 两人本人按真实使用情况填写同一份声明、确认共同成绩并签名。PDF 内容与实际证据一致且可打开 | Yiwei / Zihui。Yiwei 协调签署，双方本人填写、签署并互核 | `documentation` |
-| P19.1 · [P19] Verify the final school GitLab delivery | P17.1、P17.3、P18.1–P18.4 | 核对最终提交、Private、教师 Maintainer、评估分支、目录和文件格式。比较最终 ZIP 与 M06 验证包的源码、构建及资源，变更处重做相关验证，更新受影响的文档或演示证据。检查 README、类图、Javadocs 和视频可访问 | Yiwei / Zihui | `documentation`, `test` |
-| P19.2 · [P19] Confirm both individual Moodle submissions | P18.4、P19.1 | 两人各自上传同一签署声明 PDF，核对文件、回执和时间。团队以 12 月 14 日 10:00 前完成核对为目标，课程截止 12:00 | Yiwei / Zihui。两人各自提交并核对本人回执，Yiwei 汇总双方的确认 | `documentation` |
+| [P18.1] Produce and verify the final high-level class diagram PDF | P08.3、P16.1 | 以 P17.2 演示草图和最终代码为依据，导出最终高层类图 PDF 放在根目录 `diagram/`。按真实包展示相关类、接口和关系，标出 MVC、Pong 与附加模式及主要模式协作。逐条与候选代码核对，检查 PDF 能打开、可读，类图和视频引用同一设计版本 | Yiwei / Zihui | `documentation` |
+| [P18.2] Generate and verify final Javadocs | P16.1 | 核对 P17.2 演示中展示的契约，从最终源码用 IDE 生成至根目录 `javadocs/`。抽查公开类、接口、方法契约和适用的 `@param`、`@return`、`@throws`，检查入口和链接 | Zihui / Yiwei | `documentation` |
+| [P18.3] Finalise README and reconcile the test evidence | P16.1、P17.1 | 将测试计划中的实际范围、框架、类型、环境及测试用例整理进 README。核对构建、运行说明、关键变更、前五项新增和前五个模式的顺序与依据。校验行内代码、相对链接和 1,000 词口径 | Zihui / Yiwei。两人各写本人部分，Zihui 汇总 README，Yiwei 复核 | `documentation`, `test` |
+| [P18.4] Complete and verify the signed joint declaration | P17.2、P17.3 | 两人本人按真实使用情况填写同一份声明、确认共同成绩并签名。PDF 内容与实际证据一致且可打开 | Yiwei / Zihui。Yiwei 协调签署，双方本人填写、签署并互核 | `documentation` |
+| [P19.1] Verify the final school GitLab delivery | P17.1、P17.3、P18.1–P18.4 | 核对最终提交、Private、教师 Maintainer、评估分支、目录和文件格式。比较最终 ZIP 与 M06 验证包的源码、构建及资源，变更处重做相关验证，更新受影响的文档或演示证据。检查 README、类图、Javadocs 和视频可访问 | Yiwei / Zihui | `documentation`, `test` |
+| [P19.2] Confirm both individual Moodle submissions | P18.4、P19.1 | 两人各自上传同一签署声明 PDF，核对文件、回执和时间。团队以 12 月 14 日 10:00 前完成核对为目标，课程截止 12:00 | Yiwei / Zihui。两人各自提交并核对本人回执，Yiwei 汇总双方的确认 | `documentation` |
 
 ## 3 原版源码与缺陷证据
 
@@ -254,7 +256,7 @@ P16.1 核对每种实际采用模式的问题、参与者、协作、收益与�
 | GitHub | [M01](https://github.com/zyw0815/COMP2059-Pong/milestone/2) 已关闭。P01、P02、P03 分别为 Issue `#5`、`#7`、`#8`，均关闭。P02 和 P03 分别经 MR `#9`、`#10` 合入 `develop`。阶段 [MR #11](https://github.com/zyw0815/COMP2059-Pong/pull/11) 将 `develop` 合入 `main`，提交 `889b961`，两条任务分支保留 |
 | 学校 GitLab | 用户提供的看板显示 Issue `#1`、`#2`、`#3` 均关闭，MR `!1`、`!2`、`!3` 均合并。上次只读检查的本地缓存 `origin/main` 含 M01 合并 `a18f05c` 和更新的验收标准，仍有两条任务分支的远程跟踪引用。学校里程碑的网页关闭状态需以该平台记录为准 |
 | 两台电脑 | 两人于 11 月 9 日分别运行 Swing。两台都观察到右拍不可见，右拍操作与碰撞留待修复复测。旧版累积分数，无自动回合或比赛结束。macOS 独立 JavaFX 窗口已通过，Windows 只确认模块解析。详情见 [M01 基线记录](m01-baseline.md) |
-| 下一步 | 启动 M02 时优先 P04.1。两人使用同一源码修订和 Maven 入口确认 JDK 26 下的干净构建，并登记测试结果。P05.1 启动共享测试计划。GitLab 本地上次检查仍跟踪 `.idea/vcs.xml` 和 `pong/pong.iml`，由 P04.3 核查实际边界 |
+| 下一步 | M02 已发布，优先处理 P04.1。两人使用同一源码修订和 Maven 入口确认 JDK 26 下的干净构建，并登记测试结果。P05.1 启动共享测试计划。GitLab 本地上次检查仍跟踪 `.idea/vcs.xml` 和 `pong/pong.iml`，由 P04.3 核查实际边界 |
 
 ## 7 来源索引
 

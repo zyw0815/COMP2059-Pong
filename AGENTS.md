@@ -32,7 +32,7 @@
 
 | 对象 | 格式 |
 | --- | --- |
-| Issue | `[Pxx] <English task title>`。见 [Issue 格式](#issue-格式) |
+| Issue | `[Pxx.n] <English issue title>`。见 [Issue 格式](#issue-格式) |
 | 里程碑 | `[Mxx] <English phase title>`。见 [Milestone 格式](#milestone-格式) |
 | 任务分支 | `<owner>/pNN-<kebab-case-topic>`。负责人用小写英文姓名加连字符。同一 P 的不同 Issue 用不同主题，例如 `yiwei-zhang/p02-record-legacy-behaviour` |
 | 普通提交 | 可同步的用 `type(scope): <imperative summary>`，如 `test(model): record paddle boundary behaviour`。scope 用真实模块，正文按需记录动机及验证。私有提交用中文 |
@@ -52,13 +52,15 @@
 
 - 只留在私有 GitHub 的提交用中文写标题，正文按需用中文。要同步到学校 GitLab 的提交用英文。优先将内部资料与共享改动分别提交，已有混合提交时逐任务核对并同步共享差异。
 - 站在学校 GitLab 读者角度写共享文案。Issue、里程碑、MR、评论、提交和共享文档聚焦 GitLab 对应任务、可核对的工程改动与真实验证。私有课件、`Requirement/`、`AGENTS.md`、双人计划、镜像及本机路径只在内部交接引用。正式引用和辅助使用披露按课程要求。
-- 在 GitHub 和 GitLab 的同步文案中统一写 **MR**。称呼队友直接写姓名。Issue、评论、MR 正文及普通提交用纯文本 P/M 编号、分支名或仓库相对路径定位。Markdown 超链接和裸 URL 留给私有交接。平台自动链接编号仅用于下文指定的两个字段。共享仓库文档之间可用相对链接，验证记录用实际测试的提交。
+- 在 GitHub 和 GitLab 的同步文案中统一写 **MR**。称呼队友直接写姓名。Issue、评论、MR 正文及普通提交用纯文本 P/M 编号、分支名或仓库相对路径定位。指某一条 Issue 时用完整编号，例如 `P04.2`。Markdown 超链接和裸 URL 留给私有交接。平台自动链接编号仅用于下文指定的两个字段。共享仓库文档之间可用相对链接，验证记录用实际测试的提交。
 - 负责人、复核人、Labels、里程碑和可设置的日期填对应的平台字段。
 - 开工时记录本人负责的范围与验收，交接时记录实际检查、结果、阻塞和下一步。关闭前由负责人留结果、对方留独立复核。截图和口头结果标明来源，两人各自核对后发布本人的记录。
 
 ### Issue 格式
 
-沿用 M01 的 Issue 版式。标题写 `[Pxx] <English task title>`。`Goal` 写任务目的和必要背景。验收条件写成可勾选的结果，涉及复现时写清条件、预期、实际行为和证据。依赖或开工条件需要说明时，可像 P02、P03 一样在清单后写一段，用纯文本 P 编号。
+沿用 M01 的正文版式。M02 起，GitHub 和 GitLab 的 Issue 标题使用 `[Pxx.n] <English issue title>`，例如 `[P04.2] Establish a repeatable JUnit entry point`。`Pxx` 是任务包，`n` 是该任务内从 1 开始的 Issue 序号。任务只有一条 Issue 时也写 `.1`。按内部计划使用稳定序号，平台 Issue 编号另外记录。M01 的历史标题沿用已发布的 `[P01]`、`[P02]`、`[P03]`。
+
+`Goal` 写任务目的和必要背景。验收条件写成可勾选的结果，涉及复现时写清条件、预期、实际行为和证据。有前置任务时，在清单后用纯文本完整编号写明依赖，例如 `Begin after P04.1 verifies the clean Maven build.`。同一任务包的 Issue 可以并行，开工顺序以写明的依赖为准。
 
 ```markdown
 ## Goal
@@ -166,7 +168,7 @@ GitLab 的 MR 用 `MR !<GitLab MR 编号>`，Issue 仍用 `#<GitLab Issue 编号
 
 | Task | Issue | Scope | Assignment and review |
 | --- | --- | --- | --- |
-| Pxx | <Issue title> | <Scope> | **Assignee:** <name and work>. **Reviewer:** <name and check>. |
+| Pxx | [Pxx.n] <Issue title> | <Scope> | **Assignee:** <name and work>. **Reviewer:** <name and check>. |
 
 ### Exit criteria
 
@@ -176,7 +178,7 @@ GitLab 的 MR 用 `MR !<GitLab MR 编号>`，Issue 仍用 `#<GitLab Issue 编号
 ```
 
 - 里程碑标题与平台一致。计划日期沿用 M01 的英文写法，例如 `6–10 November 2026`。`Planned work` 按两人的实际分工写。
-- 每条已建立的 Issue 占一行。同一任务可以共用 P 编号，Issue 列写对应的英文标题，Scope 列写工作范围。新任务的 `**Assignee:**` 写一名主责，`**Reviewer:**` 写复核人。共同承担时在同一格补充两人的产出与汇总分工。依赖、并行顺序或共享记录可像 M01 一样写在表后，文件链接用相对路径。
+- 每条已建立的 Issue 占一行。Task 列用 `Pxx` 归组，Issue 列照录平台英文标题及完整 `[Pxx.n]` 前缀，Scope 列写工作范围。新任务的 `**Assignee:**` 写一名主责，`**Reviewer:**` 写复核人。共同承担时在同一格补充两人的产出与汇总分工。依赖、并行顺序或共享记录可像 M01 一样写在表后，文件链接用相对路径。
 - 阶段开工时追加里程碑，实际建单后逐条入表。阶段验收和真实变更写回对应的里程碑内容，记录证据、原因及移交事项。文件末尾保留一份 `Maintaining this plan`。学校 GitLab 沿用同一路径和版式。
 
 ### 共享测试计划格式
