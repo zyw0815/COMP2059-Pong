@@ -82,18 +82,39 @@ GitLab 的 MR 用 `MR !<GitLab MR 编号>`，Issue 仍用 `#<GitLab Issue 编号
 
 ### 英文项目计划格式
 
-老师可见的 `Plan/plan.md` 使用英文，从根目录 README 链入。文件标题为 `# Project Plan`。按时间顺序追加里程碑，每节用 `## [Mxx] <English milestone title>`，与平台里程碑名称一致。标题下写计划起止日期，例如 `**Planned dates:** 6–10 November 2026`。
+以现有 [M01](Plan/plan.md#m01-legacy-pong-baseline-and-environment) 为版式。老师可见的 `Plan/plan.md` 使用英文，从根目录 README 链入。新里程碑按下列顺序写在 `Maintaining this plan` 之前。
 
-| 小节 | 记录内容 |
-| --- | --- |
-| `Goal` | 用一两句写本阶段要达到的结果 |
-| `Planned work` | 按工作内容写范围、两人的实际分工和关键依赖 |
-| `Tasks and issues` | 固定四列 `Task`、`Issue`、`Scope`、`Assignment and review`。每条已建立的 Issue 占一行，同一任务可共用 P 编号。Issue 列用英文标题，最右列写主责、复核人。共同任务写两人各自的工作和汇总人 |
-| `Exit criteria` | 用可验证的条目写明结束条件和对应证据 |
-| `Outcome` | 阶段验收后补实际结果、证据和转入后续阶段的工作。验证文档用仓库相对链接 |
-| `Changes and decisions` | 范围、分工或日期确有调整时才加，记录日期、原因、实际决定及对应 P 编号或 Issue 标题 |
+```markdown
+# Project Plan
 
-阶段确认开工时追加对应里程碑，Issue 创建后逐条入表。阶段关闭前补验收结果和移交事项，保留已完成里程碑的历史。文件末尾的 `Maintaining this plan` 只保留一份通用维护说明。GitLab 使用同一路径和英文版式，引用本仓库内的共享证据。内部候选任务、课件和双人协作资料留在私有计划。
+## [Mxx] <English milestone title>
+
+**Planned dates:** <start–end date>
+
+### Goal
+
+<Milestone objective>
+
+### Planned work
+
+- <Planned work for each team member>
+
+### Tasks and issues
+
+| Task | Issue | Scope | Assignment and review |
+| --- | --- | --- | --- |
+| Pxx | <Issue title> | <Scope> | **Assignee:** <name and work>. **Reviewer:** <name and check>. |
+
+### Exit criteria
+
+- <Verifiable criterion>
+
+## Maintaining this plan
+```
+
+- 里程碑标题与平台一致。计划日期沿用 M01 的英文写法，例如 `6–10 November 2026`。`Planned work` 按两人的实际分工写。
+- 每条已建立的 Issue 占一行。同一任务可以共用 P 编号，Issue 列写对应的英文标题，Scope 列写工作范围。共同承担时用 `**Assignees:**`，写清两人各自的产出、汇总和复核。依赖、并行顺序或共享记录可像 M01 一样写在表后，文件链接用相对路径。
+- 阶段开工时追加里程碑，实际建单后逐条入表。阶段验收和真实变更写回对应的里程碑内容，记录证据、原因及移交事项。文件末尾保留一份 `Maintaining this plan`。学校 GitLab 沿用同一路径和版式。
 
 ### 共享测试计划格式
 
