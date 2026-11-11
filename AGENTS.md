@@ -34,7 +34,7 @@
 | --- | --- |
 | Issue | `[Pxx.n] <English issue title>`。见 [Issue 格式](#issue-格式) |
 | 里程碑 | `[Mxx] <English phase title>`。见 [Milestone 格式](#milestone-格式) |
-| 任务分支 | `<owner>/pNN-<kebab-case-topic>`。负责人用小写英文姓名加连字符。同一 P 的不同 Issue 用不同主题，例如 `yiwei-zhang/p02-record-legacy-behaviour` |
+| 任务分支 | M02 起使用 `<owner>/pNN.n-<kebab-case-topic>`，保留 Issue 编号的点号。负责人用小写英文姓名加连字符。GitHub 和 GitLab 使用同名分支，例如 `zihui-zeng/p04.1-verify-clean-maven-build`。M01 的历史分支沿用原名 |
 | 普通提交 | 可同步的用 `type(scope): <imperative summary>`，如 `test(model): record paddle boundary behaviour`。scope 用真实模块，正文按需记录动机及验证。私有提交用中文 |
 | MR | 任务用 `[Pxx] <English task title>`，阶段用 `[Mxx] <English integration title>`。见 [MR 格式](#mr-格式) |
 | 合并提交 | 任务用 `merge(pNN): <summary>`，阶段用 `merge(mNN): <summary>`。可同步摘要以英文动词开头。编号格式见下节 |
@@ -222,13 +222,13 @@ M07 的 P18.3 将框架、目标、测试类型、环境和实际用例整理进
 | MR、互审、合并 | 给源与目标、审查人、标签组合、`Related issue` 和合并提交。分别提示替换编号。验收后关闭 Issue，保留远程分支 |
 | 验证与交付 | 核对 GitLab 的实际验证版本、结果、可见性、教师权限、文件位置与交付状态。标签、release 或 tag 按已确认范围处理 |
 
-以 P02 的分支名为例，成员本人在 GitLab 克隆目录执行。
+以 Zihui 的 P04.1 为例，成员本人在 GitLab 克隆目录从本平台最新的 `develop` 开分支。
 
 ```sh
 git remote get-url origin
 git status --short --branch
 git fetch origin develop
-git switch --no-track -c yiwei-zhang/p02-record-legacy-behaviour origin/develop
+git switch --no-track -c zihui-zeng/p04.1-verify-clean-maven-build origin/develop
 ```
 
 共享路径为根目录 README、`Plan/plan.md`、`Plan/m01-baseline.md`、M02 起的 `Plan/test-plan.md`、`pong/` 和实际交付的 `diagram/`、`javadocs/`、`video/`。内部两份 Markdown、`Requirement/`、本机配置及临时文件留在相应工作区。两边的 `.gitignore` 维护 macOS、Windows 缓存与 IDEA 忽略规则。GitHub 另忽略根目录 `out/`。GitLab 中已跟踪的 IDEA 文件和旧 NetBeans 产物由 P04.3 核对，保留本机配置。
