@@ -32,11 +32,11 @@
 
 | 对象 | 格式 |
 | --- | --- |
-| Issue | `[Pxx] <English task title>`。正文包含 `Goal`、`Acceptance checklist` 和必要的依赖、复现或验证说明 |
-| 里程碑 | `[Mxx] <English phase title>`。写阶段目标、计划工作、验收与实际调整，日期填平台字段 |
+| Issue | `[Pxx] <English task title>`。见 [Issue 格式](#issue-格式) |
+| 里程碑 | `[Mxx] <English phase title>`。见 [Milestone 格式](#milestone-格式) |
 | 任务分支 | `<owner>/pNN-<kebab-case-topic>`。负责人用小写英文姓名加连字符。同一 P 的不同 Issue 用不同主题，例如 `yiwei-zhang/p02-record-legacy-behaviour` |
 | 普通提交 | 可同步的用 `type(scope): <imperative summary>`，如 `test(model): record paddle boundary behaviour`。scope 用真实模块，正文按需记录动机及验证。私有提交用中文 |
-| MR | 描述实际变更的英文标题，正文写范围、验证与未完成项。关联编号放 `Related issue` 小节 |
+| MR | 任务用 `[Pxx] <English task title>`，阶段用 `[Mxx] <English integration title>`。见 [MR 格式](#mr-格式) |
 | 合并提交 | 任务用 `merge(pNN): <summary>`，阶段用 `merge(mNN): <summary>`。可同步摘要以英文动词开头。编号格式见下节 |
 
 - Issue 和 MR 可以同时使用多个已有标签。Issue 按实际任务范围选，MR 按合入内容选。优先复用 `chore`、`bug`、`enhancement`、`build`、`documentation`、`test`，已有同义标签选一个。提交类型与 Labels 独立。
@@ -50,9 +50,70 @@
 
 - 只留在私有 GitHub 的提交用中文写标题，正文按需用中文。要同步到学校 GitLab 的提交用英文。优先将内部资料与共享改动分别提交，已有混合提交时逐任务核对并同步共享差异。
 - 站在学校 GitLab 读者角度写共享文案。Issue、里程碑、MR、评论、提交和共享文档聚焦 GitLab 对应任务、可核对的工程改动与真实验证。私有课件、`Requirement/`、`AGENTS.md`、双人计划、镜像及本机路径只在内部交接引用。正式引用和辅助使用披露按课程要求。
-- 在 GitHub 和 GitLab 的同步文案中统一写 **MR**。称呼队友直接写姓名。Issue、评论、MR 正文及普通提交用纯文本 P/M 编号、分支名或仓库相对路径定位。Markdown 超链接、裸 URL 和平台自动链接编号留给私有交接，或下述两处允许的编号字段。共享仓库文档之间可用相对链接，验证记录用实际测试的提交。
-- 负责人、Labels、里程碑和可设置的日期填平台字段。GitHub Issue 缺可用日期字段时，在正文末尾写 `Dates`。同步到 GitLab 时填对应侧栏字段并移除该正文段。
+- 在 GitHub 和 GitLab 的同步文案中统一写 **MR**。称呼队友直接写姓名。Issue、评论、MR 正文及普通提交用纯文本 P/M 编号、分支名或仓库相对路径定位。Markdown 超链接和裸 URL 留给私有交接。平台自动链接编号仅用于下文指定的两个字段。共享仓库文档之间可用相对链接，验证记录用实际测试的提交。
+- 负责人、复核人、Labels、里程碑和可设置的日期填对应的平台字段。
 - 开工时记录本人负责的范围与验收，交接时记录实际检查、结果、阻塞和下一步。关闭前由负责人留结果、对方留独立复核。截图和口头结果标明来源，两人各自核对后发布本人的记录。
+
+### Issue 格式
+
+沿用 M01 的 Issue 版式。标题写 `[Pxx] <English task title>`。`Goal` 写任务目的和必要背景。验收条件写成可勾选的结果，涉及复现时写清条件、预期、实际行为和证据。依赖或开工条件需要说明时，可像 P02、P03 一样在清单后写一段，用纯文本 P 编号。
+
+```markdown
+## Goal
+
+<What this issue should achieve and why.>
+
+## Acceptance checklist
+
+- [ ] <Verifiable result and where to record the evidence.>
+
+## Dates
+
+- Start date: <day month year>
+- Due date: <day month year>
+```
+
+主责、Labels 和所属里程碑在平台设置。两人各有独立产出时按实际分工指派，并在对应验收项写清各自产出、汇总和复核。GitHub Issue 缺可用日期字段时，在正文末尾按现有格式加 `Dates`，列 `Start date` 和 `Due date`。同步到 GitLab 时将日期填到侧栏，删除正文日期段。
+
+### Milestone 格式
+
+沿用现有 M01 里程碑描述。标题写 `[Mxx] <English phase title>`，与 `Plan/plan.md` 对应阶段同名。计划工作按两人的范围写。退出标准使用普通项目符号，说明阶段结束时有哪些结果和证据可核对。
+
+```markdown
+## Goal
+
+<Milestone objective.>
+
+## Planned work
+
+- <Planned contribution for each team member.>
+
+## Exit criteria
+
+- <Observable completion criterion.>
+```
+
+日期填平台支持的字段，给 Yiwei 的同步说明列出 GitLab 的起止日期。相关 Issue 通过平台字段关联里程碑。详细任务表和阶段记录按英文项目计划的既有版式维护。
+
+### MR 格式
+
+沿用 M01 阶段 MR 和 P02、P03 任务 MR 的正文顺序。标题以对应的 `[Pxx]` 或 `[Mxx]` 开头。任务 MR 合向 `develop`，阶段集成按 §2 使用 `develop` → `main`。通过平台字段设置源和目标分支、复核人、Labels 和所属里程碑。
+
+```markdown
+## Summary
+
+- <What changed and why.>
+
+## Verification
+
+- <Check performed and its actual result.>
+
+## Related issue
+
+- #<Issue number>
+```
+
+`Summary` 写实际合入内容和涉及的共享文件。`Verification` 写实际构建、测试或人工检查和结果，尚未执行的检查标明状态。多条相关 Issue 在同一个 `Related issue` 小节逐条列出，引用所在平台的实际编号。
 
 ### MR 关联与合并提交格式
 
