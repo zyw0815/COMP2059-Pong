@@ -24,15 +24,15 @@
 
 `Pxx` 是任务包，`Pxx.n` 是内部候选 Issue 的索引。多个 Issue 可共用同一个 `[Pxx]` 前缀。按能独立分工、验证或合并的边界建单，同一结果下的测试情形放在验收清单里。下表的英文标题可作开单起点。除 M01 的链接外，编号均为计划项，开单时由负责人核对依赖和实际平台编号。
 
-**分工读法。** 下表的 Yiwei 是 Yiwei Zhang，Zihui 是 Zihui Zeng。“主责 / 复核”只指派主责，另一位作为复核人。写“两人”时，两人都有独立产出，并指定汇总人。建议标签取自仓库已有的 `build`、`test`、`bug`、`documentation`、`enhancement`、`chore`，开单和合并时按实际范围选择。
+**分工读法。** 下表的 Yiwei 是 Yiwei Zhang，Zihui 是 Zihui Zeng。每条 Issue 在 GitHub 和学校 GitLab 都只指派一名主责。“主责 / 复核”左侧就是两边要设置的唯一 Assignee，右侧是复核人。共同任务在同一格注明两人的具体产出与汇总分工。建议标签取自仓库已有的 `build`、`test`、`bug`、`documentation`、`enhancement`、`chore`，开单和合并时按实际范围选择。
 
 ### M01 · 原版基线
 
 | 索引 | 实际 Issue | 分工与结果 |
 | --- | --- | --- |
-| P01.1 | [Verify repository setup and development workflow](https://github.com/zyw0815/COMP2059-Pong/issues/5) | Yiwei 初始化并领单，Zihui 复核。README 和英文计划入口已建立 |
-| P02.1 | [Record the original Pong gameplay baseline](https://github.com/zyw0815/COMP2059-Pong/issues/7) | 两人各自实跑，Yiwei 汇总。记录启动、键位、边界、碰撞、计分、重置和关闭，两台机器均复现右球拍不可见 |
-| P03.1 | [Verify both development environments](https://github.com/zyw0815/COMP2059-Pong/issues/8) | 两人各记本机环境，Zihui 汇总。记录 JDK、IDE、可用工具和 JavaFX 检查，移交 P04 的干净构建 |
+| P01.1 | [Verify repository setup and development workflow](https://github.com/zyw0815/COMP2059-Pong/issues/5) | Yiwei 领单并初始化，Zihui 复核。README 和英文计划入口已建立 |
+| P02.1 | [Record the original Pong gameplay baseline](https://github.com/zyw0815/COMP2059-Pong/issues/7) | Yiwei 领单并汇总，Zihui 复核。两人各自实跑。记录启动、键位、边界、碰撞、计分、重置和关闭，两台机器均复现右球拍不可见 |
+| P03.1 | [Verify both development environments](https://github.com/zyw0815/COMP2059-Pong/issues/8) | Zihui 领单并汇总，Yiwei 复核。两人各记本机环境。记录 JDK、IDE、可用工具和 JavaFX 检查，移交 P04 的干净构建 |
 
 ### M02 · 编写测试代码
 
@@ -44,7 +44,7 @@
 | P05.1 · [P05] Establish the shared test plan | P04.1 | 在两边的 `Plan/test-plan.md` 建英文测试计划，从 `Plan/plan.md` 链接。登记目标、框架、环境、用例 ID、验收方式与实际结果字段。首次列出 M02–M06 的测试范围和 TDD 候选，未执行项注明状态 | Yiwei / Zihui | `documentation`, `test` |
 | P05.2 · [P05] Characterise legacy movement, collision and scoring | P04.2、P05.1 | 覆盖球拍边界、发球四种方向、正负速度、正常墙拍反弹、左右漏接、计分、重置和得分后的下一球。用受控输入分开记录旧行为和预期正确行为，右拍、限速及碰撞异常留可复查证据 | Yiwei / Zihui | `test` |
 | P05.3 · [P05] Reproduce legacy input and window lifecycle issues | P04.2、P05.1 | 验证 Q/A、↑/↓、按住、同时输入、无关键、失焦恢复、重复 Start/Reset、窗口关闭和程序调用关闭。记录平台、提交、输入顺序和计时现象，区分窗口检查与 JUnit | Zihui / Yiwei | `test` |
-| P05.4 · [P05] Review legacy defect evidence before starting fixes | P05.2–P05.3 | 对照 §3 核定缺陷范围。对可稳定复现的问题记录预期、实际、验证方式和归属。对极端状态采用受控且限时的复现，保留证据强度和未达到的条件 | 两人分别核对各自范围，Yiwei 汇总 | `test`, `documentation` |
+| P05.4 · [P05] Review legacy defect evidence before starting fixes | P05.2–P05.3 | 对照 §3 核定缺陷范围。对可稳定复现的问题记录预期、实际、验证方式和归属。对极端状态采用受控且限时的复现，保留证据强度和未达到的条件 | Yiwei / Zihui。两人分别核对各自范围，Yiwei 汇总缺陷证据 | `test`, `documentation` |
 
 ### M03 · 修复已确认的旧版缺陷
 
@@ -71,7 +71,7 @@ M03 验收后的运行结果是本阶段的对照基线。每条重构 Issue 说
 | P07.4 · [P07] Remove verified unused paths and clarify names | P07.2–P07.3 | S08–S10。核对调用者、历史和反射入口后，分步处理未用加速度、重复发球路径、未接通控制标志及冗余转发，改进含糊命名。清理前后核对编译、调用和行为 | Yiwei / Zihui | `test`, `chore` |
 | P08.1 · [P08] Verify a JavaFX slice against the Pong model | P04.1、P07.1 | 双方确认 JDK、JavaFX 依赖和包边界。真实球桌状态能绘制，按键能调用同一模型，比分能刷新。两台机器分别实测 JavaFX 窗口，记录依赖解析、编译和启动结果 | Zihui / Yiwei | `build`, `test` |
 | P08.2 · [P08] Migrate the playable legacy flow to JavaFX MVC | P07.2–P07.3、P08.1 | 原双人 Pong 可从新入口启动，验证按键、边界、计分、重置和退出。核对 JavaFX 应用线程、计时与监听器的释放。规则在模型，控制器协调输入，视图展示状态 | Zihui / Yiwei | `test` |
-| P08.3 · [P08] Review MVC boundaries and capture class diagram inputs | P07.4、P08.2 | 逐包核对模型、视图、控制器和生命周期，记录供 P18.1 使用的类、接口、真实依赖和依据，验证默认启动入口。说明移除过渡代码的前提，记录实际采用的模式及待补证据 | 两人分别核对模型和界面，Yiwei 汇总 | `documentation`, `test` |
+| P08.3 · [P08] Review MVC boundaries and capture class diagram inputs | P07.4、P08.2 | 逐包核对模型、视图、控制器和生命周期，记录供 P18.1 使用的类、接口、真实依赖和依据，验证默认启动入口。说明移除过渡代码的前提，记录实际采用的模式及待补证据 | Yiwei / Zihui。Yiwei 核对模型并汇总，Zihui 核对 JavaFX 界面和控制边界 | `documentation`, `test` |
 
 ### M05 · 新功能开发与验收
 
@@ -96,15 +96,15 @@ M03 验收后的运行结果是本阶段的对照基线。每条重构 Issue 说
 | P14.3 · [P14] Show active power-ups and gameplay feedback | P12.3、P14.2 | 玩家能看出掉落、接住及生效状态。连续触发、到期、Boss 转场或退出时，界面与真实效果一致 | Zihui / Yiwei | `enhancement`, `test` |
 | P15.1 · [P15] Store comparable scores and match history | P11.1、P12.2 的适用范围 | 选定有可比成绩或历史价值的模式，记录玩家名、日期、模式、规则或难度及结果。验证首次空数据、并列、重启、损坏、无法写入和只保存一次。按模式和难度比较榜单 | Zihui / Yiwei | `enhancement`, `test` |
 | P15.2 · [P15] Display high scores and relevant match history | P09.1、P15.1 | 适用模式能查看正确排名与对局历史，空状态和错误提示可理解。分别核对跨场次排名和单次对局记录的展示，避免混排不可比成绩 | Zihui / Yiwei | `enhancement`, `test` |
-| P16.1 · [P16] Verify selected additions and freeze the release scope | 所有纳入交付的 M05 Issue | 两人复测主界面、双人、单人、打砖块及所选功能。逐项核对独立用户价值、实际用例、演示和贡献。确认前五项新增、实际采用的设计模式、学术来源与类图所需信息，记录候选取舍 | 两人各自验证，Yiwei 汇总 | `test`, `documentation` |
+| P16.1 · [P16] Verify selected additions and freeze the release scope | 所有纳入交付的 M05 Issue | 两人复测主界面、双人、单人、打砖块及所选功能。逐项核对独立用户价值、实际用例、演示和贡献。确认前五项新增、实际采用的设计模式、学术来源与类图所需信息，记录候选取舍 | Yiwei / Zihui。两人各自验证，Yiwei 汇总结果和功能范围 | `test`, `documentation` |
 
 ### M06 · 跨平台验证与演示
 
 | 索引与英文标题 | 依赖 | 范围和验收 | 主责 / 复核 | 标签 |
 | --- | --- | --- | --- | --- |
-| P17.1 · [P17] Validate one school GitLab ZIP across three environments | P16.1 | macOS、Windows 和实验室桌面均从同一学校 GitLab 提交下载 ZIP，解压、构建、运行并检查核心及新增玩法。记录提交、OS、架构、JDK、命令、资源路径、持久化写入和结果。失败项复现并复测 | 两人各验本机并协调实验室验证，Yiwei 汇总 | `build`, `test`, `documentation` |
-| P17.2 · [P17] Verify release evidence and prepare the demonstration | P16.1、P17.1 | 两人核对候选提交、实际贡献、Git 历史、测试和设计依据。录制前备好要展示的 README、类图、Javadocs 与测试证据草稿，核对每项希望得分的内容有对应实际实现 | 两人各备本人证据，Zihui 汇总 | `documentation` |
-| P17.3 · [P17] Record and review the assessed demonstration | P17.2 | 两位学生本人录制并互审 MP4。顺序为游戏演示、Git、文档与原则/模式/新增、个人贡献。核对候选版本、可播放性、音频、字幕和实际时长不超过十分钟 | 两人各录本人内容并合审 | `documentation` |
+| P17.1 · [P17] Validate one school GitLab ZIP across three environments | P16.1 | macOS、Windows 和实验室桌面均从同一学校 GitLab 提交下载 ZIP，解压、构建、运行并检查核心及新增玩法。记录提交、OS、架构、JDK、命令、资源路径、持久化写入和结果。失败项复现并复测 | Yiwei / Zihui。各验本机，Yiwei 协调实验室验证并汇总，Zihui 复核三端记录 | `build`, `test`, `documentation` |
+| P17.2 · [P17] Verify release evidence and prepare the demonstration | P16.1、P17.1 | 两人核对候选提交、实际贡献、Git 历史、测试和设计依据。录制前备好要展示的 README、类图、Javadocs 与测试证据草稿，核对每项希望得分的内容有对应实际实现 | Zihui / Yiwei。各备本人证据，Zihui 汇总演示所需材料 | `documentation` |
+| P17.3 · [P17] Record and review the assessed demonstration | P17.2 | 两位学生本人录制并互审 MP4。顺序为游戏演示、Git、文档与原则/模式/新增、个人贡献。核对候选版本、可播放性、音频、字幕和实际时长不超过十分钟 | Zihui / Yiwei。两人各录本人内容，Zihui 汇总成片，Yiwei 复核 | `documentation` |
 
 ### M07 · 文档整理与正式交付
 
@@ -112,10 +112,10 @@ M03 验收后的运行结果是本阶段的对照基线。每条重构 Issue 说
 | --- | --- | --- | --- | --- |
 | P18.1 · [P18] Produce and verify the final high-level class diagram PDF | P08.3、P16.1 | 以 P17.2 演示草图和最终代码为依据，导出最终高层类图 PDF 放在根目录 `diagram/`。按真实包展示相关类、接口和关系，标出 MVC、Pong 与附加模式及主要模式协作。逐条与候选代码核对，检查 PDF 能打开、可读，类图和视频引用同一设计版本 | Yiwei / Zihui | `documentation` |
 | P18.2 · [P18] Generate and verify final Javadocs | P16.1 | 核对 P17.2 演示中展示的契约，从最终源码用 IDE 生成至根目录 `javadocs/`。抽查公开类、接口、方法契约和适用的 `@param`、`@return`、`@throws`，检查入口和链接 | Zihui / Yiwei | `documentation` |
-| P18.3 · [P18] Finalise README and reconcile the test evidence | P16.1、P17.1 | 将测试计划中的实际范围、框架、类型、环境及测试用例整理进 README。核对构建、运行说明、关键变更、前五项新增和前五个模式的顺序与依据。校验行内代码、相对链接和 1,000 词口径 | 两人各写本人部分，Zihui 汇总，Yiwei 复核 | `documentation`, `test` |
-| P18.4 · [P18] Complete and verify the signed joint declaration | P17.2、P17.3 | 两人本人按真实使用情况填写同一份声明、确认共同成绩并签名。PDF 内容与实际证据一致且可打开 | 两人本人填写并互核 | `documentation` |
+| P18.3 · [P18] Finalise README and reconcile the test evidence | P16.1、P17.1 | 将测试计划中的实际范围、框架、类型、环境及测试用例整理进 README。核对构建、运行说明、关键变更、前五项新增和前五个模式的顺序与依据。校验行内代码、相对链接和 1,000 词口径 | Zihui / Yiwei。两人各写本人部分，Zihui 汇总 README，Yiwei 复核 | `documentation`, `test` |
+| P18.4 · [P18] Complete and verify the signed joint declaration | P17.2、P17.3 | 两人本人按真实使用情况填写同一份声明、确认共同成绩并签名。PDF 内容与实际证据一致且可打开 | Yiwei / Zihui。Yiwei 协调签署，双方本人填写、签署并互核 | `documentation` |
 | P19.1 · [P19] Verify the final school GitLab delivery | P17.1、P17.3、P18.1–P18.4 | 核对最终提交、Private、教师 Maintainer、评估分支、目录和文件格式。比较最终 ZIP 与 M06 验证包的源码、构建及资源，变更处重做相关验证，更新受影响的文档或演示证据。检查 README、类图、Javadocs 和视频可访问 | Yiwei / Zihui | `documentation`, `test` |
-| P19.2 · [P19] Confirm both individual Moodle submissions | P18.4、P19.1 | 两人各自上传同一签署声明 PDF，核对文件、回执和时间。团队以 12 月 14 日 10:00 前完成核对为目标，课程截止 12:00 | 两人本人提交并互相确认 | `documentation` |
+| P19.2 · [P19] Confirm both individual Moodle submissions | P18.4、P19.1 | 两人各自上传同一签署声明 PDF，核对文件、回执和时间。团队以 12 月 14 日 10:00 前完成核对为目标，课程截止 12:00 | Yiwei / Zihui。两人各自提交并核对本人回执，Yiwei 汇总双方的确认 | `documentation` |
 
 ## 3 原版源码与缺陷证据
 
