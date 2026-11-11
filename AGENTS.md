@@ -8,7 +8,13 @@
 
 `AGENTS.md` 和 `Plan/Two-Person-Plan.md` 用中文，供两位成员和各自的 AI 助手在私有 GitHub 内部阅读。两份文件中的任务标题、命令和其他需要在平台录入的值保留英文，方便照着操作。
 
-两个平台上的 issue、milestone、label、分支、commit、MR、讨论、审查、发布记录和项目验证记录均用英文。老师可见的计划、正式交付文档、代码注释和 Javadocs 也用英文。原始课程材料和标识符按原样保留。
+两个平台上的 issue、milestone、label、分支、MR、讨论、审查、发布记录和项目验证记录均用英文。老师可见的计划、正式交付文档、代码注释和 Javadocs 也用英文。原始课程材料和标识符按原样保留。
+
+### 提交信息的语言
+
+- **仅在私有 GitHub 保留的提交**用中文写标题，需补充原因时正文也用中文。例如只更新内部交接文档，可以写 `明确私有提交的中文写法`。
+- **要同步到学校 GitLab 的提交**用英文写标题和正文。普通提交沿用 `type(scope): <imperative summary>`，MR 合并提交按下文的格式填写。
+- 同一轮同时改动内部资料和共享内容时，优先分别提交，方便手动同步。交接时注明哪些提交需要同步，并提供对应的英文提交信息。已有混合提交时，按任务核对差异，只同步共享改动。
 
 ### 可同步的 Issue、评论与 MR 写法
 
@@ -99,9 +105,9 @@
 | Label | 复用平台已有的英文标签 | 同一 Issue 或 MR 可选多个标签，按实际范围填写。GitHub 常用 `chore`、`bug`、`enhancement`、`build`、`documentation`、`test` |
 | Milestone | `[Mxx] <English phase title>` | `[M01] Legacy Pong baseline and environment`。正文写阶段目标、计划工作、验收条件和实际调整。平台有日期字段时直接设置 |
 | 任务分支 | `<owner>/pNN-<kebab-case-topic>` | P02 由 Yiwei Zhang 主责，分支为 `yiwei-zhang/p02-record-legacy-behaviour`。P03 由 Zihui Zeng 主责，分支为 `zihui-zeng/p03-verify-development-environments`。同一 P 的多条 Issue 用不同英文主题区分，实际 Issue 编号按 MR 引用规则填写 |
-| Commit | `type(scope): <imperative summary>` | `test(model): record paddle boundary behaviour`、`refactor(model): extract collision rules`、`fix(ui): restore focus after resuming`。提交类型与平台 Labels 分别填写。scope 用实际模块名，正文解释动机和验证，以纯文本 P 编号关联任务 |
+| Commit | 可同步提交用 `type(scope): <imperative summary>`，私有提交用中文标题 | `test(model): record paddle boundary behaviour`、`refactor(model): extract collision rules`、`fix(ui): restore focus after resuming`。提交类型与平台 Labels 分别填写。scope 用实际模块名，正文解释动机和验证，以纯文本 P 编号关联任务 |
 | MR | 描述实际变更的英文标题 | `Record legacy Pong behaviour`。写实际改动、验证和余留问题，邀请另一位成员审查。平台 Issue 编号集中在 `Related issue` 小节 |
-| MR 合并提交 | `merge(pNN): <imperative summary>` 或 `merge(mNN): <imperative summary>` | 任务用 `pNN`，里程碑用 `mNN`。标题用英文动词开头，正文见 [MR 合并提交格式](#mr-合并提交格式) |
+| MR 合并提交 | `merge(pNN): <imperative summary>` 或 `merge(mNN): <imperative summary>` | 任务用 `pNN`，里程碑用 `mNN`。可同步提交的摘要用英文动词开头，正文见 [MR 合并提交格式](#mr-合并提交格式) |
 
 一条提交处理一项可解释的变化。先记录行为并验证，再分别提交结构重构、功能变更或修复。需要格式整理时单独记录，便于审查和手动同步。GitHub 与 GitLab 可沿用同一个 `Pxx` 和里程碑名称，各自使用平台分配的编号。
 
@@ -174,7 +180,7 @@ Review: I verified <specific criteria and evidence>. <Outcome or remaining item>
 
 ## 每次 GitHub 操作后的 GitLab 同步说明
 
-每次在私有 GitHub 完成一项操作，都向 Yiwei Zhang 说明实际改动、结果及链接，涉及分支或提交时给出真实名称或哈希。随后逐项说明是否有学校 GitLab 对应操作。私有文档等只在 GitHub 内部使用的内容，明确列出涉及文件和下一项可在 GitLab 执行的工作。
+每次在私有 GitHub 完成一项操作，都向 Yiwei Zhang 说明实际改动、结果及链接，涉及分支或提交时给出真实名称或哈希。随后逐项说明是否有学校 GitLab 对应操作。仅在 GitHub 内部使用的提交，列出涉及文件并标明 GitLab 无需同步。
 
 在 GitHub 上准备可同步的 issue、评论、里程碑、MR、提交说明和项目文档时，从学校 GitLab 的读者视角写英文。以学校仓库的对应任务和可核查的工程改动为范围，写清目标、实际改动和已有的验证证据。混合了私有文档与共享改动的 MR，只在可同步的正文列出 GitLab 对应的共享改动。仅涉及私有工作区的操作在给 Yiwei Zhang 的交接中单独说明。
 
