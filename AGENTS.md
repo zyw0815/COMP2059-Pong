@@ -11,7 +11,7 @@
 1. 核对仓库根目录、当前分支、工作区改动、远程 URL 和 GitHub 私有性。刷新 GitHub 远程引用，读取 `origin/main`、`origin/develop` 及任务分支的相关指南。优先使用最新课程原件和已确认的团队约定。
 2. 读 [阶段与进度](Plan/Two-Person-Plan.md#1-阶段与进度)、[Issue 清单](Plan/Two-Person-Plan.md#2-按阶段拆分-issue)、[英文项目计划](Plan/plan.md) 与实际 Issue/MR。确定当前阶段、依赖、主责、复核人和验收。计划中的任务编号在平台建单后才对应真实 Issue。
 3. 首次接手读取 `Requirement/` 的规范、任务单、评分表和声明。涉及设计时查 [课件索引](Plan/Two-Person-Plan.md#7-来源索引) 和 [源码分析](Plan/Two-Person-Plan.md#3-原版源码与缺陷证据)。课件在原工作站外部目录，换电脑时从正式课程资料位置取得。
-4. 说明当前任务、下一步、需要对方提供的证据及未验证范围。共享模型、接口、构建布局或文档变更前约定负责人和接入顺序。现阶段从内部计划首页和 M01 交接定位 P04，P01–P03 的真实记录继续保留。
+4. 按[进度核对与交接](#进度核对与交接)核对新进展。说明当前任务、下一步、需要对方提供的证据及未验证范围。共享模型、接口、构建布局或文档变更前约定负责人和接入顺序。
 
 ### 成员职责与课程规范 §5
 
@@ -27,6 +27,18 @@
 4. **互审及合并。** Yiwei 与 Zihui 交叉复核实际差异、构建、测试和受影响界面。验收通过后合入 `develop`，优先保留有意义提交的 merge commit。未确认修好的 bug 等 Yiwei 实测，期间保持 Issue 和分支开放。
 5. **关闭与留档。** 手动关闭满足验收条件的 Issue，保留 Issue、讨论、复核和关联历史。课程要求保留评估分支，合并时取消勾选 **Delete source branch**，合并后继续保留任务分支。重复或被替代的 Issue 写明原因及后续任务，再关闭。
 6. **长期分支。** `develop` 是长期集成分支，`main` 保持可运行。重要阶段经双方验收后，可按团队决定发起 `develop` → `main` 的 MR。阶段合并和 tag 分开决定。需标记正式版本时，经 Yiwei 授权对已验证的 `main` 提交打 tag。共享历史用正常推送维护。
+
+### 进度核对与交接
+
+成员完成实测或复核后，把结果留在对应的 Issue 或 MR，供下次接手时核对。每次接手相关任务，或收到新的实测结果、复核意见、合并记录及阶段验收通知时，核对该 Issue 或里程碑及其直接依赖。结束相关工作前，把本次确认的变化写到对应记录。每项记录由任务主责汇总，复核人核对，阶段进度由 Yiwei 汇总。
+
+| 时点 | 核对与记录 |
+| --- | --- |
+| 任一方完成测试或复测 | 核对其实际结果、测试日期及被测版本。把可核实的结果追加到 `Plan/test-plan.md` 对应 TC 的 `Actual Result`，保留历史。需要双机验证时，注明各环境的结果或待验证状态，两台的结果都符合预期后将用例标为 `Pass` |
+| 任务验收或合并后 | 核对该任务的验收项、实际验证、对方复核，以及有交付改动时的合并记录。更新 `Plan/Two-Person-Plan.md` 的当前进度和下一项工作，按已满足的依赖标明哪项可以接续 |
+| 双方验收阶段时 | 逐条对照 `Plan/plan.md` 的 `Exit criteria`、相关任务和测试证据。验收通过后，在该阶段补日期、结果及移交事项，并更新双人计划的阶段状态和下一步。有未完成项时记录缺项及后续负责人 |
+
+GitHub 和学校 GitLab 的实际状态分别核对。学校 GitLab 的同步与状态操作交给团队成员，交接时注明待同步的文件与事项。已有仅审阅或暂缓提交等指令时，按该次授权处理记录和提交。
 
 ### 命名、标签与指派
 
@@ -190,9 +202,9 @@ M02 由学生在对应任务创建 `Plan/test-plan.md`，使用以下英文小�
 | --- | --- |
 | `Scope and Objectives` | 版本范围、目标、正常旧行为、已确认缺陷、系统和交付范围 |
 | `Environment and Execution` | 实际框架与版本、测试类型、操作系统、架构、JDK、命令和实际测试的提交标题 |
-| `Test Cases` | 每个用例有稳定 ID，例如 `TC-001`。列用 `ID`、`Task`、`Type`、`Scenario / Inputs`、`Expected Result`、`Status`。自动测试补 `Test Class` 与 `Method Under Test`，手动测试给步骤 |
+| `Test Cases` | 每个用例有稳定 ID，例如 `TC-001`。列用 `ID`、`Task`、`Type`、`Scenario / Inputs`、`Expected Result`、`Status`、`Test Class`、`Method Under Test` 和 `Actual Result`。自动测试补类和方法，手动测试给步骤。重跑时在同一格追加日期、被测提交标题和实际结果 |
 | `TDD and Regression` | 记录功能、规则契约、关联用例 ID，以及预期的首次失败、通过与回归范围。修复记录指向原缺陷复现及修后复测 |
-| `Execution and Follow-up` | 用 `Case ID`、`Date`、`Commit`、`Environment`、`Actual Result`、`Status`、`Follow-up` 保存真实结果。用 `Planned`、`Pass`、`Fail`、`Blocked` 区分状态，重跑时保留有用的修前与修后证据 |
+| `Execution and Follow-up` | 说明如何填写 `Planned`、`Pass`、`Fail`、`Blocked`，汇总已完成的检查及被测提交标题，列出需要重跑的检查。各次结果保存在用例表的 `Actual Result` |
 
 用例责任人在确认范围或规则后更新计划，实测人填写结果。可同步的测试计划记录实际测试的提交标题和仓库相对路径。未执行的实际结果标为 `Not run`。P05.1 建立后，修 bug、重构、新功能和 M06 ZIP 验证都随任务补记录。
 
