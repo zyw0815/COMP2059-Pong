@@ -2,15 +2,13 @@
 
 ## Scope and Objectives
 
-This plan starts with the checks for the original Swing Pong game and will grow as changes are tested. The [M01 baseline record](m01-baseline.md) contains the original gameplay and environment observations. The [project plan](plan.md) sets out the task order and responsibilities.
+This plan starts with build, JUnit and gameplay checks for the original Swing Pong game. It grows to cover defect fixes, refactoring and new features. In M06, the same release candidate ZIP is verified on macOS, Windows and the laboratory desktop.
 
-- M02 records reproducible builds, JUnit execution, legacy gameplay and defect reproduction.
-- M03 records the reproduction and fix for each confirmed defect, together with the affected regression checks.
-- M04 compares the refactored code and JavaFX migration with the verified behaviour after the fixes.
-- M05 adds tests for agreed game rules and acceptance checks for each selected feature.
-- M06 verifies the same release candidate ZIP on macOS, Windows and the laboratory desktop.
+The [M01 baseline record](m01-baseline.md) contains the original gameplay and environment observations. The [project plan](plan.md) sets out the task order and responsibilities.
 
 ## Environment and Execution
+
+### Test environments
 
 | Environment | JDK | Maven | Use |
 | --- | --- | --- | --- |
@@ -18,22 +16,22 @@ This plan starts with the checks for the original Swing Pong game and will grow 
 | Windows 11, x64 | Eclipse Temurin 26.0.2.1 | 3.9.11 (bundled with IntelliJ IDEA) | Zihui Zeng used the bundled Maven because `mvn` was unavailable on his PowerShell `PATH`. |
 | Laboratory desktop | Record during P17.1 | Record during P17.1 | Release candidate ZIP verification. |
 
-Run the checks from a clean copy of the revision being verified. Use JDK 26 for the build and test runs. The original Swing sources retain their Java 8 compilation target.
+### Build and launch
 
-- For day-to-day JUnit checks, import the root `pom.xml` into IntelliJ IDEA. Click the Run icon beside a test class or method and inspect the results in the **Run** window.
-- To run the full suite through Maven from IDEA, open **Maven → Lifecycle** and run **test**. For a clean headless verification, create a Maven run configuration with JDK 26 and enter `-B -Djava.awt.headless=true clean test` in the **Run** field.
-- For manual cases, launch Pong in a desktop session, follow the case steps and record what you observe.
+Run the checks from a clean copy of the revision being verified. In IntelliJ IDEA, import the root `pom.xml` and use JDK 26 for the project and Maven runner. The original Swing sources retain their Java 8 compilation target.
 
-| Check | Command or procedure |
-| --- | --- |
-| P04.1 clean build | Run `mvn clean compile` from the repository root. Check that Maven compiles all nine Swing source files. |
-| P04.1 Swing launch | Run `java -cp target/classes org.comp2059.pong.Main` with JDK 26. Click **Start Game**, observe the ball move, then close the window and check the exit code. |
-| P04.2 JUnit entry point | On the P04.2 revision, run the headless Maven configuration above or use `mvn -B -Djava.awt.headless=true clean test`. It uses JUnit Jupiter 5.13.4 and Maven Surefire 3.5.4. Repeat the check after the JUnit configuration is integrated. |
-| Test reports | Read the JUnit results in IDEA's **Run** window. For a Maven run, check the Surefire summary for the number of tests run, failures, errors and skips. Surefire writes XML and text reports under `target/surefire-reports/`. Record a failure before the next clean run replaces its report. |
+1. **Clean build.** In IDEA's **Maven → Lifecycle** panel, run **clean**, wait for it to finish, then run **compile**. For P04.1, check in the **Run** window that Maven compiled all nine Swing source files. The equivalent terminal command is `mvn clean compile`.
+2. **Launch Pong.** For manual gameplay checks, run `org.comp2059.pong.Main` in IDEA and follow the steps in the relevant case. For P04.1, run **clean** and **compile** first. In the IDEA Application configuration, enable **Do not build before run** and set the VM options to `-classpath target/classes` with the repository root as the working directory. This uses the classes produced by Maven. The equivalent terminal command is `java -cp target/classes org.comp2059.pong.Main`. Click **Start Game**, observe the ball move, close the window and check the exit code.
+
+### Run JUnit tests
+
+The P04.2 configuration uses JUnit Jupiter 5.13.4 and Maven Surefire 3.5.4.
+
+- **One test or test class.** Click the Run icon beside a method or class. View the JUnit results in the **Run** window.
+- **Full suite.** In IDEA, open **Maven → Lifecycle → test**. Check the Surefire summary in the **Run** window for the number of tests run, failures, errors and skips.
+- **Clean headless run for P04.2.** Create a Maven run configuration in IDEA with JDK 26 and enter `-B -Djava.awt.headless=true clean test` in the **Run** field. The equivalent terminal command is `mvn -B -Djava.awt.headless=true clean test`.
 
 ## Test Cases
-
-`Planned` identifies a check awaiting execution. `Pass`, `Fail` and `Blocked` describe actual results. For defect reproduction, record the observed behaviour and whether it matches the intended behaviour. Each row keeps its ID when the implementation or test class changes. Record each outcome in `Actual Result` and use `Not run` for checks awaiting execution. For a rerun, append the date, tested commit title and observed outcome in the same cell. Keep earlier results and update `Status` to reflect the latest run.
 
 | ID | Task | Type | Scenario / Inputs | Expected Result | Status | Test Class | Method Under Test | Actual Result |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -54,13 +52,26 @@ Run the checks from a clean copy of the revision being verified. Use JDK 26 for 
 
 ## TDD and Regression
 
-- For a confirmed defect, keep the original reproduction, write the intended outcome and rerun the same check after the fix. Record the original and corrected results under the same case ID.
-- Before refactoring, identify the passing checks for the behaviour that will be preserved. Run them again after each change and repeat the affected desktop checks during the JavaFX migration.
-- For a new rule with a clear expected outcome, add its case before implementation and record the expected first failure, the passing result and the subsequent regression run. Candidate rules include match completion, opponent difficulty, level progression, boss state, power-up effects and score storage. Assign concrete inputs and case IDs when each rule is agreed.
-- During P05.4, review the P05.2 and P05.3 evidence together. Carry confirmed defects into M03 with their reproduction steps and keep unresolved observations open for follow-up.
+- **M02 · Original game.** Verify the build and JUnit setup, check original gameplay and reproduce suspected defects. In P05.4, review the P05.2 and P05.3 evidence together. Carry confirmed defects into M03 with their reproduction steps and keep unresolved observations open.
+- **M03 · Defect fixes.** Keep the original reproduction and write down the intended behaviour. After the fix, rerun the same check and any affected regression cases. Record the original and corrected results under the same case ID.
+- **M04 · Refactoring and JavaFX migration.** Identify the passing checks for the behaviour verified after the fixes. Run them again after each refactoring change and repeat the affected desktop checks during the migration.
+- **M05 · New features.** Add acceptance checks for each selected feature. When a new rule has a clear expected outcome, add a test before implementing it. Record the expected first failure, the passing result and the subsequent regression run. Candidate rules include match completion, opponent difficulty, level progression, boss state, power-up effects and score storage. Assign concrete inputs and case IDs when each rule is agreed.
 
 ## Execution and Follow-up
 
-The completed entries summarise the local checks on both development computers. P04.1 used `build(pong): configure Maven for the legacy Swing game` on 11 November 2026. P04.2 used `test(pong): establish the Maven JUnit entry point` on 12 November 2026.
+### Record results
 
-Rerun the JUnit check on the integrated P04.2 revision and repeat the clean build after P04.3.
+- Keep the case ID when the implementation or test class changes. Start new cases with `Status` set to `Planned` and `Actual Result` set to `Not run`.
+- Record the observed outcome in `Actual Result` and set `Status` to `Pass`, `Fail` or `Blocked` as appropriate. For defect reproduction, say whether the observed behaviour matches the intended behaviour.
+- For a rerun, append the date, tested commit title and observed outcome in the same `Actual Result` cell. Keep the earlier results and update `Status` to reflect the latest run. If the case requires both development computers, record each computer's latest result and mark the case `Pass` once both meet the expected result.
+- Surefire writes XML and text reports under `target/surefire-reports/`. Record a failure before the next clean run replaces its report.
+
+### Completed checks
+
+- **TC-001 and TC-002 · 11 November 2026.** Both development computers verified `build(pong): configure Maven for the legacy Swing game`.
+- **TC-003 · 12 November 2026.** Both development computers verified `test(pong): establish the Maven JUnit entry point`.
+
+### Checks to repeat
+
+- Rerun the JUnit check on the integrated P04.2 revision.
+- Repeat the clean build after P04.3.
