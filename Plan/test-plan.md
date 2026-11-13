@@ -15,21 +15,25 @@ This plan starts with the checks for the original Swing Pong game and will grow 
 | Environment | JDK | Maven | Use |
 | --- | --- | --- | --- |
 | macOS 27.0.1, arm64 | Oracle JDK 26.0.2.1 | 3.9.16 | Yiwei Zhang's local build, JUnit and desktop checks. |
-| Windows 11, x64 | Eclipse Temurin 26.0.2.1 | 3.9.11 | Zihui Zeng's local build, JUnit and desktop checks. |
+| Windows 11, x64 | Eclipse Temurin 26.0.2.1 | 3.9.11 (bundled with IntelliJ IDEA) | Zihui Zeng used the bundled Maven because `mvn` was unavailable on his PowerShell `PATH`. |
 | Laboratory desktop | Record during P17.1 | Record during P17.1 | Release candidate ZIP verification. |
 
-Run the checks from a clean copy of the revision being verified. Use the Maven executable available on the machine, including the bundled IntelliJ IDEA Maven where needed. Confirm that `mvn -version` reports JDK 26. The original Swing sources retain their Java 8 compilation target.
+Run the checks from a clean copy of the revision being verified. Use JDK 26 for the build and test runs. The original Swing sources retain their Java 8 compilation target.
+
+- For day-to-day JUnit checks, import the root `pom.xml` into IntelliJ IDEA. Click the Run icon beside a test class or method and inspect the results in the **Run** window.
+- To run the full suite through Maven from IDEA, open **Maven → Lifecycle** and run **test**. For a clean headless verification, create a Maven run configuration with JDK 26 and enter `-B -Djava.awt.headless=true clean test` in the **Run** field.
+- For manual cases, launch Pong in a desktop session, follow the case steps and record what you observe.
 
 | Check | Command or procedure |
 | --- | --- |
 | P04.1 clean build | Run `mvn clean compile` from the repository root. Check that Maven compiles all nine Swing source files. |
 | P04.1 Swing launch | Run `java -cp target/classes org.comp2059.pong.Main` with JDK 26. Click **Start Game**, observe the ball move, then close the window and check the exit code. |
-| P04.2 JUnit entry point | On the P04.2 revision, run `mvn -B -Djava.awt.headless=true clean test`. It uses JUnit Jupiter 5.13.4 and Maven Surefire 3.5.4. Repeat the command after the JUnit configuration is integrated. |
-| Test reports | Read the test counts and exit code from the terminal. Surefire writes XML and text reports under `target/surefire-reports/`. Record a failure before the next clean run replaces its report. |
+| P04.2 JUnit entry point | On the P04.2 revision, run the headless Maven configuration above or use `mvn -B -Djava.awt.headless=true clean test`. It uses JUnit Jupiter 5.13.4 and Maven Surefire 3.5.4. Repeat the check after the JUnit configuration is integrated. |
+| Test reports | Read the JUnit results in IDEA's **Run** window. For a Maven run, check the Surefire summary for the number of tests run, failures, errors and skips. Surefire writes XML and text reports under `target/surefire-reports/`. Record a failure before the next clean run replaces its report. |
 
 ## Test Cases
 
-`Planned` identifies a check awaiting execution. `Pass`, `Fail` and `Blocked` describe actual results. For defect reproduction, record the observed behaviour and whether it matches the intended behaviour. Each row keeps its ID when the implementation or test class changes. Record each outcome in `Actual Result` and use `Not run` for checks awaiting execution.
+`Planned` identifies a check awaiting execution. `Pass`, `Fail` and `Blocked` describe actual results. For defect reproduction, record the observed behaviour and whether it matches the intended behaviour. Each row keeps its ID when the implementation or test class changes. Record each outcome in `Actual Result` and use `Not run` for checks awaiting execution. For a rerun, append the date, tested commit title and observed outcome in the same cell. Keep earlier results and update `Status` to reflect the latest run.
 
 | ID | Task | Type | Scenario / Inputs | Expected Result | Status | Test Class | Method Under Test | Actual Result |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -41,7 +45,7 @@ Run the checks from a clean copy of the revision being verified. Use the Maven e
 | TC-006 | P05.2 | JUnit or controlled check | Move the ball towards the top and bottom edges and a paddle. Check a normal contact and a controlled corner or overlap case. | Normal contacts reflect the ball in the expected direction. Record contact, displacement and whether each edge case completes. | Planned | To be assigned | Ball and table collision methods | Not run. |
 | TC-007 | P05.2 | Manual or controlled check | Let the ball pass the left side and the right side, then observe the next serve and press **Reset**. | The opposing player gains one point per miss. Record when the next ball moves. Reset stops play and clears both scores. | Planned | — | — | Not run. |
 | TC-008 | P05.3 | Manual defect reproduction | Start play and check whether both paddles are visible. Try `Q` / `A` and `↑` / `↓`. The M01 record reports an invisible right paddle on both machines. | Both paddles should be visible and respond to their assigned keys. Record visibility and input separately if the right paddle cannot be observed. | Planned | — | — | Not run. |
-| TC-009 | P05.3 | Manual | Hold a movement key, press another key, use both players' controls, then lose and regain focus. | Record which paddles move and whether movement stops after key release and focus changes. | Planned | — | — | Not run. |
+| TC-009 | P05.3 | Manual | Hold a movement key, press another key and try both players' controls. With a visible paddle away from its travel limit, hold its movement key and switch to another window. Release the key while Pong is unfocused. Return to Pong and observe the paddle before pressing another key. | Record which paddles respond to the controls. The paddle should stay still when focus returns. Record any continued movement. | Planned | — | — | Not run. |
 | TC-010 | P05.3 | Manual | Repeat **Start Game** and **Reset**, restart play and close the window. | Each restart responds normally, reset stops play and clears scores, and closing the window ends the process. | Planned | — | — | Not run. |
 | TC-011 | P08.2 | Manual regression | Launch JavaFX Pong and repeat the verified controls, scoring, reset and exit checks after the migration. | The migrated game reproduces the verified behaviour and closes normally on both development machines. | Planned | — | — | Not run. |
 | TC-012 | P09.1–P16.1 | Acceptance | Open each selected game mode and exercise its agreed rules, settings, scoring and navigation. | The selected features satisfy their acceptance criteria. Returning to the menu and starting another game leaves a clean session. | Planned | — | — | Not run. |
@@ -59,4 +63,4 @@ Run the checks from a clean copy of the revision being verified. Use the Maven e
 
 The completed entries summarise the local checks on both development computers. P04.1 used `build(pong): configure Maven for the legacy Swing game` on 11 November 2026. P04.2 used `test(pong): establish the Maven JUnit entry point` on 12 November 2026.
 
-Rerun the JUnit check on the integrated P04.2 revision and repeat the clean build after P04.3. Keep relevant earlier results when recording a rerun.
+Rerun the JUnit check on the integrated P04.2 revision and repeat the clean build after P04.3.
