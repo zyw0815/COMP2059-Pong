@@ -18,18 +18,18 @@ The [M01 baseline record](m01-baseline.md) contains the original gameplay and en
 
 ### Build and launch
 
-Run the checks from a clean copy of the revision being verified. In IntelliJ IDEA, import the root `pom.xml` and use JDK 26 for the project and Maven runner. The original Swing sources retain their Java 8 compilation target.
+Run the checks from a clean copy of the revision being verified. In IntelliJ IDEA, import `pong/pom.xml` and use JDK 26 for the project and Maven runner. The original Swing sources retain their Java 8 compilation target. Run the terminal commands below from `pong/`.
 
-1. **Clean build.** In IDEA's **Maven → Lifecycle** panel, run **clean**, wait for it to finish, then run **compile**. For P04.1, check in the **Run** window that Maven compiled all nine Swing source files. The equivalent terminal command is `mvn clean compile`.
-2. **Launch Pong.** For manual gameplay checks, run `org.comp2059.pong.Main` in IDEA and follow the steps in the relevant case. For P04.1, run **clean** and **compile** first. In the IDEA Application configuration, enable **Do not build before run** and set the VM options to `-classpath target/classes` with the repository root as the working directory. This uses the classes produced by Maven. The equivalent terminal command is `java -cp target/classes org.comp2059.pong.Main`. Click **Start Game**, observe the ball move, close the window and check the exit code.
+1. **Clean build.** In IDEA's **Maven → Lifecycle** panel, run **clean**, wait for it to finish, then run **compile**. Check in the **Run** window that Maven compiled all nine Swing source files. The equivalent terminal command is `mvn clean compile`.
+2. **Launch Pong.** For manual gameplay checks, run `org.comp2059.pong.Main` in IDEA and follow the steps in the relevant case. To verify Maven's build output, run **clean** and **compile** first. In the IDEA Application configuration, enable **Do not build before run** and set the VM options to `-classpath target/classes` with `pong/` as the working directory. The equivalent terminal command is `java -cp target/classes org.comp2059.pong.Main`. Click **Start Game**, observe the ball move, close the window and check the exit code.
 
 ### Run JUnit tests
 
-The P04.2 configuration uses JUnit Jupiter 5.13.4 and Maven Surefire 3.5.4.
+Tests are in `pong/test/`. Maven runs them with JUnit Jupiter 5.13.4 and Maven Surefire 3.5.4.
 
 - **One test or test class.** Click the Run icon beside a method or class. View the JUnit results in the **Run** window.
 - **Full suite.** In IDEA, open **Maven → Lifecycle → test**. Check the Surefire summary in the **Run** window for the number of tests run, failures, errors and skips.
-- **Clean headless run for P04.2.** Create a Maven run configuration in IDEA with JDK 26 and enter `-B -Djava.awt.headless=true clean test` in the **Run** field. The equivalent terminal command is `mvn -B -Djava.awt.headless=true clean test`.
+- **Clean headless run.** Create a Maven run configuration in IDEA for the `pong/` project with JDK 26 and enter `-B -Djava.awt.headless=true clean test` in the **Run** field. The equivalent terminal command is `mvn -B -Djava.awt.headless=true clean test`.
 
 ## Test Cases
 
@@ -48,7 +48,7 @@ The P04.2 configuration uses JUnit Jupiter 5.13.4 and Maven Surefire 3.5.4.
 | TC-011 | P08.2 | Manual regression | Launch JavaFX Pong and repeat the verified controls, scoring, reset and exit checks after the migration. | The migrated game reproduces the verified behaviour and closes normally on both development machines. | Planned | — | — | Not run. |
 | TC-012 | P09.1–P16.1 | Acceptance | Open each selected game mode and exercise its agreed rules, settings, scoring and navigation. | The selected features satisfy their acceptance criteria. Returning to the menu and starting another game leaves a clean session. | Planned | — | — | Not run. |
 | TC-013 | P17.1 | Cross-platform | Extract the same GitLab release candidate ZIP on macOS, Windows and the laboratory desktop. Build, launch and play the selected modes. | The documented commands work in all three environments. Required resources load and supported save data can be written and read. | Planned | — | — | Not run. |
-| TC-014 | P04.3 | Build and repository check | From a clean copy after the cleanup, run the documented Maven build and launch Pong from `target/classes`. Inspect the files tracked by Git. | The build and launch still work. Removed build outputs and local metadata stay out of the tracked files. | Planned | — | — | Not run. |
+| TC-014 | P04.3 | Build and repository check | From a clean copy after the cleanup, run the documented Maven build and launch Pong from `pong/target/classes`. Inspect the files tracked by Git. | The build and launch still work. Removed build outputs and local metadata stay out of the tracked files. | Planned | — | — | Not run. |
 
 ## TDD and Regression
 
@@ -64,9 +64,11 @@ The P04.2 configuration uses JUnit Jupiter 5.13.4 and Maven Surefire 3.5.4.
 - Keep the case ID when the implementation or test class changes. Start new cases with `Status` set to `Planned` and `Actual Result` set to `Not run`.
 - Record the observed outcome in `Actual Result` and set `Status` to `Pass`, `Fail` or `Blocked` as appropriate. For defect reproduction, say whether the observed behaviour matches the intended behaviour.
 - For a rerun, append the date, tested commit title and observed outcome in the same `Actual Result` cell. Keep the earlier results and update `Status` to reflect the latest run. If the case requires both development computers, record each computer's latest result and mark the case `Pass` once both meet the expected result.
-- Surefire writes XML and text reports under `target/surefire-reports/`. Record a failure before the next clean run replaces its report.
+- Surefire writes XML and text reports under `pong/target/surefire-reports/`. Record a failure before the next clean run replaces its report.
 
 ### Completed checks
+
+P04.1 and P04.2 were verified before the Maven project moved into `pong/`. Their recorded paths are relative to the repository root at the time of those checks.
 
 - **TC-001 and TC-002 · 11 November 2026.** Both development computers verified `build(pong): configure Maven for the legacy Swing game`.
 - **TC-003 · 12 November 2026.** Both development computers verified `test(pong): establish the Maven JUnit entry point`.
