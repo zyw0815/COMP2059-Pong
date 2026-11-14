@@ -82,7 +82,7 @@ P04.1 and P04.2 were verified before the Maven project moved into `pong/`. Their
 
 - **TC-001 and TC-002 · 11 November 2026.** Both development computers verified `build(pong): configure Maven for the legacy Swing game`.
 - **TC-003 · 12 November 2026.** Both development computers verified `test(pong): establish the Maven JUnit entry point`.
-- **P05.3 · Windows, 14 November 2026.** On `更新 Maven 项目布局和测试交接`, Windows 11 x64 with Maven 3.9.11 and Temurin 26.0.2.1 compiled all nine sources from a clean export. The game was launched from `pong/target/classes`. The macOS entries reflect Yiwei Zhang's comparison in P05.3. His run date and tested commit title were not supplied.
+- **TC-008.1–TC-010.6 · Windows, 14 November 2026.** The Windows checks used the build from `build(pong): move the Maven project into pong`. Maven 3.9.11 with Temurin 26.0.2.1 compiled all nine sources from a clean export, and Pong launched from `pong/target/classes`. See each case's `Actual Result` for the Windows and macOS observations and pending checks.
 
 ### Checks to repeat
 
