@@ -6,12 +6,12 @@
 
 ## 1 阶段与进度
 
-**当前进度。** GitHub 的 M01 已关闭并合入 `main`。M02 已发布，第一项是 P04.1。排期与分工见下表，实际开工、验证和合并以平台记录为准。
+**当前进度。** GitHub 的 M01 已关闭并合入 `main`。M02 的 P04.1、P04.2、P05.1 已合入 GitHub 和学校 GitLab 的 `develop`。Maven 项目已迁入 `pong/`。P05.2 开工前把新布局合入现有任务分支，P05.3 从对应平台最新的 `develop` 接入。P04.3 仍由 Zihui 负责。
 
 | 编号与英文名称 | 北京时间 | 状态 | 完成条件 |
 | --- | --- | --- | --- |
 | M01 · Legacy Pong baseline and environment | 11/06–11/10 | GitHub 已关闭 | 两人分别运行旧版，汇总可复现行为、缺陷和环境差异，基线记录合入 `main` |
-| M02 · Reproducible build and legacy tests | 11/11–11/14 | GitHub 已发布，7 条 Issue 已建立 | 两人在 macOS arm64 和 Windows x64 用同一 Maven 入口与 JDK 26 从干净检出运行 JUnit。已认可的旧版行为有回归，已确认缺陷有复现，英文测试计划开始维护 |
+| M02 · Reproducible build and legacy tests | 11/11–11/14 | 进行中，P04.1、P04.2、P05.1 已合入 | 两人在 macOS arm64 和 Windows x64 用同一 Maven 入口与 JDK 26 从干净检出运行 JUnit。已认可的旧版行为有回归，已确认缺陷有复现，英文测试计划开始维护 |
 | M03 · Confirmed legacy defect fixes | 11/15–11/18 | 计划 | 逐项修复已确认的旧版缺陷。每项都有修前复现、修后结果和回归。对待验证问题给出实测结论或继续跟踪的理由 |
 | M04 · Behaviour-preserving refactoring and JavaFX MVC | 11/19–11/24 | 计划 | 从修复后的 Swing 版本小步重构，JavaFX Pong 可以运行。模型可脱离界面测试，玩法回归通过，架构和关键关系可追溯 |
 | M05 · Game features, UI and acceptance | 11/25–12/06 | 计划 | 课程必做界面与选定玩法同阶段开发、测试和互审。各项可独立演示，核对评分所需的设计证据，冻结交付范围 |
@@ -159,7 +159,7 @@ M03 验收后的运行结果是本阶段的对照基线。每条重构 Issue 说
 | A12 · UI 线程与关闭路径 | [Main.main](../pong/src/org/comp2059/pong/Main.java#L5) 直接建 Swing 窗口。[GameFrame.close](../pong/src/org/comp2059/pong/GameFrame.java#L44) 只 dispose，与标题栏关闭不同。时钟的显式停止在球桌重置路径 | **源码可证线程入口与清理差异**。M01 的标题栏关闭成功。程序关闭后是否仍推进、可否退出以及重开行为待实测。P05.3、P06.6、P08.2 |
 | A13 · 常量和未用状态 | [Customization](../pong/src/org/comp2059/pong/Customization.java#L6) 混放 UI、物理、键位和标志。球的加速度只写入和恢复，移动未读取。 `isHumanLeft/Right` 未见调用，`userLeft/Right` 为固定初值且未见设置入口 | **源码可证**。保留实际默认行为，验证调用后再改。P07.3–P07.4、P10.1 |
 | A14 · 帮助和缺失界面 | [GameFrame.displayControls](../pong/src/org/comp2059/pong/GameFrame.java#L50) 描述电脑演示和设置，原入口没有可用的模式设置或帮助入口。旧比分为常驻标签，未定义自动结束回合或整局 | **源码与 M01 基线一致**。帮助要匹配实际玩法，课程 MAIN、OPTION、INFO、SCORE 及新规则由 M05 验收。P09.1–P09.3、P10、P11 |
-| A15 · 旧构建入口 | [build.xml](../pong/build.xml) 使用 NetBeans Ant 项目，目标 Java 8，私有属性引用旧电脑路径。无已跟踪 JUnit 源码 | **仓库可证**。从同一提交验证 Maven、JDK 26 和原入口，清理范围另验。P04.1–P04.3 |
+| A15 · 旧构建入口 | 原版 [build.xml](../pong/build.xml) 使用 NetBeans Ant，目标 Java 8，私有属性引用旧电脑路径。原版导入时没有已跟踪的 JUnit 测试 | **仓库可证**。M02 建立了 Maven 和 JUnit，当前入口为 `pong/pom.xml`。旧产物的清理范围由 P04.3 核对 |
 | A16 · 资源和持久化 | 九个源码未见 MAIN 图片、FXML 或持久化。新增布局、图片、数据后，资源大小写、ZIP 相对路径和首次/失败写入需要验证 | **交付验证风险**。P09.1、P15、P17.1 |
 | A17 · 发球延迟内先移动一次 | [PongTable.ballAction / scoreSequence](../pong/src/org/comp2059/pong/PongTable.java#L146) 重启时钟时设 1500 ms 初始延迟，创建新球后当前回调仍走 `b.move()` | **源码可证顺序**。核对暂停起始位置、实际间隔、Reset 期间的旧回调和重开后的初始延迟。只有确认预期后才改变。P05.2、P06.4 |
 | A18 · 无关键与同时输入 | [PongTable.keyPressed / keyAction](../pong/src/org/comp2059/pong/PongTable.java#L118) 在识别键码的分支之外调用 `keyAction()`，所有仍为真的标志都执行。同一球拍先上后下，边界夹取会影响结果 | **源码可证处理顺序**。实测按住时按无关键、左右同时按、上下同时按及释放先后。P05.3、P06.5 |
@@ -207,6 +207,7 @@ P16.1 核对每种实际采用模式的问题、参与者、协作、收益与�
 
 ### 测试计划维护
 
+- **M02 迁移 Maven 项目（11 月 14 日）。** 两个平台的 `develop` 均已有 `build(pong): move the Maven project into pong`。在 IDEA 导入 `pong/pom.xml`，用 JDK 26 运行 `clean` 和 `test`。现有构造测试随迁移移到 `pong/test/`，编译结果和报告在 `pong/target/`。操作与验证记录见[共享测试计划](test-plan.md#environment-and-execution)。
 - **M02 建立英文测试计划。** P05.1 创建 `Plan/test-plan.md`，从 `Plan/plan.md` 相对链接。学校 GitLab 用同一路径，按对应任务手动同步。表结构、用例 ID、实际结果和同步边界见 [协作指南](../AGENTS.md#共享测试计划格式)。
 - **M02–M04 保留行为证据。** 旧版正常行为、缺陷复现、修复验收、结构回归各有对应记录。遇到测试需先拆出可调用边界时，保持行为和修改范围可解释，留存旧路径证据及过渡风险。
 - **M05 用 TDD 验证可断言的规则。** 针对目标分数、电脑难度、关卡推进、Boss 状态、道具接取/叠加和存储，先验证预期测试失败，再完成行为并回归，最后整理实现。系统验收另覆盖真实 GUI 的菜单、焦点、反馈和退出。
@@ -256,7 +257,7 @@ P16.1 核对每种实际采用模式的问题、参与者、协作、收益与�
 | GitHub | [M01](https://github.com/zyw0815/COMP2059-Pong/milestone/2) 已关闭。P01、P02、P03 分别为 Issue `#5`、`#7`、`#8`，均关闭。P02 和 P03 分别经 MR `#9`、`#10` 合入 `develop`。阶段 [MR #11](https://github.com/zyw0815/COMP2059-Pong/pull/11) 将 `develop` 合入 `main`，提交 `889b961`，两条任务分支保留 |
 | 学校 GitLab | 用户提供的看板显示 Issue `#1`、`#2`、`#3` 均关闭，MR `!1`、`!2`、`!3` 均合并。上次只读检查的本地缓存 `origin/main` 含 M01 合并 `a18f05c` 和更新的验收标准，仍有两条任务分支的远程跟踪引用。学校里程碑的网页关闭状态需以该平台记录为准 |
 | 两台电脑 | 两人于 11 月 9 日分别运行 Swing。两台都观察到右拍不可见，右拍操作与碰撞留待修复复测。旧版累积分数，无自动回合或比赛结束。macOS 独立 JavaFX 窗口已通过，Windows 只确认模块解析。详情见 [M01 基线记录](m01-baseline.md) |
-| 下一步 | M02 已发布，优先处理 P04.1。两人使用同一源码修订和 Maven 入口确认 JDK 26 下的干净构建，并登记测试结果。P05.1 启动共享测试计划。GitLab 本地上次检查仍跟踪 `.idea/vcs.xml` 和 `pong/pong.iml`，由 P04.3 核查实际边界 |
+| M01 结束时的移交 | 优先处理 P04.1。两人使用同一源码修订和 Maven 入口确认 JDK 26 下的干净构建，并登记测试结果。P05.1 启动共享测试计划。M02 的后续状态见[阶段与进度](#1-阶段与进度) |
 
 ## 7 来源索引
 

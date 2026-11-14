@@ -221,7 +221,8 @@ M07 的 P18.3 将框架、目标、测试类型、环境和实际用例整理进
 - **重构流程。** 按 Lecture 04 选择一项结构变化，验证、互审再提交。按 Lecture 05 记气味、位置、方案、理由和实际验证。课件实例用于判断真实维护困难，依实际契约选择提取、移动、封装、命名和常量整理。行为改变由修复或功能任务单独验收。
 - **JavaFX MVC。** 模型持有状态与规则，控制器解释输入和协调，视图读取并展示状态。核对应用线程、时钟、场景、监听器生命周期、资源相对路径、合理默认值和可读反馈。当前 Swing 及旧版源码位置见内部计划。
 - **设计模式。** 说明解决的问题、参与者、协作、收益、代价和学术依据。按详细版 §4，GUI MVC 单独说明，README 前五个实际采用的 OO 模式中至少四个由课程讲授。Factory Method 核对创建者的真实覆盖，计入评分的 Observer 由成员本人实现注册、取消和通知。前五项独立新增以实际可演示内容排列。
-- **测试。** 两人使用 IntelliJ IDEA。P04 确认同一 Maven 入口和 JDK 26。JavaFX 以实际依赖和双机验证定版，M01 的两台机器记录见基线。分开报告编译、JUnit 和实际 GUI 结果。规则 TDD 记录新规则断言的首次失败、通过与随后回归。随机、时间及文件依赖按需要控制。实验室桌面验证安排在 M06 的 P17.1。
+- **Maven 项目。** 在 IntelliJ IDEA 导入 `pong/pom.xml`，项目和 Maven Runner 都用 JDK 26。源码在 `pong/src/`，JUnit 测试在 `pong/test/`，Java 文件路径与包名一致。在 **Maven → Lifecycle** 运行 `clean`、`test` 做干净验证。用命令行时，从 `pong/` 运行。启动和报告路径见[共享测试计划](Plan/test-plan.md#environment-and-execution)。
+- **测试。** JavaFX 以实际依赖和双机验证定版，M01 的两台机器记录见基线。分开报告编译、JUnit 和实际 GUI 结果。规则 TDD 记录新规则断言的首次失败、通过与随后回归。随机、时间及文件依赖按需要控制。实验室桌面验证安排在 M06 的 P17.1。
 - **源与生成物。** 基线是 `pong/src/org/comp2059/pong/` 的九个原始 Swing/AWT 文件。旧 NetBeans/Ant 配置目标为 Java 8。可使用 JDK 26 将原版源码编译到系统临时目录进行只读验证。两套已有编译产物出现差异，验收时确认实际运行的是当前源码编出的类。用户已有的输出和本机配置由对应清理任务核对。
 
 ## 6 GitLab 同步
@@ -244,7 +245,7 @@ git fetch origin develop
 git switch --no-track -c zihui-zeng/p04.1-verify-clean-maven-build origin/develop
 ```
 
-共享路径为根目录 README、`Plan/plan.md`、`Plan/m01-baseline.md`、M02 起的 `Plan/test-plan.md`、`pong/` 和实际交付的 `diagram/`、`javadocs/`、`video/`。内部两份 Markdown、`Requirement/`、本机配置及临时文件留在相应工作区。两边的 `.gitignore` 维护 macOS、Windows 缓存与 IDEA 忽略规则。GitHub 另忽略根目录 `out/`。GitLab 中已跟踪的 IDEA 文件和旧 NetBeans 产物由 P04.3 核对，保留本机配置。
+共享路径为根目录 README、`Plan/plan.md`、`Plan/m01-baseline.md`、M02 起的 `Plan/test-plan.md`、`pong/` 和实际交付的 `diagram/`、`javadocs/`、`video/`。内部两份 Markdown、`Requirement/`、本机配置及临时文件留在相应工作区。两边的 `.gitignore` 忽略根目录的旧 `target/` 和当前的 `pong/target/`，并维护 macOS、Windows 缓存与 IDEA 忽略规则。GitHub 另忽略根目录 `out/`。已跟踪的旧产物及本机配置由 P04.3 的负责人 Zihui 核对。
 
 ## 7 交付
 
