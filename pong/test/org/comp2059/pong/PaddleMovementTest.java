@@ -35,7 +35,9 @@ class PaddleMovementTest {
     void clampsBottomEdgeAtLowerBoundary() {
         paddle.move(200);
 
-        assertEquals(255, paddle.getBounds().y);
+        Rectangle bounds = paddle.getBounds();
+        assertEquals(255, bounds.y);
+        assertEquals(300, bounds.y + bounds.height);
     }
 
     @Test
