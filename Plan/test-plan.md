@@ -60,7 +60,7 @@ Tests are in `pong/test/`. Maven runs them with JUnit Jupiter 5.13.4 and Maven S
 | TC-011 | P08.2 | Manual regression | Launch JavaFX Pong and repeat the verified controls, scoring, reset and exit checks after the migration. | The migrated game reproduces the verified behaviour and closes normally on both development machines. | Planned | — | — | Not run. |
 | TC-012 | P09.1–P16.1 | Acceptance | Open each selected game mode and exercise its agreed rules, settings, scoring and navigation. | The selected features satisfy their acceptance criteria. Returning to the menu and starting another game leaves a clean session. | Planned | — | — | Not run. |
 | TC-013 | P17.1 | Cross-platform | Extract the same GitLab release candidate ZIP on macOS, Windows and the laboratory desktop. Build, launch and play the selected modes. | The documented commands work in all three environments. Required resources load and supported save data can be written and read. | Planned | — | — | Not run. |
-| TC-014 | P04.3 | Build and repository check | From a clean copy after the cleanup, run the documented Maven build and launch Pong from `pong/target/classes`. Inspect the files tracked by Git. | The build and launch still work. Removed build outputs and local metadata stay out of the tracked files. | Planned | — | — | Not run. |
+| TC-014 | P04.3 | Build and repository check | From a clean copy after the cleanup, run the documented Maven build and launch Pong from `pong/target/classes`. Inspect the files tracked by Git. | The build and launch still work. Removed build outputs and local metadata stay out of the tracked files. | Planned | — | — | Windows 11 x64, 15 November 2026: `mvn -B clean compile` compiled all nine source files from a clean export of the staged P04.3 changes using Maven 3.9.16 and Temurin 26.0.2.1. Pong launched from `pong/target/classes`. The ball moved after clicking **Start Game**, and closing the window ended the process with exit code `0`. Git ignored the generated output, and no unignored files were reported in the clean copy. macOS: Not run. |
 
 ## TDD and Regression
 
@@ -89,7 +89,7 @@ P04.1 and P04.2 were verified before the Maven project moved into `pong/`. Their
 ### Checks to repeat
 
 - Rerun the JUnit check on the integrated P04.2 revision.
-- Repeat the clean build after P04.3.
+- Repeat the P04.3 clean build, launch and repository checks on macOS (TC-014).
 - On Windows, repeat the combined key checks in TC-009.2 and TC-009.5, the `X` and focus checks in TC-009.3 and TC-009.4, the `Tab` check in TC-009.6, and the repeated **Start Game** attempt in TC-010.2. Carry the macOS failures in TC-009.3, TC-009.4 and TC-009.6 into P05.4 for review.
 
 ### Programmatic close procedure
