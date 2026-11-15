@@ -1,5 +1,8 @@
 package org.comp2059.pong;
 
+import java.awt.Point;
+import java.awt.Rectangle;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -33,5 +36,72 @@ class PaddleMovementTest {
         paddle.move(200);
 
         assertEquals(255, paddle.getBounds().y);
+    }
+
+    @Test
+    void movesUpByRequestedDistanceWithinBounds() {
+        paddle.move(-15);
+
+        assertEquals(new Point(40, 85), paddle.getLocation());
+    }
+
+    @Test
+    void reachesUpperBoundaryExactly() {
+        paddle.move(-80);
+
+        assertEquals(20, paddle.getBounds().y);
+    }
+
+    @Test
+    void reachesLowerBoundaryExactly() {
+        paddle.move(155);
+
+        Rectangle bounds = paddle.getBounds();
+        assertEquals(255, bounds.y);
+        assertEquals(300, bounds.y + bounds.height);
+    }
+
+    @Test
+    void staysAtUpperBoundaryWhenMovedFurtherUp() {
+        paddle.setLocation(40, 20);
+
+        paddle.move(-15);
+        assertEquals(20, paddle.getBounds().y);
+
+        paddle.move(-15);
+        assertEquals(20, paddle.getBounds().y);
+    }
+
+    @Test
+    void staysAtLowerBoundaryWhenMovedFurtherDown() {
+        paddle.setLocation(40, 255);
+
+        paddle.move(15);
+        assertEquals(255, paddle.getBounds().y);
+
+        paddle.move(15);
+        assertEquals(255, paddle.getBounds().y);
+    }
+
+    @Test
+    void staysInPlaceWhenDisabled() {
+        paddle.setEnabled(false);
+        paddle.move(15);
+
+        assertEquals(100, paddle.getBounds().y);
+    }
+
+    @Test
+    void moveUpMovesPaddleByOneStep() {
+        paddle.moveUp();
+
+        assertEquals(60, paddle.getBounds().y);
+    }
+
+    @Test
+    void moveDownMovesPaddleByOneStep() {
+        paddle.moveDown();
+
+        assertEquals(140, paddle.getBounds().y);
     }
 }
