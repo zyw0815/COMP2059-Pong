@@ -6,7 +6,9 @@ import java.awt.Rectangle;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PaddleMovementTest {
     private Paddle paddle;
@@ -105,5 +107,75 @@ class PaddleMovementTest {
         paddle.moveDown();
 
         assertEquals(140, paddle.getBounds().y);
+    }
+
+    @Test
+    void moveUpClampsAtUpperBoundary() {
+        paddle.setLocation(40, 35);
+        paddle.moveUp();
+
+        assertEquals(20, paddle.getBounds().y);
+    }
+
+    @Test
+    void moveDownClampsAtLowerBoundary() {
+        paddle.setLocation(40, 240);
+        paddle.moveDown();
+
+        Rectangle bounds = paddle.getBounds();
+        assertEquals(255, bounds.y);
+        assertEquals(300, bounds.y + bounds.height);
+    }
+
+    @Test
+    void staysInPlaceWhenPaddleExactlyFitsBounds() {
+        Paddle.setTableBounds(0, 400, 20, 65);
+        paddle.setLocation(40, 20);
+        Rectangle expected = new Rectangle(40, 20, 12, 45);
+
+        paddle.moveUp();
+        assertEquals(expected, paddle.getBounds());
+
+        paddle.moveDown();
+        assertEquals(expected, paddle.getBounds());
+    }
+
+    @Test
+    void moveDownRespectsUpperBoundaryWithOversizedPaddle() {
+        Paddle.setTableBounds(0, 400, 20, 60);
+        paddle.setLocation(40, 20);
+        paddle.moveDown();
+
+        int topEdge = paddle.getBounds().y;
+        assertTrue(topEdge >= 20, "Top edge after moving down was y = " + topEdge);
+    }
+
+    @Test
+    void usesWholePixelStepWhenTableHeightIsNotDivisibleBySeven() {
+        Paddle.setTableBounds(0, 400, 20, 301);
+        Paddle downwardPaddle = new Paddle(12, 45, 40, 100);
+
+        paddle.moveUp();
+        downwardPaddle.moveDown();
+
+        assertAll(
+                () -> assertEquals(60, paddle.getBounds().y, "top edge after moving up"),
+                () -> assertEquals(140, downwardPaddle.getBounds().y, "top edge after moving down")
+        );
+    }
+
+    @Test
+    void movesInRequestedDirectionWhenShortTableHasRoom() {
+        Paddle.setTableBounds(0, 400, 20, 26);
+        Paddle upwardPaddle = new Paddle(12, 4, 40, 21);
+        Paddle downwardPaddle = new Paddle(12, 4, 40, 21);
+
+        upwardPaddle.moveUp();
+        downwardPaddle.moveDown();
+
+        assertAll(
+                () -> assertEquals(new Rectangle(40, 20, 12, 4), upwardPaddle.getBounds(), "bounds after moving up"),
+                () -> assertEquals(new Rectangle(40, 22, 12, 4), downwardPaddle.getBounds(), "bounds after moving down")
+        );
     }
 }
