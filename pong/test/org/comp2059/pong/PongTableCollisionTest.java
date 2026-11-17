@@ -16,8 +16,8 @@ import org.junit.jupiter.api.Test;
 import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.read;
 import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.saveStatics;
 import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.printObservation;
+import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.setActiveTable;
 import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.velocity;
-import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.write;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -281,7 +281,7 @@ class PongTableCollisionTest {
         TableFixture(int x, int y, int dx, int dy) {
             table.setSize(790, 419);
             table.resetGame();
-            write(GameFrame.class, null, "myGame", table);
+            setActiveTable(table);
             new ScorePanel();
 
             ball = table.getBall();

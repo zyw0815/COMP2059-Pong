@@ -2,7 +2,9 @@ package org.comp2059.pong;
 
 import java.awt.Point;
 import java.io.BufferedReader;
+import java.io.Closeable;
 import java.io.File;
+import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
@@ -71,41 +73,73 @@ class BallCollisionTerminationTest {
         String executable = File.separatorChar == '\\' ? "java.exe" : "java";
         String javaCommand = Paths.get(System.getProperty("java.home"), "bin", executable).toString();
         String classpath = classLocation(CollisionProbe.class) + File.pathSeparator + classLocation(Ball.class);
-        Process process = new ProcessBuilder(javaCommand, "-Djava.awt.headless=true", "-cp", classpath,
+        ProcessBuilder builder = new ProcessBuilder(javaCommand, "-Djava.awt.headless=true", "-cp", classpath,
                 CollisionProbe.class.getName(), Integer.toString(caseNumber))
-                .redirectErrorStream(true)
-                .start();
+                .redirectErrorStream(true);
 
-        try (BufferedReader output = new BufferedReader(new InputStreamReader(
-                process.getInputStream(), StandardCharsets.UTF_8));
-                OutputStream input = process.getOutputStream()) {
+        try (ProbeProcess child = new ProbeProcess(builder)) {
+            awaitReady(child.output, caseNumber);
+            // Start the clock after the child has set up the fixture.
+            long deadline = System.nanoTime() + SECONDS.toNanos(HANDLER_SECONDS);
+            child.input.write(1);
+            child.input.flush();
+            if (!child.process.waitFor(deadline - System.nanoTime(), NANOSECONDS)) {
+                return fail("TC-006." + caseNumber + " collision handler did not return within "
+                        + HANDLER_SECONDS + " seconds");
+            }
+            if (child.process.exitValue() != 0) {
+                throw new IllegalStateException("Collision probe exited with code " + child.process.exitValue()
+                        + " in TC-006." + caseNumber + ": " + child.output.readLine());
+            }
+            String result = child.output.readLine();
+            if (result == null || !result.startsWith(RESULT_PREFIX)) {
+                throw new IllegalStateException("Collision probe did not report a result in TC-006."
+                        + caseNumber + ": " + result);
+            }
+            return result.substring(RESULT_PREFIX.length());
+        }
+    }
+
+    private static final class ProbeProcess implements Closeable {
+        private final Process process;
+        private final BufferedReader output;
+        private final OutputStream input;
+
+        ProbeProcess(ProcessBuilder builder) throws IOException {
+            process = builder.start();
+            output = new BufferedReader(new InputStreamReader(process.getInputStream(), StandardCharsets.UTF_8));
+            input = process.getOutputStream();
+        }
+
+        @Override
+        public void close() throws IOException {
+            // Stop the child before closing the reader, which may be waiting for the ready signal.
+            stopChild();
             try {
-                awaitReady(output, caseNumber);
-                // Start the clock after the child has set up the fixture.
-                long deadline = System.nanoTime() + SECONDS.toNanos(HANDLER_SECONDS);
-                input.write(1);
-                input.flush();
-                if (!process.waitFor(deadline - System.nanoTime(), NANOSECONDS)) {
-                    return fail("TC-006." + caseNumber + " collision handler did not return within "
-                            + HANDLER_SECONDS + " seconds");
+                input.close();
+            } catch (IOException failure) {
+                try {
+                    output.close();
+                } catch (IOException closingOutput) {
+                    failure.addSuppressed(closingOutput);
                 }
-                if (process.exitValue() != 0) {
-                    throw new IllegalStateException("Collision probe exited with code " + process.exitValue()
-                            + " in TC-006." + caseNumber + ": " + output.readLine());
+                throw failure;
+            }
+            output.close();
+        }
+
+        private void stopChild() throws IOException {
+            if (!process.isAlive()) {
+                return;
+            }
+            process.destroyForcibly();
+            try {
+                if (!process.waitFor(5, SECONDS)) {
+                    throw new IOException("Could not terminate the child collision probe");
                 }
-                String result = output.readLine();
-                if (result == null || !result.startsWith(RESULT_PREFIX)) {
-                    throw new IllegalStateException("Collision probe did not report a result in TC-006."
-                            + caseNumber + ": " + result);
-                }
-                return result.substring(RESULT_PREFIX.length());
-            } finally {
-                if (process.isAlive()) {
-                    process.destroyForcibly();
-                    if (!process.waitFor(5, SECONDS)) {
-                        throw new IllegalStateException("Could not terminate the child collision probe");
-                    }
-                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new IOException("Interrupted while terminating the child collision probe", e);
             }
         }
     }

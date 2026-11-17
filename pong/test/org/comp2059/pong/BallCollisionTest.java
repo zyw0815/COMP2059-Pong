@@ -291,15 +291,15 @@ class BallCollisionTest {
                 Field field = field(owner, name);
                 saved.put(field, read(field, null));
             }
-            return () -> saved.forEach((field, value) -> write(field, null, value));
+            return () -> saved.forEach(CollisionFixtures::writeStatic);
         }
 
         static Object read(Class<?> owner, Object object, String name) {
             return read(field(owner, name), object);
         }
 
-        static void write(Class<?> owner, Object object, String name, Object value) {
-            write(field(owner, name), object, value);
+        static void setActiveTable(PongTable table) {
+            writeStatic(field(GameFrame.class, "myGame"), table);
         }
 
         private static Field field(Class<?> owner, String name) {
@@ -320,9 +320,9 @@ class BallCollisionTest {
             }
         }
 
-        private static void write(Field field, Object object, Object value) {
+        private static void writeStatic(Field field, Object value) {
             try {
-                field.set(object, value);
+                field.set(null, value);
             } catch (IllegalAccessException e) {
                 throw new IllegalStateException("Cannot write " + field, e);
             }
