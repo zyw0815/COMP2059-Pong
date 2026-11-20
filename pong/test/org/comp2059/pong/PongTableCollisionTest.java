@@ -21,7 +21,6 @@ import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.velocity;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -120,14 +119,29 @@ class PongTableCollisionTest {
     @DisplayName("TC-006.34 Detect a corner crossing between two clear samples")
     void detectsCornerCrossingWithinSpeedLimit() throws Throwable {
         withTable(22, 149, -6, -6, fixture -> {
-            Point2D.Double incoming = velocity(fixture.ball);
+            Paddle paddle = fixture.paddle(0);
+            // At its closest approach the centre is (4, -4) relative to the corner.
+            // The first radius-6 contact is sqrt(2) pixels earlier on each axis.
+            double normalX = (4 + Math.sqrt(2)) / 6;
+            double normalY = (-4 + Math.sqrt(2)) / 6;
             fixture.tick();
             String first = fixture.describe();
             fixture.tick();
             printObservation(34, "corner trajectory: " + first + " -> " + fixture.describe());
 
             assertBallRemainsInPlay(fixture);
-            assertNotEquals(incoming, velocity(fixture.ball), "the corner should deflect the ball: " + fixture.describe());
+            Point2D.Double outgoing = velocity(fixture.ball);
+            Point centre = fixture.ball.getLocation();
+            double outwardSpeed = outgoing.x * normalX + outgoing.y * normalY;
+            double outwardPosition = (centre.x - paddle.getMaxX()) * normalX
+                    + (centre.y - paddle.getMinY()) * normalY;
+            // getLocation() truncates the centre to whole pixels.
+            assertAll(
+                    () -> assertTrue(outwardSpeed >= 0 && outgoing.distanceSq(0, 0) > 0,
+                            "the ball should move away from or along the contact surface: " + fixture.describe()),
+                    () -> assertTrue(outwardPosition >= 6 - Math.sqrt(2),
+                            "the ball should stay on the field side of the contact plane: " + fixture.describe())
+            );
         });
     }
 
@@ -153,13 +167,23 @@ class PongTableCollisionTest {
         boolean contactAtStart = fixture.ball.collidesWithPaddle(fixture.paddle(paddle));
         fixture.tick();
         String first = fixture.describe();
+        int firstDirection = fixture.ball.getDirectionX();
         fixture.tick();
+        int secondDirection = fixture.ball.getDirectionX();
+        Point secondPosition = fixture.ball.getLocation();
 
         printObservation(caseNumber, "face tangency, initial contact: " + contactAtStart
                 + ", tick one: " + first + ", tick two: " + fixture.describe());
         assertBallRemainsInPlay(fixture);
         assertFalse(fixture.ball.collidesWithPaddle(fixture.paddle(paddle)), "paddle contact should be cleared");
-        assertEquals(direction, fixture.ball.getDirectionX(), "outgoing horizontal direction");
+        assertTrue(firstDirection == -direction || firstDirection == direction, "horizontal motion on tick one");
+        assertEquals(direction, secondDirection, "outgoing horizontal direction by tick two");
+
+        fixture.tick();
+        assertBallRemainsInPlay(fixture);
+        assertEquals(direction, fixture.ball.getDirectionX(), "the next tick should not reverse again");
+        assertTrue(direction * (fixture.ball.getLocation().x - secondPosition.x) > 0,
+                "the ball should continue moving into the field");
     }
 
     private static void recordTick(int caseNumber, TableFixture fixture) {

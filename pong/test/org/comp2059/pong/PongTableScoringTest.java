@@ -9,8 +9,11 @@ import java.awt.geom.Point2D;
 import java.lang.reflect.InvocationTargetException;
 import java.util.List;
 import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Stream;
 
 import javax.swing.JButton;
 import javax.swing.JLabel;
@@ -22,7 +25,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.read;
 import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.saveStatics;
@@ -45,9 +50,6 @@ class PongTableScoringTest {
     private static final int SERVE_DELAY_MS = 1500;
     private static final int REPEAT_DELAY_MS = 10;
     private static final int CALLBACK_TIMEOUT_MS = 5000;
-    private static final int[] DIRECTION_KEYS = {
-            KeyEvent.VK_Q, KeyEvent.VK_A, KeyEvent.VK_UP, KeyEvent.VK_DOWN
-    };
     private static final String[] KEY_FLAGS = {"p1UpPress", "p1DownPress", "p2UpPress", "p2DownPress"};
 
     private PongTable table;
@@ -320,22 +322,27 @@ class PongTableScoringTest {
         });
     }
 
-    @Test
-    @DisplayName("TC-007.25 Clear pressed direction flags even without a release event")
-    void resetClearsPressedKeys() throws Throwable {
+    @ParameterizedTest(name = "TC-007.25 Reset clears {0} without a release")
+    @MethodSource("directionKeys")
+    void resetClearsPressedKeys(String keyName, int key, String pressedFlag) throws Throwable {
         onEdt(() -> {
-            for (int index = 0; index < DIRECTION_KEYS.length; index++) {
-                start.doClick(0);
-                int key = DIRECTION_KEYS[index];
-                String keyName = KeyEvent.getKeyText(key);
-                table.keyPressed(new KeyEvent(table, KeyEvent.KEY_PRESSED, 0, 0, key, KeyEvent.CHAR_UNDEFINED));
-                assertTrue(isPressed(KEY_FLAGS[index]), keyName + " sets its flag before reset");
-                reset.doClick(0);
-                for (String flag : KEY_FLAGS) {
-                    assertFalse(isPressed(flag), keyName + " held across Reset: " + flag);
-                }
+            start.doClick(0);
+            table.keyPressed(new KeyEvent(table, KeyEvent.KEY_PRESSED, 0, 0, key, KeyEvent.CHAR_UNDEFINED));
+            assertTrue(isPressed(pressedFlag), keyName + " sets its flag before reset");
+            reset.doClick(0);
+            for (String flag : KEY_FLAGS) {
+                assertFalse(isPressed(flag), keyName + " held across Reset: " + flag);
             }
         });
+    }
+
+    private static Stream<Arguments> directionKeys() {
+        return Stream.of(
+                Arguments.of("Q", KeyEvent.VK_Q, "p1UpPress"),
+                Arguments.of("A", KeyEvent.VK_A, "p1DownPress"),
+                Arguments.of("Up", KeyEvent.VK_UP, "p2UpPress"),
+                Arguments.of("Down", KeyEvent.VK_DOWN, "p2DownPress")
+        );
     }
 
     @Test
@@ -366,7 +373,7 @@ class PongTableScoringTest {
             resetPosition[0] = table.getBall().getLocation();
         });
 
-        assertNull(observer.ticks.poll(SERVE_DELAY_MS + 250, TimeUnit.MILLISECONDS),
+        assertNull(observer.poll(SERVE_DELAY_MS + 250),
                 "no callback from the previous serve should reach the reset game");
         onEdt(() -> assertAll(
                 () -> assertEquals(resetPosition[0], table.getBall().getLocation(), "ball remains at reset position"),
@@ -521,7 +528,7 @@ class PongTableScoringTest {
     }
 
     private final class TickObserver {
-        private final BlockingQueue<Tick> ticks = new LinkedBlockingQueue<>();
+        private final BlockingQueue<CompletableFuture<Tick>> ticks = new LinkedBlockingQueue<>();
 
         void install(int stopAfter) {
             clock.removeActionListener(table);
@@ -530,24 +537,43 @@ class PongTableScoringTest {
 
                 @Override
                 public void actionPerformed(ActionEvent event) {
-                    long started = System.nanoTime();
-                    Ball before = table.getBall();
-                    Point beforePosition = before.getLocation();
-                    table.actionPerformed(event);
-                    Ball after = table.getBall();
+                    CompletableFuture<Tick> result = new CompletableFuture<>();
+                    try {
+                        long started = System.nanoTime();
+                        Ball before = table.getBall();
+                        Point beforePosition = before.getLocation();
+                        table.actionPerformed(event);
+                        Ball after = table.getBall();
 
-                    if (++count == stopAfter) {
+                        if (++count == stopAfter) {
+                            clock.stop();
+                        }
+                        result.complete(new Tick(started, before, beforePosition, after, after.getLocation(), score()));
+                    } catch (RuntimeException | Error failure) {
                         clock.stop();
+                        result.completeExceptionally(failure);
                     }
-                    ticks.add(new Tick(started, before, beforePosition, after, after.getLocation(), score()));
+                    ticks.add(result);
                 }
             });
         }
 
-        Tick await(String description) throws InterruptedException {
-            Tick tick = ticks.poll(CALLBACK_TIMEOUT_MS, TimeUnit.MILLISECONDS);
+        Tick await(String description) throws Throwable {
+            Tick tick = poll(CALLBACK_TIMEOUT_MS);
             assertNotNull(tick, "timed out waiting for " + description);
             return tick;
+        }
+
+        Tick poll(long timeoutMillis) throws Throwable {
+            CompletableFuture<Tick> result = ticks.poll(timeoutMillis, TimeUnit.MILLISECONDS);
+            if (result == null) {
+                return null;
+            }
+            try {
+                return result.get();
+            } catch (ExecutionException failure) {
+                throw failure.getCause();
+            }
         }
     }
 

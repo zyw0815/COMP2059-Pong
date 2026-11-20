@@ -9,6 +9,7 @@ import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
+import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.saveStatics;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -105,16 +106,22 @@ class BallMovementTest {
 
     @Test
     void centresServeBallInOddSizedField() {
-        Ball.setTableBounds(0, 201, 0, 161);
-
-        assertEquals(new Point(100, 80), new Ball(6, 6, 6).getLocation());
+        assertServeCentre(0, 201, 0, 161, new Point(100, 80));
     }
 
     @Test
     void centresServeBallWithinInsetBounds() {
-        Ball.setTableBounds(3, 787, 3, 416);
+        assertServeCentre(3, 787, 3, 416, new Point(395, 209));
+    }
 
-        assertEquals(new Point(395, 209), new Ball(6, 6, 6).getLocation());
+    private static void assertServeCentre(int left, int right, int top, int bottom, Point expected) {
+        Runnable restoreBounds = saveStatics(Ball.class, "tableLeft", "tableRight", "tableTop", "tableBottom");
+        try {
+            Ball.setTableBounds(left, right, top, bottom);
+            assertEquals(expected, new Ball(6, 6, 6).getLocation());
+        } finally {
+            restoreBounds.run();
+        }
     }
 
     @Test

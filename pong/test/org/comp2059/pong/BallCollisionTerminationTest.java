@@ -20,6 +20,7 @@ import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.leftPaddle;
 import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.printObservation;
 import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.velocity;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import static java.util.concurrent.TimeUnit.NANOSECONDS;
@@ -37,6 +38,7 @@ class BallCollisionTerminationTest {
         String result = runCollisionProbe(7);
         printObservation(7, "after top-wall contact: " + result);
         assertEquals(1, verticalDirection(result), "the ball should continue down: " + result);
+        assertTrue(result.endsWith(", wall overlap=false"), "the ball should clear the top wall: " + result);
     }
 
     @Test
@@ -45,6 +47,7 @@ class BallCollisionTerminationTest {
         String result = runCollisionProbe(8);
         printObservation(8, "after bottom-wall contact: " + result);
         assertEquals(-1, verticalDirection(result), "the ball should continue up: " + result);
+        assertTrue(result.endsWith(", wall overlap=false"), "the ball should clear the bottom wall: " + result);
     }
 
     @Test
@@ -212,7 +215,10 @@ class BallCollisionTerminationTest {
             }
 
             Point centre = ball.getLocation();
-            System.out.println(RESULT_PREFIX + ball.getDirectionY() + " at " + centre + ", velocity " + velocity(ball));
+            String wallState = caseNumber == 7 || caseNumber == 8
+                    ? ", wall overlap=" + ball.collidesWithBoundaryHorizontal() : "";
+            System.out.println(RESULT_PREFIX + ball.getDirectionY() + " at " + centre + ", velocity " + velocity(ball)
+                    + wallState);
         }
     }
 }

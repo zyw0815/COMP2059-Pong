@@ -1,29 +1,39 @@
 package org.comp2059.pong;
 
-import java.awt.Point;
 import java.awt.Rectangle;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.saveStatics;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PaddleMovementTest {
     private Paddle paddle;
+    private Runnable restoreBounds;
 
     @BeforeEach
     void setUp() {
+        restoreBounds = saveStatics(Paddle.class, "tableLeft", "tableRight", "tableTop", "tableBottom");
         Paddle.setTableBounds(0, 400, 20, 300);
         paddle = new Paddle(12, 45, 40, 100);
+    }
+
+    @AfterEach
+    void restoreTableBounds() {
+        if (restoreBounds != null) {
+            restoreBounds.run();
+        }
     }
 
     @Test
     void movesByRequestedDistanceWithinBounds() {
         paddle.move(15);
 
-        assertEquals(115, paddle.getBounds().y);
+        assertEquals(new Rectangle(40, 115, 12, 45), paddle.getBounds());
     }
 
     @Test
@@ -46,7 +56,7 @@ class PaddleMovementTest {
     void movesUpByRequestedDistanceWithinBounds() {
         paddle.move(-15);
 
-        assertEquals(new Point(40, 85), paddle.getLocation());
+        assertEquals(new Rectangle(40, 85, 12, 45), paddle.getBounds());
     }
 
     @Test
@@ -89,10 +99,11 @@ class PaddleMovementTest {
 
     @Test
     void staysInPlaceWhenDisabled() {
+        Rectangle initialBounds = paddle.getBounds();
         paddle.setEnabled(false);
         paddle.move(15);
 
-        assertEquals(100, paddle.getBounds().y);
+        assertEquals(initialBounds, paddle.getBounds());
     }
 
     @Test

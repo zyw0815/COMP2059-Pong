@@ -160,9 +160,14 @@ class BallCollisionTest {
         printObservation(24, "horizontal separation: " + (separated.x - 10) + " pixels");
         assertTrue(separated.x >= paddle.getMaxX() + RADIUS, "separated on the field side: " + separated);
         assertFalse(ball.collidesWithPaddle(paddle), "deep overlap cleared");
+        Point2D.Double separationVelocity = velocity(ball);
+        assertEquals(1, ball.getDirectionX(), "the ball leaves towards the field");
 
         ball.collisionPaddle(paddle);
-        assertEquals(1, ball.getDirectionX(), "the second check should preserve the outgoing direction");
+        assertAll(
+                () -> assertEquals(separated, ball.getLocation(), "the second check should not move the ball"),
+                () -> assertEquals(separationVelocity, velocity(ball), "the second check should preserve velocity")
+        );
     }
 
     private static void assertWallClear(int y, int dy) {
