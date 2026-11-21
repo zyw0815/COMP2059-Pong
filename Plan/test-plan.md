@@ -233,17 +233,23 @@ The [M01 baseline](m01-baseline.md#observed-behaviour) records successful launch
 
 In the current default game, Start and each point create a ball with magnitude 6 on each axis. Direction randomisation and rebounds change the signs. The zero-speed and overspeed inputs above use controlled setup. Normal-speed corner contacts and wrong-side points after a rebound still need checks from a normal launch.
 
-#### Decisions and checks before fixes
+#### P06 priorities and agreed rules
 
-| Topic | Evidence and decision to review |
+On 21 November 2026, Zihui reviewed the build, input and window lifecycle evidence and agreed to the P06 priorities and rules below.
+
+| Area | Acceptance criteria |
 | --- | --- |
-| Supported field sizes | In TC-004.15, an oversized paddle moved above the top bound. In TC-004.17, the computed step was zero despite room to move. Agree a minimum playable size or a defined fallback. The 12-pixel field in TC-006.10 also needs a bounded outcome when no clearance is possible. |
-| Random serve speed | TC-005.21 reached all four directions with fixed component magnitudes for its input. Keep those observed results and agree whether speed should vary. TC-005.22 records the intermediate cap independently of the normal serve. |
-| Contact geometry and tick order | Review face tangency, short faces, deep overlap, wall displacement and combined contact in TC-006.14–TC-006.15, TC-006.18–TC-006.20, TC-006.24, TC-006.26–TC-006.29 and TC-006.36–TC-006.37. Agree how to resolve contact and how far the ball may move in one tick. In TC-006.38, all four wall-plus-line inputs scored on tick one. Compare that with TC-007.1–TC-007.2 before changing the order. |
-| Serve delay and input between states | TC-007.20–TC-007.22 show one replacement-ball move in the scoring tick before the 1,500 ms timer delay. Agree whether the first move should occur at scoring or after the delay. Verify desktop focus and paddle movement after **Reset** and during the post-point wait before setting expectations for these states. |
-| Desktop lifecycle and test entry point | First Start, Reset and restart have passing checks. Window disposal and exit passed on both computers in TC-010.5–TC-010.6. Observe timer activity immediately after programmatic disposal before treating it as a defect. Confirm the repeated **Start Game** attempt on Windows for TC-010.2. Keep the original P04.2 JUnit entry-point check available for verification. |
+| Right paddle first | Restore the right paddle's visibility in P06.1. Verify keyboard movement for both paddles in the game window and confirm that an aligned shot can rebound from the right paddle. Use TC-008.2–TC-008.4 and TC-006.33 as starting checks. |
+| Serve and reset | After a point, the new ball stays at the centre for 1,500 ms and starts moving when the delay ends. Both players can reposition during the wait. After **Reset**, paddle movement resumes with **Start Game**. Use TC-007.20–TC-007.22 as the timing baseline and verify the two input states in the game window. |
+| Contact and scoring | A valid paddle rebound keeps the ball in play. A miss awards one point to the opponent of the crossed scoring line and replaces the ball once. Recheck both sides and the paddle rebound near the scoring line with TC-006.30–TC-006.33, TC-006.38 and TC-007.1–TC-007.16. |
+| Speed and field size | Retain the four diagonal serve directions and cap movement on each axis at 6 pixels per tick in either direction. Use the existing fixed-size window for normal gameplay. Collision handling must return within the test deadline even when the controlled field has no clearance in TC-006.10. |
 
-Proposed order for review: start with restoring the visible right paddle. Recheck on-screen input, then address the reproduced input failures and the bounded collision and speed failures in their respective tasks. Agree the remaining contact and serve rules before changing scoring or lifecycle behaviour. Zihui's review of the build, input and lifecycle evidence and the team's agreement on this order are pending.
+#### Remaining verification and rule details
+
+- Complete the pending Windows desktop input checks in TC-009.2–TC-009.6 and the repeated **Start Game** attempt in TC-010.2. Check both paddles in the window after P06.1. Verify desktop focus and both paddles' response after **Reset** and during the post-point wait when checking the agreed rules.
+- TC-010.5–TC-010.6 confirm disposal and process exit on both systems. Timer activity immediately after programmatic disposal still needs to be observed. Keep the original P04.2 JUnit entry-point check available.
+- Agree the detailed corner and short-face response, how far the ball may move during a contact tick, and how wall contact affects scoring order. Use TC-006.14–TC-006.15, TC-006.18–TC-006.20, TC-006.24, TC-006.26–TC-006.29 and TC-006.36–TC-006.38. Compare the tick-one scores in TC-006.38 with TC-007.1–TC-007.2.
+- TC-004.15 and TC-004.17 remain controlled checks for unusual field sizes. A fallback for moving paddles in fields too small for a normal game is still open. TC-005.21 and TC-005.22 retain the observed serve magnitudes and intermediate cap as evidence.
 
 ### Programmatic close procedure
 
