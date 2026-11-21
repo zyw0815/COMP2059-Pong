@@ -7,6 +7,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.saveStatics;
@@ -18,6 +19,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 class BallMovementTest {
     private static final int MAX_SPEED = 6;
     private static final int SERVE_SAMPLES = 64;
+    private static final int DIRECTION_SAMPLES = 128;
 
     @Test
     void movesDownRightAtSpeedLimit() {
@@ -125,22 +127,26 @@ class BallMovementTest {
     }
 
     @Test
+    @DisplayName("TC-005.21 Randomized serves reach all four directions")
     void samplesRandomizedServeDirectionsAndMagnitudes() {
+        Set<Point> expectedDirections = new LinkedHashSet<>(Arrays.asList(
+                new Point(1, 1), new Point(1, -1), new Point(-1, 1), new Point(-1, -1)));
+        Set<Point> directions = new LinkedHashSet<>();
         Set<Point> displacements = new LinkedHashSet<>();
         Set<Point> magnitudes = new LinkedHashSet<>();
 
-        for (int sample = 0; sample < SERVE_SAMPLES; sample++) {
+        for (int sample = 0; sample < DIRECTION_SAMPLES; sample++) {
             Ball ball = ballAtStart(3, 4);
             ball.randomizeStartDirection();
             Point step = moveAndMeasure(ball);
+            directions.add(new Point(Integer.signum(step.x), Integer.signum(step.y)));
             displacements.add(step);
             magnitudes.add(new Point(Math.abs(step.x), Math.abs(step.y)));
         }
 
-        System.out.println("TC-005.21 signed displacements from " + SERVE_SAMPLES + " serves " + displacements);
+        System.out.println("TC-005.21 signed displacements from " + DIRECTION_SAMPLES + " serves " + displacements);
         System.out.println("TC-005.21 absolute displacement pairs " + magnitudes);
-        assertTrue(displacements.stream().allMatch(step -> step.x != 0 && step.y != 0),
-                () -> "Each serve should move along both axes. Observed " + displacements);
+        assertEquals(expectedDirections, directions, "Four diagonal directions should appear in the sample");
     }
 
     @Test

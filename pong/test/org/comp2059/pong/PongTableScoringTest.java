@@ -1,5 +1,6 @@
 package org.comp2059.pong;
 
+import java.awt.Dimension;
 import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.event.ActionEvent;
@@ -13,6 +14,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Stream;
 
 import javax.swing.JButton;
@@ -69,17 +71,21 @@ class PongTableScoringTest {
                     saveStatics(Ball.class, "tableLeft", "tableRight", "tableTop", "tableBottom"),
                     saveStatics(Paddle.class, "tableLeft", "tableRight", "tableTop", "tableBottom")
             };
-            table = new PongTable();
-            clock = (Timer) read(PongTable.class, table, "clock");
-            paddles = (List<?>) read(PongTable.class, table, "p");
-            table.setSize(790, 419);
+            createTable();
             table.resetGame();
-            setActiveTable(table);
             scorePanel = new ScorePanel();
             ControlPanel controls = new ControlPanel();
             start = (JButton) read(ControlPanel.class, controls, "start");
             reset = (JButton) read(ControlPanel.class, controls, "reset");
         });
+    }
+
+    private void createTable() {
+        table = new PongTable();
+        clock = (Timer) read(PongTable.class, table, "clock");
+        paddles = (List<?>) read(PongTable.class, table, "p");
+        table.setSize(790, 419);
+        setActiveTable(table);
     }
 
     @AfterEach
@@ -433,6 +439,48 @@ class PongTableScoringTest {
             assertSame(replacement, table.getBall(), "replacement ball stays in play");
             assertEquals(position, replacement.getLocation(), "ball stays at post-score position");
         });
+    }
+
+    @Test
+    @DisplayName("TC-007.30 First Start Game initializes a table and starts its clock")
+    void initializesFreshTableOnFirstStart() throws Throwable {
+        TickObserver observer = new TickObserver();
+        AtomicReference<Ball> initializedBall = new AtomicReference<>();
+        onEdt(() -> {
+            // A fresh launch has not yet set the shared field bounds.
+            Ball.setTableBounds(0, 0, 0, 0);
+            Paddle.setTableBounds(0, 0, 0, 0);
+            createTable();
+            Ball placeholder = table.getBall();
+            observer.install(1);
+
+            try {
+                start.doClick(0);
+                Ball serve = table.getBall();
+                Rectangle left = paddle(0).getBounds();
+                Rectangle right = paddle(1).getBounds();
+                int paddleTop = table.getHeight() / 2 - 55;
+                Rectangle ballBounds = serve.getAsRectangle();
+                assertAll(
+                        () -> assertNotSame(placeholder, serve, "first Start replaces the placeholder ball"),
+                        () -> assertEquals(new Dimension(12, 12), ballBounds.getSize(), "ball diameter"),
+                        () -> assertFalse(serve.collidesWithBoundaryHorizontal(), "serve starts clear of the walls"),
+                        () -> assertFalse(serve.collidesWithBoundaryVertical(), "serve starts clear of the scoring lines"),
+                        () -> assertEquals(new Rectangle(5, paddleTop, 10, 110), left, "left paddle layout"),
+                        () -> assertTrue(right.x >= table.getWidth() / 2, "right paddle on the right half"),
+                        () -> assertEquals(new Rectangle(right.x, paddleTop, 10, 110), right, "right paddle layout"),
+                        () -> assertEquals("0:0", score(), "initial score"),
+                        () -> assertTrue(clock.isRunning(), "Start starts the ball timer")
+                );
+                initializedBall.set(serve);
+            } catch (RuntimeException | Error failure) {
+                clock.stop();
+                throw failure;
+            }
+        });
+
+        Tick first = observer.await("first callback after the initial Start Game");
+        assertContinuedServe(initializedBall.get(), first, "0:0");
     }
 
     private void scoreAlternatingPoints() {

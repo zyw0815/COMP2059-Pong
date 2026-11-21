@@ -12,6 +12,8 @@ import javax.swing.Timer;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.read;
 import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.saveStatics;
@@ -21,6 +23,7 @@ import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.velocity;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -161,6 +164,45 @@ class PongTableCollisionTest {
     @DisplayName("TC-006.37 Record bottom-wall contact reached during a tick")
     void resolvesBottomContactReachedDuringTick() throws Throwable {
         withTable(100, 406, 3, 6, fixture -> assertWallCrossingResolves(37, fixture, -1));
+    }
+
+    @ParameterizedTest(name = "TC-006.38 {0}")
+    @CsvSource({
+            "Top wall and left line, 10, 9, -6, -6, 0, 1",
+            "Top wall and right line, 780, 9, 6, -6, 1, 0",
+            "Bottom wall and left line, 10, 410, -6, 6, 0, 1",
+            "Bottom wall and right line, 780, 410, 6, 6, 1, 0"
+    })
+    void awardsOnePointWhenWallReboundReachesScoringLine(
+            String scenario, int x, int y, int dx, int dy, int leftScore, int rightScore) throws Throwable {
+        withTable(x, y, dx, dy, fixture -> {
+            assertTrue(fixture.ball.collidesWithBoundaryHorizontal(), "ball starts in wall contact");
+            assertFalse(fixture.ball.collidesWithBoundaryVertical(), "ball starts clear of the scoring line");
+            assertFalse(fixture.ball.collidesWithPaddle(fixture.paddle(0)), "ball starts clear of the left paddle");
+            assertFalse(fixture.ball.collidesWithPaddle(fixture.paddle(1)), "ball starts clear of the right paddle");
+
+            fixture.tick();
+            int scoringTick = 1;
+            if (fixture.table.getBall() == fixture.ball) {
+                assertBallRemainsInPlay(fixture);
+                fixture.tick();
+                scoringTick = 2;
+            }
+            Ball replacement = fixture.table.getBall();
+            printObservation(38, scenario + ", scoring check at tick " + scoringTick + ": " + fixture.describe());
+            assertAll(
+                    () -> assertNotSame(fixture.ball, replacement, "the missed ball should be replaced"),
+                    () -> assertEquals(leftScore, fixture.table.getScoreLeft(), "left score after the miss"),
+                    () -> assertEquals(rightScore, fixture.table.getScoreRight(), "right score after the miss")
+            );
+
+            fixture.tick();
+            assertAll(
+                    () -> assertSame(replacement, fixture.table.getBall(), "one ball replacement"),
+                    () -> assertEquals(leftScore, fixture.table.getScoreLeft(), "no additional left point"),
+                    () -> assertEquals(rightScore, fixture.table.getScoreRight(), "no additional right point")
+            );
+        });
     }
 
     private static void assertFaceRebound(int caseNumber, TableFixture fixture, int paddle, int direction) {
