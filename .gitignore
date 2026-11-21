@@ -14,8 +14,11 @@ ehthumbs_vista.db
 *.iml
 *.ipr
 *.iws
-out/
+/out/
 
 # Maven
 /target/
 /pong/target/
+/pong/out/
+/pong/build/
+/pong/nbproject/private/
