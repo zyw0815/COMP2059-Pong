@@ -60,8 +60,8 @@ GitHub 和学校 GitLab 的实际状态分别核对。学校 GitLab 的同步与
 | MR | 任务用 `[Pxx] <English task title>`，阶段用 `[Mxx] <English integration title>`。见 [MR 格式](#mr-格式) |
 | 合并提交 | 任务用 `merge(pNN): <summary>`，阶段用 `merge(mNN): <summary>`。可同步摘要以英文动词开头。编号格式见下节 |
 
-- **Issue 标签。** 按标题加任务包标签，例如 `[P01]` 用 `P01`，`[P06.2]` 用 `P06`。任务包首次使用时创建对应标签。类别标签数量按实际范围决定，优先复用 `chore`、`bug`、`enhancement`、`build`、`documentation`、`test`，同义标签选一个。提交类型与 Labels 独立。
-- **里程碑标签。** 汇总该里程碑包含的全部 Issue 标签并去重，包括任务包和类别标签。通过 Issue 的里程碑字段维护归属，GitHub 上用里程碑的标签汇总核对。
+- **Issue 标签。** 按所属里程碑加阶段标签，例如 M02 下的 Issue 都使用 `M02`。里程碑首次使用时创建同编号标签，Issue 归属调整时同步更新阶段标签。类别标签数量按实际范围决定，优先复用 `chore`、`bug`、`enhancement`、`build`、`documentation`、`test`，同义标签选一个。提交类型与 Labels 独立。
+- **里程碑标签。** 汇总该里程碑包含的全部 Issue 标签并去重，包括阶段和类别标签。通过 Issue 的里程碑字段维护归属，GitHub 上用里程碑的标签汇总核对。
 - **MR 标签。** 按正文 `Related issue` 所列的有效 Issue 继承全部标签。关联一条时使用该 Issue 的整组标签，关联多条时取去重后的并集。历史 MR 若找不到仍可访问的关联 Issue，标签留空。Issue 标签或归属有变化时，复核相关 MR 和里程碑的结果。GitLab 交接时列出完整组合，使用同名或等义的类别标签。
 - **Issue 指派。** 学校 GitLab 的 Issue 只支持一名负责人，因此 GitHub 的每条 Issue 也只设一名 `Assignee`，两边使用同一个任务主责。共同任务由约定的主责领单，通常由负责汇总结果并推动验收的人承担。另一位成员的产出或复核写在验收清单及计划的 `Assignment and review` 列。MR 审查通过 `Reviewer` 字段设置。
 - 例如 P02 由 Yiwei Zhang 领单并汇总玩法，P03 由 Zihui Zeng 领单并汇总环境。两人在各自电脑实测的分工照常记录。
@@ -100,7 +100,7 @@ GitHub 和学校 GitLab 的实际状态分别核对。学校 GitLab 的同步与
 - Due date: <day month year>
 ```
 
-按上方指派规则设置唯一 Assignee，并设置任务包标签、所需类别标签和所属里程碑。两人各有产出时，在对应验收项写清各自的工作、汇总和复核。GitHub Issue 缺可用日期字段时，在正文末尾按现有格式加 `Dates`，列 `Start date` 和 `Due date`。同步到 GitLab 时将日期填到侧栏，删除正文日期段。
+按上方指派规则设置唯一 Assignee，并设置所属里程碑、对应阶段标签和所需类别标签。两人各有产出时，在对应验收项写清各自的工作、汇总和复核。GitHub Issue 缺可用日期字段时，在正文末尾按现有格式加 `Dates`，列 `Start date` 和 `Due date`。同步到 GitLab 时将日期填到侧栏，删除正文日期段。
 
 ### Milestone 格式
 
