@@ -82,8 +82,8 @@ Fix and verify the confirmed defects in the original Swing game so that M04 can 
 
 ### Planned work
 
-- Yiwei Zhang will set up the automated Maven build check and address paddle placement, playfield bounds, speed limits, collision handling, scoring and serve timing. Zihui Zeng will review the changes and repeat the affected checks.
-- Zihui Zeng will reproduce and address keyboard, focus and window lifecycle defects. Yiwei Zhang will review the changes and repeat the corresponding macOS checks.
+- Yiwei Zhang will set up the automated Maven build check and address paddle placement, playfield bounds, collision handling, scoring and serve timing. Zihui Zeng will review the changes and repeat the affected checks.
+- Zihui Zeng will correct directional speed limits and verify serves. He will also reproduce and address keyboard, focus and window lifecycle defects. Yiwei Zhang will review the changes and repeat the corresponding macOS checks.
 
 ### Tasks and issues
 
@@ -92,12 +92,12 @@ Fix and verify the confirmed defects in the original Swing game so that M04 can 
 | P06 | [P06.1] Add automated Maven build checks | Run the Maven compilation check on MRs and on develop. Record the runner and JDK used. | **Assignee:** Yiwei Zhang configures CI and records the runs. **Reviewer:** Zihui Zeng checks the trigger and results. |
 | P06 | [P06.2] Restore the right paddle and align the playable bounds | Restore the visible right paddle. Verify playable bounds, the serve centre, paddle movement and an aligned rebound. | **Assignee:** Yiwei Zhang fixes placement and records the affected checks. **Reviewer:** Zihui Zeng repeats them on Windows. |
 | P06 | [P06.3] Resolve verified startup, reset and close lifecycle defects | Reproduce startup, reset and close problems. Check repeated start, timer activity after disposal and a fresh launch. | **Assignee:** Zihui Zeng reproduces and addresses confirmed lifecycle faults. **Reviewer:** Yiwei Zhang repeats the affected checks on macOS. |
-| P06 | [P06.4] Correct directional speed limits and verify serves | Apply the six-pixel movement limit for either direction on each axis and preserve the four serve directions. | **Assignee:** Yiwei Zhang fixes the limit and records the before-and-after results. **Reviewer:** Zihui Zeng checks the rule and repeats the affected tests. |
+| P06 | [P06.4] Correct directional speed limits and verify serves | Apply the six-pixel movement limit for either direction on each axis and preserve the four serve directions. | **Assignee:** Zihui Zeng fixes the limit and records the before-and-after results. **Reviewer:** Yiwei Zhang checks the rule and repeats the affected tests. |
 | P06 | [P06.5] Resolve reproducible collision stalls and contact errors | Verify that controlled overlaps terminate and check valid, missed and wrong-way contacts against the agreed rules. | **Assignee:** Yiwei Zhang fixes the reproduced contact and termination problems. **Reviewer:** Zihui Zeng reviews the contact rules and regression results. |
 | P06 | [P06.6] Correct scoring and serve transition defects | Award one point to the opponent of the crossed scoring line and verify ball replacement and the next serve. | **Assignee:** Yiwei Zhang fixes scoring and records the serve and reset checks. **Reviewer:** Zihui Zeng verifies both scoring sides and serve timing. |
 | P06 | [P06.7] Fix reproduced keyboard and focus defects | Reproduce the reported key sequences and verify independent controls and focus recovery. | **Assignee:** Zihui Zeng records the Windows results and fixes reproduced faults. **Reviewer:** Yiwei Zhang repeats the affected checks in the macOS game window. |
 
-P06.1, P06.2 and the reproduction work in P06.3 can start in parallel. P06.5 and P06.6 start after P06.2 verifies the right paddle position. The two-paddle desktop checks in P06.7 use the corrected placement. Both members record results under the existing case IDs in the [shared test plan](test-plan.md).
+P06.1, P06.2, P06.4 and the reproduction work in P06.3 can start in parallel. P06.5 and P06.6 start after P06.2 verifies the right paddle position. The two-paddle desktop checks in P06.7 use the corrected placement. Both members record results under the existing case IDs in the [shared test plan](test-plan.md).
 
 The first CI check compiles the game and test sources. The full JUnit suite becomes a required check once it passes consistently in CI.
 
