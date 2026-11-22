@@ -22,7 +22,7 @@ Zihui Zeng consolidated the P03 environment checks using Yiwei Zhang's macOS rep
 
 The planned JavaFX candidate was `26.0.1`. The installed SDKs recorded here are `26.0.2`. A Windows JavaFX window check and Pong's JavaFX build and launch on both computers remain open.
 
-**P04 first check.** Use the same Maven entry point with JDK 26 from a clean checkout of the same Pong revision on Windows x64 and macOS arm64. The check passes when Maven reports JDK 26 on each computer and the clean build exits with code `0` on both. The current Pong checkout has a legacy Ant build file and no Maven or Gradle build files or wrappers. The build configuration belongs to P04.
+**P04 first check.** Use the same Maven entry point with JDK 26 from a clean checkout of the same Pong revision on Windows x64 and macOS arm64. The check passes when Maven reports JDK 26 on each computer and the clean build exits with code `0` on both. At the M01 baseline, Pong had a legacy Ant build file and no Maven or Gradle build files or wrappers. The [test plan](test-plan.md) gives the current Maven instructions.
 
 ## Observed behaviour
 

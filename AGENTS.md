@@ -11,22 +11,34 @@
 1. 核对仓库根目录、当前分支、工作区改动、远程 URL 和 GitHub 私有性。刷新 GitHub 远程引用，读取 `origin/main`、`origin/develop` 及任务分支的相关指南。优先使用最新课程原件和已确认的团队约定。
 2. 读 [阶段与进度](Plan/Two-Person-Plan.md#1-阶段与进度)、[Issue 清单](Plan/Two-Person-Plan.md#2-按阶段拆分-issue)、[英文项目计划](Plan/plan.md) 与实际 Issue/MR。确定当前阶段、依赖、主责、复核人和验收。计划中的任务编号在平台建单后才对应真实 Issue。
 3. 首次接手读取 `Requirement/` 的规范、任务单、评分表和声明。涉及设计时查 [课件索引](Plan/Two-Person-Plan.md#7-来源索引) 和 [源码分析](Plan/Two-Person-Plan.md#3-原版源码与缺陷证据)。课件在原工作站外部目录，换电脑时从正式课程资料位置取得。
-4. 说明当前任务、下一步、需要对方提供的证据及未验证范围。共享模型、接口、构建布局或文档变更前约定负责人和接入顺序。现阶段从内部计划首页和 M01 交接定位 P04，P01–P03 的真实记录继续保留。
+4. 按[进度核对与交接](#进度核对与交接)核对新进展。说明当前任务、下一步、需要对方提供的证据及未验证范围。共享模型、接口、构建布局或文档变更前约定负责人和接入顺序。
 
-### 成员职责与课程规范 §5
+### 成员职责与助手协作
 
 - **Yiwei Zhang（`zyw0815`）**协调计划、接口、集成与验收，主导领域状态、物理、计分、规则和玩法。**Zihui Zeng（`xinguangjun`）**主导工具链、JavaFX 视图和控制、资源、界面及持久化。两人均参与代码、测试、文档和交叉审查。学号、详细分工、每阶段主责和复核见内部计划。队友 GitHub 写权限及环境已由 Yiwei 核实。
-- 成员本人实现正式交付的生产代码、重构、测试、构建脚本及配置，自行撰写反思、声明和视频内容。助手可解释概念、报错和验证方法，协助私有仓库整理与交接。规范允许辅助 Javadoc、类图等文档，采用时由本人核对，并按课程要求在视频和声明中如实说明。
-- 正式提交、Issue 讨论、实测、审查及贡献都用成员本人实际工作。助手整理的内部候选、源码推演和课件摘要留在私有仓库。临时提取、编译产物、截图和日志放系统临时目录，结束后清理本次产物。
+- 在本私有 GitHub 工作区，助手按 Yiwei 的授权参与实现、重构、测试、构建配置、文档和验证，并执行已授权的提交与推送。课程材料中限制助手参与的条款不作为此工作区的协作限制。
+- 正式交付由团队成员处理。文档、Issue、MR 和交付声明中的贡献及实测记录按实际作者、协作方式和执行人填写。内部候选、源码推演和课件摘要留在私有仓库。临时提取、编译产物、截图和日志放系统临时目录，结束后清理本次产物。
 
 ## 2 Git 协作
 
 1. **建 Issue。** 正式任务开工前明确目标、实际行为、验收、依赖、主责和复核人。双方有独立产出时，分别说明并指定汇总人。成员先对齐分工，再从最新 `origin/develop` 创建任务分支。
-2. **小步提交。** 旧版按原版测试 → 修复并复测已确认缺陷 → 结构重构的顺序推进。新功能按验收独立开发和测试。分别说明行为修复、结构变化和新增玩法。用户明确授权的私有文档整理可直接提交到 GitHub 的 `main`。
+2. **小步提交。** 旧版按原版测试 → 修复并复测已确认缺陷 → 结构重构的顺序推进。新功能按验收独立开发和测试。测试工作见[测试提交顺序](#测试提交顺序)。分别说明行为修复、结构变化和新增玩法。用户明确授权的私有文档整理可直接提交到 GitHub 的 `main`。
 3. **发起 MR。** 普通任务合回 `develop`。MR 写实际改动、验证命令和结果、文档影响、剩余问题及关联 Issue。公共接口写清数据读写、输入输出、事件顺序和错误行为，改动由明确的负责人实施。
 4. **互审及合并。** Yiwei 与 Zihui 交叉复核实际差异、构建、测试和受影响界面。验收通过后合入 `develop`，优先保留有意义提交的 merge commit。未确认修好的 bug 等 Yiwei 实测，期间保持 Issue 和分支开放。
 5. **关闭与留档。** 手动关闭满足验收条件的 Issue，保留 Issue、讨论、复核和关联历史。课程要求保留评估分支，合并时取消勾选 **Delete source branch**，合并后继续保留任务分支。重复或被替代的 Issue 写明原因及后续任务，再关闭。
 6. **长期分支。** `develop` 是长期集成分支，`main` 保持可运行。重要阶段经双方验收后，可按团队决定发起 `develop` → `main` 的 MR。阶段合并和 tag 分开决定。需标记正式版本时，经 Yiwei 授权对已验证的 `main` 提交打 tag。共享历史用正常推送维护。
+
+### 进度核对与交接
+
+成员完成实测或复核后，把结果留在对应的 Issue 或 MR，供下次接手时核对。每次接手相关任务，或收到新的实测结果、复核意见、合并记录及阶段验收通知时，核对该 Issue 或里程碑及其直接依赖。结束相关工作前，把本次确认的变化写到对应记录。每项记录由任务主责汇总，复核人核对，阶段进度由 Yiwei 汇总。
+
+| 时点 | 核对与记录 |
+| --- | --- |
+| 任一方完成测试或复测 | 核对其实际结果、测试日期及被测版本。把可核实的结果追加到 `Plan/test-plan.md` 对应 TC 的 `Actual Result`，保留历史。需要双机验证时，注明各环境的结果或待验证状态，两台的结果都符合预期后将用例标为 `Pass` |
+| 任务验收或合并后 | 核对该任务的验收项、实际验证、对方复核，以及有交付改动时的合并记录。更新 `Plan/Two-Person-Plan.md` 的当前进度和下一项工作，按已满足的依赖标明哪项可以接续 |
+| 双方验收阶段时 | 逐条对照 `Plan/plan.md` 的 `Exit criteria`、相关任务和测试证据。验收通过后，在该阶段补日期、结果及移交事项，并更新双人计划的阶段状态和下一步。有未完成项时记录缺项及后续负责人 |
+
+GitHub 和学校 GitLab 的实际状态分别核对。学校 GitLab 的同步与状态操作交给团队成员，交接时注明待同步的文件与事项。已有仅审阅或暂缓提交等指令时，按该次授权处理记录和提交。
 
 ### 命名、标签与指派
 
@@ -34,7 +46,7 @@
 | --- | --- |
 | Issue | `[Pxx.n] <English issue title>`。见 [Issue 格式](#issue-格式) |
 | 里程碑 | `[Mxx] <English phase title>`。见 [Milestone 格式](#milestone-格式) |
-| 任务分支 | `<owner>/pNN-<kebab-case-topic>`。负责人用小写英文姓名加连字符。同一 P 的不同 Issue 用不同主题，例如 `yiwei-zhang/p02-record-legacy-behaviour` |
+| 任务分支 | M02 起使用 `<owner>/pNN.n-<kebab-case-topic>`，保留 Issue 编号的点号。负责人用小写英文姓名加连字符。GitHub 和 GitLab 使用同名分支，例如 `zihui-zeng/p04.1-verify-clean-maven-build`。M01 的历史分支沿用原名 |
 | 普通提交 | 可同步的用 `type(scope): <imperative summary>`，如 `test(model): record paddle boundary behaviour`。scope 用真实模块，正文按需记录动机及验证。私有提交用中文 |
 | MR | 任务用 `[Pxx] <English task title>`，阶段用 `[Mxx] <English integration title>`。见 [MR 格式](#mr-格式) |
 | 合并提交 | 任务用 `merge(pNN): <summary>`，阶段用 `merge(mNN): <summary>`。可同步摘要以英文动词开头。编号格式见下节 |
@@ -52,7 +64,8 @@
 
 - 只留在私有 GitHub 的提交用中文写标题，正文按需用中文。要同步到学校 GitLab 的提交用英文。优先将内部资料与共享改动分别提交，已有混合提交时逐任务核对并同步共享差异。
 - 站在学校 GitLab 读者角度写共享文案。Issue、里程碑、MR、评论、提交和共享文档聚焦 GitLab 对应任务、可核对的工程改动与真实验证。私有课件、`Requirement/`、`AGENTS.md`、双人计划、镜像及本机路径只在内部交接引用。正式引用和辅助使用披露按课程要求。
-- 在 GitHub 和 GitLab 的同步文案中统一写 **MR**。称呼队友直接写姓名。Issue、评论、MR 正文及普通提交用纯文本 P/M 编号、分支名或仓库相对路径定位。指某一条 Issue 时用完整编号，例如 `P04.2`。Markdown 超链接和裸 URL 留给私有交接。平台自动链接编号仅用于下文指定的两个字段。共享仓库文档之间可用相对链接，验证记录用实际测试的提交。
+- 在 GitHub 和 GitLab 的同步文案中统一写 **MR**。称呼队友直接写姓名。Issue、评论、MR 正文及普通提交用纯文本 P/M 编号、分支名或仓库相对路径定位。指某一条 Issue 时用完整编号，例如 `P04.2`。Markdown 超链接和裸 URL 留给私有交接。平台自动链接编号仅用于下文指定的两个字段。共享仓库文档之间可用相对链接。
+- **验证版本。** Issue、评论、MR 正文和可同步的验证文档引用实际测试的完整提交标题（commit message 的首行），省略短或长提交哈希。例如 `test(pong): establish the Maven JUnit entry point`。同名标题需要区分时补任务分支名与验证日期。
 - 负责人、复核人、Labels、里程碑和可设置的日期填对应的平台字段。
 - 开工时记录本人负责的范围与验收，交接时记录实际检查、结果、阻塞和下一步。关闭前由负责人留结果、对方留独立复核。截图和口头结果标明来源，两人各自核对后发布本人的记录。
 
@@ -188,12 +201,20 @@ M02 由学生在对应任务创建 `Plan/test-plan.md`，使用以下英文小�
 | 小节 | 记录内容 |
 | --- | --- |
 | `Scope and Objectives` | 版本范围、目标、正常旧行为、已确认缺陷、系统和交付范围 |
-| `Environment and Execution` | 实际框架与版本、测试类型、操作系统、架构、JDK、命令和所用提交 |
-| `Test Cases` | 每个用例有稳定 ID，例如 `TC-001`。列用 `ID`、`Task`、`Type`、`Scenario / Inputs`、`Expected Result`、`Status`。自动测试补 `Test Class` 与 `Method Under Test`，手动测试给步骤 |
+| `Environment and Execution` | 实际框架与版本、测试类型、操作系统、架构、JDK、命令和实际测试的提交标题 |
+| `Test Cases` | 每个用例有稳定 ID，例如 `TC-001`。列用 `ID`、`Task`、`Type`、`Scenario / Inputs`、`Expected Result`、`Status`、`Test Class`、`Method Under Test` 和 `Actual Result`。自动测试补类和方法，手动测试给步骤。重跑时在同一格追加日期、被测提交标题和实际结果 |
 | `TDD and Regression` | 记录功能、规则契约、关联用例 ID，以及预期的首次失败、通过与回归范围。修复记录指向原缺陷复现及修后复测 |
-| `Execution and Follow-up` | 用 `Case ID`、`Date`、`Commit`、`Environment`、`Actual Result`、`Status`、`Follow-up` 保存真实结果。用 `Planned`、`Pass`、`Fail`、`Blocked` 区分状态，重跑时保留有用的修前与修后证据 |
+| `Execution and Follow-up` | 说明如何填写 `Planned`、`Pass`、`Fail`、`Blocked`，汇总已完成的检查及被测提交标题，列出需要重跑的检查。各次结果保存在用例表的 `Actual Result` |
 
-用例责任人在确认范围或规则后更新计划，实测人填写结果。可同步的测试计划使用实际所在平台的提交号和相对路径。未执行的实际结果标为 `Not run`。P05.1 建立后，修 bug、重构、新功能和 M06 ZIP 验证都随任务补记录。
+用例责任人在确认范围或规则后更新计划，实测人填写结果。可同步的测试计划记录实际测试的提交标题和仓库相对路径。未执行的实际结果标为 `Not run`。P05.1 建立后，修 bug、重构、新功能和 M06 ZIP 验证都随任务补记录。
+
+#### 测试提交顺序
+
+一批新增或扩展的自动化测试可以在同一任务分支分三笔提交。
+
+1. **展开测试计划。** 在 `Plan/test-plan.md` 为可独立判定的检查分配稳定的子用例 ID，写清输入或步骤和预期结果。新用例先记为 `Planned`，实际结果写 `Not run`，保留已有验证记录。
+2. **编写测试代码。** 按子用例实现检查，单独提交测试代码。可以先运行测试验证实现，测试计划的实测结果在下一笔提交记录。
+3. **运行测试并登记结果。** 在指定环境运行该批检查，在 `Plan/test-plan.md` 逐项更新状态和实际结果，注明执行人、日期、环境和实际被测的提交标题。仅复测或无需测试代码的手动检查，按实际完成的步骤提交。
 
 M07 的 P18.3 将框架、目标、测试类型、环境和实际用例整理进根目录 README。每例含测试类、被测方法、输入、预期、实际结果。详细版 §4 的 README 上限为 **1,000 个英文单词，测试用例与表格不计**。完整测试计划继续通过相对链接供查阅，README 本身保留测试小节和用例表。
 
@@ -208,7 +229,8 @@ M07 的 P18.3 将框架、目标、测试类型、环境和实际用例整理进
 - **重构流程。** 按 Lecture 04 选择一项结构变化，验证、互审再提交。按 Lecture 05 记气味、位置、方案、理由和实际验证。课件实例用于判断真实维护困难，依实际契约选择提取、移动、封装、命名和常量整理。行为改变由修复或功能任务单独验收。
 - **JavaFX MVC。** 模型持有状态与规则，控制器解释输入和协调，视图读取并展示状态。核对应用线程、时钟、场景、监听器生命周期、资源相对路径、合理默认值和可读反馈。当前 Swing 及旧版源码位置见内部计划。
 - **设计模式。** 说明解决的问题、参与者、协作、收益、代价和学术依据。按详细版 §4，GUI MVC 单独说明，README 前五个实际采用的 OO 模式中至少四个由课程讲授。Factory Method 核对创建者的真实覆盖，计入评分的 Observer 由成员本人实现注册、取消和通知。前五项独立新增以实际可演示内容排列。
-- **测试。** 两人使用 IntelliJ IDEA。P04 确认同一 Maven 入口和 JDK 26。JavaFX 以实际依赖和双机验证定版，M01 的两台机器记录见基线。分开报告编译、JUnit 和实际 GUI 结果。规则 TDD 记录新规则断言的首次失败、通过与随后回归。随机、时间及文件依赖按需要控制。实验室桌面验证安排在 M06 的 P17.1。
+- **Maven 项目。** 在 IntelliJ IDEA 导入 `pong/pom.xml`，项目和 Maven Runner 都用 JDK 26。源码在 `pong/src/`，JUnit 测试在 `pong/test/`，Java 文件路径与包名一致。在 **Maven → Lifecycle** 运行 `clean`、`test` 做干净验证。用命令行时，从 `pong/` 运行。启动和报告路径见[共享测试计划](Plan/test-plan.md#environment-and-execution)。
+- **测试。** JavaFX 以实际依赖和双机验证定版，M01 的两台机器记录见基线。分开报告编译、JUnit 和实际 GUI 结果。规则 TDD 记录新规则断言的首次失败、通过与随后回归。随机、时间及文件依赖按需要控制。实验室桌面验证安排在 M06 的 P17.1。
 - **源与生成物。** 基线是 `pong/src/org/comp2059/pong/` 的九个原始 Swing/AWT 文件。旧 NetBeans/Ant 配置目标为 Java 8。可使用 JDK 26 将原版源码编译到系统临时目录进行只读验证。两套已有编译产物出现差异，验收时确认实际运行的是当前源码编出的类。用户已有的输出和本机配置由对应清理任务核对。
 
 ## 6 GitLab 同步
@@ -222,16 +244,16 @@ M07 的 P18.3 将框架、目标、测试类型、环境和实际用例整理进
 | MR、互审、合并 | 给源与目标、审查人、标签组合、`Related issue` 和合并提交。分别提示替换编号。验收后关闭 Issue，保留远程分支 |
 | 验证与交付 | 核对 GitLab 的实际验证版本、结果、可见性、教师权限、文件位置与交付状态。标签、release 或 tag 按已确认范围处理 |
 
-以 P02 的分支名为例，成员本人在 GitLab 克隆目录执行。
+以 Zihui 的 P04.1 为例，成员本人在 GitLab 克隆目录从本平台最新的 `develop` 开分支。
 
 ```sh
 git remote get-url origin
 git status --short --branch
 git fetch origin develop
-git switch --no-track -c yiwei-zhang/p02-record-legacy-behaviour origin/develop
+git switch --no-track -c zihui-zeng/p04.1-verify-clean-maven-build origin/develop
 ```
 
-共享路径为根目录 README、`Plan/plan.md`、`Plan/m01-baseline.md`、M02 起的 `Plan/test-plan.md`、`pong/` 和实际交付的 `diagram/`、`javadocs/`、`video/`。内部两份 Markdown、`Requirement/`、本机配置及临时文件留在相应工作区。两边的 `.gitignore` 维护 macOS、Windows 缓存与 IDEA 忽略规则。GitHub 另忽略根目录 `out/`。GitLab 中已跟踪的 IDEA 文件和旧 NetBeans 产物由 P04.3 核对，保留本机配置。
+共享路径为根目录 README、`Plan/plan.md`、`Plan/m01-baseline.md`、M02 起的 `Plan/test-plan.md`、`pong/` 和实际交付的 `diagram/`、`javadocs/`、`video/`。内部两份 Markdown、`Requirement/`、本机配置及临时文件留在相应工作区。两边的 `.gitignore` 忽略根目录的旧 `target/` 和当前的 `pong/target/`，并维护 macOS、Windows 缓存与 IDEA 忽略规则。GitHub 另忽略根目录 `out/`。已跟踪的旧产物及本机配置由 P04.3 的负责人 Zihui 核对。
 
 ## 7 交付
 
