@@ -68,6 +68,45 @@ P04.1 comes first. P04.2, P04.3 and P05.1 can start once the clean build is veri
 - Both members can run the same JUnit suite and distinguish passing regression checks from documented defect reproductions.
 - The shared test plan records test scope, planned checks and actual results. Reproducible defects have evidence for the next milestone, and unverified cases have clear follow-up checks.
 
+### Outcome
+
+M02 was integrated on 22 November 2026. Clean Maven builds and launches were recorded on macOS and Windows. Both development computers reported 118 JUnit invocations, with 94 passes and the same 24 legacy assertion failures. P05.4 recorded the confirmed defects, agreed rules and remaining checks in the [shared test plan](test-plan.md).
+
+## [M03] Confirmed legacy defect fixes
+
+**Planned dates:** 22–26 November 2026
+
+### Goal
+
+Fix and verify the confirmed defects in the original Swing game so that M04 can use the corrected behaviour as its refactoring baseline.
+
+### Planned work
+
+- Yiwei Zhang will set up the automated Maven build check and address paddle placement, playfield bounds, speed limits, collision handling, scoring and serve timing. Zihui Zeng will review the changes and repeat the affected checks.
+- Zihui Zeng will reproduce and address keyboard, focus and window lifecycle defects. Yiwei Zhang will review the changes and repeat the corresponding macOS checks.
+
+### Tasks and issues
+
+| Task | Issue | Scope | Assignment and review |
+| --- | --- | --- | --- |
+| P06 | [P06.1] Add automated Maven build checks | Run the Maven compilation check on MRs and on develop. Record the runner and JDK used. | **Assignee:** Yiwei Zhang configures CI and records the runs. **Reviewer:** Zihui Zeng checks the trigger and results. |
+| P06 | [P06.2] Restore the right paddle and align the playable bounds | Restore the visible right paddle. Verify playable bounds, the serve centre, paddle movement and an aligned rebound. | **Assignee:** Yiwei Zhang fixes placement and records the affected checks. **Reviewer:** Zihui Zeng repeats them on Windows. |
+| P06 | [P06.3] Resolve verified startup, reset and close lifecycle defects | Reproduce startup, reset and close problems. Check repeated start, timer activity after disposal and a fresh launch. | **Assignee:** Zihui Zeng reproduces and addresses confirmed lifecycle faults. **Reviewer:** Yiwei Zhang repeats the affected checks on macOS. |
+| P06 | [P06.4] Correct directional speed limits and verify serves | Apply the six-pixel movement limit for either direction on each axis and preserve the four serve directions. | **Assignee:** Yiwei Zhang fixes the limit and records the before-and-after results. **Reviewer:** Zihui Zeng checks the rule and repeats the affected tests. |
+| P06 | [P06.5] Resolve reproducible collision stalls and contact errors | Verify that controlled overlaps terminate and check valid, missed and wrong-way contacts against the agreed rules. | **Assignee:** Yiwei Zhang fixes the reproduced contact and termination problems. **Reviewer:** Zihui Zeng reviews the contact rules and regression results. |
+| P06 | [P06.6] Correct scoring and serve transition defects | Award one point to the opponent of the crossed scoring line and verify ball replacement and the next serve. | **Assignee:** Yiwei Zhang fixes scoring and records the serve and reset checks. **Reviewer:** Zihui Zeng verifies both scoring sides and serve timing. |
+| P06 | [P06.7] Fix reproduced keyboard and focus defects | Reproduce the reported key sequences and verify independent controls and focus recovery. | **Assignee:** Zihui Zeng records the Windows results and fixes reproduced faults. **Reviewer:** Yiwei Zhang repeats the affected checks in the macOS game window. |
+
+P06.1, P06.2 and the reproduction work in P06.3 can start in parallel. P06.5 and P06.6 start after P06.2 verifies the right paddle position. The two-paddle desktop checks in P06.7 use the corrected placement. Both members record results under the existing case IDs in the [shared test plan](test-plan.md).
+
+The first CI check compiles the game and test sources. The full JUnit suite becomes a required check once it passes consistently in CI.
+
+### Exit criteria
+
+- The original Swing game builds and runs on macOS and Windows. The CI pipeline records a Maven compilation result for MRs targeting develop and for updates to develop.
+- Each confirmed defect addressed in this milestone has a before-and-after result and a regression check in Plan/test-plan.md. The reviewer verifies the relevant behaviour before the fix is accepted.
+- Remaining observations have a recorded result or a follow-up check. The verified Swing behaviour and the latest test results are available for M04.
+
 ## Maintaining this plan
 
 Add issues under the relevant milestone when they are opened. Log changes to scope, responsibilities or dates with the reason and the associated issue. At the end of each milestone, record the verified outcome and carry any unfinished work forward explicitly. Append the next milestone and its confirmed tasks as work is planned.
