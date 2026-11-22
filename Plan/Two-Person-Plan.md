@@ -6,7 +6,7 @@
 
 ## 1 阶段与进度
 
-**当前进度。** GitHub 的 M01 和 M02 已完成阶段合并。2026 年 11 月 22 日，M02 合入 GitHub 和学校 GitLab 的 `main`，Maven 入口为 `pong/pom.xml`。两台电脑均运行 118 次 JUnit 测试，94 次通过、24 次旧版断言失败。P05.4 已记录双方确认的缺陷和修复验收条件。GitHub 的 M03 已启动，首批工作为 P06.1 Maven CI、P06.2 右球拍修复和 P06.3 生命周期复现。Windows 输入复测和窗口销毁后的计时器活动仍在共享测试计划中跟进。
+**当前进度。** GitHub 的 M01 和 M02 已完成阶段合并。2026 年 11 月 22 日，M02 合入 GitHub 和学校 GitLab 的 `main`，Maven 入口为 `pong/pom.xml`。两台电脑均运行 118 次 JUnit 测试，94 次通过、24 次旧版断言失败。P05.4 已记录双方确认的缺陷和修复验收条件。GitHub 的 M03 已启动，首批工作为 P06.1 Maven CI、P06.2 右球拍修复、P06.3 生命周期复现和 P06.4 限速与发球。Windows 输入复测和窗口销毁后的计时器活动仍在共享测试计划中跟进。
 
 | 编号与英文名称 | 北京时间 | 状态 | 完成条件 |
 | --- | --- | --- | --- |
@@ -56,14 +56,14 @@ GitHub [M03](https://github.com/zyw0815/COMP2059-Pong/milestone/4) 已发布。P
 
 先处理已双机复现的右球拍。以下其余修复依 P05 实测结果或明确契约开单，复现与修复可在同一条缺陷 Issue 维护。若确认当前用例属于预期行为，记录判断依据并保留相应用例。复核人在对应机器复测后再合入。
 
-**排期。** 11 月 22–23 日先启动 P06.1 [CI](#持续集成)、P06.2 右球拍修复和 P06.3 生命周期问题复现。24–25 日推进 P06.4–P06.7 中已具备条件的限速、碰撞、计分和输入修复。26 日汇总双方复测证据，确认 M04 使用的行为基线。
+**排期。** 11 月 22–23 日，Yiwei 启动 P06.1 [CI](#持续集成)和 P06.2 右球拍修复，Zihui 并行启动 P06.3 生命周期问题复现和 P06.4 限速与发球。24–25 日推进 P06.5–P06.7 中已具备条件的碰撞、计分和输入修复。26 日汇总双方复测证据，确认 M04 使用的行为基线。
 
 | 英文 Issue 标题 | 依赖 | 范围和验收 | 主责 / 复核 | 标签 |
 | --- | --- | --- | --- | --- |
 | [P06.1] Add automated Maven build checks | P04.1、P04.2 | 在 CI 中用 JDK 26 和 `pong/pom.xml` 运行 `mvn test-compile`。验证面向 `develop` 的 MR 和合入后的 `develop` 均能显示构建结果。全套 JUnit 按[持续集成](#持续集成)的条件接入 | Yiwei / Zihui | `build`, `test` |
 | [P06.2] Restore the right paddle and align the playable bounds | P05.2、P05.4 | A01、A08、A09。左右拍都在可玩区域，绘制与碰撞区域一致，两套键位可验证。核对有边框、奇数尺寸、居中和上下夹取。位置修复后回归墙、拍和左右计分 | Yiwei / Zihui | `bug`, `test` |
 | [P06.3] Resolve verified startup, reset and close lifecycle defects | P05.3–P05.4 | A12、A19。检查 Swing 启动线程、创建窗口与显示顺序、重复 Start、窗口关闭和 `dispose()` 路径。按可复现问题修复，验证时钟和输入不残留，关闭一局后重开仍正常 | Zihui / Yiwei | `bug`, `test` |
-| [P06.4] Correct directional speed limits and verify serves | P05.2、P05.4 | A02、A03。给定正负超限、等于限值和零速，确认同一限速契约。区分普通对打可达输入、受控方法输入和未来道具输入。随机速度幅值变化要有明确玩法依据，原发球方向和速度回归照常保留 | Yiwei / Zihui | `bug`, `test` |
+| [P06.4] Correct directional speed limits and verify serves | P05.2、P05.4 | A02、A03。给定正负超限、等于限值和零速，确认同一限速契约。区分普通对打可达输入、受控方法输入和未来道具输入。随机速度幅值变化要有明确玩法依据，原发球方向和速度回归照常保留 | Zihui / Yiwei | `bug`, `test` |
 | [P06.5] Resolve reproducible collision stalls and contact errors | P05.2、P05.4、P06.2 | A04、A05。覆盖重叠且零速、已离墙方向、墙角、球拍侧面、同 tick 多接触及高速漏碰。先确认哪种能复现，再验证处理会结束、碰撞与位移契约一致、命中不会误计分 | Yiwei / Zihui | `bug`, `test` |
 | [P06.6] Correct scoring and serve transition defects | P05.2、P05.4、P06.2 | A06、A17。以左右漏接、方向与越界侧不一致、连续得分、计分后重置为样例。确认得分侧与次数、延迟语义、下一球何时移动、标签何时更新。课程的回合弹窗和比赛规则归 M05 | Yiwei / Zihui | `bug`, `test` |
 | [P06.7] Fix reproduced keyboard and focus defects | P05.3、P05.4、P06.2 | A10、A18。复测按住一侧时按无关键、双方同时按键、同侧上下同时按、失焦后释放、Reset 后再次开局。确认可操作、无粘键、无意外额外移动，记录两台机器的差异 | Zihui / Yiwei | `bug`, `test` |
