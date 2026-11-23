@@ -22,9 +22,17 @@ public class Ball implements Customization{
             radius = 1;
             setStateAsInit();
         }
+        /**
+         * Creates a ball at the whole-pixel centre of the configured playfield.
+         * With an odd span, the midpoint is rounded towards the left or top edge.
+         *
+         * @param r ball radius in pixels
+         * @param xMove initial horizontal velocity
+         * @param yMove initial vertical velocity
+         */
         public Ball(int r, int xMove, int yMove){
-            xCenter = (tableRight - tableLeft) / 2;
-            yCenter = (tableBottom - tableTop) / 2;
+            xCenter = tableLeft + ((long) tableRight - tableLeft) / 2;
+            yCenter = tableTop + ((long) tableBottom - tableTop) / 2;
             xSpeed = xMove;
             ySpeed = yMove;
             xAccel = 0;
