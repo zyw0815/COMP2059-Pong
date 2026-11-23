@@ -459,16 +459,15 @@ class PongTableScoringTest {
                 Ball serve = table.getBall();
                 Rectangle left = paddle(0).getBounds();
                 Rectangle right = paddle(1).getBounds();
-                int paddleTop = table.getHeight() / 2 - 55;
                 Rectangle ballBounds = serve.getAsRectangle();
                 assertAll(
                         () -> assertNotSame(placeholder, serve, "first Start replaces the placeholder ball"),
                         () -> assertEquals(new Dimension(12, 12), ballBounds.getSize(), "ball diameter"),
+                        () -> assertEquals(new Point(395, 209), serve.getLocation(), "serve centre"),
                         () -> assertFalse(serve.collidesWithBoundaryHorizontal(), "serve starts clear of the walls"),
                         () -> assertFalse(serve.collidesWithBoundaryVertical(), "serve starts clear of the scoring lines"),
-                        () -> assertEquals(new Rectangle(5, paddleTop, 10, 110), left, "left paddle layout"),
-                        () -> assertTrue(right.x >= table.getWidth() / 2, "right paddle on the right half"),
-                        () -> assertEquals(new Rectangle(right.x, paddleTop, 10, 110), right, "right paddle layout"),
+                        () -> assertEquals(new Rectangle(5, 154, 10, 110), left, "left paddle layout"),
+                        () -> assertEquals(new Rectangle(775, 154, 10, 110), right, "right paddle layout"),
                         () -> assertEquals("0:0", score(), "initial score"),
                         () -> assertTrue(clock.isRunning(), "Start starts the ball timer")
                 );
