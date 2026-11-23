@@ -111,6 +111,10 @@ public class Ball implements Customization{
             iyA = yAccel;
             ir  = radius;
         }
+        /**
+         * Limits each velocity component to six pixels in either direction,
+         * then advances the centre once. A zero component leaves that axis still.
+         */
         public void move(){ 
             speedLimitCheck();
             xCenter += xSpeed;
@@ -140,13 +144,22 @@ public class Ball implements Customization{
                 ySpeed = ySpeed * yRand;
                 randomSpeedChange();
           }   
+        /**
+         * Clamps each velocity component to the range {@code [-6, 6]} without
+         * moving the ball. Signs and components already within the limit,
+         * including zero, are preserved.
+         */
         public void speedLimitCheck(){
               int max = 6;
               if (xSpeed > max){
                   xSpeed = max;
+              } else if (xSpeed < -max){
+                  xSpeed = -max;
               }
               if (ySpeed > max){
                   ySpeed = max;
+              } else if (ySpeed < -max){
+                  ySpeed = -max;
               }
         }
         public void collisionPaddle(Paddle p){
