@@ -11,6 +11,11 @@ import javax.swing.Timer;
 import javax.swing.border.LineBorder;
 
 public class PongTable extends JPanel implements ActionListener, KeyListener, Customization{
+    private static final int PLAYFIELD_INSET = 3;
+    private static final int PADDLE_EDGE_GAP = 2;
+    private static final int PADDLE_WIDTH = 10;
+    private static final int PADDLE_HEIGHT = 110;
+
         private ArrayList<Paddle> p = new ArrayList<Paddle>();
         private Ball b = new Ball();
         private boolean p1UpPress, p1DownPress, p2UpPress, p2DownPress;
@@ -54,18 +59,25 @@ public class PongTable extends JPanel implements ActionListener, KeyListener, Cu
         super.removeNotify();
     }
 
+    /**
+     * Resets a laid-out table to its starting state. Both paddles are centred
+     * vertically inside the playable bounds, and the ball starts at the field
+     * centre. Scores and held keys are cleared, and the timer is stopped.
+     */
     public final void resetGame(){
-        resetBounds();
+        int right = getWidth() - PLAYFIELD_INSET;
+        int bottom = getHeight() - PLAYFIELD_INSET;
+        resetBounds(right, bottom);
         resetKeys();
         resetScore();
-        resetPaddles();
+        resetPaddles(right, bottom);
         resetBalls();
         resetTimer();
         repaint();
     }
-    private void resetBounds(){
-        Ball.setTableBounds(3, getWidth() - 3, 3, getHeight() - 3); 
-        Paddle.setTableBounds(3, getWidth() - 3, 3, getHeight() - 3);              
+    private void resetBounds(int right, int bottom){
+        Ball.setTableBounds(PLAYFIELD_INSET, right, PLAYFIELD_INSET, bottom);
+        Paddle.setTableBounds(PLAYFIELD_INSET, right, PLAYFIELD_INSET, bottom);
     }
     private void resetKeys(){
         p1UpPress = false;
@@ -77,21 +89,21 @@ public class PongTable extends JPanel implements ActionListener, KeyListener, Cu
         playerScoreLeft = 0;
         playerScoreRight = 0;
     }
-    private void resetPaddles(){
+    private void resetPaddles(int right, int bottom){
         if (userLeft){
             p.set(0, new Paddle());
         }
         if (userRight){
             p.set(1, new Paddle());
         }
+        int top = PLAYFIELD_INSET + (bottom - PLAYFIELD_INSET - PADDLE_HEIGHT) / 2;
+        int leftX = PLAYFIELD_INSET + PADDLE_EDGE_GAP;
+        int rightX = right - PADDLE_EDGE_GAP - PADDLE_WIDTH;
+
         p.get(0).setEnabled(true);
-        p.get(0).y = getHeight() / 2 - 55;
-        p.get(0).x = 5;
-        p.get(0).setSize(10, 110);
+        p.get(0).setBounds(leftX, top, PADDLE_WIDTH, PADDLE_HEIGHT);
         p.get(1).setEnabled(true);
-        p.get(1).y = getHeight() / 2 - 55;
-        p.get(1).x = getWidth();
-        p.get(1).setSize(10, 110);
+        p.get(1).setBounds(rightX, top, PADDLE_WIDTH, PADDLE_HEIGHT);
     }    
     private void resetBalls(){
         b = new Ball(ballRadius, 6, 6);
