@@ -33,6 +33,8 @@ Tests are in `pong/test/`. Maven runs them with JUnit Jupiter 5.13.4 and Maven S
 - **Full suite.** In IDEA, open **Maven → Lifecycle → test**. Check the Surefire summary in the **Run** window for the number of tests run, failures, errors and skips.
 - **Clean headless run.** Create a Maven run configuration in IDEA for the `pong/` project with JDK 26 and enter `-B -Djava.awt.headless=true clean test` in the **Run** field. The equivalent terminal command is `mvn -B -Djava.awt.headless=true clean test`.
 
+- **Lifecycle cleanup regression.** From `pong/`, run `mvn -B '-Djava.awt.headless=true' '-Dtest=PongTableLifecycleTest' test` for TC-010.8–TC-010.10. These are six headless invocations; TC-010.7 separately verifies the real desktop disposal path.
+
 - Tests that change static ball or paddle bounds restore the previous values after each run, including when an assertion fails. This applies to the paddle movement tests, the serve-centre checks in TC-005.19 and TC-005.20, and the table serve check in TC-005.1.
 
 ### Collision test setup
@@ -50,11 +52,129 @@ Tests are in `pong/test/`. Maven runs them with JUnit Jupiter 5.13.4 and Maven S
 
 ### Programmatic close procedure
 
-1. Build the game from a clean copy with JDK 26. Create a temporary `CloseProbe.java` file.
-2. In the probe's `main` method, use `SwingUtilities.invokeLater` to create a `PongGame`, call `game.run()`, and then call `GameFrame.getControlPanel().startClick()` to start play.
-3. In that same callback, start a `javax.swing.Timer` with a 2,000 ms delay and set `setRepeats(false)`. In the timer's callback, call `game.close()` and print `game.window.isDisplayable()`.
-4. From `pong/`, run `java --class-path target/classes /path/to/CloseProbe.java`, replacing the source path with the temporary file's location.
-5. Check that the probe reports `false` and that Java returns to the terminal without intervention. Record the exit code. If Java is still running 10 seconds after the close call, record that it did not exit within the observation period before stopping the probe.
+Use the instrumented check below for TC-010.6–TC-010.7. Run it in a separate JVM on a real desktop, with headless mode disabled. Window disposal, timer cleanup and natural process exit are separate observations.
+
+- **Pre-fix reference:** `test(pong): reproduce lifecycle cleanup failures`. Zihui Zeng confirmed this as the macOS pre-fix checkout title. Its game sources also match the Windows pre-fix desktop build; `ci(pong): add automated Maven build checks` is the earlier unchanged-game reference.
+- **Fixed reference:** `fix(pong): stop activity when the table is disposed`. Build each reference from a clean checkout or export and record the full tested commit title.
+- **Observation:** Create and start the game on the Swing event-dispatch thread. Put the ball at the table centre with velocity `(0, 2)` to keep the timer active without scoring. Count actual timer callbacks. After two seconds, call `PongGame.close()` on the event-dispatch thread and record displayability, timer state, callback count and ball position. Keep the probe main thread alive for 500 ms, then read the same state again on the event-dispatch thread. Let `main` return without calling `System.exit` or stopping the game timer on the normal path.
+- **Exit deadline:** The Windows wrapper used 15 seconds from child-process launch. Yiwei's macOS pre-fix report recorded a process still running after 10 seconds. Record the platform's deadline and when its measurement starts. Reaching the deadline and stopping the child is a timeout failure, never a natural exit. A missing numeric exit-code field remains unrecorded; it must not be inferred from window disposal.
+- **Expected result:** The window is not displayable, the timer is stopped immediately, there are zero later callbacks and no movement over 500 ms, and the child exits naturally within the stated deadline. Record compilation failure, probe error and timeout separately.
+
+Save the following source as `P063CloseProbe.java` in a new temporary directory. It is the instrumented source used for the Windows observation.
+
+```java
+import java.awt.Point;
+import java.lang.reflect.Field;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
+import javax.swing.SwingUtilities;
+import javax.swing.Timer;
+import org.comp2059.pong.GameFrame;
+import org.comp2059.pong.PongGame;
+import org.comp2059.pong.PongTable;
+
+public class P063CloseProbe {
+    public static void main(String[] args) throws Exception {
+        AtomicReference<PongGame> game = new AtomicReference<>();
+        AtomicReference<PongTable> table = new AtomicReference<>();
+        AtomicReference<Timer> clock = new AtomicReference<>();
+        AtomicReference<Point> positionAtClose = new AtomicReference<>();
+        AtomicInteger callbacks = new AtomicInteger();
+        AtomicInteger callbacksAtClose = new AtomicInteger();
+        try {
+            SwingUtilities.invokeAndWait(() -> {
+                try {
+                    PongGame current = new PongGame();
+                    game.set(current);
+                    current.run();
+                    PongTable active = GameFrame.getPongTable();
+                    table.set(active);
+                    GameFrame.getControlPanel().startClick();
+                    // Keep the timer active without scoring or entering a serve delay.
+                    active.getBall().setLocation(active.getWidth() / 2, active.getHeight() / 2);
+                    active.getBall().setSpeed(0, 2);
+                    Field field = PongTable.class.getDeclaredField("clock");
+                    field.setAccessible(true);
+                    Timer timer = (Timer) field.get(active);
+                    clock.set(timer);
+                    timer.addActionListener(event -> callbacks.incrementAndGet());
+                } catch (ReflectiveOperationException failure) {
+                    throw new IllegalStateException(failure);
+                }
+            });
+            Thread.sleep(2000);
+            SwingUtilities.invokeAndWait(() -> {
+                System.out.println("Callbacks before close: " + callbacks.get());
+                System.out.println("Timer running before close: " + clock.get().isRunning());
+                game.get().close();
+                callbacksAtClose.set(callbacks.get());
+                positionAtClose.set(table.get().getBall().getLocation());
+                System.out.println("Displayable immediately after close: " + game.get().window.isDisplayable());
+                System.out.println("Timer running immediately after close: " + clock.get().isRunning());
+            });
+            // This deliberate interval measures cleanup while the probe is still alive.
+            Thread.sleep(500);
+            SwingUtilities.invokeAndWait(() -> {
+                int laterCallbacks = callbacks.get() - callbacksAtClose.get();
+                boolean moved = !positionAtClose.get().equals(table.get().getBall().getLocation());
+                System.out.println("Callbacks during 500 ms after close: " + laterCallbacks);
+                System.out.println("Ball moved after close: " + moved);
+                System.out.println("Timer running after observation: " + clock.get().isRunning());
+            });
+            System.out.println("Observation complete; waiting for natural JVM exit.");
+            System.out.flush();
+        } catch (Exception | Error failure) {
+            SwingUtilities.invokeAndWait(() -> {
+                if (clock.get() != null) { clock.get().stop(); }
+                if (game.get() != null && game.get().window != null) { game.get().window.dispose(); }
+            });
+            throw failure;
+        }
+    }
+}
+```
+
+From a clean repository root, first compile the game with `mvn -B -f pong/pom.xml clean compile` using the selected JDK 26 and Maven installation. Set `JAVA_HOME` to that JDK 26 installation. Save the probe source in the temporary directory before running the corresponding commands below. The probe is compiled into that directory, outside the repository.
+
+Windows PowerShell, with `$probeDir` set to the temporary directory containing the source:
+
+```powershell
+& (Join-Path $env:JAVA_HOME 'bin\javac.exe') --release 8 -encoding UTF-8 -cp .\pong\target\classes -d $probeDir (Join-Path $probeDir 'P063CloseProbe.java')
+if ($LASTEXITCODE -ne 0) { throw 'Probe compilation failed' }
+
+$probeOut = Join-Path $probeDir 'stdout.txt'
+$probeErr = Join-Path $probeDir 'stderr.txt'
+$probeClasspath = (Join-Path (Get-Location) 'pong\target\classes') + ';' + $probeDir
+$probeProcess = Start-Process -FilePath (Join-Path $env:JAVA_HOME 'bin\java.exe') -ArgumentList @('-cp', ('"' + $probeClasspath + '"'), 'P063CloseProbe') -WindowStyle Hidden -RedirectStandardOutput $probeOut -RedirectStandardError $probeErr -PassThru
+try {
+    $null = $probeProcess.Handle
+    $exited = $probeProcess.WaitForExit(15000)
+    if (-not $exited) { $probeProcess.Kill() }
+    $probeProcess.WaitForExit()
+    Get-Content -LiteralPath $probeOut
+    Get-Content -LiteralPath $probeErr
+    "Natural process exit within 15 seconds of launch: $exited"
+    if ($exited) { "Probe process exit code: $($probeProcess.ExitCode)" }
+    else { 'The probe was stopped after the deadline; this is not a natural exit.' }
+} finally {
+    if (-not $probeProcess.HasExited) {
+        $probeProcess.Kill()
+        $probeProcess.WaitForExit()
+    }
+    $probeProcess.Dispose()
+}
+```
+
+Use the same JDK 26 for `javac` and the child `java`. In Windows PowerShell 5.1, retaining the process handle before waiting allows the exit code to be read after exit. This wrapper correction does not supply a numeric code for the earlier Windows run that printed a blank field.
+
+macOS terminal, with `probe_dir` set to the temporary directory containing the source:
+
+```sh
+"$JAVA_HOME/bin/javac" --release 8 -encoding UTF-8 -cp pong/target/classes -d "$probe_dir" "$probe_dir/P063CloseProbe.java" &&
+"$JAVA_HOME/bin/java" -cp "pong/target/classes:$probe_dir" P063CloseProbe
+```
+
+For future macOS repeats, supervise the child from another terminal or a process wrapper. Allow 10 seconds after the printed close observation for natural exit; if it remains alive, record the timeout before stopping only that probe process. Record the exit status only after a natural return. The 500 ms sampling interval is deliberate probe activity and is not evidence of a leaked game timer by itself. After retaining the observations, remove only the temporary probe files and classes.
 
 ## Test Cases
 
@@ -222,12 +342,16 @@ The [programmatic close procedure](#programmatic-close-procedure) gives the step
 | TC-009.4 | P05.3 | Manual | Hold `Q` away from the travel limit, switch windows, release `Q`, and return to Pong. Observe the left paddle before pressing any key, then tap `X` and try `A`. | The paddle stays still when focus returns and when `X` is pressed. `A` still moves it down. | Fail | — | — | Windows: no unexpected movement was reported overall. Movement on focus return and on the first `X` press was not recorded separately. macOS: the paddle stayed still until the first tap of `X`, which moved it up one step. Further taps moved it towards the top edge. `A` did not move it down as usual until `Q` was pressed and released in Pong. |
 | TC-009.5 | P05.3 | Manual | Use `↑` or `↓` while holding `Q` or `A`, then release both keys. | Each key moves only its assigned paddle, and both paddles stop after release. | Blocked | — | — | Windows: no unexpected left paddle movement was reported during the combined key checks. The effect of `Q` + `↑` was not recorded separately. macOS: neither arrow key affected the left paddle's response to `Q` or `A`. On both systems, the invisible right paddle prevented visual verification of its response. |
 | TC-009.6 | P05.3 | Manual defect reproduction | During active play, press `Tab` and try `Q` and `A`. If the controls stop responding, try pressing `Tab` again or pressing `Shift` + `Tab`. | The left paddle continues to respond to `Q` and `A` after `Tab`. | Fail | — | — | Windows: Not run. macOS: the left paddle stopped responding to `Q` and `A` after `Tab`. Pressing `Tab` again or pressing `Shift` + `Tab` restored both controls. |
-| TC-010.1 | P05.3 | Manual | Launch Pong from `pong/target/classes`. | The Pong window opens. | Pass | — | `Main.main` | Windows: Pong opened from freshly compiled classes. macOS: matched Windows. |
-| TC-010.2 | P05.3 | Manual | Try **Start Game** again while a game is running. Note whether the button is enabled and whether play or timing changes. | A repeated attempt does not start another game or change the running game's timing. | Planned | — | — | Windows: the run confirmed restarts after **Reset** in TC-010.4. Whether **Start Game** was tried again during active play was not confirmed. macOS: **Start Game** was greyed out and could not be clicked during active play. |
-| TC-010.3 | P05.3 | Manual | Wait for a score, then click **Reset**. | Both scores return to 0–0 and the ball stops. | Pass | — | — | Windows: both scores returned to 0–0 and the ball stopped. macOS: matched Windows.<br>23 November 2026, macOS, `fix(pong): align paddle placement and centre serves`. Yiwei reported that Reset returned the displayed score to 0:0 and restored the two paddles to their starting height in the P06.2 game window.<br>23 November 2026, Windows 11 x64, Zihui Zeng, `docs(test): record macOS paddle window verification`. Reset after scoring returned the score to 0:0, stopped the ball and restored both paddles. |
-| TC-010.4 | P05.3 | Manual | Repeat **Start Game** after **Reset** and observe the serve. | Play resumes with a new serve. | Pass | — | — | Windows: play resumed and the serve direction varied. macOS: matched Windows.<br>23 November 2026, macOS, `fix(pong): align paddle placement and centre serves`. Yiwei reported that clicking Start Game after Reset resumed play in the P06.2 game window.<br>23 November 2026, Windows 11 x64, Zihui Zeng, `docs(test): record macOS paddle window verification`. Start Game resumed play normally after Reset. |
-| TC-010.5 | P05.3 | Manual | Close the window with the title-bar button during play. | The window closes and Java exits. | Pass | — | — | Windows: the window closed and Java exited with code 0. macOS: Yiwei confirmed the same close behaviour. |
-| TC-010.6 | P05.3 | Controlled check | During active play, call `PongGame.close()` using the temporary Java probe described under [Programmatic close procedure](#programmatic-close-procedure) or the IntelliJ IDEA debugger. | The window is disposed and Java exits on its own. | Pass | — | `PongGame.close()` | Windows: the probe started play, called `close()` about two seconds later while the ball was moving, and printed `Displayable after close: false`. Java exited on its own with code 0. macOS: Yiwei Zhang used the IntelliJ IDEA debugger to call `PongGame.close()` during play. The window closed, `isDisplayable()` returned `false`, and Java exited on its own with code 0. These checks confirmed window disposal and process exit. Timer activity immediately after disposal was not measured and remains for P06.3. |
+| TC-010.1 | P05.3 | Manual | Launch Pong from `pong/target/classes`. | The Pong window opens. | Pass | — | `Main.main` | Windows: Pong opened from freshly compiled classes. macOS: matched Windows.<br>23 November 2026, Windows, P06.3 pre-fix check: Zihui confirmed that the freshly compiled game opened and the ball moved after Start Game. See the P06.3 entry under Completed checks for the source and environment.<br>23 November 2026, Windows, `fix(pong): stop activity when the table is disposed`: Zihui launched a fresh window from the newly compiled fixed game and confirmed that Start Game moved the ball. At the time of this Windows run, macOS verification had not yet been recorded; the completed macOS result is included below.<br>23 November 2026, macOS 27.2.1 (arm64), Oracle JDK 26.0.2.1 and Maven 3.9.16. Yiwei Zhang reported the fixed build containing `fix(pong): stop activity when the table is disposed`. A fresh Pong window launched successfully. The desktop checks used a temporary app bundle built from the same compiled classes. |
+| TC-010.2 | P05.3 | Manual | Try **Start Game** again while a game is running. Note whether the button is enabled and whether play or timing changes. | A repeated attempt does not start another game or change the running game's timing. | Pass | — | — | Windows: the run confirmed restarts after **Reset** in TC-010.4. Whether **Start Game** was tried again during active play was not confirmed. macOS: **Start Game** was greyed out and could not be clicked during active play.<br>23 November 2026, Windows, P06.3 pre-fix check: Zihui confirmed that Start Game was greyed out and could not be clicked while the game was running. This resolves the earlier missing Windows observation; the P06.3 macOS repeat had not yet been recorded; its completed result is included below.<br>23 November 2026, Windows, `fix(pong): stop activity when the table is disposed`: The running-game Start Game button remained disabled. At the time of this Windows run, macOS verification had not yet been recorded; the completed macOS result is included below.<br>23 November 2026, macOS 27.2.1 (arm64), Oracle JDK 26.0.2.1 and Maven 3.9.16. Yiwei Zhang reported the fixed build containing `fix(pong): stop activity when the table is disposed`. Start Game stayed disabled during play; a repeated attempt could not start another game. |
+| TC-010.3 | P05.3 | Manual | Wait for a score, then click **Reset**. | Both scores return to 0–0 and the ball stops. | Pass | — | — | Windows: both scores returned to 0–0 and the ball stopped. macOS: matched Windows.<br>23 November 2026, Windows, P06.3 pre-fix check: Zihui confirmed that Reset showed 0:0 and the ball remained stopped for two seconds. Whether a point had been scored before this Reset was not recorded.<br>23 November 2026, Windows, `fix(pong): stop activity when the table is disposed`: After a nonzero score, Reset returned the score to 0:0 and stopped the ball. At the time of this Windows run, macOS verification had not yet been recorded; the completed macOS result is included below.<br>23 November 2026, macOS 27.2.1 (arm64), Oracle JDK 26.0.2.1 and Maven 3.9.16. Yiwei Zhang reported the fixed build containing `fix(pong): stop activity when the table is disposed`. Reset after scoring worked as expected, returning the scores to zero and stopping play.<br>23 November 2026, macOS, `fix(pong): align paddle placement and centre serves`. Yiwei reported that Reset returned the displayed score to 0:0 and restored the two paddles to their starting height in the P06.2 game window.<br>23 November 2026, Windows 11 x64, Zihui Zeng, `docs(test): record macOS paddle window verification`. Reset after scoring returned the score to 0:0, stopped the ball and restored both paddles. |
+| TC-010.4 | P05.3 | Manual | Repeat **Start Game** after **Reset** and observe the serve. | Play resumes with a new serve. | Pass | — | — | Windows: play resumed and the serve direction varied. macOS: matched Windows.<br>23 November 2026, Windows, P06.3 pre-fix check: Zihui confirmed that Start Game resumed play after Reset.<br>23 November 2026, Windows, `fix(pong): stop activity when the table is disposed`: Start Game resumed play normally after Reset. At the time of this Windows run, macOS verification had not yet been recorded; the completed macOS result is included below.<br>23 November 2026, macOS 27.2.1 (arm64), Oracle JDK 26.0.2.1 and Maven 3.9.16. Yiwei Zhang reported the fixed build containing `fix(pong): stop activity when the table is disposed`. Start Game resumed play after Reset as expected.<br>23 November 2026, macOS, `fix(pong): align paddle placement and centre serves`. Yiwei reported that clicking Start Game after Reset resumed play in the P06.2 game window.<br>23 November 2026, Windows 11 x64, Zihui Zeng, `docs(test): record macOS paddle window verification`. Start Game resumed play normally after Reset. |
+| TC-010.5 | P05.3 | Manual | Close the window with the title-bar button during play. | The window closes and Java exits. | Pass | — | — | Windows: the window closed and Java exited with code 0. macOS: Yiwei confirmed the same close behaviour.<br>23 November 2026, Windows, P06.3 pre-fix check: Zihui confirmed title-bar closure and return to PowerShell. Zihui subsequently supplied the terminal output confirming exit code `0`.<br>23 November 2026, Windows, `fix(pong): stop activity when the table is disposed`: Title-bar closure closed the window and the terminal reported exit code `0`. At the time of this Windows run, macOS verification had not yet been recorded; the completed macOS result is included below.<br>23 November 2026, macOS 27.2.1 (arm64), Oracle JDK 26.0.2.1 and Maven 3.9.16. Yiwei Zhang reported the fixed build containing `fix(pong): stop activity when the table is disposed`. Closing through the macOS title-bar menu closed the window and returned exit code `0`. |
+| TC-010.6 | P05.3 | Controlled check | During active play, call `PongGame.close()` using the temporary Java probe described under [Programmatic close procedure](#programmatic-close-procedure) or the IntelliJ IDEA debugger. | The window is disposed and Java exits on its own. | Pass | — | `PongGame.close()` | Windows: the probe started play, called `close()` about two seconds later while the ball was moving, and printed `Displayable after close: false`. Java exited on its own with code 0. macOS: Yiwei Zhang used the IntelliJ IDEA debugger to call `PongGame.close()` during play. The window closed, `isDisplayable()` returned `false`, and Java exited on its own with code 0. These checks confirmed window disposal and process exit. Timer activity immediately after disposal was not measured in these historical checks; the later P06.3 observations are recorded below.<br>23 November 2026, Windows, P06.3: the instrumented disposal check in TC-010.7 reproduced continued activity before the fix and confirmed stopped activity and natural exit after `fix(pong): stop activity when the table is disposed`. The original result above remains historical evidence; macOS verification had not yet been recorded at that time; the completed result is included below.<br>23 November 2026, macOS 27.2.1 (arm64), Oracle JDK 26.0.2.1 and Maven 3.9.16. Yiwei Zhang reported the fixed build containing `fix(pong): stop activity when the table is disposed`. The instrumented programmatic-close check reproduced continued activity before the fix. On the fixed game, the timer stopped immediately, no callback or ball movement occurred over 500 ms, and Java exited naturally with code `0`. See TC-010.7 for the pre-fix observation and repeat procedure. |
+| TC-010.7 | P06.3 | Controlled check | Start a fresh Swing window on the event-dispatch thread. Keep a ball moving vertically at two pixels per tick in the middle of the table to avoid scoring during the observation. Count timer callbacks, call PongGame.close() after two seconds, and inspect displayability and timer state immediately. Keep the probe main thread alive for another 500 ms, then compare the callback count and ball position. Finally observe natural process exit with a bounded timeout. | The window is disposed, the game timer is stopped, and no game callback or ball movement occurs after close. The process exits without intervention. Distinguish the deliberate 500 ms observation interval from the subsequent natural-exit check. | Pass | — | `PongGame.close`, `GameFrame.close` | 23 November 2026, Windows, P06.3 pre-fix checkout: Zihui ran the temporary close probe. It observed 184 callbacks before close. Immediately after close, displayability was false but the timer was running. During the deliberate 500 ms observation there were 46 more callbacks, the ball moved, and the timer remained running. The process did not exit within the wrapper timeout and was terminated by the wrapper. This is not a successful natural exit.<br>23 November 2026, Windows, `fix(pong): stop activity when the table is disposed`: Zihui repeated the same desktop probe. It observed 183 callbacks before close. The disposed window was not displayable, the timer was stopped immediately and remained stopped, no callback occurred during the next 500 ms, and the ball did not move. The process exited naturally within the timeout. Windows PowerShell printed an empty numeric exit-code field; no numeric code is inferred from that run. The macOS verification of the fix was recorded later on the same date below.<br>Pre-fix reproduction reference: `test(pong): reproduce lifecycle cleanup failures`. Its game sources were verified as identical to the Windows pre-fix desktop build; the earlier starting reference was `ci(pong): add automated Maven build checks`. The Windows wrapper waited 15 seconds from child-process launch before terminating a stalled probe.<br>23 November 2026, macOS 27.2.1 (arm64), Oracle JDK 26.0.2.1 and Maven 3.9.16. Yiwei Zhang reported the fixed build containing `fix(pong): stop activity when the table is disposed`. Before the fix, the window disappeared but the ball kept moving, 41 more callbacks occurred within 500 ms, and the process was still running after 10 seconds. After the fix, the timer stopped immediately, no callbacks or ball movement occurred over 500 ms, and Java exited naturally with code `0`. Zihui Zeng subsequently confirmed that the macOS pre-fix run used `test(pong): reproduce lifecycle cleanup failures`. |
+| TC-010.8 | P06.3 | JUnit | Start the game timer with a vertically moving ball away from the paddles. Wait for actual callbacks, remove the table from its Swing hierarchy, then observe it for 150 ms. | Hierarchy removal stops the timer immediately. No later timer callback or ball movement occurs. | Pass | `PongTableLifecycleTest`<br>`stopsTimerAndMovementWhenRemoved` | `PongTable.removeNotify` | 23 November 2026, Windows automated run, Maven 3.9.16 and Temurin 26.0.2.1. Before the fix, the sources committed as `test(pong): reproduce lifecycle cleanup failures` left the timer running and allowed another callback and ball movement after removal. With `fix(pong): stop activity when the table is disposed`, the timer stopped and no callback or movement was observed during 150 ms. At the time of this Windows run, macOS verification had not yet been recorded; the completed result is included below.<br>23 November 2026, macOS 27.2.1 (arm64), Oracle JDK 26.0.2.1 and Maven 3.9.16. Yiwei Zhang reported the fixed build containing `fix(pong): stop activity when the table is disposed`. The timer-cleanup invocation failed before the fix and passed afterward. The six lifecycle invocations all passed on the fixed build. |
+| TC-010.9 | P06.3 | JUnit | Repeat with one held key from Q, A, Up and Down. Remove the table from its Swing hierarchy, then call keyAction without a new control-key event. | Hierarchy removal clears all four held-key flags and prevents either paddle from moving. Record all four inputs. | Pass | `PongTableLifecycleTest`<br>`clearsHeldKeysWhenRemoved` | `PongTable.removeNotify`, `PongTable.keyAction` | 23 November 2026, Windows automated run. Before the fix, all four inputs retained their held flag and moved the assigned paddle again after removal. With `fix(pong): stop activity when the table is disposed`, all four invocations passed: every held flag was cleared and both paddle bounds stayed unchanged. At the time of this Windows run, macOS verification had not yet been recorded; the completed result is included below.<br>23 November 2026, macOS 27.2.1 (arm64), Oracle JDK 26.0.2.1 and Maven 3.9.16. Yiwei Zhang reported the fixed build containing `fix(pong): stop activity when the table is disposed`. All four held-key cleanup inputs failed before the fix and passed afterward, within the six lifecycle invocations. |
+| TC-010.10 | P06.3 | JUnit | Hold Q on a running table, remove the table, start it again and send an unrelated X key event. | The timer can restart, but neither paddle moves from a stale held key. A fresh visible-window launch is verified separately. | Pass | `PongTableLifecycleTest`<br>`restartsWithoutHeldInputFromPreviousRun` | `PongTable.removeNotify`, `PongTable.startGame` | 23 November 2026, Windows automated run. Before the fix, the unrelated X event replayed the held Q input after restarting the table, moving the left paddle from y=95 to y=36. With `fix(pong): stop activity when the table is disposed`, the timer restarted without replaying Q and both paddles stayed in place. Zihui also confirmed a fresh visible-window launch, Start, Reset, restart and title-bar exit on the fixed game. The completed macOS verification is recorded below.<br>23 November 2026, macOS 27.2.1 (arm64), Oracle JDK 26.0.2.1 and Maven 3.9.16. Yiwei Zhang reported the fixed build containing `fix(pong): stop activity when the table is disposed`. The stale-input restart invocation failed before the fix and passed afterward. The full fixed-build suite recorded 124 invocations: 100 passes, the same 24 legacy assertion failures, 0 errors and 0 skips. |
 
 ### Migration, feature acceptance and release
 
@@ -270,6 +394,12 @@ P04.1 and P04.2 were verified before the Maven project moved into `pong/`. Their
 - **P06.2 desktop and regression follow-up · macOS, 23 November 2026.** Yiwei completed the physical-keyboard checklist on the P06.2 worktree. Both paddles were visible, Q/A and Up/Down moved only their assigned paddle, both stopped within the vertical bounds, and Reset restored both paddles and reset the displayed score to 0:0. Start Game resumed play. A separate clean headless Maven rerun compared the P06.2 revision recorded as `docs(test): record right paddle and serve centre regression results` with the original P06.2 baseline. It recorded 118 invocations, 96 passes, 22 existing assertion failures, 0 errors and 0 skips. The same two baseline failures, TC-005.20 and TC-006.33, were resolved. The 35 affected JUnit invocations checked for serve, paddle movement, wall and paddle contact, scoring and reset all passed.
 - **P06.2 Windows verification · 23 November 2026.** Zihui Zeng ran the P06.2 checks on Windows 11 x64 with Eclipse Temurin 26.0.2.1 and Maven 3.9.16 against `docs(test): record macOS paddle window verification`. Both paddles were visible, moved only with their assigned controls, and stopped within the upper and lower edges. Reset after scoring returned the scores to 0:0, stopped the ball and restored both paddles. Start Game resumed play. All eight focused invocations passed across TC-005.19–TC-005.20, TC-006.33, TC-007.30 and TC-008.4. The full suite recorded 118 invocations, 96 passes, 22 assertion failures, 0 errors and 0 skips. The failed case IDs matched the macOS run.
 
+- **P06.3 pre-fix desktop checks · Windows, 23 November 2026.** Zihui launched newly compiled classes on `zihui-zeng/p06.3-resolve-startup-reset-and-close-lifecycle-defects` using Windows 11 x64 and Eclipse Temurin 26.0.2.1. The nine game sources were unchanged from `ci(pong): add automated Maven build checks` and were rebuilt with Maven 3.9.16. He confirmed startup, the disabled running-game Start Game button, a stopped ball and 0:0 after Reset, restart, and title-bar closure. Zihui subsequently supplied the terminal output confirming exit code `0`. See TC-010.1–TC-010.5 for the observations and remaining limits. No production changes were present during this run. TC-010.7 reproduced continued timer activity after programmatic disposal on Windows; the macOS repeat had not yet been recorded at that time. Its completed result appears in the macOS review entry below.
+
+- **P06.3 lifecycle cleanup regression · Windows, 23 November 2026.** Six new headless invocations in `PongTableLifecycleTest` all failed against the pre-fix sources committed as `test(pong): reproduce lifecycle cleanup failures`, with no errors or skips. The six passed after `fix(pong): stop activity when the table is disposed`. A clean temporary copy of the fixed game and test sources ran the full headless Maven suite with Maven 3.9.16 and Eclipse Temurin 26.0.2.1: 124 invocations, 100 passes, the same 24 legacy assertion failures, no errors and no skips. No new regression failure was observed. The controlled Windows disposal probe also confirmed stopped activity and natural exit after the fix; its numeric exit-code field was blank. Zihui confirmed a fresh visible-window launch, the disabled running-game Start button, Reset after a point, restart and title-bar exit with code `0`. When this Windows result was recorded, the macOS review had not yet been added and TC-010.7–TC-010.10 were marked Blocked. The later macOS review below completed verification; TC-010.1–TC-010.10 are now Pass.
+- **P06.3 macOS review · 23 November 2026.** Yiwei Zhang reported macOS 27.2.1 (arm64), Oracle JDK 26.0.2.1 and Maven 3.9.16, using the build containing `fix(pong): stop activity when the table is disposed`. TC-010.1–TC-010.5 passed using a temporary app bundle built from the same compiled classes; title-bar closure returned exit code `0`. The programmatic-close probe reproduced 41 callbacks and continued movement over 500 ms before the fix, with the process still running after 10 seconds. After the fix, the timer stopped immediately, no callback or movement occurred over 500 ms, and Java exited naturally with code `0`. All six lifecycle JUnit invocations failed before the fix and passed afterward. The fixed full suite recorded 124 invocations, 100 passes, the same 24 legacy assertion failures, 0 errors and 0 skips. These supplied macOS observations are appended to the existing Actual Result cells. Together with the recorded Windows results, TC-010.1–TC-010.10 now meet their expected results and are marked Pass. The original Windows probe's blank numeric exit-code field is preserved. Zihui Zeng subsequently confirmed the macOS pre-fix checkout as `test(pong): reproduce lifecycle cleanup failures`, matching the documented repeat reference. No game or JUnit source changed during this record update.
+- **P06.2 and P06.3 combined regression · macOS, 23 November 2026.** The clean headless Maven run for `Merge develop into the P06.2 branch` recorded 124 invocations, 102 passes, 22 assertion failures, 0 errors and 0 skips. A clean run of `merge(p06.3): integrate the verified lifecycle cleanup` recorded 100 passes and 24 assertion failures with the same test count. TC-005.20 and TC-006.33 were the two cases resolved by P06.2, and the remaining failure IDs matched the develop baseline. All six lifecycle invocations and all four key-handler invocations passed. The documented desktop probe confirmed that the timer stopped immediately after disposal, with zero callbacks and no ball movement for 500 ms, followed by natural process exit with code `0`.
+
 ## Pending checks and defect review
 
 ### P05.4 evidence review
@@ -301,8 +431,8 @@ On 21 November 2026, Zihui reviewed the build, input and window lifecycle eviden
 
 ### Remaining verification and rule details
 
-- Complete the pending Windows desktop input checks in TC-009.2–TC-009.6 and the repeated **Start Game** attempt in TC-010.2. Verify desktop focus and both paddles' response after **Reset** and during the post-point wait when checking the agreed rules.
-- TC-010.5–TC-010.6 confirm disposal and process exit on both systems. Timer activity immediately after programmatic disposal still needs to be observed. Keep the original P04.2 JUnit entry-point check available.
+- Complete the pending Windows desktop input checks in TC-009.2–TC-009.6. The disabled running-game Start Game button in TC-010.2 was confirmed on Windows on 23 November 2026. Verify desktop focus and both paddles' response after **Reset** and during the post-point wait when checking the agreed rules.
+- TC-010.1–TC-010.10 have fixed-build Windows and macOS results recorded on 23 November 2026. The programmatic-close checks stopped the timer and subsequent activity and confirmed natural process exit on both machines. The original Windows instrumented run did not capture a numeric exit code; the macOS probe and both title-bar checks reported `0`. Keep the historical pre-fix results and use the documented probe for future regression. The macOS pre-fix checkout title is confirmed as `test(pong): reproduce lifecycle cleanup failures`. Keep the original P04.2 JUnit entry-point check available. P06.7 still owns the remaining focus and keyboard defects.
 - Agree the detailed corner and short-face response, how far the ball may move during a contact tick, and how wall contact affects scoring order. Use TC-006.14–TC-006.15, TC-006.18–TC-006.20, TC-006.24, TC-006.26–TC-006.29 and TC-006.36–TC-006.38. Compare the tick-one scores in TC-006.38 with TC-007.1–TC-007.2.
 - TC-004.15 and TC-004.17 remain controlled checks for unusual field sizes. A fallback for moving paddles in fields too small for a normal game is still open. TC-005.21 and TC-005.22 retain the observed serve magnitudes and intermediate cap as evidence.
 
