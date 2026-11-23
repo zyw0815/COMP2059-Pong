@@ -35,6 +35,25 @@ public class PongTable extends JPanel implements ActionListener, KeyListener, Cu
         grabFocus();
         clock.start();
     }   
+
+    /**
+     * Stops this table's timer and releases held controls before Swing removes
+     * its peer, including when the containing window is disposed.
+     * Ball position and scores are preserved. If the table is reused,
+     * {@link #startGame()} enables its paddles and starts its timer again.
+     * As with other Swing hierarchy changes, call this method on the
+     * event-dispatch thread.
+     */
+    @Override
+    public void removeNotify(){
+        clock.stop();
+        resetKeys();
+        for (Paddle paddle : p){
+            paddle.setEnabled(false);
+        }
+        super.removeNotify();
+    }
+
     public final void resetGame(){
         resetBounds();
         resetKeys();
