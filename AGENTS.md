@@ -137,10 +137,10 @@ GitHub 和学校 GitLab 的实际状态分别核对。学校 GitLab 的同步与
 
 ## Related issue
 
-- #<Issue number>
+#<Issue number>
 ```
 
-`Summary` 写实际合入内容和涉及的共享文件。`Verification` 写被测构建描述、执行的命令或人工操作，以及实际结果。尚未执行的检查标明状态。多条相关 Issue 在同一个 `Related issue` 小节逐条列出，引用所在平台的实际编号。
+`Summary` 写实际合入内容和涉及的共享文件。`Verification` 写被测构建描述、执行的命令或人工操作，以及实际结果。尚未执行的检查标明状态。关联一条 Issue 时，在 `Related issue` 下直接写 `#<Issue number>`。关联多条时，在同一个小节用 `- #<Issue number>` 每行列一条。编号使用当前平台上的实际 Issue 编号。
 
 ### MR 关联与合并提交格式
 
