@@ -5,6 +5,10 @@ import java.awt.Point;
 import java.awt.Rectangle;
 
 public class Ball implements Customization{
+    private static final int AXIS_LIMIT = 6;
+    // Bounds successive zero-time contacts in crowded or unsupported layouts.
+    private static final int MAX_CONTACTS_PER_TICK = 8;
+
     private double ixC, iyC, ixS, iyS, ixA, iyA;
     private int ir;
     private double xCenter, yCenter;
@@ -12,6 +16,8 @@ public class Ball implements Customization{
     private double xAccel, yAccel;
     private int radius;
     private static int tableTop, tableBottom, tableLeft, tableRight;
+    private boolean crossedScoringLine;
+    private boolean paddleSavedBallAtLine;
     public Ball(){
         xCenter = -1;
         yCenter = -1;
@@ -88,6 +94,8 @@ public class Ball implements Customization{
     public void setLocation(int x, int y){
         xCenter = x;
         yCenter = y;
+        crossedScoringLine = false;
+        paddleSavedBallAtLine = false;
     }
     public void reset(){
         xCenter = ixC;
@@ -97,6 +105,8 @@ public class Ball implements Customization{
         xAccel = ixA;
         yAccel = iyA;
         radius = ir;
+        crossedScoringLine = false;
+        paddleSavedBallAtLine = false;
     }
     public void stop(){
         xSpeed = 0;
@@ -150,34 +160,218 @@ public class Ball implements Customization{
      * including zero, are preserved.
      */
     public void speedLimitCheck(){
-        int max = 6;
-        if (xSpeed > max){
-            xSpeed = max;
-        } else if (xSpeed < -max){
-            xSpeed = -max;
+        if (xSpeed > AXIS_LIMIT){
+            xSpeed = AXIS_LIMIT;
+        } else if (xSpeed < -AXIS_LIMIT){
+            xSpeed = -AXIS_LIMIT;
         }
-        if (ySpeed > max){
-            ySpeed = max;
-        } else if (ySpeed < -max){
-            ySpeed = -max;
+        if (ySpeed > AXIS_LIMIT){
+            ySpeed = AXIS_LIMIT;
+        } else if (ySpeed < -AXIS_LIMIT){
+            ySpeed = -AXIS_LIMIT;
         }
     }
+    /**
+     * Separates an overlapping ball from the paddle and reflects an
+     * approaching velocity about the contact normal.
+     *
+     * @param p the paddle to check
+     */
     public void collisionPaddle(Paddle p){
-        if (collidesWithPaddle(p)){
-            randomSpeedChange();
-            xSpeed *= -1;
-            do{
-                move();
-            }while (collidesWithPaddle(p));
+        BallContact contact = paddleOverlap(p);
+        if (contact != null){
+            reflect(contact);
+            xCenter += contact.normalX * contact.depth;
+            yCenter += contact.normalY * contact.depth;
         }
     }
+    /**
+     * Clears a horizontal wall contact when there is room for the ball.
+     * An approaching ball reverses its vertical velocity.
+     */
     public void collisionBoundaryHorizontal(){
-        if (collidesWithBoundaryHorizontal()){
-            ySpeed *= -1;
-            do{
-                move();
-            }while (collidesWithBoundaryHorizontal());
+        double top = tableTop + (double) radius;
+        double bottom = tableBottom - (double) radius;
+        if (top >= bottom || (yCenter > top && yCenter < bottom)){
+            return;
         }
+        boolean atTop = yCenter <= top;
+        if (atTop ? ySpeed < 0 : ySpeed > 0){
+            ySpeed = -ySpeed;
+        }
+        yCenter = atTop ? Math.nextUp(top) : Math.nextDown(bottom);
+    }
+
+    /**
+     * Advances the ball through one table tick. A miss reached during this
+     * movement is reported at the beginning of the next tick.
+     *
+     * @return whether the table should score the current miss
+     */
+    boolean advanceTick(Paddle left, Paddle right){
+        if (crossedScoringLine){
+            return true;
+        }
+        if (tableBottom - (double) tableTop <= 2.0 * radius){
+            return false;
+        }
+
+        speedLimitCheck();
+        double remaining = 1;
+        for (int count = 0; count < MAX_CONTACTS_PER_TICK && remaining > BallContact.EPSILON; count++){
+            boolean atLine = collidesWithBoundaryVertical();
+            if (!atLine || movingOutAcrossScoringLine()){
+                paddleSavedBallAtLine = false;
+            }
+
+            BallContact leftContact = paddleContact(left, remaining);
+            BallContact rightContact = paddleContact(right, remaining);
+            BallContact wall = wallContact(remaining);
+            if (count == 0 && atLine && !paddleSavedBallAtLine
+                    && !approachingAt(leftContact, 0) && !approachingAt(rightContact, 0)){
+                return true;
+            }
+            double first = Math.min(timeOf(wall), Math.min(timeOf(leftContact), timeOf(rightContact)));
+            double lineTime = atLine ? Double.POSITIVE_INFINITY : timeToScoringLine();
+            if (lineTime <= remaining && lineTime <= first + BallContact.EPSILON
+                    && !approachingAt(leftContact, lineTime) && !approachingAt(rightContact, lineTime)){
+                translate(remaining);
+                crossedScoringLine = true;
+                return false;
+            }
+            if (first > remaining){
+                translate(remaining);
+                return false;
+            }
+
+            translate(first);
+            remaining -= first;
+            boolean hitLeft = atTime(leftContact, first);
+            boolean hitRight = atTime(rightContact, first);
+            boolean hitWall = atTime(wall, first);
+            boolean saved = hitLeft && reflect(leftContact);
+            if (hitRight){
+                saved |= reflect(rightContact);
+            }
+            if (hitWall){
+                reflect(wall);
+                // A simultaneous corner and wall can constrain both
+                // directions. Stop conflicting motion at the shared contact.
+                if ((hitLeft && approaching(leftContact)) || (hitRight && approaching(rightContact))){
+                    ySpeed = 0;
+                    if ((hitLeft && approaching(leftContact)) || (hitRight && approaching(rightContact))){
+                        xSpeed = 0;
+                    }
+                }
+            }
+            if (saved && collidesWithBoundaryVertical() && !movingOutAcrossScoringLine()){
+                paddleSavedBallAtLine = true;
+            }
+
+            if (hitWall){
+                remaining = separateWithinTick(wall, remaining);
+            }
+            if (hitLeft){
+                remaining = separateWithinTick(leftContact, remaining);
+            }
+            if (hitRight){
+                remaining = separateWithinTick(rightContact, remaining);
+            }
+            speedLimitCheck();
+        }
+        return false;
+    }
+
+    private BallContact paddleOverlap(Paddle paddle){
+        double centre = (tableLeft + (double) tableRight) / 2;
+        int fieldDirection = paddle.getCenterX() <= centre ? 1 : -1;
+        return BallContact.paddleOverlap(xCenter, yCenter, radius, paddle, fieldDirection);
+    }
+
+    private BallContact paddleContact(Paddle paddle, double remaining){
+        BallContact overlap = paddleOverlap(paddle);
+        return overlap != null ? overlap
+                : BallContact.sweptPaddle(xCenter, yCenter, xSpeed, ySpeed, radius, paddle, remaining);
+    }
+
+    private BallContact wallContact(double remaining){
+        double top = tableTop + (double) radius;
+        double bottom = tableBottom - (double) radius;
+        if (yCenter < top - BallContact.EPSILON){
+            return new BallContact(0, 0, 1, top - yCenter);
+        }
+        if (yCenter > bottom + BallContact.EPSILON){
+            return new BallContact(0, 0, -1, yCenter - bottom);
+        }
+        if (ySpeed != 0){
+            double plane = ySpeed < 0 ? top : bottom;
+            double time = (plane - yCenter) / ySpeed;
+            if (time >= -BallContact.EPSILON && time <= remaining){
+                return new BallContact(Math.max(0, time), 0, ySpeed < 0 ? 1 : -1, 0);
+            }
+        }
+        return null;
+    }
+
+    private double timeToScoringLine(){
+        if (xSpeed > 0){
+            return (tableRight - (double) radius - xCenter) / xSpeed;
+        }
+        if (xSpeed < 0){
+            return (tableLeft + (double) radius - xCenter) / xSpeed;
+        }
+        return Double.POSITIVE_INFINITY;
+    }
+
+    private boolean movingOutAcrossScoringLine(){
+        return (xSpeed < 0 && xCenter - radius <= tableLeft)
+                || (xSpeed > 0 && xCenter + radius >= tableRight);
+    }
+
+    private void translate(double duration){
+        xCenter += xSpeed * duration;
+        yCenter += ySpeed * duration;
+    }
+
+    private double separateWithinTick(BallContact contact, double remaining){
+        if (contact.depth == 0){
+            return remaining;
+        }
+        // Charge separation to the same tick as travel, at no more than six
+        // pixels on either axis for a full tick.
+        double axisComponent = Math.max(Math.abs(contact.normalX), Math.abs(contact.normalY));
+        double duration = contact.depth * axisComponent / AXIS_LIMIT;
+        double used = Math.min(remaining, duration);
+        double distance = contact.depth * used / duration;
+        xCenter += contact.normalX * distance;
+        yCenter += contact.normalY * distance;
+        return remaining - used;
+    }
+
+    private static double timeOf(BallContact contact){
+        return contact == null ? Double.POSITIVE_INFINITY : contact.time;
+    }
+
+    private static boolean atTime(BallContact contact, double time){
+        return contact != null && Math.abs(contact.time - time) <= BallContact.EPSILON;
+    }
+
+    private boolean approachingAt(BallContact contact, double time){
+        return atTime(contact, time) && approaching(contact);
+    }
+
+    private boolean approaching(BallContact contact){
+        return xSpeed * contact.normalX + ySpeed * contact.normalY < -BallContact.EPSILON;
+    }
+
+    private boolean reflect(BallContact contact){
+        double normalSpeed = xSpeed * contact.normalX + ySpeed * contact.normalY;
+        if (normalSpeed >= -BallContact.EPSILON){
+            return false;
+        }
+        xSpeed -= 2 * normalSpeed * contact.normalX;
+        ySpeed -= 2 * normalSpeed * contact.normalY;
+        return true;
     }
     public void collisionBoundaryVertical(){
         if (collidesWithBoundaryVertical()){
@@ -185,12 +379,12 @@ public class Ball implements Customization{
             randomizeStartDirection();
         }
     }
+    /**
+     * @param p the paddle to check
+     * @return whether the drawn circle overlaps the paddle
+     */
     public boolean collidesWithPaddle(Paddle p){
-        //Intersects
-        if (getAsRectangle().intersects(p)){
-            return true;
-        }
-        return false;
+        return paddleOverlap(p) != null;
     }
     public boolean collidesWithBoundaryHorizontal(){
         if ((yCenter + radius >= tableBottom) || (yCenter - radius <= tableTop)){
