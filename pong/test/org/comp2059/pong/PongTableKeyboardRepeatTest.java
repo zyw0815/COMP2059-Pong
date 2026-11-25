@@ -23,6 +23,7 @@ import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.read;
 import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.saveStatics;
 import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.setActiveTable;
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -84,6 +85,12 @@ class PongTableKeyboardRepeatTest {
             press(leftKey);
             press(rightKey);
             release(rightKey);
+            assertAll(
+                    () -> assertEquals(leftKey == KeyEvent.VK_Q, held("p1UpPress"), "left Up held state"),
+                    () -> assertEquals(leftKey == KeyEvent.VK_A, held("p1DownPress"), "left Down held state"),
+                    () -> assertFalse(held("p2UpPress"), "right Up is released"),
+                    () -> assertFalse(held("p2DownPress"), "right Down is released")
+            );
             Rectangle initialLeft = left.getBounds();
             stoppedRight[0] = right.getBounds();
             observe(() -> {
@@ -97,20 +104,33 @@ class PongTableKeyboardRepeatTest {
     }
 
     @Test
-    @DisplayName("TC-009.16 Focus loss stops repeated movement")
-    void focusLossStopsRepeatedMovement() throws Throwable {
-        assertRepeatThenStop(() -> {
+    @DisplayName("TC-009.11 Focus loss clears held controls and stops repeated movement")
+    void focusLossClearsHeldControls() throws Throwable {
+        assertRepeatThenStop(true, () -> {
             FocusEvent lost = new FocusEvent(table, FocusEvent.FOCUS_LOST);
             for (FocusListener listener : table.getFocusListeners()) {
                 listener.focusLost(lost);
             }
+            assertAll(
+                    () -> assertFalse(held("p1UpPress"), "focus loss releases Q immediately"),
+                    () -> assertFalse(held("p1DownPress"), "focus loss releases A immediately"),
+                    () -> assertFalse(held("p2UpPress"), "focus loss releases Up immediately"),
+                    () -> assertFalse(held("p2DownPress"), "focus loss releases Down immediately")
+            );
+            Rectangle stoppedLeft = left.getBounds();
+            Rectangle stoppedRight = right.getBounds();
+            press(KeyEvent.VK_X);
+            assertAll(
+                    () -> assertEquals(stoppedLeft, left.getBounds(), "X does not replay left input"),
+                    () -> assertEquals(stoppedRight, right.getBounds(), "X does not replay right input")
+            );
         });
     }
 
     @Test
     @DisplayName("TC-009.17 Removal stops repeated movement")
     void removalStopsRepeatedMovement() throws Throwable {
-        assertRepeatThenStop(() -> table.removeNotify());
+        assertRepeatThenStop(false, () -> table.removeNotify());
         onEdt(() -> assertFalse(clock.isRunning(), "removal also stops the ball clock"));
     }
 
@@ -136,13 +156,18 @@ class PongTableKeyboardRepeatTest {
         assertTrue(movedBeforeServe.await(2, SECONDS), "both controls repeat before the delayed ball callback");
     }
 
-    private void assertRepeatThenStop(Runnable stop) throws Throwable {
+    private void assertRepeatThenStop(boolean bothPlayers, Runnable stop) throws Throwable {
         CountDownLatch repeated = new CountDownLatch(1);
         onEdt(() -> {
             press(KeyEvent.VK_Q);
-            Rectangle initial = left.getBounds();
+            if (bothPlayers) {
+                press(KeyEvent.VK_UP);
+            }
+            Rectangle initialLeft = left.getBounds();
+            Rectangle initialRight = right.getBounds();
             observe(() -> {
-                if (!left.getBounds().equals(initial)) {
+                if (!left.getBounds().equals(initialLeft)
+                        && (!bothPlayers || !right.getBounds().equals(initialRight))) {
                     repeated.countDown();
                 }
             });
@@ -151,6 +176,7 @@ class PongTableKeyboardRepeatTest {
         CountDownLatch movedAfterStop = new CountDownLatch(1);
         onEdt(() -> {
             left.setLocation(left.x, 154);
+            right.setLocation(right.x, 154);
             stop.run();
             Rectangle stoppedLeft = left.getBounds();
             Rectangle stoppedRight = right.getBounds();
@@ -177,6 +203,10 @@ class PongTableKeyboardRepeatTest {
 
     private void release(int keyCode) {
         table.keyReleased(new KeyEvent(table, KeyEvent.KEY_RELEASED, 0, 0, keyCode, KeyEvent.CHAR_UNDEFINED));
+    }
+
+    private boolean held(String flag) {
+        return (Boolean) read(PongTable.class, table, flag);
     }
 
     private static void onEdt(Runnable action) throws Throwable {
