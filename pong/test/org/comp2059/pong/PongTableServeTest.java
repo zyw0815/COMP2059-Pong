@@ -1,11 +1,10 @@
 package org.comp2059.pong;
 
-import java.awt.Point;
-import java.util.concurrent.atomic.AtomicReference;
-
-import javax.swing.SwingUtilities;
-
 import org.junit.jupiter.api.Test;
+
+import javax.swing.*;
+import java.awt.*;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.saveStatics;
 import static org.junit.jupiter.api.Assertions.assertAll;

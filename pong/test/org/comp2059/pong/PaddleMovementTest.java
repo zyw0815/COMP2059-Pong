@@ -1,15 +1,13 @@
 package org.comp2059.pong;
 
-import java.awt.Rectangle;
-
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.awt.*;
+
 import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.saveStatics;
-import static org.junit.jupiter.api.Assertions.assertAll;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 class PaddleMovementTest {
     private Paddle paddle;

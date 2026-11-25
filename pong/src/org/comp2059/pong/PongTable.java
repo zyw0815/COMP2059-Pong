@@ -16,18 +16,18 @@ public class PongTable extends JPanel implements ActionListener, KeyListener, Cu
     private static final int PADDLE_WIDTH = 10;
     private static final int PADDLE_HEIGHT = 110;
 
-        private ArrayList<Paddle> p = new ArrayList<Paddle>();
-        private Ball b = new Ball();
-        private boolean p1UpPress, p1DownPress, p2UpPress, p2DownPress;
-        private static boolean userRight = true;
-        private static boolean userLeft = true;
-        private int playerScoreLeft, playerScoreRight;
+    private ArrayList<Paddle> p = new ArrayList<Paddle>();
+    private Ball b = new Ball();
+    private boolean p1UpPress, p1DownPress, p2UpPress, p2DownPress;
+    private static boolean userRight = true;
+    private static boolean userLeft = true;
+    private int playerScoreLeft, playerScoreRight;
     private Timer clock;
     private int timerTick = 10;
 
     public PongTable(){
         setFocusable(true);
-        setBackground(pTable); 
+        setBackground(pTable);
         setBorder(new LineBorder(pBorder, borderSize));
         p.add(0, new Paddle());
         p.add(1, new Paddle());
@@ -39,8 +39,7 @@ public class PongTable extends JPanel implements ActionListener, KeyListener, Cu
         p.get(1).setEnabled(true);
         grabFocus();
         clock.start();
-    }   
-
+    }
     /**
      * Stops this table's timer and releases held controls before Swing removes
      * its peer, including when the containing window is disposed.
@@ -83,7 +82,7 @@ public class PongTable extends JPanel implements ActionListener, KeyListener, Cu
         p1UpPress = false;
         p1DownPress = false;
         p2UpPress = false;
-        p2DownPress = false;             
+        p2DownPress = false;
     }
     private void resetScore(){
         playerScoreLeft = 0;
@@ -104,14 +103,14 @@ public class PongTable extends JPanel implements ActionListener, KeyListener, Cu
         p.get(0).setBounds(leftX, top, PADDLE_WIDTH, PADDLE_HEIGHT);
         p.get(1).setEnabled(true);
         p.get(1).setBounds(rightX, top, PADDLE_WIDTH, PADDLE_HEIGHT);
-    }    
+    }
     private void resetBalls(){
         b = new Ball(ballRadius, 6, 6);
         b.randomizeStartDirection();
     }
     private void resetTimer(){
         clock.stop();
-        clock.setInitialDelay(0);            
+        clock.setInitialDelay(0);
     }
     public int getScoreLeft(){
         return playerScoreLeft;
@@ -122,77 +121,77 @@ public class PongTable extends JPanel implements ActionListener, KeyListener, Cu
     public Ball getBall(){
         return b;
     }
-        @Override 
-        public void paintComponent(Graphics canvas){
-              super.paintComponent(canvas);
-              for(Paddle e: p){
-                  e.draw(canvas);
-              }
-              b.draw(canvas);
+    @Override
+    public void paintComponent(Graphics canvas){
+        super.paintComponent(canvas);
+        for(Paddle e: p){
+            e.draw(canvas);
         }
-        public void keyTyped(KeyEvent e){            
-            switch (e.getKeyCode()){
-                case p1Up:      if(userLeft) {    p.get(0).moveUp();      }       break;
-                case p1Down:    if(userLeft) {    p.get(0).moveDown();    }       break;   
-                case p2Up:      if(userRight){    p.get(1).moveUp();      }       break;
-                case p2Down:    if(userRight){    p.get(1).moveDown();    }       break;                     
-            }
+        b.draw(canvas);
+    }
+    public void keyTyped(KeyEvent e){
+        switch (e.getKeyCode()){
+            case p1Up:      if(userLeft) {    p.get(0).moveUp();      }       break;
+            case p1Down:    if(userLeft) {    p.get(0).moveDown();    }       break;
+            case p2Up:      if(userRight){    p.get(1).moveUp();      }       break;
+            case p2Down:    if(userRight){    p.get(1).moveDown();    }       break;
         }
-        public void keyReleased(KeyEvent e){
-            switch(e.getKeyCode()){
-                case p1Up:      p1UpPress   = false; break;
-                case p1Down:    p1DownPress = false; break;
-                case p2Up:      p2UpPress   = false; break;
-                case p2Down:    p2DownPress = false; break;
-            }              
+    }
+    public void keyReleased(KeyEvent e){
+        switch(e.getKeyCode()){
+            case p1Up:      p1UpPress   = false; break;
+            case p1Down:    p1DownPress = false; break;
+            case p2Up:      p2UpPress   = false; break;
+            case p2Down:    p2DownPress = false; break;
         }
-        public void keyPressed(KeyEvent e){
-            switch(e.getKeyCode()){
-                case p1Up:      p1UpPress   = true; break;
-                case p1Down:    p1DownPress = true; break;
-                case p2Up:      p2UpPress   = true; break;
-                case p2Down:    p2DownPress = true; break;
-            }          
-            keyAction();
+    }
+    public void keyPressed(KeyEvent e){
+        switch(e.getKeyCode()){
+            case p1Up:      p1UpPress   = true; break;
+            case p1Down:    p1DownPress = true; break;
+            case p2Up:      p2UpPress   = true; break;
+            case p2Down:    p2DownPress = true; break;
         }
-        public void keyAction(){
-            if (p1UpPress && userLeft){
-                p.get(0).moveUp();              
-            }
-            if (p1DownPress && userLeft){
-                p.get(0).moveDown();               
-            }
-            if (p2UpPress && userRight){
-                p.get(1).moveUp();              
-            }
-            if (p2DownPress && userRight){
-                p.get(1).moveDown();               
-            }
-            repaint();
+        keyAction();
+    }
+    public void keyAction(){
+        if (p1UpPress && userLeft){
+            p.get(0).moveUp();
         }
-        public void actionPerformed(ActionEvent e){
-            ballAction();
-            repaint();
+        if (p1DownPress && userLeft){
+            p.get(0).moveDown();
         }
-        public void ballAction(){
-            b.collisionBoundaryHorizontal();
-            b.collisionPaddle(p.get(0));
-            b.collisionPaddle(p.get(1));
-            if (b.collidesWithBoundaryVertical()){
-                scoreSequence();
-            }
-            b.move();
+        if (p2UpPress && userRight){
+            p.get(1).moveUp();
         }
-        public void scoreSequence(){
-            clock.setInitialDelay(pTableTimerDelay);
-            clock.restart();
-            if (b.getDirectionX() == 1){
-                playerScoreLeft++;
-            }
-            else{
-                playerScoreRight++;
-            } 
-            ScorePanel.updateScore();
-            resetBalls();
+        if (p2DownPress && userRight){
+            p.get(1).moveDown();
         }
+        repaint();
+    }
+    public void actionPerformed(ActionEvent e){
+        ballAction();
+        repaint();
+    }
+    public void ballAction(){
+        b.collisionBoundaryHorizontal();
+        b.collisionPaddle(p.get(0));
+        b.collisionPaddle(p.get(1));
+        if (b.collidesWithBoundaryVertical()){
+            scoreSequence();
+        }
+        b.move();
+    }
+    public void scoreSequence(){
+        clock.setInitialDelay(pTableTimerDelay);
+        clock.restart();
+        if (b.getDirectionX() == 1){
+            playerScoreLeft++;
+        }
+        else{
+            playerScoreRight++;
+        }
+        ScorePanel.updateScore();
+        resetBalls();
+    }
 }

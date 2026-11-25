@@ -1,31 +1,20 @@
 package org.comp2059.pong;
 
-import java.awt.Point;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+
+import javax.swing.*;
+import java.awt.*;
 import java.awt.geom.Point2D;
 import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
-import javax.swing.SwingUtilities;
-import javax.swing.Timer;
-
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
-
-import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.read;
-import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.saveStatics;
-import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.printObservation;
-import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.setActiveTable;
-import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.velocity;
-import static org.junit.jupiter.api.Assertions.assertAll;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 class PongTableCollisionTest {
     @Test

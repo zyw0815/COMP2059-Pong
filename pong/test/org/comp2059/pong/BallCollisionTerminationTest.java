@@ -1,30 +1,19 @@
 package org.comp2059.pong;
 
-import java.awt.Point;
-import java.io.BufferedReader;
-import java.io.Closeable;
-import java.io.File;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.OutputStream;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import java.awt.*;
+import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Paths;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeoutException;
 
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-
-import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.ballAt;
-import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.leftPaddle;
-import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.printObservation;
-import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.velocity;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
-
 import static java.util.concurrent.TimeUnit.NANOSECONDS;
 import static java.util.concurrent.TimeUnit.SECONDS;
+import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 class BallCollisionTerminationTest {
     private static final int STARTUP_SECONDS = 10;
