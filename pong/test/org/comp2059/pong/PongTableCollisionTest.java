@@ -2,6 +2,7 @@ package org.comp2059.pong;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
@@ -191,6 +192,32 @@ class PongTableCollisionTest {
                     () -> assertEquals(leftScore, fixture.table.getScoreLeft(), "no additional left point"),
                     () -> assertEquals(rightScore, fixture.table.getScoreRight(), "no additional right point")
             );
+        });
+    }
+
+    @Test
+    @Timeout(2)
+    @DisplayName("TC-006.39 Wall and paddle-corner contact does not stop play")
+    void continuesAfterWallAndPaddleCornerContact() throws Throwable {
+        withTable(19, 9, -6, -6, fixture -> {
+            Paddle paddle = fixture.paddle(0);
+            paddle.setLocation(5, 11);
+            assertTrue(fixture.ball.collidesWithBoundaryHorizontal(), "initial wall contact");
+            assertTrue(fixture.ball.collidesWithPaddle(paddle), "initial paddle-corner overlap");
+
+            List<String> path = new ArrayList<>();
+            path.add(fixture.describe());
+            Point beforeTick = fixture.ball.getLocation();
+            for (int tick = 0; tick < 6; tick++) {
+                beforeTick = fixture.ball.getLocation();
+                fixture.tick();
+                path.add(fixture.describe());
+                assertBallRemainsInPlay(fixture);
+            }
+            printObservation(39, "ball trajectory: " + String.join(" -> ", path));
+            assertNotEquals(beforeTick, fixture.ball.getLocation(), "the ball still moves on tick six");
+            assertNotEquals(new Point2D.Double(), velocity(fixture.ball), "the ball keeps a non-zero velocity");
+            assertFalse(fixture.ball.collidesWithPaddle(paddle), "the ball clears the paddle corner");
         });
     }
 

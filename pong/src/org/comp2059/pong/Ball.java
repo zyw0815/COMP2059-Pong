@@ -255,13 +255,11 @@ public class Ball implements Customization{
             }
             if (hitWall){
                 reflect(wall);
-                // A simultaneous corner and wall can constrain both
-                // directions. Stop conflicting motion at the shared contact.
-                if ((hitLeft && approaching(leftContact)) || (hitRight && approaching(rightContact))){
-                    ySpeed = 0;
-                    if ((hitLeft && approaching(leftContact)) || (hitRight && approaching(rightContact))){
-                        xSpeed = 0;
-                    }
+                if (hitLeft && approaching(leftContact)){
+                    redirectBetweenContacts(wall, leftContact);
+                }
+                if (hitRight && approaching(rightContact)){
+                    redirectBetweenContacts(wall, rightContact);
                 }
             }
             if (saved && collidesWithBoundaryVertical() && !movingOutAcrossScoringLine()){
@@ -280,6 +278,21 @@ public class Ball implements Customization{
             speedLimitCheck();
         }
         return false;
+    }
+
+    private void redirectBetweenContacts(BallContact wall, BallContact paddle){
+        // Opposing flat surfaces leave only motion parallel to the wall.
+        if (paddle.normalX == 0){
+            ySpeed = 0;
+            return;
+        }
+
+        // The sum of the outward normals points away from both surfaces.
+        double outwardX = paddle.normalX;
+        double outwardY = wall.normalY + paddle.normalY;
+        double scale = Math.hypot(xSpeed, ySpeed) / Math.hypot(outwardX, outwardY);
+        xSpeed = outwardX * scale;
+        ySpeed = outwardY * scale;
     }
 
     private BallContact paddleOverlap(Paddle paddle){
