@@ -40,7 +40,6 @@ class PongTableInputTest {
         Runnable restoreBall = saveStatics(Ball.class, "tableLeft", "tableRight", "tableTop", "tableBottom");
         Runnable restorePaddle = saveStatics(Paddle.class, "tableLeft", "tableRight", "tableTop", "tableBottom");
         PongTable table = new PongTable();
-        Timer clock = (Timer) read(PongTable.class, table, "clock");
         try {
             table.setSize(790, 419);
             table.resetGame();
@@ -61,7 +60,7 @@ class PongTableInputTest {
                     () -> assertEquals(expectedRight, right.getBounds(), "right paddle bounds")
             );
         } finally {
-            clock.stop();
+            table.removeNotify();
             restorePaddle.run();
             restoreBall.run();
         }

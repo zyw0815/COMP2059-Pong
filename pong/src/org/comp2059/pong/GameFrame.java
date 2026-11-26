@@ -43,7 +43,7 @@ public class GameFrame extends JFrame implements Customization{
     }
     /**
      * Disposes this window. Swing removes the table from the window, stopping
-     * its timer and releasing held controls before this method returns.
+     * its ball and input timers and releasing held controls before this method returns.
      * Call this method on the event-dispatch thread.
      */
     public void close(){
