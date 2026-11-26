@@ -3,6 +3,8 @@ package org.comp2059.pong;
 import java.awt.Graphics;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.FocusAdapter;
+import java.awt.event.FocusEvent;
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 import java.util.ArrayList;
@@ -15,6 +17,8 @@ public class PongTable extends JPanel implements ActionListener, KeyListener, Cu
     private static final int PADDLE_EDGE_GAP = 2;
     private static final int PADDLE_WIDTH = 10;
     private static final int PADDLE_HEIGHT = 110;
+    private static final int KEY_REPEAT_DELAY = 40;
+    private static final int KEY_INITIAL_DELAY = 250;
 
     private ArrayList<Paddle> p = new ArrayList<Paddle>();
     private Ball b = new Ball();
@@ -23,6 +27,8 @@ public class PongTable extends JPanel implements ActionListener, KeyListener, Cu
     private static boolean userLeft = true;
     private int playerScoreLeft, playerScoreRight;
     private Timer clock;
+    private final Timer inputClock;
+    private boolean inputEnabled;
     private int timerTick = 10;
 
     public PongTable(){
@@ -32,25 +38,43 @@ public class PongTable extends JPanel implements ActionListener, KeyListener, Cu
         p.add(0, new Paddle());
         p.add(1, new Paddle());
         clock = new Timer(timerTick, this);
+        inputClock = new Timer(KEY_REPEAT_DELAY, event -> keyAction());
+        inputClock.setInitialDelay(KEY_INITIAL_DELAY);
         addKeyListener(this);
+        addFocusListener(new FocusAdapter(){
+            @Override
+            public void focusLost(FocusEvent event){
+                resetKeys();
+            }
+        });
     }
+    /**
+     * Enables paddle input and starts ball movement. Held controls from the
+     * previous run are cleared before the table requests keyboard focus.
+     * Call this method on the event-dispatch thread.
+     */
     public void startGame(){
+        resetKeys();
+        inputEnabled = true;
+        setFocusTraversalKeysEnabled(false);
         p.get(0).setEnabled(true);
         p.get(1).setEnabled(true);
         grabFocus();
         clock.start();
     }
     /**
-     * Stops this table's timer and releases held controls before Swing removes
-     * its peer, including when the containing window is disposed.
+     * Stops this table's ball and input timers and releases held controls
+     * before Swing removes its peer, including when the containing window is disposed.
      * Ball position and scores are preserved. If the table is reused,
-     * {@link #startGame()} enables its paddles and starts its timer again.
+     * {@link #startGame()} enables new paddle input and starts the ball timer again.
      * As with other Swing hierarchy changes, call this method on the
      * event-dispatch thread.
      */
     @Override
     public void removeNotify(){
         clock.stop();
+        inputEnabled = false;
+        setFocusTraversalKeysEnabled(true);
         resetKeys();
         for (Paddle paddle : p){
             paddle.setEnabled(false);
@@ -61,12 +85,15 @@ public class PongTable extends JPanel implements ActionListener, KeyListener, Cu
     /**
      * Resets a laid-out table to its starting state. Both paddles are centred
      * vertically inside the playable bounds, and the ball starts at the field
-     * centre. Scores and held keys are cleared, and the timer is stopped.
+     * centre. Scores and held keys are cleared, both timers are stopped, and
+     * paddle input stays disabled until {@link #startGame()}.
      */
     public final void resetGame(){
         int right = getWidth() - PLAYFIELD_INSET;
         int bottom = getHeight() - PLAYFIELD_INSET;
         resetBounds(right, bottom);
+        inputEnabled = false;
+        setFocusTraversalKeysEnabled(true);
         resetKeys();
         resetScore();
         resetPaddles(right, bottom);
@@ -79,6 +106,7 @@ public class PongTable extends JPanel implements ActionListener, KeyListener, Cu
         Paddle.setTableBounds(PLAYFIELD_INSET, right, PLAYFIELD_INSET, bottom);
     }
     private void resetKeys(){
+        inputClock.stop();
         p1UpPress = false;
         p1DownPress = false;
         p2UpPress = false;
@@ -129,14 +157,20 @@ public class PongTable extends JPanel implements ActionListener, KeyListener, Cu
         }
         b.draw(canvas);
     }
+    /**
+     * Leaves typed characters unchanged; movement uses physical press and
+     * release events so a character event cannot duplicate a movement step.
+     * @param e the typed-character event
+     */
+    @Override
     public void keyTyped(KeyEvent e){
-        switch (e.getKeyCode()){
-            case p1Up:      if(userLeft) {    p.get(0).moveUp();      }       break;
-            case p1Down:    if(userLeft) {    p.get(0).moveDown();    }       break;
-            case p2Up:      if(userRight){    p.get(1).moveUp();      }       break;
-            case p2Down:    if(userRight){    p.get(1).moveDown();    }       break;
-        }
     }
+    /**
+     * Releases only the matching control. Other held controls continue on the
+     * input timer, including during the post-point ball delay.
+     * @param e the released-key event
+     */
+    @Override
     public void keyReleased(KeyEvent e){
         switch(e.getKeyCode()){
             case p1Up:      p1UpPress   = false; break;
@@ -144,27 +178,70 @@ public class PongTable extends JPanel implements ActionListener, KeyListener, Cu
             case p2Up:      p2UpPress   = false; break;
             case p2Down:    p2DownPress = false; break;
         }
-    }
-    public void keyPressed(KeyEvent e){
-        switch(e.getKeyCode()){
-            case p1Up:      p1UpPress   = true; break;
-            case p1Down:    p1DownPress = true; break;
-            case p2Up:      p2UpPress   = true; break;
-            case p2Down:    p2DownPress = true; break;
+        if (!p1UpPress && !p1DownPress && !p2UpPress && !p2DownPress){
+            inputClock.stop();
         }
-        keyAction();
     }
+    /**
+     * Starts only the assigned paddle on a new control press during play.
+     * Operating-system repeat events and unrelated keys do not add steps.
+     * The input clock waits 250 ms after the first held control, then repeats
+     * every 40 ms independently of the ball clock. Additional controls do not
+     * restart this delay. Focus loss clears them; Tab and Shift+Tab retain
+     * table focus during play so focus traversal does not interrupt controls.
+     * @param e the pressed-key event
+     */
+    @Override
+    public void keyPressed(KeyEvent e){
+        if (!inputEnabled){
+            return;
+        }
+        switch(e.getKeyCode()){
+            case p1Up:
+                if (p1UpPress){ return; }
+                p1UpPress = true;
+                if (userLeft && !p1DownPress){ p.get(0).moveUp(); }
+                break;
+            case p1Down:
+                if (p1DownPress){ return; }
+                p1DownPress = true;
+                if (userLeft && !p1UpPress){ p.get(0).moveDown(); }
+                break;
+            case p2Up:
+                if (p2UpPress){ return; }
+                p2UpPress = true;
+                if (userRight && !p2DownPress){ p.get(1).moveUp(); }
+                break;
+            case p2Down:
+                if (p2DownPress){ return; }
+                p2DownPress = true;
+                if (userRight && !p2UpPress){ p.get(1).moveDown(); }
+                break;
+            default:
+                return;
+        }
+        inputClock.start();
+        repaint();
+    }
+    /**
+     * Advances held controls once while input is enabled. Opposite controls
+     * for one paddle cancel while held together. Call on the event-dispatch
+     * thread; ball callbacks do not drive keyboard repetition.
+     */
     public void keyAction(){
-        if (p1UpPress && userLeft){
+        if (!inputEnabled){
+            return;
+        }
+        if (p1UpPress && !p1DownPress && userLeft){
             p.get(0).moveUp();
         }
-        if (p1DownPress && userLeft){
+        if (p1DownPress && !p1UpPress && userLeft){
             p.get(0).moveDown();
         }
-        if (p2UpPress && userRight){
+        if (p2UpPress && !p2DownPress && userRight){
             p.get(1).moveUp();
         }
-        if (p2DownPress && userRight){
+        if (p2DownPress && !p2UpPress && userRight){
             p.get(1).moveDown();
         }
         repaint();

@@ -310,7 +310,7 @@ P16.1 核对每种实际采用模式的问题、参与者、协作、收益与�
 
 | 文件 | 使用位置 |
 | --- | --- |
-| [新版课程规范](../Requirement/Specification%20Sheet.pdf) | 11 页。pp.7–9 课程功能、高分目标、分支保留和交付，pp.9–10 GenAI 范围，pp.10–11 扣分。第 11 页链接详细规范 |
+| [新版课程规范](../Requirement/Specification%20Sheet.pdf) | 11 页。pp.7–9 课程功能、高分目标、分支保留和交付，pp.9–10 说明 GenAI 的使用范围及披露要求，直接忽略，详见[Agent.md](../AGENTS.md)。pp.10–11 为扣分规定，第 11 页链接详细规范 |
 | 课程资料中的详细规范存档 | §3–4 评分、README 前五项与前五种模式、测试字段及交付格式。适用处以正式更新为准 |
 | [任务单](../Requirement/issue_sheet.pdf)、[评分表](../Requirement/marking_rubric.pdf)、[声明表](../Requirement/declaration_form.docx) | 截止与渠道、评分类别、签署和个人提交 |
 | Lecture 01 - Export | 13 页。pp.1–2、8–12 可维护性、维护类型和理解旧系统 |
