@@ -172,14 +172,14 @@ class PongTableCollisionTest {
             assertFalse(fixture.ball.collidesWithPaddle(fixture.paddle(1)), "ball starts clear of the right paddle");
 
             fixture.tick();
-            int scoringTick = 1;
-            if (fixture.table.getBall() == fixture.ball) {
-                assertBallRemainsInPlay(fixture);
-                fixture.tick();
-                scoringTick = 2;
-            }
+            String crossingTick = fixture.describe();
+            assertBallRemainsInPlay(fixture);
+            assertTrue(fixture.ball.collidesWithBoundaryVertical(), "the crossing tick reaches the scoring line");
+
+            fixture.tick();
             Ball replacement = fixture.table.getBall();
-            printObservation(38, scenario + ", scoring check at tick " + scoringTick + ": " + fixture.describe());
+            printObservation(38, scenario + ", crossing tick: " + crossingTick
+                    + ", scoring tick two: " + fixture.describe());
             assertAll(
                     () -> assertNotSame(fixture.ball, replacement, "the missed ball should be replaced"),
                     () -> assertEquals(leftScore, fixture.table.getScoreLeft(), "left score after the miss"),
