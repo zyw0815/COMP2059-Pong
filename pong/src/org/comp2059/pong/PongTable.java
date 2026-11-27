@@ -251,19 +251,31 @@ public class PongTable extends JPanel implements ActionListener, KeyListener, Cu
         repaint();
     }
     /**
-     * Advances one collision-aware tick, or awards a point for a miss
-     * already reached before this tick.
+     * Advances a collision-aware tick or scores a miss due at the start of
+     * the tick. A point leaves the replacement ball at the centre until the
+     * scheduled serve.
      */
     public void ballAction(){
-        if (b.advanceTick(p.get(0), p.get(1))){
-            scoreSequence();
-            b.move();
+        Ball.ScoringLine miss = b.advanceTick(p.get(0), p.get(1));
+        if (miss != null){
+            scoreSequence(miss == Ball.ScoringLine.RIGHT);
         }
     }
+
+    /**
+     * Awards a point to the player opposite the ball's scoring line and
+     * schedules a centred serve. A direct call with the ball inside the
+     * field uses its heading to choose the player.
+     */
     public void scoreSequence(){
-        clock.setInitialDelay(pTableTimerDelay);
-        clock.restart();
-        if (b.getDirectionX() == 1){
+        Ball.ScoringLine line = b.scoringLineAtPosition();
+        boolean leftPlayerScores = line == Ball.ScoringLine.RIGHT
+                || (line == null && b.getDirectionX() == 1);
+        scoreSequence(leftPlayerScores);
+    }
+
+    private void scoreSequence(boolean leftPlayerScores){
+        if (leftPlayerScores){
             playerScoreLeft++;
         }
         else{
@@ -271,5 +283,7 @@ public class PongTable extends JPanel implements ActionListener, KeyListener, Cu
         }
         ScorePanel.updateScore();
         resetBalls();
+        clock.setInitialDelay(pTableTimerDelay);
+        clock.restart();
     }
 }
