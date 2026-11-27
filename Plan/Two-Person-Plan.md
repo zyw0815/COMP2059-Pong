@@ -6,13 +6,13 @@
 
 ## 1 阶段与进度
 
-**当前进度。** GitHub 的 M01 和 M02 已完成阶段合并。2026 年 11 月 22 日，M02 合入 GitHub 和学校 GitLab 的 `main`，Maven 入口为 `pong/pom.xml`。两台电脑均运行 118 次 JUnit 测试，94 次通过、24 次旧版断言失败。P05.4 已记录双方确认的缺陷和修复验收条件。GitHub 的 P06.1、P06.2 和 P06.3 已于 11 月 23 日验收并关闭。P06.2 与 P06.3 合并后的双机回归均为 124 次、102 次通过和 22 次既有断言失败，`develop` 的 Maven 编译检查通过。P06.4 继续复核限速与发球，P06.5–P06.7 的 P06.2 前置条件已满足。Windows 输入检查在 P06.7 继续跟进。
+**当前进度。** GitHub 的 M01 和 M02 已完成阶段合并。2026 年 11 月 22 日，M02 合入 GitHub 和学校 GitLab 的 `main`，Maven 入口为 `pong/pom.xml`。两台电脑均运行 118 次 JUnit 测试，94 次通过、24 次旧版断言失败。P05.4 已记录双方确认的缺陷和修复验收条件。GitHub 的 P06.1、P06.2 和 P06.3 已于 11 月 23 日验收并关闭。P06.2 与 P06.3 合并后的双机回归均为 124 次、102 次通过和 22 次既有断言失败，`develop` 的 Maven 编译检查通过。GitHub 的 P06.4 和 P06.7 已验收关闭。11 月 27 日，P06.5 合入 `develop` 并关闭 Issue。P06.5 与 P06.7 的集成回归在 macOS 和 Windows 均执行 142 次，其中 137 次通过、5 次既有断言失败，无错误或跳过。42 项碰撞检查全部通过，包括同一 tick 内墙面和球拍角同时接触的 TC-006.39。M03 接下来由 Yiwei 处理 P06.6 的漏接计分归属、一次计分和下一球发球等待，Zihui 复核。现有失败中，TC-007.9、TC-007.10 和 TC-007.12 归 P06.6，TC-004.15 和 TC-004.17 继续作为特殊场地尺寸的边界证据。
 
 | 编号与英文名称 | 北京时间 | 状态 | 完成条件 |
 | --- | --- | --- | --- |
 | M01 · Legacy Pong baseline and environment | 11/06–11/10 | GitHub 已关闭 | 两人分别运行旧版，汇总可复现行为、缺陷和环境差异，基线记录合入 `main` |
 | M02 · Reproducible build and legacy tests | 11/11–11/14 | GitHub 已关闭，11 月 22 日合入 `main` | 两人在 macOS arm64 和 Windows x64 用同一 Maven 入口与 JDK 26 从干净检出运行 JUnit。已认可的旧版行为有回归，已确认缺陷有复现，英文测试计划开始维护 |
-| M03 · Confirmed legacy defect fixes | 11/22–11/26 | GitHub 进行中，P06.1–P06.3 已完成 | 逐项修复已确认的旧版缺陷。每项都有修前复现、修后结果和回归。对待验证问题给出实测结论或继续跟踪的理由 |
+| M03 · Confirmed legacy defect fixes | 11/22–11/26 | GitHub 进行中，P06.1–P06.5、P06.7 已完成 | 逐项修复已确认的旧版缺陷。每项都有修前复现、修后结果和回归。对待验证问题给出实测结论或继续跟踪的理由 |
 | M04 · Behaviour-preserving refactoring and JavaFX MVC | 11/27–12/02 | 计划 | 从修复后的 Swing 版本小步重构，JavaFX Pong 可以运行。模型可脱离界面测试，玩法回归通过，架构和关键关系可追溯 |
 | M05 · Game features, UI and acceptance | 12/03–12/09 | 计划 | 课程必做界面与选定玩法同阶段开发、测试和互审。各项可独立演示，核对评分所需的设计证据，冻结交付范围 |
 | M06 · Cross-platform verification and demonstration | 12/10–12/12 | 计划 | 同一学校 GitLab 候选提交的 ZIP 在 macOS、Windows、实验室桌面完成解压、构建和实跑。两人审核基于该版本的演示 |
