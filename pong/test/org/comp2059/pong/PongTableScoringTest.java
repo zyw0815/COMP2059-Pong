@@ -214,19 +214,12 @@ class PongTableScoringTest {
     }
 
     @Test
-    @DisplayName("TC-007.20 Record replacement ball displacement in the scoring tick")
-    void recordsMovementBeforeServeDelay() throws Throwable {
+    @DisplayName("TC-007.20 Keep the replacement ball centred at the end of the scoring tick")
+    void keepsReplacementCentredInScoringTick() throws Throwable {
         onEdt(() -> {
             Point launch = table.getBall().getLocation();
             scoreMiss(RIGHT_MISS_X, 6, "1:0");
-            Ball replacement = table.getBall();
-            Point afterScore = replacement.getLocation();
-            Point movement = new Point(afterScore.x - launch.x, afterScore.y - launch.y);
-            Point singleStep = new Point(6 * replacement.getDirectionX(), 6 * replacement.getDirectionY());
-            System.out.printf(
-                    "TC-007.20 launch=%s, after score=%s, direction=(%d,%d), displacement=%s, equals one move=%b%n",
-                    launch, afterScore, replacement.getDirectionX(), replacement.getDirectionY(),
-                    movement, movement.equals(singleStep));
+            assertEquals(launch, table.getBall().getLocation(), "replacement ball starts at the launch centre");
         });
     }
 
@@ -245,7 +238,9 @@ class PongTableScoringTest {
     @DisplayName("TC-007.22 Continue the same ball on scheduled ticks after the serve delay")
     void continuesAfterRealTimerScores() throws Throwable {
         TickObserver observer = new TickObserver();
+        AtomicReference<Point> launchCentre = new AtomicReference<>();
         onEdt(() -> {
+            launchCentre.set(table.getBall().getLocation());
             observer.install(3);
             start.doClick(0);
             placeBall(LEFT_MISS_X, -6);
@@ -263,6 +258,7 @@ class PongTableScoringTest {
                 repeatInterval, secondServe.beforePosition, secondServe.afterPosition);
         assertNotSame(point.beforeBall, point.afterBall, "scoring callback replaces the ball");
         assertEquals("0:1", point.score, "score after the scoring callback");
+        assertEquals(launchCentre.get(), point.afterPosition, "the serve wait starts at the launch centre");
         assertTrue(firstDelay >= SERVE_DELAY_MS - 75, "first callback after score: " + firstDelay + " ms");
         assertEquals(point.afterPosition, firstServe.beforePosition, "ball stays at post-score position until callback");
         assertContinuedServe(point.afterBall, firstServe, "0:1");

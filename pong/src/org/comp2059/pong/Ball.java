@@ -16,8 +16,13 @@ public class Ball implements Customization{
     private double xAccel, yAccel;
     private int radius;
     private static int tableTop, tableBottom, tableLeft, tableRight;
-    private boolean crossedScoringLine;
+    private ScoringLine pendingMiss;
     private boolean paddleSavedBallAtLine;
+
+    enum ScoringLine {
+        LEFT, RIGHT
+    }
+
     public Ball(){
         xCenter = -1;
         yCenter = -1;
@@ -94,7 +99,7 @@ public class Ball implements Customization{
     public void setLocation(int x, int y){
         xCenter = x;
         yCenter = y;
-        crossedScoringLine = false;
+        pendingMiss = null;
         paddleSavedBallAtLine = false;
     }
     public void reset(){
@@ -105,7 +110,7 @@ public class Ball implements Customization{
         xAccel = ixA;
         yAccel = iyA;
         radius = ir;
-        crossedScoringLine = false;
+        pendingMiss = null;
         paddleSavedBallAtLine = false;
     }
     public void stop(){
@@ -206,42 +211,44 @@ public class Ball implements Customization{
      * Advances the ball through one table tick. A miss reached during this
      * movement is reported at the beginning of the next tick.
      *
-     * @return whether the table should score the current miss
+     * @param left the left paddle
+     * @param right the right paddle
+     * @return the line of a miss to score now, or null if no point is due
      */
-    boolean advanceTick(Paddle left, Paddle right){
-        if (crossedScoringLine){
-            return true;
+    ScoringLine advanceTick(Paddle left, Paddle right){
+        if (pendingMiss != null){
+            return pendingMiss;
         }
         if (tableBottom - (double) tableTop <= 2.0 * radius){
-            return false;
+            return null;
         }
 
         speedLimitCheck();
         double remaining = 1;
         for (int count = 0; count < MAX_CONTACTS_PER_TICK && remaining > BallContact.EPSILON; count++){
-            boolean atLine = collidesWithBoundaryVertical();
-            if (!atLine || movingOutAcrossScoringLine()){
+            ScoringLine lineAtStart = scoringLineAtPosition();
+            if (lineAtStart == null || movingOutAcrossScoringLine()){
                 paddleSavedBallAtLine = false;
             }
 
             BallContact leftContact = paddleContact(left, remaining);
             BallContact rightContact = paddleContact(right, remaining);
             BallContact wall = wallContact(remaining);
-            if (count == 0 && atLine && !paddleSavedBallAtLine
+            if (count == 0 && lineAtStart != null && !paddleSavedBallAtLine
                     && !approachingAt(leftContact, 0) && !approachingAt(rightContact, 0)){
-                return true;
+                return lineAtStart;
             }
             double first = Math.min(timeOf(wall), Math.min(timeOf(leftContact), timeOf(rightContact)));
-            double lineTime = atLine ? Double.POSITIVE_INFINITY : timeToScoringLine();
+            double lineTime = lineAtStart != null ? Double.POSITIVE_INFINITY : timeToScoringLine();
             if (lineTime <= remaining && lineTime <= first + BallContact.EPSILON
                     && !approachingAt(leftContact, lineTime) && !approachingAt(rightContact, lineTime)){
+                pendingMiss = xSpeed < 0 ? ScoringLine.LEFT : ScoringLine.RIGHT;
                 translate(remaining);
-                crossedScoringLine = true;
-                return false;
+                return null;
             }
             if (first > remaining){
                 translate(remaining);
-                return false;
+                return null;
             }
 
             translate(first);
@@ -277,7 +284,7 @@ public class Ball implements Customization{
             }
             speedLimitCheck();
         }
-        return false;
+        return null;
     }
 
     private void redirectBetweenContacts(BallContact wall, BallContact paddle){
@@ -406,11 +413,19 @@ public class Ball implements Customization{
         return false;
     }
     public boolean collidesWithBoundaryVertical(){
-        if ((xCenter - radius <= tableLeft) || (xCenter + radius >= tableRight)){
-            return true;
-        }
-        return false;
+        return scoringLineAtPosition() != null;
     }
+
+    ScoringLine scoringLineAtPosition(){
+        if (xCenter - radius <= tableLeft){
+            return ScoringLine.LEFT;
+        }
+        if (xCenter + radius >= tableRight){
+            return ScoringLine.RIGHT;
+        }
+        return null;
+    }
+
     public void draw(Graphics g){
         int xCorner = (int)xCenter - radius;
         int yCorner = (int)yCenter - radius;
