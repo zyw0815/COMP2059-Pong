@@ -74,7 +74,7 @@ M02 was integrated on 22 November 2026. Clean Maven builds and launches were rec
 
 ## [M03] Confirmed legacy defect fixes
 
-**Planned dates:** 22–26 November 2026
+**Planned dates:** 22–27 November 2026
 
 ### Goal
 
@@ -83,7 +83,7 @@ Fix and verify the confirmed defects in the original Swing game so that M04 can 
 ### Planned work
 
 - Yiwei Zhang will set up the automated Maven build check and address paddle placement, playfield bounds, collision handling, scoring and serve timing. Zihui Zeng will review the changes and repeat the affected checks.
-- Zihui Zeng will correct directional speed limits and verify serves. He will also reproduce and address keyboard, focus and window lifecycle defects. Yiwei Zhang will review the changes and repeat the corresponding macOS checks.
+- Zihui Zeng will correct directional speed limits and verify serves. He will also reproduce and address keyboard, focus and window lifecycle defects and correct paddle movement in short playfields. Yiwei Zhang will review the changes and repeat the corresponding macOS checks.
 
 ### Tasks and issues
 
@@ -96,8 +96,9 @@ Fix and verify the confirmed defects in the original Swing game so that M04 can 
 | P06 | [P06.5] Resolve reproducible collision stalls and contact errors | Verify that controlled overlaps terminate and check valid, missed and wrong-way contacts against the agreed rules. | **Assignee:** Yiwei Zhang fixes the reproduced contact and termination problems. **Reviewer:** Zihui Zeng reviews the contact rules and regression results. |
 | P06 | [P06.6] Correct scoring and serve transition defects | Award one point to the opponent of the crossed scoring line and verify ball replacement and the next serve. | **Assignee:** Yiwei Zhang fixes scoring and records the serve and reset checks. **Reviewer:** Zihui Zeng verifies both scoring sides and serve timing. |
 | P06 | [P06.7] Fix reproduced keyboard and focus defects | Reproduce the reported key sequences and verify independent controls and focus recovery. | **Assignee:** Zihui Zeng records the Windows results and fixes reproduced faults. **Reviewer:** Yiwei Zhang repeats the affected checks in the macOS game window. |
+| P06 | [P06.8] Correct paddle movement in short playfields | Keep oversized paddles at the upper boundary when they cannot fit. Move one pixel in the requested direction when the calculated step is zero and room remains. Recheck ordinary movement and TC-004.15 and TC-004.17. | **Assignee:** Zihui Zeng fixes the movement and records Windows results. **Reviewer:** Yiwei Zhang repeats the affected checks on macOS. |
 
-P06.1, P06.2, P06.4 and the reproduction work in P06.3 can start in parallel. P06.5 and P06.6 start after P06.2 verifies the right paddle position. The two-paddle desktop checks in P06.7 use the corrected placement. Both members record results under the existing case IDs in the [shared test plan](test-plan.md).
+P06.1, P06.2, P06.4 and the reproduction work in P06.3 can start in parallel. P06.5 and P06.6 start after P06.2 verifies the right paddle position. The two-paddle desktop checks in P06.7 use the corrected placement. P06.8 is planned for 26–27 November after P06.2 verifies the supported playfield bounds. The added paddle checks extend M03 through 27 November. Both members record results under the existing case IDs in the [shared test plan](test-plan.md).
 
 The first CI check compiles the game and test sources. The full JUnit suite becomes a required check once it passes consistently in CI.
 
