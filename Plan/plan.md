@@ -34,7 +34,7 @@ P02 and P03 can proceed in parallel after P01 is verified and development starts
 
 ## [M02] Reproducible build and legacy tests
 
-**Planned dates:** 11–14 November 2026
+**Planned dates:** 11–21 November 2026
 
 ### Goal
 
