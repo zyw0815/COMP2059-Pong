@@ -250,14 +250,15 @@ public class PongTable extends JPanel implements ActionListener, KeyListener, Cu
         ballAction();
         repaint();
     }
+    /**
+     * Advances one collision-aware tick, or awards a point for a miss
+     * already reached before this tick.
+     */
     public void ballAction(){
-        b.collisionBoundaryHorizontal();
-        b.collisionPaddle(p.get(0));
-        b.collisionPaddle(p.get(1));
-        if (b.collidesWithBoundaryVertical()){
+        if (b.advanceTick(p.get(0), p.get(1))){
             scoreSequence();
+            b.move();
         }
-        b.move();
     }
     public void scoreSequence(){
         clock.setInitialDelay(pTableTimerDelay);
