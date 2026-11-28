@@ -35,31 +35,38 @@ public class Paddle extends Rectangle implements Customization{
       public void setEnabled(boolean b){
           enabled = b;
       }
+      /**
+       * Moves an enabled paddle within the vertical playfield bounds.
+       * If its height exceeds the field, its top edge stays at the upper
+       * boundary. A disabled paddle keeps its current position.
+       *
+       * @param distance the requested vertical displacement in pixels
+       */
       public void move(int distance){
           if (enabled){
-              //Would Exceed Bottom Bound
-              if (y + height + distance >= tableBottom){
-                  y = tableBottom - height;
-              }
-              else if (y + distance <= tableTop){
-                  y = tableTop;
-              }
-              else{
-                  y += distance;
-              }
+              int lowestTop = Math.max(tableTop, tableBottom - height);
+              y = Math.max(tableTop, Math.min(y + distance, lowestTop));
           }
       }
+      /**
+       * Moves up by the whole-pixel field step, using at least one pixel
+       * when space remains. Disabled paddles do not move.
+       */
       public void moveUp(){
         int tableHeight = tableBottom - tableTop;
-        int step = -tableHeight/paddleStep;
+        int step = Math.max(1, tableHeight/paddleStep);
 
-        move(step);
+        move(-step);
       }
+      /**
+       * Moves down by the whole-pixel field step, using at least one pixel
+       * when space remains. Disabled paddles do not move.
+       */
       public void moveDown(){
         int tableHeight = tableBottom - tableTop;
-        int step = tableHeight/paddleStep;
+        int step = Math.max(1, tableHeight/paddleStep);
 
-        move(step);      
+        move(step);
       }
       public void draw(Graphics g){
         g.setColor(paddleColor);

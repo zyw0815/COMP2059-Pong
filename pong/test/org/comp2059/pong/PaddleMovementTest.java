@@ -155,8 +155,14 @@ class PaddleMovementTest {
         paddle.setLocation(40, 20);
         paddle.moveDown();
 
-        int topEdge = paddle.getBounds().y;
-        assertTrue(topEdge >= 20, "Top edge after moving down was y = " + topEdge);
+        Rectangle expected = new Rectangle(40, 20, 12, 45);
+        assertEquals(expected, paddle.getBounds(), "oversized paddle after moving down");
+
+        paddle.moveUp();
+        assertEquals(expected, paddle.getBounds(), "oversized paddle after moving up");
+
+        paddle.moveDown();
+        assertEquals(expected, paddle.getBounds(), "oversized paddle after another move down");
     }
 
     @Test

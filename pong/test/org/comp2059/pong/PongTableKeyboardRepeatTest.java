@@ -134,26 +134,30 @@ class PongTableKeyboardRepeatTest {
         onEdt(() -> assertFalse(clock.isRunning(), "removal also stops the ball clock"));
     }
 
-    @Test
-    @DisplayName("TC-009.18 Both controls repeat during the serve wait")
-    void bothControlsRepeatDuringServeWait() throws Throwable {
+    @ParameterizedTest(name = "TC-009.18 Keys {0}/{1} repeat in direction {2} during the serve wait")
+    @CsvSource({"81, 38, -1", "65, 40, 1"})
+    void bothControlsRepeatDuringServeWait(int leftKey, int rightKey, int direction) throws Throwable {
         CountDownLatch movedBeforeServe = new CountDownLatch(1);
         boolean[] ballCallback = new boolean[1];
         onEdt(() -> {
             clock.addActionListener(event -> ballCallback[0] = true);
             table.scoreSequence();
-            press(KeyEvent.VK_Q);
-            press(KeyEvent.VK_UP);
+            press(leftKey);
+            press(rightKey);
             Rectangle initialLeft = left.getBounds();
             Rectangle initialRight = right.getBounds();
             observe(() -> {
-                if (!ballCallback[0] && !left.getBounds().equals(initialLeft)
-                        && !right.getBounds().equals(initialRight)) {
+                if (movedBeforeServe.getCount() > 0 && !ballCallback[0]
+                        && direction * (left.y - initialLeft.y) > 0
+                        && direction * (right.y - initialRight.y) > 0) {
+                    System.out.printf("TC-009.18 keys=%d/%d, after presses y=%d/%d, repeated y=%d/%d%n",
+                            leftKey, rightKey, initialLeft.y, initialRight.y, left.y, right.y);
                     movedBeforeServe.countDown();
                 }
             });
         });
-        assertTrue(movedBeforeServe.await(2, SECONDS), "both controls repeat before the delayed ball callback");
+        assertTrue(movedBeforeServe.await(2, SECONDS),
+                "both controls repeat in their assigned direction before the delayed ball callback");
     }
 
     private void assertRepeatThenStop(boolean bothPlayers, Runnable stop) throws Throwable {
