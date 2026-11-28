@@ -98,7 +98,7 @@ Fix and verify the confirmed defects in the original Swing game so that M04 can 
 | P06 | [P06.7] Fix reproduced keyboard and focus defects | Reproduce the reported key sequences and verify independent controls and focus recovery. | **Assignee:** Zihui Zeng records the Windows results and fixes reproduced faults. **Reviewer:** Yiwei Zhang repeats the affected checks in the macOS game window. |
 | P06 | [P06.8] Correct paddle movement in short playfields | Keep oversized paddles at the upper boundary when they cannot fit. Move one pixel in the requested direction when the calculated step is zero and room remains. Recheck ordinary movement and TC-004.15 and TC-004.17. Strengthen TC-006.38 for next-tick scoring after wall contact and TC-009.18 for held A/Down input during the serve wait. | **Assignee:** Zihui Zeng fixes the movement, extends the regressions and records Windows results. **Reviewer:** Yiwei Zhang repeats the affected checks on macOS. |
 
-P06.1, P06.2, P06.4 and the reproduction work in P06.3 can start in parallel. P06.5 and P06.6 start after P06.2 verifies the right paddle position. The two-paddle desktop checks in P06.7 use the corrected placement. P06.8 is planned for 26–27 November after P06.2 verifies the supported playfield bounds. M03 runs through 27 November. Run the two strengthened regressions before the paddle fix and again with the full suite after the fix to establish the M04 baseline. Both members record results under the existing case IDs in the [shared test plan](test-plan.md).
+P06.1, P06.2, P06.4 and the reproduction work in P06.3 can start in parallel. P06.5 and P06.6 start after P06.2 verifies the right paddle position. The two-paddle desktop checks in P06.7 use the corrected placement. P06.8 was scheduled for 26–27 November after P06.2 verified the supported playfield bounds. Both members recorded the P06.8 checks under the existing case IDs in the [shared test plan](test-plan.md).
 
 The first CI check compiles the game and test sources. The full JUnit suite becomes a required check once it passes consistently in CI.
 
@@ -107,6 +107,12 @@ The first CI check compiles the game and test sources. The full JUnit suite beco
 - The original Swing game builds and runs on macOS and Windows. The CI pipeline records a Maven compilation result for MRs targeting develop and for updates to develop.
 - Each confirmed defect addressed in this milestone has a before-and-after result and a regression check in Plan/test-plan.md. The reviewer verifies the relevant behaviour before the fix is accepted.
 - Remaining observations have a recorded result or a follow-up check. The verified Swing behaviour and the latest test results are available for M04.
+
+### Outcome
+
+Verification finished on 28 November 2026, one day after the planned end date. The team verified the fixes for paddle placement and movement, ball speed and contact handling, scoring and delayed serves, keyboard input, and window cleanup. The [shared test plan](test-plan.md#completed-checks) records the original failures and the results after the fixes. The automated Maven check compiled the game and test sources.
+
+On Windows, all 44 focused checks and all 143 JUnit invocations passed through Maven. Desktop checks also passed for both players’ controls, paddle limits, Reset and restart, and window closure. All 143 JUnit invocations also passed on macOS using IntelliJ IDEA. The corrected Swing behaviour provides the regression baseline for M04.
 
 ## Maintaining this plan
 
