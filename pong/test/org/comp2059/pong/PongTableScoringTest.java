@@ -1,27 +1,5 @@
 package org.comp2059.pong;
 
-import java.awt.Dimension;
-import java.awt.Point;
-import java.awt.Rectangle;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-import java.awt.event.KeyEvent;
-import java.awt.geom.Point2D;
-import java.lang.reflect.InvocationTargetException;
-import java.util.List;
-import java.util.concurrent.BlockingQueue;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.LinkedBlockingQueue;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicReference;
-import java.util.stream.Stream;
-
-import javax.swing.JButton;
-import javax.swing.JLabel;
-import javax.swing.SwingUtilities;
-import javax.swing.Timer;
-
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -31,19 +9,20 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 
-import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.read;
-import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.saveStatics;
-import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.setActiveTable;
-import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.velocity;
-import static org.junit.jupiter.api.Assertions.assertAll;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.awt.event.KeyEvent;
+import java.awt.geom.Point2D;
+import java.lang.reflect.InvocationTargetException;
+import java.util.List;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.stream.Stream;
+
+import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 class PongTableScoringTest {
     private static final int MISS_Y = 70;
@@ -235,19 +214,12 @@ class PongTableScoringTest {
     }
 
     @Test
-    @DisplayName("TC-007.20 Record replacement ball displacement in the scoring tick")
-    void recordsMovementBeforeServeDelay() throws Throwable {
+    @DisplayName("TC-007.20 Keep the replacement ball centred at the end of the scoring tick")
+    void keepsReplacementCentredInScoringTick() throws Throwable {
         onEdt(() -> {
             Point launch = table.getBall().getLocation();
             scoreMiss(RIGHT_MISS_X, 6, "1:0");
-            Ball replacement = table.getBall();
-            Point afterScore = replacement.getLocation();
-            Point movement = new Point(afterScore.x - launch.x, afterScore.y - launch.y);
-            Point singleStep = new Point(6 * replacement.getDirectionX(), 6 * replacement.getDirectionY());
-            System.out.printf(
-                    "TC-007.20 launch=%s, after score=%s, direction=(%d,%d), displacement=%s, equals one move=%b%n",
-                    launch, afterScore, replacement.getDirectionX(), replacement.getDirectionY(),
-                    movement, movement.equals(singleStep));
+            assertEquals(launch, table.getBall().getLocation(), "replacement ball starts at the launch centre");
         });
     }
 
@@ -266,7 +238,9 @@ class PongTableScoringTest {
     @DisplayName("TC-007.22 Continue the same ball on scheduled ticks after the serve delay")
     void continuesAfterRealTimerScores() throws Throwable {
         TickObserver observer = new TickObserver();
+        AtomicReference<Point> launchCentre = new AtomicReference<>();
         onEdt(() -> {
+            launchCentre.set(table.getBall().getLocation());
             observer.install(3);
             start.doClick(0);
             placeBall(LEFT_MISS_X, -6);
@@ -284,6 +258,7 @@ class PongTableScoringTest {
                 repeatInterval, secondServe.beforePosition, secondServe.afterPosition);
         assertNotSame(point.beforeBall, point.afterBall, "scoring callback replaces the ball");
         assertEquals("0:1", point.score, "score after the scoring callback");
+        assertEquals(launchCentre.get(), point.afterPosition, "the serve wait starts at the launch centre");
         assertTrue(firstDelay >= SERVE_DELAY_MS - 75, "first callback after score: " + firstDelay + " ms");
         assertEquals(point.afterPosition, firstServe.beforePosition, "ball stays at post-score position until callback");
         assertContinuedServe(point.afterBall, firstServe, "0:1");
@@ -459,16 +434,15 @@ class PongTableScoringTest {
                 Ball serve = table.getBall();
                 Rectangle left = paddle(0).getBounds();
                 Rectangle right = paddle(1).getBounds();
-                int paddleTop = table.getHeight() / 2 - 55;
                 Rectangle ballBounds = serve.getAsRectangle();
                 assertAll(
                         () -> assertNotSame(placeholder, serve, "first Start replaces the placeholder ball"),
                         () -> assertEquals(new Dimension(12, 12), ballBounds.getSize(), "ball diameter"),
+                        () -> assertEquals(new Point(395, 209), serve.getLocation(), "serve centre"),
                         () -> assertFalse(serve.collidesWithBoundaryHorizontal(), "serve starts clear of the walls"),
                         () -> assertFalse(serve.collidesWithBoundaryVertical(), "serve starts clear of the scoring lines"),
-                        () -> assertEquals(new Rectangle(5, paddleTop, 10, 110), left, "left paddle layout"),
-                        () -> assertTrue(right.x >= table.getWidth() / 2, "right paddle on the right half"),
-                        () -> assertEquals(new Rectangle(right.x, paddleTop, 10, 110), right, "right paddle layout"),
+                        () -> assertEquals(new Rectangle(5, 154, 10, 110), left, "left paddle layout"),
+                        () -> assertEquals(new Rectangle(775, 154, 10, 110), right, "right paddle layout"),
                         () -> assertEquals("0:0", score(), "initial score"),
                         () -> assertTrue(clock.isRunning(), "Start starts the ball timer")
                 );

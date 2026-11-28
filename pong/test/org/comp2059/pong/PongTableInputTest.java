@@ -1,17 +1,15 @@
 package org.comp2059.pong;
 
-import java.awt.Rectangle;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+
+import javax.swing.*;
+import java.awt.*;
 import java.awt.event.KeyEvent;
 import java.lang.reflect.InvocationTargetException;
 import java.util.List;
 import java.util.stream.Stream;
-
-import javax.swing.SwingUtilities;
-import javax.swing.Timer;
-
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
-import org.junit.jupiter.params.provider.MethodSource;
 
 import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.read;
 import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.saveStatics;
@@ -42,7 +40,6 @@ class PongTableInputTest {
         Runnable restoreBall = saveStatics(Ball.class, "tableLeft", "tableRight", "tableTop", "tableBottom");
         Runnable restorePaddle = saveStatics(Paddle.class, "tableLeft", "tableRight", "tableTop", "tableBottom");
         PongTable table = new PongTable();
-        Timer clock = (Timer) read(PongTable.class, table, "clock");
         try {
             table.setSize(790, 419);
             table.resetGame();
@@ -63,7 +60,7 @@ class PongTableInputTest {
                     () -> assertEquals(expectedRight, right.getBounds(), "right paddle bounds")
             );
         } finally {
-            clock.stop();
+            table.removeNotify();
             restorePaddle.run();
             restoreBall.run();
         }

@@ -1,27 +1,18 @@
 package org.comp2059.pong;
 
-import java.awt.Point;
-import java.awt.geom.Point2D;
-import java.lang.reflect.Field;
-import java.util.LinkedHashMap;
-import java.util.Map;
-
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.RADIUS;
-import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.ballAt;
-import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.leftPaddle;
-import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.rightPaddle;
-import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.saveStatics;
-import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.printObservation;
-import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.velocity;
-import static org.junit.jupiter.api.Assertions.assertAll;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import java.awt.*;
+import java.awt.geom.Point2D;
+import java.lang.reflect.Field;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 class BallCollisionTest {
     private Runnable restoreBounds;

@@ -1,8 +1,8 @@
 package org.comp2059.pong;
 
-import java.awt.Rectangle;
-
 import org.junit.jupiter.api.Test;
+
+import java.awt.*;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 

@@ -6,7 +6,7 @@ This record captures the original Swing game and the checks on both team members
 
 | Field | Record |
 | --- | --- |
-| Baseline commit | `40340ae` — `docs(workflow): name task branches by owner and P number` |
+| Baseline build | The original Swing game used for M01 verification, with its legacy Ant build file. Maven had not yet been introduced. |
 | Run dates | Both members ran the game on 9 November 2026. |
 | Launch steps | Both members opened `Main.java` in IntelliJ IDEA, ran `main()` using the gutter icon and clicked **Start Game**. |
 | Evidence | The team shares gameplay observations in the P02 issue comments and development environment details in the P03 issue comments. |
@@ -26,7 +26,7 @@ The planned JavaFX candidate was `26.0.1`. The installed SDKs recorded here are 
 
 ## Observed behaviour
 
-Both members run the original game from the baseline commit and record their own observations in P02. Yiwei Zhang consolidates the results and Zihui Zeng reviews them.
+Both members run the original game from this baseline build and record their own observations in P02. Yiwei Zhang consolidates the results and Zihui Zeng reviews them.
 
 | Check | Yiwei Zhang's observation | Zihui Zeng's observation | Comparison |
 | --- | --- | --- | --- |
