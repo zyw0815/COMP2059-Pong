@@ -6,13 +6,15 @@
 
 ## 1 阶段与进度
 
-**当前进度。** GitHub 的 M01 和 M02 已完成阶段合并。2026 年 11 月 22 日，M02 合入 GitHub 和学校 GitLab 的 `main`，Maven 入口为 `pong/pom.xml`。两台电脑均运行 118 次 JUnit 测试，94 次通过、24 次旧版断言失败。P05.4 已记录双方确认的缺陷和修复验收条件。GitHub 的 P06.1、P06.2 和 P06.3 已于 11 月 23 日验收并关闭。P06.2 与 P06.3 合并后的双机回归均为 124 次、102 次通过和 22 次既有断言失败，`develop` 的 Maven 编译检查通过。GitHub 的 P06.4 和 P06.7 已验收关闭。11 月 27 日，P06.5 合入 `develop` 并关闭 Issue。P06.5 与 P06.7 的集成回归在 macOS 和 Windows 均执行 142 次，其中 137 次通过、5 次既有断言失败，无错误或跳过。42 项碰撞检查全部通过，包括同一 tick 内墙面和球拍角同时接触的 TC-006.39。11 月 27 日，P06.6 验收并合入 `develop`。macOS 和 Windows 全套均为 142 项、140 项通过，计分与发球的 33 项均通过。M03 还剩 Zihui 负责的 P06.8，覆盖 TC-004.15、TC-004.17，并加强 TC-006.38 的计分时机和 TC-009.18 的右拍持续下移断言。Yiwei 在 macOS 复核，并已报告实体键盘同时操作两侧球拍通过。
+**当前进度。** GitHub 的 M01 和 M02 已完成阶段合并。2026 年 11 月 22 日，M02 合入 GitHub 和学校 GitLab 的 `main`，Maven 入口为 `pong/pom.xml`。两台电脑均运行 118 次 JUnit 测试，94 次通过、24 次旧版断言失败。P05.4 已记录双方确认的缺陷和修复验收条件。GitHub 的 P06.1、P06.2 和 P06.3 已于 11 月 23 日验收并关闭。P06.2 与 P06.3 合并后的双机回归均为 124 次、102 次通过和 22 次既有断言失败，`develop` 的 Maven 编译检查通过。GitHub 的 P06.4 和 P06.7 已验收关闭。11 月 27 日，P06.5 合入 `develop` 并关闭 Issue。P06.5 与 P06.7 的集成回归在 macOS 和 Windows 均执行 142 次，其中 137 次通过、5 次既有断言失败，无错误或跳过。42 项碰撞检查全部通过，包括同一 tick 内墙面和球拍角同时接触的 TC-006.39。11 月 27 日，P06.6 验收并合入 `develop`。macOS 和 Windows 全套均为 142 项、140 项通过，计分与发球的 33 项均通过。
+
+**M03 验收。** 11 月 27 日，Zihui 完成 P06.8 的 Windows 验证。44 项专项检查和 143 项全套 JUnit 全部通过，另在 Swing 窗口确认双拍操作、上下边界、Reset 后重开和关闭。11 月 28 日，Yiwei 在 macOS 用 IntelliJ IDEA 的 JUnit runner 复核，143 项全部通过。四个受影响的用例 TC-004.15、TC-004.17、TC-006.38 和 TC-009.18 均通过。P06.8 已合入 GitHub 与学校 GitLab 的 `develop`。修复后的 Swing 版本作为 M04 回归基线，M03 待阶段合并。
 
 | 编号与英文名称 | 北京时间 | 状态 | 完成条件 |
 | --- | --- | --- | --- |
 | M01 · Legacy Pong baseline and environment | 11/06–11/10 | GitHub 已关闭 | 两人分别运行旧版，汇总可复现行为、缺陷和环境差异，基线记录合入 `main` |
 | M02 · Reproducible build and legacy tests | 11/11–11/14 | GitHub 已关闭，11 月 22 日合入 `main` | 两人在 macOS arm64 和 Windows x64 用同一 Maven 入口与 JDK 26 从干净检出运行 JUnit。已认可的旧版行为有回归，已确认缺陷有复现，英文测试计划开始维护 |
-| M03 · Confirmed legacy defect fixes | 11/22–11/27 | GitHub 进行中，P06.8 待验收 | 逐项修复已确认的旧版缺陷。每项都有修前复现、修后结果和回归。对待验证问题给出实测结论或继续跟踪的理由 |
+| M03 · Confirmed legacy defect fixes | 11/22–11/27 | 11 月 28 日完成双机验收，待阶段合并 | 逐项修复已确认的旧版缺陷。每项都有修前复现、修后结果和回归。对待验证问题给出实测结论或继续跟踪的理由 |
 | M04 · Behaviour-preserving refactoring and JavaFX MVC | 11/27–12/02 | 计划 | 从修复后的 Swing 版本小步重构，JavaFX Pong 可以运行。模型可脱离界面测试，玩法回归通过，架构和关键关系可追溯 |
 | M05 · Game features, UI and acceptance | 12/03–12/09 | 计划 | 课程必做界面与选定玩法同阶段开发、测试和互审。各项可独立演示，核对评分所需的设计证据，冻结交付范围 |
 | M06 · Cross-platform verification and demonstration | 12/10–12/12 | 计划 | 同一学校 GitLab 候选提交的 ZIP 在 macOS、Windows、实验室桌面完成解压、构建和实跑。两人审核基于该版本的演示 |
@@ -52,13 +54,13 @@ GitHub [M02](https://github.com/zyw0815/COMP2059-Pong/milestone/3) 已发布。P
 
 ### M03 · 修复已确认的旧版缺陷
 
-GitHub [M03](https://github.com/zyw0815/COMP2059-Pong/milestone/4) 已发布。P06.1–P06.7 依次对应 Issue `#29`–`#35`。P06.8 对应 Issue `#42`。
+GitHub [M03](https://github.com/zyw0815/COMP2059-Pong/milestone/4) 已发布。P06.1–P06.7 依次对应 Issue `#29`–`#35`。P06.8 对应 Issue `#42`。八项任务已合入 GitHub 的 `develop`，对应 Issue 均已关闭。
 
 **P06.1 验收。** Zihui 审核工作流并确认 Windows 编译通过。11 月 23 日，MR 合入 `develop` 后自动触发 [Maven 编译检查](https://github.com/zyw0815/COMP2059-Pong/actions/runs/45105085077)。Ubuntu Runner 用 Temurin JDK 26 成功编译 9 个游戏源码和 9 个测试源码文件。确认 MR 和推送两种触发都已通过后关闭 Issue。
 
 先处理已双机复现的右球拍。以下其余修复依 P05 实测结果或明确契约开单，复现与修复可在同一条缺陷 Issue 维护。若确认当前用例属于预期行为，记录判断依据并保留相应用例。复核人在对应机器复测后再合入。
 
-**排期。** 11 月 22–23 日，Yiwei 启动 P06.1 [CI](#持续集成)和 P06.2 右球拍修复，Zihui 并行启动 P06.3 生命周期问题复现和 P06.4 限速与发球。24–25 日推进 P06.5–P06.7 中已具备条件的碰撞、计分和输入修复。26–27 日由 Zihui 完成 P06.8。先在现有 Swing 基线上跑两项加强后的回归，再修复小场地球拍移动并跑全套，记录 Windows 结果。Yiwei 在 macOS 复核。M03 延至 27 日，P06.6 已验收，待 P06.8 验收后确认 M04 使用的行为基线。
+**排期。** 11 月 22–23 日，Yiwei 启动 P06.1 [CI](#持续集成)和 P06.2 右球拍修复，Zihui 并行启动 P06.3 生命周期问题复现和 P06.4 限速与发球。24–25 日推进 P06.5–P06.7 中已具备条件的碰撞、计分和输入修复。P06.8 原计划于 26–27 日完成。Zihui 先在修前 Swing 基线上运行加强后的回归，于 27 日完成 Windows 修后验证。Yiwei 于 28 日完成 macOS 复核，确认 M04 使用的修复后行为基线。
 
 | 英文 Issue 标题 | 依赖 | 范围和验收 | 主责 / 复核 | 标签 |
 | --- | --- | --- | --- | --- |
