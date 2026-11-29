@@ -77,8 +77,6 @@ In your implementation, follow the software requirements outlined in Lab 1. To a
 
 Your remote repository must include the following deliverables:
 
-**6 required items** Select an item to review its requirements.
-
 | No. | Deliverable | Format or limit |
 | --- | --- | --- |
 | 01 | Refactored source code | Project |
