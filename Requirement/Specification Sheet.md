@@ -8,7 +8,7 @@ This coursework focuses on maintaining and expanding a reimagined version of the
 
 Even though the current implementation works, the code is imperfect and lacks maintainability. The aim of this coursework is to refactor the code based on the design principles and patterns for maintainable software.
 
-*Illustration, p. 1.* Apply design principles and patterns to the supplied Pong game. The figure identifies duplicated code, magic numbers, long methods and global state. It lists readability, testability, modularity and extensibility as maintainability goals. [View the illustration](Specification%20Sheet.pdf#page=1)
+*Illustration, p. 1.* Apply design principles and patterns to the supplied Pong game. The figure identifies duplicated code, magic numbers, long methods and global state. It lists readability, testability, modularity and extensibility as maintainability goals.
 
 ## Setup
 
@@ -23,7 +23,7 @@ Even though the current implementation works, the code is imperfect and lacks ma
 9. Push (`git add`, `git commit` and `git push`) your changes to the remote repository.
 10. Verify that your remote repository has been successfully updated (see the screenshot below). Note that the folders **"diagram"**, **"javadocs"**, and **"video"** will only appear in the remote repository if they contain files.
 
-*Illustrations, p. 5.* The setup diagram shows the sequence from creating the private repository to verifying the push. The example repository shows `diagram/`, `javadocs/`, `pong/`, `video/`, and `README.md` at the root. [View the setup diagram and repository screenshot](Specification%20Sheet.pdf#page=5)
+*Illustrations, p. 5.* The setup diagram shows the sequence from creating the private repository to verifying the push. The example repository shows `diagram/`, `javadocs/`, `pong/`, `video/`, and `README.md` at the root.
 
 ## Assessment/Grading
 
@@ -39,7 +39,7 @@ The grading criteria for this coursework are assigned as follows (see the markin
 
 **Note:** Bryan is responsible for the assessment of Git use, documentation and the video, while Nazia is responsible for refactoring and additions. If you have any questions, please email the relevant convenor and cc the other. For example, if your question concerns refactoring, please email Nazia and cc Bryan.
 
-*Illustration, p. 7.* The five grading components add up to 100%. [View the grading illustration](Specification%20Sheet.pdf#page=7)
+*Illustration, p. 7.* The five grading components add up to 100%.
 
 ### To Pass (40%+)
 
@@ -69,7 +69,7 @@ In addition to the tasks in "To Pass":
 - Add **innovative/creative game features**.
 - Demonstrate **professional Git usage**, including branching, merging, clear commit messages, and repository features (label, milestone, issues). For assessment purposes, please **DO NOT DELETE the branches**.
 
-*Illustration, p. 8.* The figure compares the pass requirements and the higher-mark criteria. It includes branches and merge requests and reiterates keeping the branches for assessment. [View the criteria illustration](Specification%20Sheet.pdf#page=8)
+*Illustration, p. 8.* The figure compares the pass requirements and the higher-mark criteria. It includes branches and merge requests and reiterates keeping the branches for assessment.
 
 ## Deliverables
 
@@ -86,13 +86,12 @@ Your remote repository must include the following deliverables:
 | 03 | Javadocs | Documentation |
 | 04 | `README.md` | Maximum 1,000 words |
 | 05 | Screen-recorded video | Maximum 10 minutes |
-| 06 | Declaration form | Individual Moodle submission |
 
 ### 01 Refactored source code
 
 Submit the refactored source code for the Pong project. If you use branches, please **DO NOT DELETE** them, as they may be needed for assessment purposes.
 
-*Illustration, p. 9.* The `README.md` word limit excludes test cases and tables. The video is in MP4 format. Both students sign the same declaration, and each student submits it individually on Moodle. Keep assessment branches and follow the required folders and formats. [View the deliverables illustration](Specification%20Sheet.pdf#page=9)
+*Illustration, p. 9.* The `README.md` word limit excludes test cases and tables. The video is in MP4 format. Keep assessment branches and follow the required folders and formats.
 
 ## Penalties
 
@@ -113,4 +112,3 @@ These penalties apply in addition to the standard late policy:
 | Penalty 9 | ZERO MARKS FOR THE COURSEWORK | Not adding BRYAN and/or Nazia as "Maintainers". |
 | Penalty 10 | ZERO MARKS FOR THE COURSEWORK | Creating a new game instead of using the code provided. |
 | Penalty 11 | ZERO MARKS FOR THE COURSEWORK | The Git remote repository is PUBLIC. |
-| Penalty 12 | ZERO MARKS FOR THE COURSEWORK | Declaration form not signed/submitted. |

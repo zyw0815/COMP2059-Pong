@@ -18,9 +18,9 @@
 | M04 · Behaviour-preserving refactoring and JavaFX MVC | 11/29–12/02 | GitHub 已建单 | CI 执行全套 JUnit。不同尺寸的两局相互独立，模型可脱离界面测试。原双人 Pong 通过 JavaFX MVC 在两台电脑运行，设计和验证证据齐全 |
 | M05 · Game features, UI and acceptance | 12/03–12/09 | 计划 | 课程必做界面与选定玩法同阶段开发、测试和互审。各项可独立演示，核对评分所需的设计证据，冻结交付范围 |
 | M06 · Cross-platform verification and demonstration | 12/10–12/12 | 计划 | 同一学校 GitLab 候选提交的 ZIP 在 macOS、Windows、实验室桌面完成解压、构建和实跑。两人审核基于该版本的演示 |
-| M07 · Final documentation and submission | 12/13–12/14 10:00 | 计划 | 类图 PDF、Javadocs、README、测试证据和视频与最终候选匹配，学校 GitLab 交付物齐全，两人各自核对 Moodle 声明提交 |
+| M07 · Final documentation and submission | 12/13–12/14 10:00 | 计划 | 类图 PDF、Javadocs、README、测试证据和视频与最终候选匹配，两人核对学校 GitLab 项目交付物 |
 
-M04 原计划 11 月 27 日开始，随 M03 实际验收改到 11 月 29 日，保留 12 月 2 日的完成目标和后续交付排期。团队目标仍为 12 月 13 日完成交付，12 月 14 日 10:00 前核对回执。
+M04 原计划 11 月 27 日开始，随 M03 实际验收改到 11 月 29 日，保留 12 月 2 日的完成目标和后续交付排期。团队目标仍为 12 月 13 日完成交付，12 月 14 日 10:00 前核对最终交付。
 
 **推进顺序。** 旧版行为和缺陷复现测试先行，已确认的旧版缺陷修复并复测后进入结构重构。M04 使用修复后的行为作为对照。新功能在 M05 内同时开发和验收，能够明确断言的规则采用 TDD。M06 的 ZIP 验证安排在录制前，M07 核对最终包是否改变了已验证的源码、配置或资源，并复测受影响的部分。
 
@@ -131,16 +131,14 @@ GitHub [M04](https://github.com/zyw0815/COMP2059-Pong/milestone/5)。下列 Issu
 
 ### M07 · 文档整理与正式交付
 
-**排期。** 类图、README 和 Javadocs 的草稿在 M04–M06 随实现和演示准备。12 月 13 日以实际交付版本核对文档、视频和签署声明，完成 GitLab 与 Moodle 交付。14 日 10:00 前核对最终提交与两人回执。
+**排期。** 类图、README 和 Javadocs 的草稿在 M04–M06 随实现和演示准备。12 月 13 日以实际交付版本核对文档和视频，完成学校 GitLab 项目交付。14 日 10:00 前由两人核对最终提交和交付文件。
 
 | 英文 Issue 标题 | 依赖 | 范围和验收 | 主责 / 复核 | 标签 |
 | --- | --- | --- | --- | --- |
 | [P18.1] Produce and verify the final high-level class diagram PDF | P08.3、P16.1 | 以 P17.2 演示草图和最终代码为依据，导出最终高层类图 PDF 放在根目录 `diagram/`。按真实包展示相关类、接口和关系，标出 MVC、Pong 与附加模式及主要模式协作。逐条与候选代码核对，检查 PDF 能打开、可读，类图和视频引用同一设计版本 | Yiwei / Zihui | `documentation` |
 | [P18.2] Generate and verify final Javadocs | P16.1 | 核对 P17.2 演示中展示的契约，从最终源码用 IDE 生成至根目录 `javadocs/`。抽查公开类、接口、方法契约和适用的 `@param`、`@return`、`@throws`，检查入口和链接 | Zihui / Yiwei | `documentation` |
 | [P18.3] Finalise README and reconcile the test evidence | P16.1、P17.1 | 将测试计划中的实际范围、框架、类型、环境及测试用例整理进 README。核对构建、运行说明、关键变更、前五项新增和前五个模式的顺序与依据。校验行内代码、相对链接和 1,000 词口径 | Zihui / Yiwei。两人各写本人部分，Zihui 汇总 README，Yiwei 复核 | `documentation`, `test` |
-| [P18.4] Complete and verify the signed joint declaration | P17.2、P17.3 | 两人本人按真实使用情况填写同一份声明、确认共同成绩并签名。PDF 内容与实际证据一致且可打开 | Yiwei / Zihui。Yiwei 协调签署，双方本人填写、签署并互核 | `documentation` |
-| [P19.1] Verify the final school GitLab delivery | P17.1、P17.3、P18.1–P18.4 | 核对最终提交、Private、教师 Maintainer、评估分支、目录和文件格式。比较最终 ZIP 与 M06 验证包的源码、构建及资源，变更处重做相关验证，更新受影响的文档或演示证据。检查 README、类图、Javadocs 和视频可访问 | Yiwei / Zihui | `documentation`, `test` |
-| [P19.2] Confirm both individual Moodle submissions | P18.4、P19.1 | 两人各自上传同一签署声明 PDF，核对文件、回执和时间。团队以 12 月 14 日 10:00 前完成核对为目标，课程截止 12:00 | Yiwei / Zihui。两人各自提交并核对本人回执，Yiwei 汇总双方的确认 | `documentation` |
+| [P19.1] Verify the final school GitLab delivery | P17.1、P17.3、P18.1–P18.3 | 核对最终提交、Private、教师 Maintainer、评估分支、目录和文件格式。比较最终 ZIP 与 M06 验证包的源码、构建及资源，变更处重做相关验证，更新受影响的文档或演示证据。检查 README、类图、Javadocs 和视频可访问 | Yiwei / Zihui | `documentation`, `test` |
 
 ## 3 原版源码与缺陷证据
 
@@ -289,7 +287,7 @@ P16.1 核对每种实际采用模式的问题、参与者、协作、收益与�
 - **M04 起。** P07.1 先用现有 JDK 和编译目标把常规检查切到干净的无头 Maven 全套测试。记录 M03 参考数 143、Runner 实际发现的用例及结果和触发目标，确认稳定后再设为合并条件。以后每个 MR 运行同一分支的源码和测试，套件条数随实际新增和调整变化，实机输入与窗口结果单独记录。
 - **M06 和发布时。** 在交付候选提交上复用同一套 CI 检查，并完成三端实机验收。如果打 tag 或发 Release，使用已验收的提交，需要时保存打包产物。
 
-### 课程交付核对
+### GitLab 项目交付核对
 
 | 交付或评分点 | 核对依据 |
 | --- | --- |
@@ -299,10 +297,10 @@ P16.1 核对每种实际采用模式的问题、参与者、协作、收益与�
 | `diagram/` | P18.1 交最终高层类图 PDF。只画相关类、接口及真实关系，表现包和主要协作，可打开且与最终代码匹配 |
 | `javadocs/` | P18.2 从最终源码用 IDE 生成，抽查可用入口、类职责和公开方法的实际契约 |
 | `video/` | P17.3 交 MP4，最长十分钟，按任务单顺序展示和说明希望计分的成果、真实 Git 使用和个人贡献 |
-| 声明与提交 | 两位成员各自上传同一份已签署的 PDF，核对回执、学校仓库 Private 和指定老师 Maintainer，保留所有供评估的任务分支 |
-| 格式风险 | 规范列明错误文档或媒体格式每项扣 5 分，错误文件名、文件夹名或目录结构每项扣 2 分。README 超限每多一词扣 1 分，视频超时扣 2 分。零分情形见正式规范，包括用新游戏替换原代码、公开仓库、缺任一指定老师、未签署提交声明及违规使用 GenAI |
+| 学校 GitLab | 核对仓库为 Private、指定老师有 Maintainer 权限，并保留所有供评估的任务分支 |
+| 格式风险 | 规范列明错误文档或媒体格式每项扣 5 分，错误文件名、文件夹名或目录结构每项扣 2 分。README 超限每多一词扣 1 分，视频超时扣 2 分。零分情形见正式规范，包括用新游戏替换原代码、公开仓库、缺任一指定老师及违规使用 GenAI |
 
-两人本人负责正式代码、测试、构建配置、反思、声明和视频内容。课程 §5 允许的文档辅助按规定核对和披露。正式工作以课程原件和老师最新通知为准。
+两人本人负责正式代码、测试、构建配置、反思和视频内容。课程允许的文档辅助按正式要求核对和披露。正式工作以课程原件和老师最新通知为准。
 
 ## 6 分工与交接
 
@@ -310,7 +308,7 @@ P16.1 核对每种实际采用模式的问题、参与者、协作、收益与�
 | --- | --- |
 | Yiwei Zhang（20721596，`zyw0815`） | 协调、领域状态、球拍/碰撞/计分、Pong 规则、打砖块关卡/Boss/道具与对应测试。负责高层类图定稿，复核 Zihui 的构建、界面与数据改动 |
 | Zihui Zeng（20721430，`xinguangjun`） | 主导 Maven/JUnit 工具链、键盘与窗口、JavaFX 迁移、整套 UI、导航和持久化，负责任务内的实现与验收。负责 Javadocs 并汇总 README，复核 Yiwei 的规则与测试 |
-| 两人 | 先约定共享接口和所有权，再并行开发。分别运行和记录自己的环境与结果，各自真实提交、交叉审查。一起验证候选和演示，分别确认 Moodle |
+| 两人 | 先约定共享接口和所有权，再并行开发。分别运行和记录自己的环境与结果，各自真实提交、交叉审查。一起验证候选、演示和学校 GitLab 的最终交付 |
 
 建议每周安排一次接口或联调、一次互审和一次共同验收，具体时段由两人协调。共享文件约定章节负责人和接入顺序。遇到工期变化，先保住原版回归、已确认缺陷修复、课程必做界面、跨平台验证和正式交付。M05 先保证选定玩法各自完整，未完成的候选单独记录。
 
@@ -334,9 +332,9 @@ P16.1 核对每种实际采用模式的问题、参与者、协作、收益与�
 
 | 文件 | 使用位置 |
 | --- | --- |
-| [新版课程规范](../Requirement/Specification%20Sheet.pdf) | 11 页。pp.7–9 课程功能、高分目标、分支保留和交付，pp.9–10 说明 GenAI 的使用范围及披露要求。pp.10–11 为扣分规定，第 11 页链接详细规范 |
+| [Specification Sheet](../Requirement/Specification%20Sheet.md) | 仓库内的规范查阅入口。按 Assessment/Grading、To Pass、To Get Higher Mark、Deliverables 和 Penalties 核对评分、功能、分支保留、项目交付和扣分条目 |
 | 课程资料中的详细规范存档 | §3–4 评分、README 前五项与前五种模式、测试字段及交付格式。适用处以正式更新为准 |
-| [任务单](../Requirement/issue_sheet.pdf)、[评分表](../Requirement/marking_rubric.pdf)、[声明表](../Requirement/declaration_form.docx) | 截止与渠道、评分类别、签署和个人提交 |
+| [任务单](../Requirement/issue_sheet.pdf)、[评分表](../Requirement/marking_rubric.pdf) | 截止时间、提交渠道、评分类别及档次 |
 | Lecture 01 - Export | 13 页。pp.1–2、8–12 可维护性、维护类型和理解旧系统 |
 | Lecture 02 - Export | 19 页。pp.4–8、11–17 Strategy、组合、Decorator 与 YAGNI |
 | Lecture 03 - Design Principles and Patterns 2 | 23 页。pp.2–21 SOLID、Factory Method、Singleton、Adapter、Observer 与 MVC |
