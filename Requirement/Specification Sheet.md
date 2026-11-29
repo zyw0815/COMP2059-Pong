@@ -2,8 +2,6 @@
 
 *Coursework*
 
-[Source PDF](Specification%20Sheet.pdf) · 11 pages
-
 ## Introduction
 
 This coursework focuses on maintaining and expanding a reimagined version of the classic arcade game, "PONG". More information on the original game and its history can be found in [Wikipedia](http://taggedwiki.zubiaga.org/new_content/719599c92d0a9546df5512e23f0cbc63).
