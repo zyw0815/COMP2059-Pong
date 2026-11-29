@@ -361,6 +361,8 @@ P04.1 and P04.2 were verified before the Maven project moved into `pong/`. Their
 
 - **P06.8 macOS full-suite review · 28 November 2026.** Yiwei Zhang reported rerunning the complete P06.8 suite on macOS using IntelliJ IDEA's JUnit runner. All 143 tests passed, including the affected checks, with no failures or skips. TC-004.15 and TC-004.17 passed. All four TC-006.38 wall and scoring-line scenarios scored exactly once on the second tick, and both TC-009.18 combinations continued moving their assigned paddles during the serve wait. The recorded scope is the full automated JUnit run in IntelliJ IDEA. The Windows Maven focused and full results remain 44/44 and 143/143, and the Windows desktop observations remain separately recorded. The four cases previously Blocked for the macOS repeat are now Pass.
 
+- **P07.1 full-suite CI baseline · 29 November 2026.** The P07.1 merge request to `develop` triggered a clean run of the M03 Swing regression suite on an Ubuntu 26.04 x64 runner with Eclipse Temurin 26.0.2. From the repository root, CI ran `mvn -B -Djava.awt.headless=true -DfailIfNoTests=true -f pong/pom.xml clean test`. Surefire ran 143 tests with 0 failures, 0 errors and 0 skips. Maven exited successfully.
+
 ## Pending checks and defect review
 
 ### P05.4 evidence review
