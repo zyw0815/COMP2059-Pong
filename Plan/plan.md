@@ -114,6 +114,43 @@ Verification finished on 28 November 2026, one day after the planned end date. T
 
 On Windows, all 44 focused checks and all 143 JUnit invocations passed through Maven. Desktop checks also passed for both players’ controls, paddle limits, Reset and restart, and window closure. All 143 JUnit invocations also passed on macOS using IntelliJ IDEA. The corrected Swing behaviour provides the regression baseline for M04.
 
+## [M04] Behaviour-preserving refactoring and JavaFX MVC
+
+**Planned dates:** 29 November–2 December 2026
+
+### Goal
+
+Use the verified M03 Swing build as the regression baseline. Separate game rules and session state from the user interface, then migrate the original two-player game to JavaFX MVC.
+
+### Planned work
+
+- Yiwei Zhang will enable the full JUnit suite in CI, isolate the sessions, separate model responsibilities and remove verified unused paths. He will review the JavaFX integration on macOS.
+- Zihui Zeng will review the model and CI changes, verify the JavaFX build and migrate the playable flow. Both members will run the integrated game and record their own results.
+
+### Tasks and issues
+
+| Task | Issue | Scope | Assignment and review |
+| --- | --- | --- | --- |
+| P07 | [P07.1] Run the full JUnit regression suite in CI | Replace the compile-only pipeline with a clean headless Maven test run and verify the triggers. Record the 143-invocation baseline before model changes. | **Assignee:** Yiwei Zhang configures CI and records the baseline. **Reviewer:** Zihui Zeng checks the triggers and runner results. |
+| P07 | [P07.2] Isolate game sessions from Swing components | Isolate playfield bounds, ball, paddles and score in each session. Remove global score lookups and compare the two-session checks before and after. | **Assignee:** Yiwei Zhang owns the model interface and isolation checks. **Reviewer:** Zihui Zeng checks isolation and reviews the JavaFX integration interface. |
+| P07 | [P07.3] Separate game rules from timing and lifecycle callbacks | Separate contact processing, scoring and state changes from timers and cleanup. Recheck event order, accumulated travel limits, the serve wait and restart. | **Assignee:** Yiwei Zhang refactors the model and records the results. **Reviewer:** Zihui Zeng reviews the timing and lifecycle contracts. |
+| P07 | [P07.4] Separate geometry, input bindings and presentation settings | Encapsulate model geometry and separate player actions, key bindings, gameplay parameters and styles. Preserve placement, movement, controls and defaults. | **Assignee:** Yiwei Zhang owns model geometry and input actions. **Reviewer:** Zihui Zeng checks the presentation and keyboard interfaces. |
+| P08 | [P08.1] Verify a JavaFX slice against the Pong model | Run a JavaFX table backed by the isolated model. Verify real state rendering, keyboard input and score updates from a clean build on both computers. | **Assignee:** Zihui Zeng builds the JavaFX slice. **Reviewer:** Yiwei Zhang repeats the launch and model integration checks on macOS. |
+| P08 | [P08.2] Migrate the playable legacy flow to JavaFX MVC | Migrate the complete two-player flow. Verify physical input, gameplay, application-thread responsibilities and cleanup on macOS and Windows. | **Assignee:** Zihui Zeng owns the migration and Windows checks. **Reviewer:** Yiwei Zhang reviews MVC boundaries and repeats the macOS checks. |
+| P07 | [P07.5] Remove verified unused legacy paths and clarify names | Check production, test and indirect callers before removing duplicate legacy paths or renaming members. Verify the launch and closure contracts after cleanup. | **Assignee:** Yiwei Zhang reviews callers and performs the cleanup. **Reviewer:** Zihui Zeng rechecks JavaFX launch and closure. |
+| P08 | [P08.3] Review MVC boundaries and capture class diagram inputs | Review real MVC dependencies and record justified design choices, regression evidence and class diagram inputs. Verify the integrated build on both computers. | **Assignee:** Yiwei Zhang consolidates the model, diagram and verification records. **Reviewer:** Zihui Zeng checks the JavaFX design and Windows results. |
+
+P07.1 comes first. After P07.2 establishes the session interface, P08.1 can proceed while P07.3 and P07.4 separate the model responsibilities. P08.2 follows the model work and the JavaFX slice. P07.5 checks and removes superseded paths after the JavaFX flow is verified. P08.3 reviews the integrated build and prepares evidence for later features and the final class diagram.
+
+The [shared test plan](test-plan.md) provides the M03 baseline and records M04 results. Retain the original case IDs and behaviour assertions as the tests move to the new interfaces. Record changes to the cases and report automated results separately from desktop checks. Update Javadoc alongside new or changed public contracts.
+
+### Exit criteria
+
+- CI runs the full headless Maven test suite for changes to develop. The test plan records the baseline run, affected regressions and desktop checks.
+- Two sessions with different bounds remain independent. The model can be tested without launching a user interface and preserves the verified gameplay and lifecycle rules.
+- The original two-player game builds and runs through the JavaFX entry point on macOS and Windows. Both members verify paddle controls, scoring, Reset, restart and closure.
+- The design record identifies actual MVC responsibilities and dependencies. It links significant design decisions to source locations, relevant references and regression evidence for the final class diagram.
+
 ## Maintaining this plan
 
 Add issues under the relevant milestone when they are opened. Log changes to scope, responsibilities or dates with the reason and the associated issue. At the end of each milestone, record the verified outcome and carry any unfinished work forward explicitly. Append the next milestone and its confirmed tasks as work is planned.
