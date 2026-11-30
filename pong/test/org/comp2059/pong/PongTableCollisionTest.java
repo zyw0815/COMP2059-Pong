@@ -327,22 +327,12 @@ class PongTableCollisionTest {
             int x, int y, int dx, int dy, boolean keepResetPaddles, Consumer<TableFixture> check) throws Throwable {
         try {
             SwingUtilities.invokeAndWait(() -> {
-                // The legacy score display still uses the active table and labels.
-                Runnable restoreFrame = saveStatics(GameFrame.class, "myGame");
-                Runnable restoreLabels = saveStatics(
-                        ScorePanel.class, "playerLeft", "playerRight", "playerScoreLeft", "playerScoreRight");
-
-                try {
-                    TableFixture fixture = new TableFixture(x, y, dx, dy);
-                    if (!keepResetPaddles) {
-                        fixture.paddle(0).setLocation(5, 150);
-                        fixture.paddle(1).setLocation(775, 150);
-                    }
-                    check.accept(fixture);
-                } finally {
-                    restoreLabels.run();
-                    restoreFrame.run();
+                TableFixture fixture = new TableFixture(x, y, dx, dy);
+                if (!keepResetPaddles) {
+                    fixture.paddle(0).setLocation(5, 150);
+                    fixture.paddle(1).setLocation(775, 150);
                 }
+                check.accept(fixture);
             });
         } catch (InvocationTargetException e) {
             throw e.getCause();
@@ -358,8 +348,6 @@ class PongTableCollisionTest {
         TableFixture(int x, int y, int dx, int dy) {
             table.setSize(790, 419);
             table.resetGame();
-            setActiveTable(table);
-            new ScorePanel();
 
             ball = table.getBall();
             ball.setLocation(x, y);

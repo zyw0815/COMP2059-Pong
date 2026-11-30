@@ -21,8 +21,6 @@ import org.junit.jupiter.params.provider.CsvSource;
 import static java.util.concurrent.TimeUnit.MILLISECONDS;
 import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.read;
-import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.saveStatics;
-import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.setActiveTable;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -34,20 +32,13 @@ class PongTableKeyboardRepeatTest {
     private Timer observer;
     private Paddle left;
     private Paddle right;
-    private Runnable[] restore;
 
     @BeforeEach
     void setUp() throws Throwable {
         onEdt(() -> {
-            restore = new Runnable[] {
-                    saveStatics(GameFrame.class, "myGame"),
-                    saveStatics(ScorePanel.class, "playerLeft", "playerRight", "playerScoreLeft", "playerScoreRight")
-            };
             table = new PongTable();
             table.setSize(790, 419);
             table.resetGame();
-            setActiveTable(table);
-            new ScorePanel();
             table.startGame();
             clock = (Timer) read(PongTable.class, table, "clock");
             clock.stop();
@@ -65,11 +56,6 @@ class PongTableKeyboardRepeatTest {
             }
             if (table != null) {
                 table.removeNotify();
-            }
-            if (restore != null) {
-                for (Runnable action : restore) {
-                    action.run();
-                }
             }
         });
     }

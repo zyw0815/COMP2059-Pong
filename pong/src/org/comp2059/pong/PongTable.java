@@ -8,6 +8,8 @@ import java.awt.event.FocusEvent;
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 import java.util.ArrayList;
+import java.util.Objects;
+import java.util.function.BiConsumer;
 import javax.swing.JPanel;
 import javax.swing.Timer;
 import javax.swing.border.LineBorder;
@@ -27,12 +29,27 @@ public class PongTable extends JPanel implements ActionListener, KeyListener, Cu
     private static boolean userRight = true;
     private static boolean userLeft = true;
     private int playerScoreLeft, playerScoreRight;
+    private final BiConsumer<Integer, Integer> scoreDisplay;
     private Timer clock;
     private final Timer inputClock;
     private boolean inputEnabled;
     private int timerTick = 10;
 
+    /**
+     * Creates a table with no score display attached.
+     */
     public PongTable(){
+        this((leftScore, rightScore) -> { });
+    }
+
+    /**
+     * Creates a table with a callback for its own score updates. The callback
+     * receives both scores after a point or reset on the event-dispatch thread.
+     *
+     * @param scoreDisplay callback receiving the left score followed by the right score
+     */
+    public PongTable(BiConsumer<Integer, Integer> scoreDisplay){
+        this.scoreDisplay = Objects.requireNonNull(scoreDisplay, "scoreDisplay");
         setFocusable(true);
         setBackground(pTable);
         setBorder(new LineBorder(pBorder, borderSize));
@@ -102,6 +119,7 @@ public class PongTable extends JPanel implements ActionListener, KeyListener, Cu
         resetPaddles();
         resetBalls();
         resetTimer();
+        publishScore();
         repaint();
     }
     private void resetKeys(){
@@ -114,6 +132,9 @@ public class PongTable extends JPanel implements ActionListener, KeyListener, Cu
     private void resetScore(){
         playerScoreLeft = 0;
         playerScoreRight = 0;
+    }
+    private void publishScore(){
+        scoreDisplay.accept(playerScoreLeft, playerScoreRight);
     }
     private void resetPaddles(){
         if (userLeft){
@@ -285,9 +306,9 @@ public class PongTable extends JPanel implements ActionListener, KeyListener, Cu
         else{
             playerScoreRight++;
         }
-        ScorePanel.updateScore();
         resetBalls();
         clock.setInitialDelay(pTableTimerDelay);
         clock.restart();
+        publishScore();
     }
 }

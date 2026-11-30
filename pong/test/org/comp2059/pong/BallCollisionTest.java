@@ -6,8 +6,6 @@ import org.junit.jupiter.api.Test;
 import java.awt.*;
 import java.awt.geom.Point2D;
 import java.lang.reflect.Field;
-import java.util.LinkedHashMap;
-import java.util.Map;
 
 import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.*;
 import static org.junit.jupiter.api.Assertions.*;
@@ -271,21 +269,8 @@ class BallCollisionTest {
             System.out.println("TC-006." + caseNumber + " " + observation);
         }
 
-        static Runnable saveStatics(Class<?> owner, String... names) {
-            Map<Field, Object> saved = new LinkedHashMap<>();
-            for (String name : names) {
-                Field field = field(owner, name);
-                saved.put(field, read(field, null));
-            }
-            return () -> saved.forEach(CollisionFixtures::writeStatic);
-        }
-
         static Object read(Class<?> owner, Object object, String name) {
             return read(field(owner, name), object);
-        }
-
-        static void setActiveTable(PongTable table) {
-            writeStatic(field(GameFrame.class, "myGame"), table);
         }
 
         private static Field field(Class<?> owner, String name) {
@@ -303,14 +288,6 @@ class BallCollisionTest {
                 return field.get(object);
             } catch (IllegalAccessException e) {
                 throw new IllegalStateException("Cannot read " + field, e);
-            }
-        }
-
-        private static void writeStatic(Field field, Object value) {
-            try {
-                field.set(null, value);
-            } catch (IllegalAccessException e) {
-                throw new IllegalStateException("Cannot write " + field, e);
             }
         }
     }

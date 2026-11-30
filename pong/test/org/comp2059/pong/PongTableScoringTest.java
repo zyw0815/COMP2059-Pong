@@ -39,30 +39,24 @@ class PongTableScoringTest {
     private JButton start;
     private JButton reset;
     private List<?> paddles;
-    private Runnable[] restore;
 
     @BeforeEach
     void setUp() throws Throwable {
         onEdt(() -> {
-            restore = new Runnable[] {
-                    saveStatics(GameFrame.class, "myGame"),
-                    saveStatics(ScorePanel.class, "playerLeft", "playerRight", "playerScoreLeft", "playerScoreRight")
-            };
             createTable();
             table.resetGame();
-            scorePanel = new ScorePanel();
-            ControlPanel controls = new ControlPanel();
-            start = (JButton) read(ControlPanel.class, controls, "start");
-            reset = (JButton) read(ControlPanel.class, controls, "reset");
         });
     }
 
     private void createTable() {
-        table = new PongTable();
+        scorePanel = new ScorePanel();
+        table = new PongTable(scorePanel::updateScore);
         clock = (Timer) read(PongTable.class, table, "clock");
         paddles = (List<?>) read(PongTable.class, table, "p");
         table.setSize(790, 419);
-        setActiveTable(table);
+        ControlPanel controls = new ControlPanel(table);
+        start = (JButton) read(ControlPanel.class, controls, "start");
+        reset = (JButton) read(ControlPanel.class, controls, "reset");
     }
 
     @AfterEach
@@ -70,11 +64,6 @@ class PongTableScoringTest {
         onEdt(() -> {
             if (clock != null) {
                 clock.stop();
-            }
-            if (restore != null) {
-                for (Runnable action : restore) {
-                    action.run();
-                }
             }
         });
     }
