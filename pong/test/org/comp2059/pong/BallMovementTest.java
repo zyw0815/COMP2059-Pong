@@ -10,7 +10,6 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
-import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.saveStatics;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
@@ -115,13 +114,8 @@ class BallMovementTest {
     }
 
     private static void assertServeCentre(int left, int right, int top, int bottom, Point expected) {
-        Runnable restoreBounds = saveStatics(Ball.class, "tableLeft", "tableRight", "tableTop", "tableBottom");
-        try {
-            Ball.setTableBounds(left, right, top, bottom);
-            assertEquals(expected, new Ball(6, 6, 6).getLocation());
-        } finally {
-            restoreBounds.run();
-        }
+        PlayfieldBounds playfield = new PlayfieldBounds(left, right, top, bottom);
+        assertEquals(expected, new Ball(playfield, 6, 6, 6).getLocation());
     }
 
     @Test

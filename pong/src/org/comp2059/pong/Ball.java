@@ -15,7 +15,7 @@ public class Ball implements Customization{
     private double xSpeed, ySpeed;
     private double xAccel, yAccel;
     private int radius;
-    private static int tableTop, tableBottom, tableLeft, tableRight;
+    private final PlayfieldBounds playfield;
     private ScoringLine pendingMiss;
     private boolean paddleSavedBallAtLine;
 
@@ -23,7 +23,11 @@ public class Ball implements Customization{
         LEFT, RIGHT
     }
 
+    /**
+     * Creates the stationary placeholder ball used before the table's first reset.
+     */
     public Ball(){
+        playfield = PlayfieldBounds.UNINITIALIZED;
         xCenter = -1;
         yCenter = -1;
         xSpeed = 0;
@@ -34,16 +38,18 @@ public class Ball implements Customization{
         setStateAsInit();
     }
     /**
-     * Creates a ball at the whole-pixel centre of the configured playfield.
+     * Creates a ball at the whole-pixel centre of its owning table's playfield.
      * With an odd span, the midpoint is rounded towards the left or top edge.
      *
+     * @param playfield the non-null bounds of the owning table
      * @param r ball radius in pixels
      * @param xMove initial horizontal velocity
      * @param yMove initial vertical velocity
      */
-    public Ball(int r, int xMove, int yMove){
-        xCenter = tableLeft + ((long) tableRight - tableLeft) / 2;
-        yCenter = tableTop + ((long) tableBottom - tableTop) / 2;
+    public Ball(PlayfieldBounds playfield, int r, int xMove, int yMove){
+        this.playfield = playfield;
+        xCenter = playfield.left + ((long) playfield.right - playfield.left) / 2;
+        yCenter = playfield.top + ((long) playfield.bottom - playfield.top) / 2;
         xSpeed = xMove;
         ySpeed = yMove;
         xAccel = 0;
@@ -81,12 +87,6 @@ public class Ball implements Customization{
     }
     public Point getLocation(){
         return new Point((int)xCenter, (int)yCenter);
-    }
-    public static void setTableBounds(int tblLeft, int tblRight, int tblTop, int tblBottom){
-        tableLeft = tblLeft;
-        tableRight = tblRight;
-        tableTop = tblTop;
-        tableBottom = tblBottom;
     }
     public void reverseDirection(){
         xSpeed *= -1;
@@ -195,8 +195,8 @@ public class Ball implements Customization{
      * An approaching ball reverses its vertical velocity.
      */
     public void collisionBoundaryHorizontal(){
-        double top = tableTop + (double) radius;
-        double bottom = tableBottom - (double) radius;
+        double top = playfield.top + (double) radius;
+        double bottom = playfield.bottom - (double) radius;
         if (top >= bottom || (yCenter > top && yCenter < bottom)){
             return;
         }
@@ -219,7 +219,7 @@ public class Ball implements Customization{
         if (pendingMiss != null){
             return pendingMiss;
         }
-        if (tableBottom - (double) tableTop <= 2.0 * radius){
+        if (playfield.bottom - (double) playfield.top <= 2.0 * radius){
             return null;
         }
 
@@ -303,7 +303,7 @@ public class Ball implements Customization{
     }
 
     private BallContact paddleOverlap(Paddle paddle){
-        double centre = (tableLeft + (double) tableRight) / 2;
+        double centre = (playfield.left + (double) playfield.right) / 2;
         int fieldDirection = paddle.getCenterX() <= centre ? 1 : -1;
         return BallContact.paddleOverlap(xCenter, yCenter, radius, paddle, fieldDirection);
     }
@@ -315,8 +315,8 @@ public class Ball implements Customization{
     }
 
     private BallContact wallContact(double remaining){
-        double top = tableTop + (double) radius;
-        double bottom = tableBottom - (double) radius;
+        double top = playfield.top + (double) radius;
+        double bottom = playfield.bottom - (double) radius;
         if (yCenter < top - BallContact.EPSILON){
             return new BallContact(0, 0, 1, top - yCenter);
         }
@@ -335,17 +335,17 @@ public class Ball implements Customization{
 
     private double timeToScoringLine(){
         if (xSpeed > 0){
-            return (tableRight - (double) radius - xCenter) / xSpeed;
+            return (playfield.right - (double) radius - xCenter) / xSpeed;
         }
         if (xSpeed < 0){
-            return (tableLeft + (double) radius - xCenter) / xSpeed;
+            return (playfield.left + (double) radius - xCenter) / xSpeed;
         }
         return Double.POSITIVE_INFINITY;
     }
 
     private boolean movingOutAcrossScoringLine(){
-        return (xSpeed < 0 && xCenter - radius <= tableLeft)
-                || (xSpeed > 0 && xCenter + radius >= tableRight);
+        return (xSpeed < 0 && xCenter - radius <= playfield.left)
+                || (xSpeed > 0 && xCenter + radius >= playfield.right);
     }
 
     private void translate(double duration){
@@ -406,21 +406,31 @@ public class Ball implements Customization{
     public boolean collidesWithPaddle(Paddle p){
         return paddleOverlap(p) != null;
     }
+    /**
+     * Checks the top and bottom walls of this ball's playfield.
+     *
+     * @return whether the ball touches or extends beyond either wall
+     */
     public boolean collidesWithBoundaryHorizontal(){
-        if ((yCenter + radius >= tableBottom) || (yCenter - radius <= tableTop)){
+        if ((yCenter + radius >= playfield.bottom) || (yCenter - radius <= playfield.top)){
             return true;
         }
         return false;
     }
+    /**
+     * Checks the left and right scoring lines of this ball's playfield.
+     *
+     * @return whether the ball touches or extends beyond either scoring line
+     */
     public boolean collidesWithBoundaryVertical(){
         return scoringLineAtPosition() != null;
     }
 
     ScoringLine scoringLineAtPosition(){
-        if (xCenter - radius <= tableLeft){
+        if (xCenter - radius <= playfield.left){
             return ScoringLine.LEFT;
         }
-        if (xCenter + radius >= tableRight){
+        if (xCenter + radius >= playfield.right){
             return ScoringLine.RIGHT;
         }
         return null;

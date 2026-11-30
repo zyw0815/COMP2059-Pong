@@ -1,7 +1,5 @@
 package org.comp2059.pong;
 
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -15,19 +13,6 @@ import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class BallCollisionTest {
-    private Runnable restoreBounds;
-
-    @BeforeEach
-    void setFieldBounds() {
-        restoreBounds = saveStatics(Ball.class, "tableLeft", "tableRight", "tableTop", "tableBottom");
-        Ball.setTableBounds(3, 787, 3, 416);
-    }
-
-    @AfterEach
-    void restoreFieldBounds() {
-        restoreBounds.run();
-    }
-
     @Test
     @DisplayName("TC-006.1 No contact one pixel below the top wall")
     void leavesBallUnchangedBeforeTopWall() {
@@ -252,12 +237,17 @@ class BallCollisionTest {
 
     static final class CollisionFixtures {
         static final int RADIUS = 6;
+        private static final PlayfieldBounds DEFAULT_FIELD = new PlayfieldBounds(3, 787, 3, 416);
 
         private CollisionFixtures() {
         }
 
         static Ball ballAt(int x, int y, int dx, int dy) {
-            Ball ball = new Ball(RADIUS, dx, dy);
+            return ballAt(DEFAULT_FIELD, x, y, dx, dy);
+        }
+
+        static Ball ballAt(PlayfieldBounds playfield, int x, int y, int dx, int dy) {
+            Ball ball = new Ball(playfield, RADIUS, dx, dy);
             ball.setLocation(x, y);
             return ball;
         }

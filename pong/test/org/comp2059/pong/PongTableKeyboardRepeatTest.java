@@ -41,9 +41,7 @@ class PongTableKeyboardRepeatTest {
         onEdt(() -> {
             restore = new Runnable[] {
                     saveStatics(GameFrame.class, "myGame"),
-                    saveStatics(ScorePanel.class, "playerLeft", "playerRight", "playerScoreLeft", "playerScoreRight"),
-                    saveStatics(Ball.class, "tableLeft", "tableRight", "tableTop", "tableBottom"),
-                    saveStatics(Paddle.class, "tableLeft", "tableRight", "tableTop", "tableBottom")
+                    saveStatics(ScorePanel.class, "playerLeft", "playerRight", "playerScoreLeft", "playerScoreRight")
             };
             table = new PongTable();
             table.setSize(790, 419);

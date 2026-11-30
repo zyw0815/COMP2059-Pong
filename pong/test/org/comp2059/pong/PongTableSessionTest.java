@@ -7,7 +7,6 @@ import javax.swing.SwingUtilities;
 import java.awt.Point;
 import java.util.concurrent.atomic.AtomicReference;
 
-import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.saveStatics;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -21,22 +20,15 @@ class PongTableSessionTest {
         AtomicReference<BallObservation> after = new AtomicReference<>();
 
         SwingUtilities.invokeAndWait(() -> {
-            Runnable restoreBall = saveStatics(Ball.class, "tableLeft", "tableRight", "tableTop", "tableBottom");
-            Runnable restorePaddle = saveStatics(Paddle.class, "tableLeft", "tableRight", "tableTop", "tableBottom");
-            try {
-                PongTable first = new PongTable();
-                first.setSize(790, 419);
-                first.resetGame();
-                before.set(new BallObservation(first.getBall()));
+            PongTable first = new PongTable();
+            first.setSize(790, 419);
+            first.resetGame();
+            before.set(new BallObservation(first.getBall()));
 
-                PongTable second = new PongTable();
-                second.setSize(400, 200);
-                second.resetGame();
-                after.set(new BallObservation(first.getBall()));
-            } finally {
-                restorePaddle.run();
-                restoreBall.run();
-            }
+            PongTable second = new PongTable();
+            second.setSize(400, 200);
+            second.resetGame();
+            after.set(new BallObservation(first.getBall()));
         });
 
         BallObservation beforeReset = before.get();

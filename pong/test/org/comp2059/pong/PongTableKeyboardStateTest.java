@@ -14,7 +14,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.read;
-import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.saveStatics;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -81,8 +80,6 @@ class PongTableKeyboardStateTest {
     private static void verify(boolean start, Consumer<State> check) throws Throwable {
         try {
             SwingUtilities.invokeAndWait(() -> {
-                Runnable restoreBall = saveStatics(Ball.class, "tableLeft", "tableRight", "tableTop", "tableBottom");
-                Runnable restorePaddles = saveStatics(Paddle.class, "tableLeft", "tableRight", "tableTop", "tableBottom");
                 PongTable table = new PongTable();
                 try {
                     table.setSize(790, 419);
@@ -93,8 +90,6 @@ class PongTableKeyboardStateTest {
                     check.accept(new State(table));
                 } finally {
                     table.removeNotify();
-                    restorePaddles.run();
-                    restoreBall.run();
                 }
             });
         } catch (InvocationTargetException failure) {

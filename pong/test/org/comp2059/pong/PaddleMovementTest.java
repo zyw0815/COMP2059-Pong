@@ -1,30 +1,18 @@
 package org.comp2059.pong;
 
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.awt.*;
 
-import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.saveStatics;
 import static org.junit.jupiter.api.Assertions.*;
 
 class PaddleMovementTest {
     private Paddle paddle;
-    private Runnable restoreBounds;
 
     @BeforeEach
     void setUp() {
-        restoreBounds = saveStatics(Paddle.class, "tableLeft", "tableRight", "tableTop", "tableBottom");
-        Paddle.setTableBounds(0, 400, 20, 300);
-        paddle = new Paddle(12, 45, 40, 100);
-    }
-
-    @AfterEach
-    void restoreTableBounds() {
-        if (restoreBounds != null) {
-            restoreBounds.run();
-        }
+        paddle = paddleIn(new PlayfieldBounds(0, 400, 20, 300), 45, 100);
     }
 
     @Test
@@ -138,7 +126,7 @@ class PaddleMovementTest {
 
     @Test
     void staysInPlaceWhenPaddleExactlyFitsBounds() {
-        Paddle.setTableBounds(0, 400, 20, 65);
+        paddle.setPlayfieldBounds(new PlayfieldBounds(0, 400, 20, 65));
         paddle.setLocation(40, 20);
         Rectangle expected = new Rectangle(40, 20, 12, 45);
 
@@ -151,7 +139,7 @@ class PaddleMovementTest {
 
     @Test
     void moveDownRespectsUpperBoundaryWithOversizedPaddle() {
-        Paddle.setTableBounds(0, 400, 20, 60);
+        paddle.setPlayfieldBounds(new PlayfieldBounds(0, 400, 20, 60));
         paddle.setLocation(40, 20);
         paddle.moveDown();
 
@@ -167,8 +155,9 @@ class PaddleMovementTest {
 
     @Test
     void usesWholePixelStepWhenTableHeightIsNotDivisibleBySeven() {
-        Paddle.setTableBounds(0, 400, 20, 301);
-        Paddle downwardPaddle = new Paddle(12, 45, 40, 100);
+        PlayfieldBounds playfield = new PlayfieldBounds(0, 400, 20, 301);
+        paddle.setPlayfieldBounds(playfield);
+        Paddle downwardPaddle = paddleIn(playfield, 45, 100);
 
         paddle.moveUp();
         downwardPaddle.moveDown();
@@ -181,9 +170,9 @@ class PaddleMovementTest {
 
     @Test
     void movesInRequestedDirectionWhenShortTableHasRoom() {
-        Paddle.setTableBounds(0, 400, 20, 26);
-        Paddle upwardPaddle = new Paddle(12, 4, 40, 21);
-        Paddle downwardPaddle = new Paddle(12, 4, 40, 21);
+        PlayfieldBounds playfield = new PlayfieldBounds(0, 400, 20, 26);
+        Paddle upwardPaddle = paddleIn(playfield, 4, 21);
+        Paddle downwardPaddle = paddleIn(playfield, 4, 21);
 
         upwardPaddle.moveUp();
         downwardPaddle.moveDown();
@@ -192,5 +181,11 @@ class PaddleMovementTest {
                 () -> assertEquals(new Rectangle(40, 20, 12, 4), upwardPaddle.getBounds(), "bounds after moving up"),
                 () -> assertEquals(new Rectangle(40, 22, 12, 4), downwardPaddle.getBounds(), "bounds after moving down")
         );
+    }
+
+    private static Paddle paddleIn(PlayfieldBounds playfield, int height, int y) {
+        Paddle paddle = new Paddle(12, height, 40, y);
+        paddle.setPlayfieldBounds(playfield);
+        return paddle;
     }
 }

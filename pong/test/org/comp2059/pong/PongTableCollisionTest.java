@@ -327,13 +327,10 @@ class PongTableCollisionTest {
             int x, int y, int dx, int dy, boolean keepResetPaddles, Consumer<TableFixture> check) throws Throwable {
         try {
             SwingUtilities.invokeAndWait(() -> {
-                // Legacy scores and field bounds are stored in static fields.
+                // The legacy score display still uses the active table and labels.
                 Runnable restoreFrame = saveStatics(GameFrame.class, "myGame");
                 Runnable restoreLabels = saveStatics(
                         ScorePanel.class, "playerLeft", "playerRight", "playerScoreLeft", "playerScoreRight");
-                Runnable restoreBall = saveStatics(Ball.class, "tableLeft", "tableRight", "tableTop", "tableBottom");
-                Runnable restorePaddle = saveStatics(
-                        Paddle.class, "tableLeft", "tableRight", "tableTop", "tableBottom");
 
                 try {
                     TableFixture fixture = new TableFixture(x, y, dx, dy);
@@ -343,8 +340,6 @@ class PongTableCollisionTest {
                     }
                     check.accept(fixture);
                 } finally {
-                    restorePaddle.run();
-                    restoreBall.run();
                     restoreLabels.run();
                     restoreFrame.run();
                 }

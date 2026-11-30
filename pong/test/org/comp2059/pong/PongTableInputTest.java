@@ -12,7 +12,6 @@ import java.util.List;
 import java.util.stream.Stream;
 
 import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.read;
-import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.saveStatics;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -37,8 +36,6 @@ class PongTableInputTest {
     }
 
     private static void checkPaddleMovement(int key, int leftStep, int rightStep) {
-        Runnable restoreBall = saveStatics(Ball.class, "tableLeft", "tableRight", "tableTop", "tableBottom");
-        Runnable restorePaddle = saveStatics(Paddle.class, "tableLeft", "tableRight", "tableTop", "tableBottom");
         PongTable table = new PongTable();
         try {
             table.setSize(790, 419);
@@ -61,8 +58,6 @@ class PongTableInputTest {
             );
         } finally {
             table.removeNotify();
-            restorePaddle.run();
-            restoreBall.run();
         }
     }
 }

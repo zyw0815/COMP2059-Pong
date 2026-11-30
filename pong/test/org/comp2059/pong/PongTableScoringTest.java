@@ -46,9 +46,7 @@ class PongTableScoringTest {
         onEdt(() -> {
             restore = new Runnable[] {
                     saveStatics(GameFrame.class, "myGame"),
-                    saveStatics(ScorePanel.class, "playerLeft", "playerRight", "playerScoreLeft", "playerScoreRight"),
-                    saveStatics(Ball.class, "tableLeft", "tableRight", "tableTop", "tableBottom"),
-                    saveStatics(Paddle.class, "tableLeft", "tableRight", "tableTop", "tableBottom")
+                    saveStatics(ScorePanel.class, "playerLeft", "playerRight", "playerScoreLeft", "playerScoreRight")
             };
             createTable();
             table.resetGame();
@@ -422,9 +420,6 @@ class PongTableScoringTest {
         TickObserver observer = new TickObserver();
         AtomicReference<Ball> initializedBall = new AtomicReference<>();
         onEdt(() -> {
-            // A fresh launch has not yet set the shared field bounds.
-            Ball.setTableBounds(0, 0, 0, 0);
-            Paddle.setTableBounds(0, 0, 0, 0);
             createTable();
             Ball placeholder = table.getBall();
             observer.install(1);

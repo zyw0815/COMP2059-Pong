@@ -21,6 +21,7 @@ public class PongTable extends JPanel implements ActionListener, KeyListener, Cu
     private static final int KEY_INITIAL_DELAY = 250;
 
     private ArrayList<Paddle> p = new ArrayList<Paddle>();
+    private PlayfieldBounds playfield = PlayfieldBounds.UNINITIALIZED;
     private Ball b = new Ball();
     private boolean p1UpPress, p1DownPress, p2UpPress, p2DownPress;
     private static boolean userRight = true;
@@ -83,27 +84,25 @@ public class PongTable extends JPanel implements ActionListener, KeyListener, Cu
     }
 
     /**
-     * Resets a laid-out table to its starting state. Both paddles are centred
-     * vertically inside the playable bounds, and the ball starts at the field
-     * centre. Scores and held keys are cleared, both timers are stopped, and
-     * paddle input stays disabled until {@link #startGame()}.
+     * Resets this table to its starting state using its current component size.
+     * Both paddles are centred vertically and the replacement ball starts
+     * at the centre of this table's playfield.
+     * Scores and held keys are cleared, both timers are stopped, and paddle
+     * input stays disabled until {@link #startGame()}.
+     * Call this method on the event-dispatch thread after layout.
      */
     public final void resetGame(){
-        int right = getWidth() - PLAYFIELD_INSET;
-        int bottom = getHeight() - PLAYFIELD_INSET;
-        resetBounds(right, bottom);
+        playfield = new PlayfieldBounds(
+                PLAYFIELD_INSET, getWidth() - PLAYFIELD_INSET,
+                PLAYFIELD_INSET, getHeight() - PLAYFIELD_INSET);
         inputEnabled = false;
         setFocusTraversalKeysEnabled(true);
         resetKeys();
         resetScore();
-        resetPaddles(right, bottom);
+        resetPaddles();
         resetBalls();
         resetTimer();
         repaint();
-    }
-    private void resetBounds(int right, int bottom){
-        Ball.setTableBounds(PLAYFIELD_INSET, right, PLAYFIELD_INSET, bottom);
-        Paddle.setTableBounds(PLAYFIELD_INSET, right, PLAYFIELD_INSET, bottom);
     }
     private void resetKeys(){
         inputClock.stop();
@@ -116,24 +115,29 @@ public class PongTable extends JPanel implements ActionListener, KeyListener, Cu
         playerScoreLeft = 0;
         playerScoreRight = 0;
     }
-    private void resetPaddles(int right, int bottom){
+    private void resetPaddles(){
         if (userLeft){
             p.set(0, new Paddle());
         }
         if (userRight){
             p.set(1, new Paddle());
         }
-        int top = PLAYFIELD_INSET + (bottom - PLAYFIELD_INSET - PADDLE_HEIGHT) / 2;
-        int leftX = PLAYFIELD_INSET + PADDLE_EDGE_GAP;
-        int rightX = right - PADDLE_EDGE_GAP - PADDLE_WIDTH;
+        int top = playfield.top + (playfield.bottom - playfield.top - PADDLE_HEIGHT) / 2;
+        int leftX = playfield.left + PADDLE_EDGE_GAP;
+        int rightX = playfield.right - PADDLE_EDGE_GAP - PADDLE_WIDTH;
 
-        p.get(0).setEnabled(true);
-        p.get(0).setBounds(leftX, top, PADDLE_WIDTH, PADDLE_HEIGHT);
-        p.get(1).setEnabled(true);
-        p.get(1).setBounds(rightX, top, PADDLE_WIDTH, PADDLE_HEIGHT);
+        Paddle left = p.get(0);
+        left.setPlayfieldBounds(playfield);
+        left.setEnabled(true);
+        left.setBounds(leftX, top, PADDLE_WIDTH, PADDLE_HEIGHT);
+
+        Paddle right = p.get(1);
+        right.setPlayfieldBounds(playfield);
+        right.setEnabled(true);
+        right.setBounds(rightX, top, PADDLE_WIDTH, PADDLE_HEIGHT);
     }
     private void resetBalls(){
-        b = new Ball(ballRadius, 6, 6);
+        b = new Ball(playfield, ballRadius, 6, 6);
         b.randomizeStartDirection();
     }
     private void resetTimer(){

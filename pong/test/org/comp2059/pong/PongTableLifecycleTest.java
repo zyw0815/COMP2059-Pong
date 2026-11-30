@@ -22,7 +22,6 @@ import org.junit.jupiter.params.provider.CsvSource;
 import static java.util.concurrent.TimeUnit.MILLISECONDS;
 import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.read;
-import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.saveStatics;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -34,14 +33,10 @@ class PongTableLifecycleTest {
     private PongTable table;
     private Timer clock;
     private List<?> paddles;
-    private Runnable restoreBall;
-    private Runnable restorePaddles;
 
     @BeforeEach
     void setUp() throws Throwable {
         onEdt(() -> {
-            restoreBall = saveStatics(Ball.class, "tableLeft", "tableRight", "tableTop", "tableBottom");
-            restorePaddles = saveStatics(Paddle.class, "tableLeft", "tableRight", "tableTop", "tableBottom");
             table = new PongTable();
             table.setSize(790, 419);
             table.resetGame();
@@ -57,12 +52,6 @@ class PongTableLifecycleTest {
         onEdt(() -> {
             if (clock != null) {
                 clock.stop();
-            }
-            if (restorePaddles != null) {
-                restorePaddles.run();
-            }
-            if (restoreBall != null) {
-                restoreBall.run();
             }
         });
     }
