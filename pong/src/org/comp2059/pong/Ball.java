@@ -239,56 +239,67 @@ public class Ball implements Customization{
             BallContact rightContact = paddleContact(right, remaining);
             BallContact wall = wallContact(remaining);
             if (count == 0 && lineAtStart != null && !paddleSavedBallAtLine
-                    && !approachingAt(leftContact, 0) && !approachingAt(rightContact, 0)){
+                    && !paddleCanReboundAt(leftContact, rightContact, 0)){
                 return lineAtStart;
             }
-            double first = Math.min(timeOf(wall), Math.min(timeOf(leftContact), timeOf(rightContact)));
+            double contactTime = Math.min(timeOf(wall), Math.min(timeOf(leftContact), timeOf(rightContact)));
             double lineTime = lineAtStart != null ? Double.POSITIVE_INFINITY : timeToScoringLine();
-            if (lineTime <= remaining && lineTime <= first + BallContact.EPSILON
-                    && !approachingAt(leftContact, lineTime) && !approachingAt(rightContact, lineTime)){
+            // A valid paddle rebound takes priority over a simultaneous crossing.
+            if (lineTime <= remaining && lineTime <= contactTime + BallContact.EPSILON
+                    && !paddleCanReboundAt(leftContact, rightContact, lineTime)){
                 pendingMiss = xSpeed < 0 ? ScoringLine.LEFT : ScoringLine.RIGHT;
                 translate(remaining);
                 return null;
             }
-            if (first > remaining){
+            if (contactTime > remaining){
                 translate(remaining);
                 return null;
             }
 
-            translate(first);
-            remaining -= first;
-            boolean hitLeft = atTime(leftContact, first);
-            boolean hitRight = atTime(rightContact, first);
-            boolean hitWall = atTime(wall, first);
-            boolean saved = hitLeft && reflect(leftContact);
-            if (hitRight){
-                saved |= reflect(rightContact);
-            }
-            if (hitWall){
-                reflect(wall);
-                if (hitLeft && approaching(leftContact)){
-                    redirectBetweenContacts(wall, leftContact);
-                }
-                if (hitRight && approaching(rightContact)){
-                    redirectBetweenContacts(wall, rightContact);
-                }
-            }
-            if (saved && collidesWithBoundaryVertical() && !movingOutAcrossScoringLine()){
-                paddleSavedBallAtLine = true;
-            }
-
-            if (hitWall){
-                remaining = separateWithinTick(wall, remaining);
-            }
-            if (hitLeft){
-                remaining = separateWithinTick(leftContact, remaining);
-            }
-            if (hitRight){
-                remaining = separateWithinTick(rightContact, remaining);
-            }
+            translate(contactTime);
+            remaining = resolveContactsAt(contactTime, remaining - contactTime, leftContact, rightContact, wall);
             speedLimitCheck();
         }
         return null;
+    }
+
+    private boolean paddleCanReboundAt(BallContact left, BallContact right, double time){
+        return approachingAt(left, time) || approachingAt(right, time);
+    }
+
+    private double resolveContactsAt(double time, double remaining,
+                                     BallContact left, BallContact right, BallContact wall){
+        boolean hitLeft = atTime(left, time);
+        boolean hitRight = atTime(right, time);
+        boolean hitWall = atTime(wall, time);
+        boolean saved = hitLeft && reflect(left);
+        if (hitRight){
+            saved |= reflect(right);
+        }
+        if (hitWall){
+            reflect(wall);
+            if (hitLeft && approaching(left)){
+                redirectBetweenContacts(wall, left);
+            }
+            if (hitRight && approaching(right)){
+                redirectBetweenContacts(wall, right);
+            }
+        }
+        if (saved && collidesWithBoundaryVertical() && !movingOutAcrossScoringLine()){
+            paddleSavedBallAtLine = true;
+        }
+
+        // Separation consumes the same budget as travel.
+        if (hitWall){
+            remaining = separateWithinTick(wall, remaining);
+        }
+        if (hitLeft){
+            remaining = separateWithinTick(left, remaining);
+        }
+        if (hitRight){
+            remaining = separateWithinTick(right, remaining);
+        }
+        return remaining;
     }
 
     private void redirectBetweenContacts(BallContact wall, BallContact paddle){
