@@ -73,6 +73,7 @@ The fixed build should show a disposed window, a stopped timer, zero additional 
 - TC-006 · [Wall and paddle collisions](#wall-and-paddle-collisions)
 - TC-007 · [Scoring, serve timing and reset](#scoring-serve-timing-and-reset)
 - TC-008–TC-010 · [Keyboard input and window lifecycle](#keyboard-input-and-window-lifecycle)
+- TC-015 · [Session isolation](#session-isolation)
 - TC-011–TC-013 · [Migration, feature acceptance and release](#migration-feature-acceptance-and-release)
 
 ### Build, launch and repository checks
@@ -256,6 +257,12 @@ The [programmatic close procedure](#programmatic-close-procedure) gives the step
 
 The former JUnit case TC-009.14 is consolidated into TC-009.15, and TC-009.16 into TC-009.11 following the P06.7 review on 25 November 2026. Their original results are retained in the corresponding surviving case. Retired IDs are not reassigned. Desktop cases remain separate.
 
+### Session isolation
+
+| ID | Task | Type | Scenario / Inputs | Expected Result | Status | Test Class | Method Under Test | Actual Result |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| TC-015.1 | P07.2 | JUnit | On the Swing event-dispatch thread, reset a `790 × 419` table and keep a reference to its ball. Read the position and both boundary checks. Reset a separate `400 × 200` table and repeat the checks on the first ball. | The first table still holds the same ball at `(395, 209)`. Its top/bottom and left/right boundary checks return `false` both before and after the second reset. | Planned | `PongTableSessionTest` | `PongTable.resetGame()`<br>`Ball.collidesWithBoundaryHorizontal()`<br>`Ball.collidesWithBoundaryVertical()` | Not run |
+
 ### Migration, feature acceptance and release
 
 | ID | Task | Type | Scenario / Inputs | Expected Result | Status | Test Class | Method Under Test | Actual Result |
@@ -362,6 +369,8 @@ P04.1 and P04.2 were verified before the Maven project moved into `pong/`. Their
 - **P06.8 macOS full-suite review · 28 November 2026.** Yiwei Zhang reported rerunning the complete P06.8 suite on macOS using IntelliJ IDEA's JUnit runner. All 143 tests passed, including the affected checks, with no failures or skips. TC-004.15 and TC-004.17 passed. All four TC-006.38 wall and scoring-line scenarios scored exactly once on the second tick, and both TC-009.18 combinations continued moving their assigned paddles during the serve wait. The recorded scope is the full automated JUnit run in IntelliJ IDEA. The Windows Maven focused and full results remain 44/44 and 143/143, and the Windows desktop observations remain separately recorded. The four cases previously Blocked for the macOS repeat are now Pass.
 
 - **P07.1 full-suite CI baseline · 29 November 2026.** The P07.1 merge request to `develop` triggered a clean run of the M03 Swing regression suite on an Ubuntu 26.04 x64 runner with Eclipse Temurin 26.0.2. From the repository root, CI ran `mvn -B -Djava.awt.headless=true -DfailIfNoTests=true -f pong/pom.xml clean test`. Surefire ran 143 tests with 0 failures, 0 errors and 0 skips. Maven exited successfully.
+
+- **P07.2 two-table reproduction · 30 November 2026.** In a headless controlled check on macOS 27.2.1 (arm64) with Oracle JDK 26.0.2.1, the M03 Swing sources compiled to the Java 8 target. The first ball stayed at `(395, 209)` after resetting the `400 × 200` table. Both boundary checks changed from `false` to `true`. TC-015.1 captures this scenario for the JUnit regression.
 
 ## Pending checks and defect review
 
