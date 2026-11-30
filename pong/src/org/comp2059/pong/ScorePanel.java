@@ -6,16 +6,23 @@ import javax.swing.JPanel;
 import javax.swing.JSeparator;
 import javax.swing.border.LineBorder;
 
+/**
+ * Displays the two scores reported by its own table.
+ */
 public class ScorePanel extends JPanel implements Customization {
-        private static JLabel playerLeft, playerRight, playerScoreLeft, playerScoreRight;
+        private final JLabel playerScoreLeft, playerScoreRight;
+
+        /**
+         * Creates a score display with both scores set to zero.
+         */
         public ScorePanel(){
             setBackground(sPanel);
             setLayout(new GridLayout(1, 9, 1, 1));
             setBorder(new LineBorder(sBorder, borderSize));
             JSeparator space = new JSeparator();
             space.setVisible(false);
-            playerLeft = new JLabel("Player 1: ");
-            playerRight = new JLabel("Player 2: ");
+            JLabel playerLeft = new JLabel("Player 1: ");
+            JLabel playerRight = new JLabel("Player 2: ");
             playerScoreLeft = new JLabel("0");
             playerScoreRight = new JLabel("0");
             playerLeft.setForeground(labelText);
@@ -28,8 +35,14 @@ public class ScorePanel extends JPanel implements Customization {
             add(playerRight);
             add(playerScoreRight);    
         }
-        public static void updateScore(){
-            playerScoreLeft.setText(Integer.toString(GameFrame.getPongTable().getScoreLeft()));
-            playerScoreRight.setText(Integer.toString(GameFrame.getPongTable().getScoreRight()));
+        /**
+         * Displays the supplied scores. Call on the Swing event-dispatch thread.
+         *
+         * @param leftScore score of the left player
+         * @param rightScore score of the right player
+         */
+        public void updateScore(int leftScore, int rightScore){
+            playerScoreLeft.setText(Integer.toString(leftScore));
+            playerScoreRight.setText(Integer.toString(rightScore));
         }
 }

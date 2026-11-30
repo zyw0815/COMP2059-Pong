@@ -327,27 +327,12 @@ class PongTableCollisionTest {
             int x, int y, int dx, int dy, boolean keepResetPaddles, Consumer<TableFixture> check) throws Throwable {
         try {
             SwingUtilities.invokeAndWait(() -> {
-                // Legacy scores and field bounds are stored in static fields.
-                Runnable restoreFrame = saveStatics(GameFrame.class, "myGame");
-                Runnable restoreLabels = saveStatics(
-                        ScorePanel.class, "playerLeft", "playerRight", "playerScoreLeft", "playerScoreRight");
-                Runnable restoreBall = saveStatics(Ball.class, "tableLeft", "tableRight", "tableTop", "tableBottom");
-                Runnable restorePaddle = saveStatics(
-                        Paddle.class, "tableLeft", "tableRight", "tableTop", "tableBottom");
-
-                try {
-                    TableFixture fixture = new TableFixture(x, y, dx, dy);
-                    if (!keepResetPaddles) {
-                        fixture.paddle(0).setLocation(5, 150);
-                        fixture.paddle(1).setLocation(775, 150);
-                    }
-                    check.accept(fixture);
-                } finally {
-                    restorePaddle.run();
-                    restoreBall.run();
-                    restoreLabels.run();
-                    restoreFrame.run();
+                TableFixture fixture = new TableFixture(x, y, dx, dy);
+                if (!keepResetPaddles) {
+                    fixture.paddle(0).setLocation(5, 150);
+                    fixture.paddle(1).setLocation(775, 150);
                 }
+                check.accept(fixture);
             });
         } catch (InvocationTargetException e) {
             throw e.getCause();
@@ -357,14 +342,11 @@ class PongTableCollisionTest {
     private static final class TableFixture {
         private final PongTable table = new PongTable();
         private final Timer clock = (Timer) read(PongTable.class, table, "clock");
-        private final List<?> paddles = (List<?>) read(PongTable.class, table, "p");
         private final Ball ball;
 
         TableFixture(int x, int y, int dx, int dy) {
             table.setSize(790, 419);
             table.resetGame();
-            setActiveTable(table);
-            new ScorePanel();
 
             ball = table.getBall();
             ball.setLocation(x, y);
@@ -372,7 +354,7 @@ class PongTableCollisionTest {
         }
 
         Paddle paddle(int index) {
-            return (Paddle) paddles.get(index);
+            return session(table).paddle(index);
         }
 
         void tick() {

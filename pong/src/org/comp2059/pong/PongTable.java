@@ -7,39 +7,41 @@ import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
-import java.util.ArrayList;
+import java.util.Objects;
+import java.util.function.BiConsumer;
 import javax.swing.JPanel;
 import javax.swing.Timer;
 import javax.swing.border.LineBorder;
 
+import org.comp2059.pong.GameSession.Control;
+
 public class PongTable extends JPanel implements ActionListener, KeyListener, Customization{
-    private static final int PLAYFIELD_INSET = 3;
-    private static final int PADDLE_EDGE_GAP = 2;
-    private static final int PADDLE_WIDTH = 10;
-    private static final int PADDLE_HEIGHT = 110;
-    private static final int KEY_REPEAT_DELAY = 40;
-    private static final int KEY_INITIAL_DELAY = 250;
-
-    private ArrayList<Paddle> p = new ArrayList<Paddle>();
-    private Ball b = new Ball();
-    private boolean p1UpPress, p1DownPress, p2UpPress, p2DownPress;
-    private static boolean userRight = true;
-    private static boolean userLeft = true;
-    private int playerScoreLeft, playerScoreRight;
-    private Timer clock;
+    private final GameSession session = new GameSession();
+    private final BiConsumer<Integer, Integer> scoreDisplay;
+    private final Timer clock;
     private final Timer inputClock;
-    private boolean inputEnabled;
-    private int timerTick = 10;
 
+    /**
+     * Creates a table with no score display attached.
+     */
     public PongTable(){
+        this((leftScore, rightScore) -> { });
+    }
+
+    /**
+     * Creates a table with a callback for its own score updates. The callback
+     * receives both scores after a point or reset on the event-dispatch thread.
+     *
+     * @param scoreDisplay callback receiving the left score followed by the right score
+     */
+    public PongTable(BiConsumer<Integer, Integer> scoreDisplay){
+        this.scoreDisplay = Objects.requireNonNull(scoreDisplay, "scoreDisplay");
         setFocusable(true);
         setBackground(pTable);
         setBorder(new LineBorder(pBorder, borderSize));
-        p.add(0, new Paddle());
-        p.add(1, new Paddle());
-        clock = new Timer(timerTick, this);
-        inputClock = new Timer(KEY_REPEAT_DELAY, event -> keyAction());
-        inputClock.setInitialDelay(KEY_INITIAL_DELAY);
+        clock = new Timer(GameSession.TICK_MILLIS, this);
+        inputClock = new Timer(GameSession.INPUT_REPEAT_MILLIS, event -> keyAction());
+        inputClock.setInitialDelay(GameSession.INPUT_INITIAL_DELAY_MILLIS);
         addKeyListener(this);
         addFocusListener(new FocusAdapter(){
             @Override
@@ -54,11 +56,9 @@ public class PongTable extends JPanel implements ActionListener, KeyListener, Cu
      * Call this method on the event-dispatch thread.
      */
     public void startGame(){
-        resetKeys();
-        inputEnabled = true;
+        inputClock.stop();
+        session.start();
         setFocusTraversalKeysEnabled(false);
-        p.get(0).setEnabled(true);
-        p.get(1).setEnabled(true);
         grabFocus();
         clock.start();
     }
@@ -73,89 +73,51 @@ public class PongTable extends JPanel implements ActionListener, KeyListener, Cu
     @Override
     public void removeNotify(){
         clock.stop();
-        inputEnabled = false;
+        inputClock.stop();
+        session.stop();
         setFocusTraversalKeysEnabled(true);
-        resetKeys();
-        for (Paddle paddle : p){
-            paddle.setEnabled(false);
-        }
         super.removeNotify();
     }
 
     /**
-     * Resets a laid-out table to its starting state. Both paddles are centred
-     * vertically inside the playable bounds, and the ball starts at the field
-     * centre. Scores and held keys are cleared, both timers are stopped, and
-     * paddle input stays disabled until {@link #startGame()}.
+     * Resets this table to its starting state using its current component size.
+     * Both paddles are centred vertically and the replacement ball starts
+     * at the centre of this table's playfield.
+     * Scores and held keys are cleared, both timers are stopped, and paddle
+     * input stays disabled until {@link #startGame()}.
+     * Call this method on the event-dispatch thread after layout.
      */
     public final void resetGame(){
-        int right = getWidth() - PLAYFIELD_INSET;
-        int bottom = getHeight() - PLAYFIELD_INSET;
-        resetBounds(right, bottom);
-        inputEnabled = false;
+        session.reset(getWidth(), getHeight());
         setFocusTraversalKeysEnabled(true);
-        resetKeys();
-        resetScore();
-        resetPaddles(right, bottom);
-        resetBalls();
-        resetTimer();
+        inputClock.stop();
+        clock.stop();
+        clock.setInitialDelay(0);
+        publishScore();
         repaint();
-    }
-    private void resetBounds(int right, int bottom){
-        Ball.setTableBounds(PLAYFIELD_INSET, right, PLAYFIELD_INSET, bottom);
-        Paddle.setTableBounds(PLAYFIELD_INSET, right, PLAYFIELD_INSET, bottom);
     }
     private void resetKeys(){
         inputClock.stop();
-        p1UpPress = false;
-        p1DownPress = false;
-        p2UpPress = false;
-        p2DownPress = false;
+        session.clearHeldControls();
     }
-    private void resetScore(){
-        playerScoreLeft = 0;
-        playerScoreRight = 0;
-    }
-    private void resetPaddles(int right, int bottom){
-        if (userLeft){
-            p.set(0, new Paddle());
-        }
-        if (userRight){
-            p.set(1, new Paddle());
-        }
-        int top = PLAYFIELD_INSET + (bottom - PLAYFIELD_INSET - PADDLE_HEIGHT) / 2;
-        int leftX = PLAYFIELD_INSET + PADDLE_EDGE_GAP;
-        int rightX = right - PADDLE_EDGE_GAP - PADDLE_WIDTH;
-
-        p.get(0).setEnabled(true);
-        p.get(0).setBounds(leftX, top, PADDLE_WIDTH, PADDLE_HEIGHT);
-        p.get(1).setEnabled(true);
-        p.get(1).setBounds(rightX, top, PADDLE_WIDTH, PADDLE_HEIGHT);
-    }
-    private void resetBalls(){
-        b = new Ball(ballRadius, 6, 6);
-        b.randomizeStartDirection();
-    }
-    private void resetTimer(){
-        clock.stop();
-        clock.setInitialDelay(0);
+    private void publishScore(){
+        scoreDisplay.accept(session.leftScore(), session.rightScore());
     }
     public int getScoreLeft(){
-        return playerScoreLeft;
+        return session.leftScore();
     }
     public int getScoreRight(){
-        return playerScoreRight;
+        return session.rightScore();
     }
     public Ball getBall(){
-        return b;
+        return session.ball();
     }
     @Override
     public void paintComponent(Graphics canvas){
         super.paintComponent(canvas);
-        for(Paddle e: p){
-            e.draw(canvas);
-        }
-        b.draw(canvas);
+        session.paddle(0).draw(canvas);
+        session.paddle(1).draw(canvas);
+        session.ball().draw(canvas);
     }
     /**
      * Leaves typed characters unchanged; movement uses physical press and
@@ -172,13 +134,11 @@ public class PongTable extends JPanel implements ActionListener, KeyListener, Cu
      */
     @Override
     public void keyReleased(KeyEvent e){
-        switch(e.getKeyCode()){
-            case p1Up:      p1UpPress   = false; break;
-            case p1Down:    p1DownPress = false; break;
-            case p2Up:      p2UpPress   = false; break;
-            case p2Down:    p2DownPress = false; break;
+        Control control = controlFor(e.getKeyCode());
+        if (control != null){
+            session.release(control);
         }
-        if (!p1UpPress && !p1DownPress && !p2UpPress && !p2DownPress){
+        if (!session.hasHeldControls()){
             inputClock.stop();
         }
     }
@@ -193,57 +153,30 @@ public class PongTable extends JPanel implements ActionListener, KeyListener, Cu
      */
     @Override
     public void keyPressed(KeyEvent e){
-        if (!inputEnabled){
-            return;
+        Control control = controlFor(e.getKeyCode());
+        if (control != null && session.press(control)){
+            inputClock.start();
+            repaint();
         }
-        switch(e.getKeyCode()){
-            case p1Up:
-                if (p1UpPress){ return; }
-                p1UpPress = true;
-                if (userLeft && !p1DownPress){ p.get(0).moveUp(); }
-                break;
-            case p1Down:
-                if (p1DownPress){ return; }
-                p1DownPress = true;
-                if (userLeft && !p1UpPress){ p.get(0).moveDown(); }
-                break;
-            case p2Up:
-                if (p2UpPress){ return; }
-                p2UpPress = true;
-                if (userRight && !p2DownPress){ p.get(1).moveUp(); }
-                break;
-            case p2Down:
-                if (p2DownPress){ return; }
-                p2DownPress = true;
-                if (userRight && !p2UpPress){ p.get(1).moveDown(); }
-                break;
-            default:
-                return;
-        }
-        inputClock.start();
-        repaint();
     }
+
+    private Control controlFor(int keyCode){
+        switch (keyCode){
+            case p1Up: return Control.LEFT_UP;
+            case p1Down: return Control.LEFT_DOWN;
+            case p2Up: return Control.RIGHT_UP;
+            case p2Down: return Control.RIGHT_DOWN;
+            default: return null;
+        }
+    }
+
     /**
      * Advances held controls once while input is enabled. Opposite controls
      * for one paddle cancel while held together. Call on the event-dispatch
      * thread; ball callbacks do not drive keyboard repetition.
      */
     public void keyAction(){
-        if (!inputEnabled){
-            return;
-        }
-        if (p1UpPress && !p1DownPress && userLeft){
-            p.get(0).moveUp();
-        }
-        if (p1DownPress && !p1UpPress && userLeft){
-            p.get(0).moveDown();
-        }
-        if (p2UpPress && !p2DownPress && userRight){
-            p.get(1).moveUp();
-        }
-        if (p2DownPress && !p2UpPress && userRight){
-            p.get(1).moveDown();
-        }
+        session.repeatHeldControls();
         repaint();
     }
     public void actionPerformed(ActionEvent e){
@@ -256,9 +189,8 @@ public class PongTable extends JPanel implements ActionListener, KeyListener, Cu
      * scheduled serve.
      */
     public void ballAction(){
-        Ball.ScoringLine miss = b.advanceTick(p.get(0), p.get(1));
-        if (miss != null){
-            scoreSequence(miss == Ball.ScoringLine.RIGHT);
+        if (session.advanceTick()){
+            scheduleServe();
         }
     }
 
@@ -268,22 +200,13 @@ public class PongTable extends JPanel implements ActionListener, KeyListener, Cu
      * field uses its heading to choose the player.
      */
     public void scoreSequence(){
-        Ball.ScoringLine line = b.scoringLineAtPosition();
-        boolean leftPlayerScores = line == Ball.ScoringLine.RIGHT
-                || (line == null && b.getDirectionX() == 1);
-        scoreSequence(leftPlayerScores);
+        session.awardPointForCurrentBall();
+        scheduleServe();
     }
 
-    private void scoreSequence(boolean leftPlayerScores){
-        if (leftPlayerScores){
-            playerScoreLeft++;
-        }
-        else{
-            playerScoreRight++;
-        }
-        ScorePanel.updateScore();
-        resetBalls();
-        clock.setInitialDelay(pTableTimerDelay);
+    private void scheduleServe(){
+        clock.setInitialDelay(GameSession.SERVE_DELAY_MILLIS);
         clock.restart();
+        publishScore();
     }
 }

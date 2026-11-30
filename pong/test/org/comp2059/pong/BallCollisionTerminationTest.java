@@ -169,7 +169,6 @@ class BallCollisionTerminationTest {
     public static final class CollisionProbe {
         public static void main(String[] args) throws Exception {
             int caseNumber = Integer.parseInt(args[0]);
-            Ball.setTableBounds(3, 787, 3, 416);
             Ball ball;
             switch (caseNumber) {
                 case 7:
@@ -182,8 +181,7 @@ class BallCollisionTerminationTest {
                     ball = ballAt(100, 7, 3, 0);
                     break;
                 case 10:
-                    Ball.setTableBounds(3, 787, 0, 12);
-                    ball = ballAt(100, 6, 3, 4);
+                    ball = ballAt(new PlayfieldBounds(3, 787, 0, 12), 100, 6, 3, 4);
                     break;
                 case 25:
                     ball = ballAt(20, 200, 0, 0);

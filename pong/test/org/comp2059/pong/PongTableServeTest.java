@@ -6,7 +6,6 @@ import javax.swing.*;
 import java.awt.*;
 import java.util.concurrent.atomic.AtomicReference;
 
-import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.saveStatics;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -15,22 +14,15 @@ class PongTableServeTest {
     void firstServeMovesSixPixelsOnBothAxes() throws Exception {
         AtomicReference<Point> displacement = new AtomicReference<>();
         SwingUtilities.invokeAndWait(() -> {
-            Runnable restoreBall = saveStatics(Ball.class, "tableLeft", "tableRight", "tableTop", "tableBottom");
-            Runnable restorePaddle = saveStatics(Paddle.class, "tableLeft", "tableRight", "tableTop", "tableBottom");
-            try {
-                PongTable table = new PongTable();
-                table.setSize(790, 419);
-                table.resetGame();
+            PongTable table = new PongTable();
+            table.setSize(790, 419);
+            table.resetGame();
 
-                Ball ball = table.getBall();
-                Point before = ball.getLocation();
-                ball.move();
-                Point after = ball.getLocation();
-                displacement.set(new Point(after.x - before.x, after.y - before.y));
-            } finally {
-                restorePaddle.run();
-                restoreBall.run();
-            }
+            Ball ball = table.getBall();
+            Point before = ball.getLocation();
+            ball.move();
+            Point after = ball.getLocation();
+            displacement.set(new Point(after.x - before.x, after.y - before.y));
         });
 
         Point step = displacement.get();

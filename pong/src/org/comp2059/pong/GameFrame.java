@@ -6,11 +6,18 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.border.EmptyBorder;
 
+/**
+ * Swing window that owns one table and its control and score panels.
+ */
 public class GameFrame extends JFrame implements Customization{
-    private static PongTable myGame;
-    private static ScorePanel score;
-    private static ControlPanel control;
+    private final PongTable myGame;
+    private final ScorePanel score;
+    private final ControlPanel control;
     private JPanel overall;
+
+    /**
+     * Creates and displays a window with its own game and score display.
+     */
     public GameFrame(){
         super("Pong");
         setBounds(10, 10, windowWidth, windowHeight);
@@ -18,27 +25,39 @@ public class GameFrame extends JFrame implements Customization{
             overall = new JPanel();
             overall.setLayout(new BorderLayout());
             overall.setBorder(new EmptyBorder(0, 5, 0, 5));
-                myGame = new PongTable();
                 score = new ScorePanel();
-                control = new ControlPanel();
+                myGame = new PongTable(score::updateScore);
+                control = new ControlPanel(myGame);
             overall.add(myGame, BorderLayout.CENTER);
             overall.add(control, BorderLayout.NORTH);
             overall.add(score, BorderLayout.SOUTH);
         add(overall);
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setVisible(true);
         setResizable(false);             
     }
-    public static PongTable getPongTable(){
+    /**
+     * @return the table owned by this window
+     */
+    public PongTable getPongTable(){
         return myGame;
     }
-    public static ScorePanel getScorePanel(){
+    /**
+     * @return the score display bound to this window's table
+     */
+    public ScorePanel getScorePanel(){
         return score;
     }
-    public static ControlPanel getControlPanel(){
+    /**
+     * @return the buttons bound to this window's table
+     */
+    public ControlPanel getControlPanel(){
         return control;
     }
-    public static Ball getBall(){
+    /**
+     * @return the current ball in this window's table
+     */
+    public Ball getBall(){
         return myGame.getBall();
     }
     /**

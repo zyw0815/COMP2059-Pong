@@ -1,33 +1,16 @@
 package org.comp2059.pong;
 
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.awt.*;
 import java.awt.geom.Point2D;
 import java.lang.reflect.Field;
-import java.util.LinkedHashMap;
-import java.util.Map;
 
 import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class BallCollisionTest {
-    private Runnable restoreBounds;
-
-    @BeforeEach
-    void setFieldBounds() {
-        restoreBounds = saveStatics(Ball.class, "tableLeft", "tableRight", "tableTop", "tableBottom");
-        Ball.setTableBounds(3, 787, 3, 416);
-    }
-
-    @AfterEach
-    void restoreFieldBounds() {
-        restoreBounds.run();
-    }
-
     @Test
     @DisplayName("TC-006.1 No contact one pixel below the top wall")
     void leavesBallUnchangedBeforeTopWall() {
@@ -252,12 +235,17 @@ class BallCollisionTest {
 
     static final class CollisionFixtures {
         static final int RADIUS = 6;
+        private static final PlayfieldBounds DEFAULT_FIELD = new PlayfieldBounds(3, 787, 3, 416);
 
         private CollisionFixtures() {
         }
 
         static Ball ballAt(int x, int y, int dx, int dy) {
-            Ball ball = new Ball(RADIUS, dx, dy);
+            return ballAt(DEFAULT_FIELD, x, y, dx, dy);
+        }
+
+        static Ball ballAt(PlayfieldBounds playfield, int x, int y, int dx, int dy) {
+            Ball ball = new Ball(playfield, RADIUS, dx, dy);
             ball.setLocation(x, y);
             return ball;
         }
@@ -281,21 +269,12 @@ class BallCollisionTest {
             System.out.println("TC-006." + caseNumber + " " + observation);
         }
 
-        static Runnable saveStatics(Class<?> owner, String... names) {
-            Map<Field, Object> saved = new LinkedHashMap<>();
-            for (String name : names) {
-                Field field = field(owner, name);
-                saved.put(field, read(field, null));
-            }
-            return () -> saved.forEach(CollisionFixtures::writeStatic);
+        static GameSession session(PongTable table) {
+            return (GameSession) read(PongTable.class, table, "session");
         }
 
         static Object read(Class<?> owner, Object object, String name) {
             return read(field(owner, name), object);
-        }
-
-        static void setActiveTable(PongTable table) {
-            writeStatic(field(GameFrame.class, "myGame"), table);
         }
 
         private static Field field(Class<?> owner, String name) {
@@ -313,14 +292,6 @@ class BallCollisionTest {
                 return field.get(object);
             } catch (IllegalAccessException e) {
                 throw new IllegalStateException("Cannot read " + field, e);
-            }
-        }
-
-        private static void writeStatic(Field field, Object value) {
-            try {
-                field.set(null, value);
-            } catch (IllegalAccessException e) {
-                throw new IllegalStateException("Cannot write " + field, e);
             }
         }
     }

@@ -16,10 +16,11 @@ import java.awt.event.ActionListener;
 import java.awt.event.KeyEvent;
 import java.awt.geom.Point2D;
 import java.lang.reflect.InvocationTargetException;
-import java.util.List;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Stream;
+
+import org.comp2059.pong.GameSession.Control;
 
 import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.*;
 import static org.junit.jupiter.api.Assertions.*;
@@ -31,40 +32,29 @@ class PongTableScoringTest {
     private static final int SERVE_DELAY_MS = 1500;
     private static final int REPEAT_DELAY_MS = 10;
     private static final int CALLBACK_TIMEOUT_MS = 5000;
-    private static final String[] KEY_FLAGS = {"p1UpPress", "p1DownPress", "p2UpPress", "p2DownPress"};
 
     private PongTable table;
     private Timer clock;
     private ScorePanel scorePanel;
     private JButton start;
     private JButton reset;
-    private List<?> paddles;
-    private Runnable[] restore;
 
     @BeforeEach
     void setUp() throws Throwable {
         onEdt(() -> {
-            restore = new Runnable[] {
-                    saveStatics(GameFrame.class, "myGame"),
-                    saveStatics(ScorePanel.class, "playerLeft", "playerRight", "playerScoreLeft", "playerScoreRight"),
-                    saveStatics(Ball.class, "tableLeft", "tableRight", "tableTop", "tableBottom"),
-                    saveStatics(Paddle.class, "tableLeft", "tableRight", "tableTop", "tableBottom")
-            };
             createTable();
             table.resetGame();
-            scorePanel = new ScorePanel();
-            ControlPanel controls = new ControlPanel();
-            start = (JButton) read(ControlPanel.class, controls, "start");
-            reset = (JButton) read(ControlPanel.class, controls, "reset");
         });
     }
 
     private void createTable() {
-        table = new PongTable();
+        scorePanel = new ScorePanel();
+        table = new PongTable(scorePanel::updateScore);
         clock = (Timer) read(PongTable.class, table, "clock");
-        paddles = (List<?>) read(PongTable.class, table, "p");
         table.setSize(790, 419);
-        setActiveTable(table);
+        ControlPanel controls = new ControlPanel(table);
+        start = (JButton) read(ControlPanel.class, controls, "start");
+        reset = (JButton) read(ControlPanel.class, controls, "reset");
     }
 
     @AfterEach
@@ -72,11 +62,6 @@ class PongTableScoringTest {
         onEdt(() -> {
             if (clock != null) {
                 clock.stop();
-            }
-            if (restore != null) {
-                for (Runnable action : restore) {
-                    action.run();
-                }
             }
         });
     }
@@ -305,24 +290,24 @@ class PongTableScoringTest {
 
     @ParameterizedTest(name = "TC-007.25 Reset clears {0} without a release")
     @MethodSource("directionKeys")
-    void resetClearsPressedKeys(String keyName, int key, String pressedFlag) throws Throwable {
+    void resetClearsPressedKeys(String keyName, int key, Control pressedControl) throws Throwable {
         onEdt(() -> {
             start.doClick(0);
             table.keyPressed(new KeyEvent(table, KeyEvent.KEY_PRESSED, 0, 0, key, KeyEvent.CHAR_UNDEFINED));
-            assertTrue(isPressed(pressedFlag), keyName + " sets its flag before reset");
+            assertTrue(isPressed(pressedControl), keyName + " sets its flag before reset");
             reset.doClick(0);
-            for (String flag : KEY_FLAGS) {
-                assertFalse(isPressed(flag), keyName + " held across Reset: " + flag);
+            for (Control control : Control.values()) {
+                assertFalse(isPressed(control), keyName + " held across Reset: " + control);
             }
         });
     }
 
     private static Stream<Arguments> directionKeys() {
         return Stream.of(
-                Arguments.of("Q", KeyEvent.VK_Q, "p1UpPress"),
-                Arguments.of("A", KeyEvent.VK_A, "p1DownPress"),
-                Arguments.of("Up", KeyEvent.VK_UP, "p2UpPress"),
-                Arguments.of("Down", KeyEvent.VK_DOWN, "p2DownPress")
+                Arguments.of("Q", KeyEvent.VK_Q, Control.LEFT_UP),
+                Arguments.of("A", KeyEvent.VK_A, Control.LEFT_DOWN),
+                Arguments.of("Up", KeyEvent.VK_UP, Control.RIGHT_UP),
+                Arguments.of("Down", KeyEvent.VK_DOWN, Control.RIGHT_DOWN)
         );
     }
 
@@ -422,9 +407,6 @@ class PongTableScoringTest {
         TickObserver observer = new TickObserver();
         AtomicReference<Ball> initializedBall = new AtomicReference<>();
         onEdt(() -> {
-            // A fresh launch has not yet set the shared field bounds.
-            Ball.setTableBounds(0, 0, 0, 0);
-            Paddle.setTableBounds(0, 0, 0, 0);
             createTable();
             Ball placeholder = table.getBall();
             observer.install(1);
@@ -506,11 +488,11 @@ class PongTableScoringTest {
     }
 
     private Paddle paddle(int index) {
-        return (Paddle) paddles.get(index);
+        return session(table).paddle(index);
     }
 
-    private boolean isPressed(String flag) {
-        return (Boolean) read(PongTable.class, table, flag);
+    private boolean isPressed(Control control) {
+        return session(table).isHeld(control);
     }
 
     private void assertServePending() {

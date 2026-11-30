@@ -4,7 +4,6 @@ import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.event.KeyEvent;
 import java.lang.reflect.InvocationTargetException;
-import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
@@ -19,36 +18,31 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+import org.comp2059.pong.GameSession.Control;
+
 import static java.util.concurrent.TimeUnit.MILLISECONDS;
 import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.read;
-import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.saveStatics;
+import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.session;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PongTableLifecycleTest {
-    private static final String[] KEY_FLAGS = {"p1UpPress", "p1DownPress", "p2UpPress", "p2DownPress"};
 
     private PongTable table;
     private Timer clock;
-    private List<?> paddles;
-    private Runnable restoreBall;
-    private Runnable restorePaddles;
 
     @BeforeEach
     void setUp() throws Throwable {
         onEdt(() -> {
-            restoreBall = saveStatics(Ball.class, "tableLeft", "tableRight", "tableTop", "tableBottom");
-            restorePaddles = saveStatics(Paddle.class, "tableLeft", "tableRight", "tableTop", "tableBottom");
             table = new PongTable();
             table.setSize(790, 419);
             table.resetGame();
             table.getBall().setLocation(395, 209);
             table.getBall().setSpeed(0, 2);
             clock = (Timer) read(PongTable.class, table, "clock");
-            paddles = (List<?>) read(PongTable.class, table, "p");
         });
     }
 
@@ -57,12 +51,6 @@ class PongTableLifecycleTest {
         onEdt(() -> {
             if (clock != null) {
                 clock.stop();
-            }
-            if (restorePaddles != null) {
-                restorePaddles.run();
-            }
-            if (restoreBall != null) {
-                restoreBall.run();
             }
         });
     }
@@ -101,12 +89,12 @@ class PongTableLifecycleTest {
     }
 
     @ParameterizedTest(name = "TC-010.9 Cleanup releases {0}")
-    @CsvSource({"Q, 81, p1UpPress", "A, 65, p1DownPress", "Up, 38, p2UpPress", "Down, 40, p2DownPress"})
-    void clearsHeldKeysWhenRemoved(String keyName, int keyCode, String heldFlag) throws Throwable {
+    @CsvSource({"Q, 81, LEFT_UP", "A, 65, LEFT_DOWN", "Up, 38, RIGHT_UP", "Down, 40, RIGHT_DOWN"})
+    void clearsHeldKeysWhenRemoved(String keyName, int keyCode, Control heldControl) throws Throwable {
         onEdt(() -> {
             table.startGame();
             press(keyCode);
-            assertTrue((Boolean) read(PongTable.class, table, heldFlag), keyName + " is held before cleanup");
+            assertTrue(session(table).isHeld(heldControl), keyName + " is held before cleanup");
             table.removeNotify();
             Rectangle left = paddle(0).getBounds();
             Rectangle right = paddle(1).getBounds();
@@ -114,8 +102,8 @@ class PongTableLifecycleTest {
 
             assertAll(
                     () -> {
-                        for (String flag : KEY_FLAGS) {
-                            assertFalse((Boolean) read(PongTable.class, table, flag), flag + " is cleared");
+                        for (Control control : Control.values()) {
+                            assertFalse(session(table).isHeld(control), control + " is cleared");
                         }
                     },
                     () -> assertEquals(left, paddle(0).getBounds(), "left paddle stays stopped"),
@@ -149,7 +137,7 @@ class PongTableLifecycleTest {
     }
 
     private Paddle paddle(int index) {
-        return (Paddle) paddles.get(index);
+        return session(table).paddle(index);
     }
 
     private static void onEdt(Runnable check) throws Throwable {

@@ -3,7 +3,6 @@ package org.comp2059.pong;
 import java.awt.Rectangle;
 import java.awt.event.KeyEvent;
 import java.lang.reflect.InvocationTargetException;
-import java.util.List;
 import java.util.function.Consumer;
 
 import javax.swing.SwingUtilities;
@@ -13,8 +12,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.read;
-import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.saveStatics;
+import org.comp2059.pong.GameSession.Control;
+
+import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.session;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -31,7 +31,7 @@ class PongTableKeyboardStateTest {
             assertAll(
                     () -> assertEquals(left, state.left.getBounds(), "X does not advance the left paddle"),
                     () -> assertEquals(right, state.right.getBounds(), "X does not advance the right paddle"),
-                    () -> assertTrue(state.held("p1UpPress"), "X does not release Q")
+                    () -> assertTrue(state.held(Control.LEFT_UP), "X does not release Q")
             );
         });
     }
@@ -81,8 +81,6 @@ class PongTableKeyboardStateTest {
     private static void verify(boolean start, Consumer<State> check) throws Throwable {
         try {
             SwingUtilities.invokeAndWait(() -> {
-                Runnable restoreBall = saveStatics(Ball.class, "tableLeft", "tableRight", "tableTop", "tableBottom");
-                Runnable restorePaddles = saveStatics(Paddle.class, "tableLeft", "tableRight", "tableTop", "tableBottom");
                 PongTable table = new PongTable();
                 try {
                     table.setSize(790, 419);
@@ -93,8 +91,6 @@ class PongTableKeyboardStateTest {
                     check.accept(new State(table));
                 } finally {
                     table.removeNotify();
-                    restorePaddles.run();
-                    restoreBall.run();
                 }
             });
         } catch (InvocationTargetException failure) {
@@ -109,17 +105,16 @@ class PongTableKeyboardStateTest {
 
         State(PongTable table) {
             this.table = table;
-            List<?> paddles = (List<?>) read(PongTable.class, table, "p");
-            left = (Paddle) paddles.get(0);
-            right = (Paddle) paddles.get(1);
+            left = session(table).paddle(0);
+            right = session(table).paddle(1);
         }
 
         void press(int keyCode) {
             table.keyPressed(new KeyEvent(table, KeyEvent.KEY_PRESSED, 0, 0, keyCode, KeyEvent.CHAR_UNDEFINED));
         }
 
-        boolean held(String flag) {
-            return (Boolean) read(PongTable.class, table, flag);
+        boolean held(Control control) {
+            return session(table).isHeld(control);
         }
     }
 }

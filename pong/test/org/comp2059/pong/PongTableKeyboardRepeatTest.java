@@ -5,7 +5,6 @@ import java.awt.event.FocusEvent;
 import java.awt.event.FocusListener;
 import java.awt.event.KeyEvent;
 import java.lang.reflect.InvocationTargetException;
-import java.util.List;
 import java.util.concurrent.CountDownLatch;
 
 import javax.swing.SwingUtilities;
@@ -18,11 +17,12 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+import org.comp2059.pong.GameSession.Control;
+
 import static java.util.concurrent.TimeUnit.MILLISECONDS;
 import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.read;
-import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.saveStatics;
-import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.setActiveTable;
+import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.session;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -34,28 +34,18 @@ class PongTableKeyboardRepeatTest {
     private Timer observer;
     private Paddle left;
     private Paddle right;
-    private Runnable[] restore;
 
     @BeforeEach
     void setUp() throws Throwable {
         onEdt(() -> {
-            restore = new Runnable[] {
-                    saveStatics(GameFrame.class, "myGame"),
-                    saveStatics(ScorePanel.class, "playerLeft", "playerRight", "playerScoreLeft", "playerScoreRight"),
-                    saveStatics(Ball.class, "tableLeft", "tableRight", "tableTop", "tableBottom"),
-                    saveStatics(Paddle.class, "tableLeft", "tableRight", "tableTop", "tableBottom")
-            };
             table = new PongTable();
             table.setSize(790, 419);
             table.resetGame();
-            setActiveTable(table);
-            new ScorePanel();
             table.startGame();
             clock = (Timer) read(PongTable.class, table, "clock");
             clock.stop();
-            List<?> paddles = (List<?>) read(PongTable.class, table, "p");
-            left = (Paddle) paddles.get(0);
-            right = (Paddle) paddles.get(1);
+            left = session(table).paddle(0);
+            right = session(table).paddle(1);
         });
     }
 
@@ -67,11 +57,6 @@ class PongTableKeyboardRepeatTest {
             }
             if (table != null) {
                 table.removeNotify();
-            }
-            if (restore != null) {
-                for (Runnable action : restore) {
-                    action.run();
-                }
             }
         });
     }
@@ -86,10 +71,10 @@ class PongTableKeyboardRepeatTest {
             press(rightKey);
             release(rightKey);
             assertAll(
-                    () -> assertEquals(leftKey == KeyEvent.VK_Q, held("p1UpPress"), "left Up held state"),
-                    () -> assertEquals(leftKey == KeyEvent.VK_A, held("p1DownPress"), "left Down held state"),
-                    () -> assertFalse(held("p2UpPress"), "right Up is released"),
-                    () -> assertFalse(held("p2DownPress"), "right Down is released")
+                    () -> assertEquals(leftKey == KeyEvent.VK_Q, held(Control.LEFT_UP), "left Up held state"),
+                    () -> assertEquals(leftKey == KeyEvent.VK_A, held(Control.LEFT_DOWN), "left Down held state"),
+                    () -> assertFalse(held(Control.RIGHT_UP), "right Up is released"),
+                    () -> assertFalse(held(Control.RIGHT_DOWN), "right Down is released")
             );
             Rectangle initialLeft = left.getBounds();
             stoppedRight[0] = right.getBounds();
@@ -112,10 +97,10 @@ class PongTableKeyboardRepeatTest {
                 listener.focusLost(lost);
             }
             assertAll(
-                    () -> assertFalse(held("p1UpPress"), "focus loss releases Q immediately"),
-                    () -> assertFalse(held("p1DownPress"), "focus loss releases A immediately"),
-                    () -> assertFalse(held("p2UpPress"), "focus loss releases Up immediately"),
-                    () -> assertFalse(held("p2DownPress"), "focus loss releases Down immediately")
+                    () -> assertFalse(held(Control.LEFT_UP), "focus loss releases Q immediately"),
+                    () -> assertFalse(held(Control.LEFT_DOWN), "focus loss releases A immediately"),
+                    () -> assertFalse(held(Control.RIGHT_UP), "focus loss releases Up immediately"),
+                    () -> assertFalse(held(Control.RIGHT_DOWN), "focus loss releases Down immediately")
             );
             Rectangle stoppedLeft = left.getBounds();
             Rectangle stoppedRight = right.getBounds();
@@ -209,8 +194,8 @@ class PongTableKeyboardRepeatTest {
         table.keyReleased(new KeyEvent(table, KeyEvent.KEY_RELEASED, 0, 0, keyCode, KeyEvent.CHAR_UNDEFINED));
     }
 
-    private boolean held(String flag) {
-        return (Boolean) read(PongTable.class, table, flag);
+    private boolean held(Control control) {
+        return session(table).isHeld(control);
     }
 
     private static void onEdt(Runnable action) throws Throwable {
