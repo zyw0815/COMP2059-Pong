@@ -10,7 +10,6 @@ import java.awt.event.KeyListener;
 import java.util.Objects;
 import java.util.function.BiConsumer;
 import javax.swing.JPanel;
-import javax.swing.Timer;
 import javax.swing.border.LineBorder;
 
 import org.comp2059.pong.GameSession.Control;
@@ -18,8 +17,7 @@ import org.comp2059.pong.GameSession.Control;
 public class PongTable extends JPanel implements ActionListener, KeyListener, Customization{
     private final GameSession session = new GameSession();
     private final BiConsumer<Integer, Integer> scoreDisplay;
-    private final Timer clock;
-    private final Timer inputClock;
+    private final SwingGameTimers timers;
 
     /**
      * Creates a table with no score display attached.
@@ -39,9 +37,7 @@ public class PongTable extends JPanel implements ActionListener, KeyListener, Cu
         setFocusable(true);
         setBackground(pTable);
         setBorder(new LineBorder(pBorder, borderSize));
-        clock = new Timer(GameSession.TICK_MILLIS, this);
-        inputClock = new Timer(GameSession.INPUT_REPEAT_MILLIS, event -> keyAction());
-        inputClock.setInitialDelay(GameSession.INPUT_INITIAL_DELAY_MILLIS);
+        timers = new SwingGameTimers(this, this::keyAction);
         addKeyListener(this);
         addFocusListener(new FocusAdapter(){
             @Override
@@ -56,11 +52,11 @@ public class PongTable extends JPanel implements ActionListener, KeyListener, Cu
      * Call this method on the event-dispatch thread.
      */
     public void startGame(){
-        inputClock.stop();
+        timers.stopInputRepeats();
         session.start();
         setFocusTraversalKeysEnabled(false);
         grabFocus();
-        clock.start();
+        timers.startBallTicks();
     }
     /**
      * Stops this table's ball and input timers and releases held controls
@@ -72,9 +68,7 @@ public class PongTable extends JPanel implements ActionListener, KeyListener, Cu
      */
     @Override
     public void removeNotify(){
-        clock.stop();
-        clock.setInitialDelay(0);
-        inputClock.stop();
+        timers.cancelPendingCallbacks();
         session.stop();
         setFocusTraversalKeysEnabled(true);
         super.removeNotify();
@@ -89,16 +83,14 @@ public class PongTable extends JPanel implements ActionListener, KeyListener, Cu
      * Call this method on the event-dispatch thread after layout.
      */
     public final void resetGame(){
+        timers.cancelPendingCallbacks();
         session.reset(getWidth(), getHeight());
         setFocusTraversalKeysEnabled(true);
-        inputClock.stop();
-        clock.stop();
-        clock.setInitialDelay(0);
         publishScore();
         repaint();
     }
     private void resetKeys(){
-        inputClock.stop();
+        timers.stopInputRepeats();
         session.clearHeldControls();
     }
     private void publishScore(){
@@ -140,7 +132,7 @@ public class PongTable extends JPanel implements ActionListener, KeyListener, Cu
             session.release(control);
         }
         if (!session.hasHeldControls()){
-            inputClock.stop();
+            timers.stopInputRepeats();
         }
     }
     /**
@@ -156,7 +148,7 @@ public class PongTable extends JPanel implements ActionListener, KeyListener, Cu
     public void keyPressed(KeyEvent e){
         Control control = controlFor(e.getKeyCode());
         if (control != null && session.press(control)){
-            inputClock.start();
+            timers.startInputRepeats();
             repaint();
         }
     }
@@ -191,7 +183,7 @@ public class PongTable extends JPanel implements ActionListener, KeyListener, Cu
      */
     public void ballAction(){
         if (session.advanceTick()){
-            scheduleServe();
+            pointScored();
         }
     }
 
@@ -202,12 +194,11 @@ public class PongTable extends JPanel implements ActionListener, KeyListener, Cu
      */
     public void scoreSequence(){
         session.awardPointForCurrentBall();
-        scheduleServe();
+        pointScored();
     }
 
-    private void scheduleServe(){
-        clock.setInitialDelay(GameSession.SERVE_DELAY_MILLIS);
-        clock.restart();
+    private void pointScored(){
+        timers.delayNextServe();
         publishScore();
     }
 }

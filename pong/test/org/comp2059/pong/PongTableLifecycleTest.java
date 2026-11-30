@@ -22,7 +22,7 @@ import org.comp2059.pong.GameSession.Control;
 
 import static java.util.concurrent.TimeUnit.MILLISECONDS;
 import static java.util.concurrent.TimeUnit.SECONDS;
-import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.read;
+import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.ballTimer;
 import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.session;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -43,7 +43,7 @@ class PongTableLifecycleTest {
             table.resetGame();
             table.getBall().setLocation(395, 209);
             table.getBall().setSpeed(0, 2);
-            clock = (Timer) read(PongTable.class, table, "clock");
+            clock = ballTimer(table);
         });
     }
 

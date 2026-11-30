@@ -7,6 +7,8 @@ import java.awt.*;
 import java.awt.geom.Point2D;
 import java.lang.reflect.Field;
 
+import javax.swing.Timer;
+
 import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.*;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -271,6 +273,19 @@ class BallCollisionTest {
 
         static GameSession session(PongTable table) {
             return (GameSession) read(PongTable.class, table, "session");
+        }
+
+        static Timer ballTimer(PongTable table) {
+            return timer(table, "ballClock");
+        }
+
+        static Timer inputTimer(PongTable table) {
+            return timer(table, "inputClock");
+        }
+
+        private static Timer timer(PongTable table, String name) {
+            Object timers = read(PongTable.class, table, "timers");
+            return (Timer) read(SwingGameTimers.class, timers, name);
         }
 
         static Object read(Class<?> owner, Object object, String name) {
