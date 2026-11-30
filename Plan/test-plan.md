@@ -381,6 +381,10 @@ P04.1 and P04.2 were verified before the Maven project moved into `pong/`. Their
 
 - **P07.2 Swing desktop check · 30 November 2026.** A temporary launcher used a clean Java 8 target build of the same sources on macOS 27.2.1 arm64 with Oracle JDK 26.0.2.1 and opened a visible Swing window through `Main.main()`. It invoked the Swing buttons and sent the normal paddle key events. Start moved the ball and ordinary play produced a point shown as `0:1`. Reset returned the counters and labels to `0:0` and the ball stayed still during the pause. Start resumed play. Closing through the window-closing event disposed the window, and reopening gave a new playable game at `0:0`. With two visible windows, closing the second left the first open and its ball kept moving. The JVM exited on its own with code `0` after the final close.
 
+- **P07.2 shared session regression · 30 November 2026.** On macOS 27.2.1 arm64 with Oracle JDK 26.0.2.1 and Maven 3.9.16, the clean headless suite passed all 147 tests, including the four TC-015 session checks, with 0 failures, 0 errors and 0 skips. A standalone check of the public `GameSession` interface verified the playfield edges, ball and paddle geometry, independent input, point reporting and the centred replacement ball. An earlier snapshot retained its positions, scores and bounds after play and reset. Javadoc generation for the Java 8 target succeeded.
+
+- **P07.2 Swing window check after session extraction · 30 November 2026.** On the same macOS and JDK, a launcher opened visible windows through `Main.main()`, invoked the Swing buttons and delivered paddle input to the table's key handlers. The ball moved after Start and a point appeared as `1:0`. Reset returned both displayed scores to `0:0` and stopped the ball. Start resumed movement, closing the second window left the first running, and opening a fresh window allowed play from `0:0`.
+
 ## Pending checks and defect review
 
 ### P05.4 evidence review
