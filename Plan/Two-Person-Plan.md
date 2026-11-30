@@ -8,7 +8,9 @@
 
 **当前进度。** M01–M03 已完成阶段合并。11 月 28 日，修复后的 Swing 基线合入两边的 `main`，两边的 `develop` 已同步到各自的 M03 合并版本。Zihui 在 Windows 通过 Maven 验证 44 项专项和 143 项全套 JUnit，并实测双拍操作、边界、Reset、重开和关闭。Yiwei 在 macOS 用 IDEA JUnit 运行全套 143 项，全部通过。历史验证与中间版本的失败记录见[共享测试计划](test-plan.md#completed-checks)。
 
-**下一步。** 11 月 29 日启动 M04。Yiwei 先做 P07.1，让 CI 执行全套 JUnit，再做 P07.2 会话隔离。两人确认会话接口后，Yiwei 推进模型拆分，Zihui 并行验证 JavaFX 球桌。
+**M04 进度。** GitHub 的 P07.1 和 P07.2 已合入 `develop`。11 月 30 日，macOS 和 Windows 验证各通过 4 项会话隔离用例和全套 147 项 Maven 测试，Swing 的启动、计分、Reset 和关窗重开也已验证。P07.2 合并后，`develop` 的 CI 再次通过全部 147 项。Zihui 确认 `GameSession` 的只读状态和推进接口满足 P08.1。
+
+**下一步。** Yiwei 做 P07.3，继续拆分游戏规则、计时和生命周期回调。Zihui 可并行做 P08.1，用 `GameSession` 验证 JavaFX 球桌。
 
 | 编号与英文名称 | 北京时间 | 状态 | 完成条件 |
 | --- | --- | --- | --- |
