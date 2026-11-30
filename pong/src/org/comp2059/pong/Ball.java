@@ -88,6 +88,10 @@ public class Ball implements Customization{
     public Point getLocation(){
         return new Point((int)xCenter, (int)yCenter);
     }
+    /** @return the ball radius in pixels */
+    int getRadius(){
+        return radius;
+    }
     public void reverseDirection(){
         xSpeed *= -1;
         ySpeed *= -1;

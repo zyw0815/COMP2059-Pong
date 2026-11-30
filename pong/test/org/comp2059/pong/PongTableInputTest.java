@@ -8,10 +8,9 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.KeyEvent;
 import java.lang.reflect.InvocationTargetException;
-import java.util.List;
 import java.util.stream.Stream;
 
-import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.read;
+import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.session;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -42,9 +41,8 @@ class PongTableInputTest {
             table.resetGame();
             table.startGame();
 
-            List<?> paddles = (List<?>) read(PongTable.class, table, "p");
-            Paddle left = (Paddle) paddles.get(0);
-            Paddle right = (Paddle) paddles.get(1);
+            Paddle left = session(table).paddle(0);
+            Paddle right = session(table).paddle(1);
             Rectangle expectedLeft = left.getBounds();
             Rectangle expectedRight = right.getBounds();
             expectedLeft.translate(0, leftStep);

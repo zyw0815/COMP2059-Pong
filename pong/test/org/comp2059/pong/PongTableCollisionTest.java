@@ -342,7 +342,6 @@ class PongTableCollisionTest {
     private static final class TableFixture {
         private final PongTable table = new PongTable();
         private final Timer clock = (Timer) read(PongTable.class, table, "clock");
-        private final List<?> paddles = (List<?>) read(PongTable.class, table, "p");
         private final Ball ball;
 
         TableFixture(int x, int y, int dx, int dy) {
@@ -355,7 +354,7 @@ class PongTableCollisionTest {
         }
 
         Paddle paddle(int index) {
-            return (Paddle) paddles.get(index);
+            return session(table).paddle(index);
         }
 
         void tick() {

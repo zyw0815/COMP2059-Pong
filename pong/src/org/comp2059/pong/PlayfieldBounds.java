@@ -26,4 +26,24 @@ public final class PlayfieldBounds {
         this.top = top;
         this.bottom = bottom;
     }
+
+    /** @return the left scoring line in pixels */
+    public int getLeft() {
+        return left;
+    }
+
+    /** @return the right scoring line in pixels */
+    public int getRight() {
+        return right;
+    }
+
+    /** @return the top wall in pixels */
+    public int getTop() {
+        return top;
+    }
+
+    /** @return the bottom wall in pixels */
+    public int getBottom() {
+        return bottom;
+    }
 }

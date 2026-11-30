@@ -11,14 +11,16 @@ import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.event.KeyEvent;
 import java.lang.reflect.InvocationTargetException;
-import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BiConsumer;
 
+import org.comp2059.pong.GameSession.Control;
+
 import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.read;
+import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.session;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -154,7 +156,7 @@ class PongTableSessionTest {
                         () -> assertTrue(running.clock.isRunning(), "first ball timer stays running"),
                         () -> assertFalse(closing.clock.isRunning(), "second ball timer stops"),
                         () -> assertFalse(closing.inputClock.isRunning(), "second input timer stops"),
-                        () -> assertEquals(false, read(PongTable.class, closing.table, "p1DownPress"), "held input clears"),
+                        () -> assertEquals(false, session(closing.table).isHeld(Control.LEFT_DOWN), "held input clears"),
                         () -> assertEquals(0, closedTicks.get(), "second table receives no further ticks"),
                         () -> assertEquals(closedBallPosition.get(), closing.table.getBall().getLocation(),
                                 "second ball stays stationary")
@@ -211,7 +213,7 @@ class PongTableSessionTest {
         }
 
         private Paddle paddle(int index) {
-            return (Paddle) ((List<?>) read(PongTable.class, table, "p")).get(index);
+            return session(table).paddle(index);
         }
 
         private void pressLeftDown() {

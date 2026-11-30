@@ -269,6 +269,10 @@ class BallCollisionTest {
             System.out.println("TC-006." + caseNumber + " " + observation);
         }
 
+        static GameSession session(PongTable table) {
+            return (GameSession) read(PongTable.class, table, "session");
+        }
+
         static Object read(Class<?> owner, Object object, String name) {
             return read(field(owner, name), object);
         }

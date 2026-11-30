@@ -3,7 +3,6 @@ package org.comp2059.pong;
 import java.awt.Rectangle;
 import java.awt.event.KeyEvent;
 import java.lang.reflect.InvocationTargetException;
-import java.util.List;
 import java.util.function.Consumer;
 
 import javax.swing.SwingUtilities;
@@ -13,7 +12,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.read;
+import org.comp2059.pong.GameSession.Control;
+
+import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.session;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -30,7 +31,7 @@ class PongTableKeyboardStateTest {
             assertAll(
                     () -> assertEquals(left, state.left.getBounds(), "X does not advance the left paddle"),
                     () -> assertEquals(right, state.right.getBounds(), "X does not advance the right paddle"),
-                    () -> assertTrue(state.held("p1UpPress"), "X does not release Q")
+                    () -> assertTrue(state.held(Control.LEFT_UP), "X does not release Q")
             );
         });
     }
@@ -104,17 +105,16 @@ class PongTableKeyboardStateTest {
 
         State(PongTable table) {
             this.table = table;
-            List<?> paddles = (List<?>) read(PongTable.class, table, "p");
-            left = (Paddle) paddles.get(0);
-            right = (Paddle) paddles.get(1);
+            left = session(table).paddle(0);
+            right = session(table).paddle(1);
         }
 
         void press(int keyCode) {
             table.keyPressed(new KeyEvent(table, KeyEvent.KEY_PRESSED, 0, 0, keyCode, KeyEvent.CHAR_UNDEFINED));
         }
 
-        boolean held(String flag) {
-            return (Boolean) read(PongTable.class, table, flag);
+        boolean held(Control control) {
+            return session(table).isHeld(control);
         }
     }
 }
