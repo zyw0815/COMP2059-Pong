@@ -78,14 +78,14 @@ class PongTableSessionTest {
             assertAll(
                     () -> assertEquals(firstStart, firstLeft.getBounds(), "first left paddle stays still"),
                     () -> assertEquals(firstRightStart, firstRight.getBounds(), "first right paddle stays still"),
-                    () -> assertEquals(secondStart.y + 27, secondLeft.y, "smaller table's left step"),
+                    () -> assertEquals(secondStart.y + 27, secondLeft.getY(), "smaller table's left step"),
                     () -> assertEquals(secondRightStart, secondRight.getBounds(), "second right paddle stays still")
             );
 
             Rectangle secondMoved = secondLeft.getBounds();
             first.pressLeftDown();
             assertAll(
-                    () -> assertEquals(firstStart.y + 59, firstLeft.y, "larger table's left step"),
+                    () -> assertEquals(firstStart.y + 59, firstLeft.getY(), "larger table's left step"),
                     () -> assertEquals(firstRightStart, firstRight.getBounds(), "first right paddle stays still"),
                     () -> assertEquals(secondMoved, secondLeft.getBounds(), "second left paddle stays still"),
                     () -> assertEquals(secondRightStart, secondRight.getBounds(), "second right paddle stays still")

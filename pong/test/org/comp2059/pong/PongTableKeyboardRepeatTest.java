@@ -133,10 +133,10 @@ class PongTableKeyboardRepeatTest {
             Rectangle initialRight = right.getBounds();
             observe(() -> {
                 if (movedBeforeServe.getCount() > 0 && !ballCallback[0]
-                        && direction * (left.y - initialLeft.y) > 0
-                        && direction * (right.y - initialRight.y) > 0) {
+                        && direction * (left.getY() - initialLeft.y) > 0
+                        && direction * (right.getY() - initialRight.y) > 0) {
                     System.out.printf("TC-009.18 keys=%d/%d, after presses y=%d/%d, repeated y=%d/%d%n",
-                            leftKey, rightKey, initialLeft.y, initialRight.y, left.y, right.y);
+                            leftKey, rightKey, initialLeft.y, initialRight.y, left.getY(), right.getY());
                     movedBeforeServe.countDown();
                 }
             });
@@ -164,8 +164,8 @@ class PongTableKeyboardRepeatTest {
         assertTrue(repeated.await(2, SECONDS), "held input must actually repeat before checking cleanup");
         CountDownLatch movedAfterStop = new CountDownLatch(1);
         onEdt(() -> {
-            left.setLocation(left.x, 154);
-            right.setLocation(right.x, 154);
+            left.setLocation(left.getX(), 154);
+            right.setLocation(right.getX(), 154);
             stop.run();
             Rectangle stoppedLeft = left.getBounds();
             Rectangle stoppedRight = right.getBounds();

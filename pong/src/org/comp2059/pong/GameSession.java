@@ -1,6 +1,5 @@
 package org.comp2059.pong;
 
-import java.awt.Point;
 import java.util.EnumSet;
 
 /**
@@ -249,10 +248,9 @@ public final class GameSession {
 
         private Snapshot(PlayfieldBounds playfield, Ball ball, Paddle leftPaddle, Paddle rightPaddle,
                          int leftScore, int rightScore) {
-            Point centre = ball.getLocation();
             this.playfield = playfield;
-            this.ballX = centre.x;
-            this.ballY = centre.y;
+            this.ballX = ball.centreX();
+            this.ballY = ball.centreY();
             this.ballRadius = ball.getRadius();
             this.leftPaddle = new PaddleState(leftPaddle);
             this.rightPaddle = new PaddleState(rightPaddle);
@@ -309,10 +307,10 @@ public final class GameSession {
         private final int height;
 
         private PaddleState(Paddle paddle) {
-            x = paddle.x;
-            y = paddle.y;
-            width = paddle.width;
-            height = paddle.height;
+            x = paddle.getX();
+            y = paddle.getY();
+            width = paddle.getWidth();
+            height = paddle.getHeight();
         }
 
         /** @return the horizontal position of the left edge */

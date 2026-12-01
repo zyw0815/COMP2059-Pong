@@ -13,6 +13,8 @@ import javax.swing.JPanel;
 import javax.swing.border.LineBorder;
 
 import org.comp2059.pong.GameSession.Control;
+import org.comp2059.pong.GameSession.PaddleState;
+import org.comp2059.pong.GameSession.Snapshot;
 
 public class PongTable extends JPanel implements ActionListener, KeyListener, Customization{
     private final GameSession session = new GameSession();
@@ -105,12 +107,26 @@ public class PongTable extends JPanel implements ActionListener, KeyListener, Cu
     public Ball getBall(){
         return session.ball();
     }
+    /**
+     * Draws the current session snapshot on the Swing event-dispatch thread.
+     *
+     * @param canvas graphics supplied by Swing
+     */
     @Override
     public void paintComponent(Graphics canvas){
         super.paintComponent(canvas);
-        session.paddle(0).draw(canvas);
-        session.paddle(1).draw(canvas);
-        session.ball().draw(canvas);
+        Snapshot state = session.snapshot();
+        canvas.setColor(paddleColor);
+        drawPaddle(canvas, state.getLeftPaddle());
+        drawPaddle(canvas, state.getRightPaddle());
+
+        int radius = state.getBallRadius();
+        canvas.setColor(ballColor);
+        canvas.fillOval(state.getBallX() - radius, state.getBallY() - radius, 2 * radius, 2 * radius);
+    }
+
+    private void drawPaddle(Graphics canvas, PaddleState paddle){
+        canvas.fillRect(paddle.getX(), paddle.getY(), paddle.getWidth(), paddle.getHeight());
     }
     /**
      * Leaves typed characters unchanged; movement uses physical press and
