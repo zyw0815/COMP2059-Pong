@@ -1,5 +1,6 @@
 package org.comp2059.pong;
 
+import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -16,7 +17,16 @@ import org.comp2059.pong.GameSession.Control;
 import org.comp2059.pong.GameSession.PaddleState;
 import org.comp2059.pong.GameSession.Snapshot;
 
-public class PongTable extends JPanel implements ActionListener, KeyListener, Customization{
+/**
+ * Swing playfield that maps key events to one game session and draws its
+ * snapshots on the event-dispatch thread.
+ */
+public class PongTable extends JPanel implements ActionListener, KeyListener {
+    private static final int BORDER_WIDTH = 2;
+    private static final Color TABLE_BORDER = Color.GREEN.darker();
+    private static final Color PADDLE_COLOR = Color.WHITE;
+    private static final Color BALL_COLOR = Color.WHITE.brighter();
+
     private final GameSession session = new GameSession();
     private final BiConsumer<Integer, Integer> scoreDisplay;
     private final SwingGameTimers timers;
@@ -37,8 +47,8 @@ public class PongTable extends JPanel implements ActionListener, KeyListener, Cu
     public PongTable(BiConsumer<Integer, Integer> scoreDisplay){
         this.scoreDisplay = Objects.requireNonNull(scoreDisplay, "scoreDisplay");
         setFocusable(true);
-        setBackground(pTable);
-        setBorder(new LineBorder(pBorder, borderSize));
+        setBackground(Color.BLACK);
+        setBorder(new LineBorder(TABLE_BORDER, BORDER_WIDTH));
         timers = new SwingGameTimers(this, this::keyAction);
         addKeyListener(this);
         addFocusListener(new FocusAdapter(){
@@ -116,12 +126,12 @@ public class PongTable extends JPanel implements ActionListener, KeyListener, Cu
     public void paintComponent(Graphics canvas){
         super.paintComponent(canvas);
         Snapshot state = session.snapshot();
-        canvas.setColor(paddleColor);
+        canvas.setColor(PADDLE_COLOR);
         drawPaddle(canvas, state.getLeftPaddle());
         drawPaddle(canvas, state.getRightPaddle());
 
         int radius = state.getBallRadius();
-        canvas.setColor(ballColor);
+        canvas.setColor(BALL_COLOR);
         canvas.fillOval(state.getBallX() - radius, state.getBallY() - radius, 2 * radius, 2 * radius);
     }
 
@@ -169,12 +179,12 @@ public class PongTable extends JPanel implements ActionListener, KeyListener, Cu
         }
     }
 
-    private Control controlFor(int keyCode){
+    private static Control controlFor(int keyCode){
         switch (keyCode){
-            case p1Up: return Control.LEFT_UP;
-            case p1Down: return Control.LEFT_DOWN;
-            case p2Up: return Control.RIGHT_UP;
-            case p2Down: return Control.RIGHT_DOWN;
+            case KeyEvent.VK_Q: return Control.LEFT_UP;
+            case KeyEvent.VK_A: return Control.LEFT_DOWN;
+            case KeyEvent.VK_UP: return Control.RIGHT_UP;
+            case KeyEvent.VK_DOWN: return Control.RIGHT_DOWN;
             default: return null;
         }
     }

@@ -12,7 +12,7 @@ public final class GameSession {
     public static final int TICK_MILLIS = 10;
 
     /** Time before the next ball tick after a point, in milliseconds. */
-    public static final int SERVE_DELAY_MILLIS = Customization.pTableTimerDelay;
+    public static final int SERVE_DELAY_MILLIS = 1_500;
 
     /** Time before the first input repeat after a fresh press, in milliseconds. */
     public static final int INPUT_INITIAL_DELAY_MILLIS = 250;
@@ -22,8 +22,8 @@ public final class GameSession {
 
     private static final int PLAYFIELD_INSET = 3;
     private static final int PADDLE_EDGE_GAP = 2;
-    private static final int PADDLE_WIDTH = 10;
-    private static final int PADDLE_HEIGHT = 110;
+    private static final int DEFAULT_BALL_RADIUS = 6;
+    private static final int INITIAL_SERVE_AXIS_SPEED = 6;
 
     private final Paddle[] paddles = {new Paddle(), new Paddle()};
     private final EnumSet<Control> held = EnumSet.noneOf(Control.class);
@@ -52,20 +52,20 @@ public final class GameSession {
                 PLAYFIELD_INSET, height - PLAYFIELD_INSET);
         leftScore = 0;
         rightScore = 0;
-        int top = playfield.top + (playfield.bottom - playfield.top - PADDLE_HEIGHT) / 2;
+        int top = playfield.top + (playfield.bottom - playfield.top - Paddle.DEFAULT_HEIGHT) / 2;
         paddles[0] = createPaddle(playfield.left + PADDLE_EDGE_GAP, top);
-        paddles[1] = createPaddle(playfield.right - PADDLE_EDGE_GAP - PADDLE_WIDTH, top);
+        paddles[1] = createPaddle(playfield.right - PADDLE_EDGE_GAP - Paddle.DEFAULT_WIDTH, top);
         resetBall();
     }
 
     private Paddle createPaddle(int x, int y) {
-        Paddle paddle = new Paddle(PADDLE_WIDTH, PADDLE_HEIGHT, x, y);
+        Paddle paddle = new Paddle(Paddle.DEFAULT_WIDTH, Paddle.DEFAULT_HEIGHT, x, y);
         paddle.setPlayfieldBounds(playfield);
         return paddle;
     }
 
     private void resetBall() {
-        ball = new Ball(playfield, Customization.ballRadius, 6, 6);
+        ball = new Ball(playfield, DEFAULT_BALL_RADIUS, INITIAL_SERVE_AXIS_SPEED, INITIAL_SERVE_AXIS_SPEED);
         ball.randomizeStartDirection();
     }
 
