@@ -126,17 +126,26 @@ public final class PongSessionController implements AutoCloseable {
         }
     }
 
-    /** @return immutable drawing state belonging to this session */
+    /**
+     * Captures the session state for rendering without exposing mutable model data.
+     * @return immutable drawing state belonging to this session
+     */
     public GameSession.Snapshot snapshot() {
         return session.snapshot();
     }
 
-    /** @return whether this controller currently advances the game */
+    /**
+     * Reports whether model advancement is enabled, including during a serve wait.
+     * @return whether this controller currently advances the game
+     */
     public boolean isRunning() {
         return running;
     }
 
-    /** @return whether the replacement ball is waiting for its next serve */
+    /**
+     * Reports whether a point has deferred the replacement ball's next tick.
+     * @return whether the replacement ball is waiting for its next serve
+     */
     public boolean isWaitingForServe() {
         return waitingForServe;
     }

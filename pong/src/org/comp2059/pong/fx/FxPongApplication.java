@@ -8,6 +8,10 @@ import javafx.stage.Stage;
 public final class FxPongApplication extends Application {
     private FxPongController controller;
 
+    /** Creates an application whose window resources are initialized in {@link #start(Stage)}. */
+    public FxPongApplication() {
+    }
+
     /**
      * Creates the session, controller and view on the JavaFX application thread.
      * @param stage the window supplied by JavaFX
