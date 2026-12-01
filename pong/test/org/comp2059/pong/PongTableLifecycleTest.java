@@ -22,11 +22,12 @@ import org.comp2059.pong.GameSession.Control;
 
 import static java.util.concurrent.TimeUnit.MILLISECONDS;
 import static java.util.concurrent.TimeUnit.SECONDS;
-import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.read;
+import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.ballTimer;
 import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.session;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PongTableLifecycleTest {
@@ -42,7 +43,7 @@ class PongTableLifecycleTest {
             table.resetGame();
             table.getBall().setLocation(395, 209);
             table.getBall().setSpeed(0, 2);
-            clock = (Timer) read(PongTable.class, table, "clock");
+            clock = ballTimer(table);
         });
     }
 
@@ -128,6 +129,35 @@ class PongTableLifecycleTest {
                     () -> assertTrue(clock.isRunning(), "start can resume the timer"),
                     () -> assertEquals(left, paddle(0).getBounds(), "old Q input is not replayed"),
                     () -> assertEquals(right, paddle(1).getBounds(), "right paddle remains unchanged")
+            );
+        });
+    }
+
+    @Test
+    @DisplayName("TC-010.11 Removal cancels the pending serve before restart")
+    void discardsPendingServeWhenRemoved() throws Throwable {
+        onEdt(() -> {
+            table.startGame();
+            table.getBall().setLocation(780, 70);
+            table.getBall().setSpeed(6, 0);
+            table.ballAction();
+            table.ballAction();
+            Ball replacement = table.getBall();
+            assertEquals(new Point(395, 209), replacement.getLocation(), "serve starts at centre");
+            assertEquals(1, table.getScoreLeft(), "the right miss awards a left point");
+            assertTrue(clock.isRunning(), "the serve is scheduled");
+            assertEquals(1500, clock.getInitialDelay(), "post-point wait");
+
+            table.removeNotify();
+            assertFalse(clock.isRunning(), "removal cancels the pending callback");
+            table.startGame();
+
+            assertAll(
+                    () -> assertTrue(clock.isRunning(), "restart schedules ball movement"),
+                    () -> assertEquals(0, clock.getInitialDelay(), "restart uses the normal initial delay"),
+                    () -> assertSame(replacement, table.getBall(), "restart keeps the centred replacement"),
+                    () -> assertEquals(1, table.getScoreLeft(), "restart preserves the left score"),
+                    () -> assertEquals(0, table.getScoreRight(), "restart preserves the right score")
             );
         });
     }

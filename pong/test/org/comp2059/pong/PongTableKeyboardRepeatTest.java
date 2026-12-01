@@ -21,7 +21,7 @@ import org.comp2059.pong.GameSession.Control;
 
 import static java.util.concurrent.TimeUnit.MILLISECONDS;
 import static java.util.concurrent.TimeUnit.SECONDS;
-import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.read;
+import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.ballTimer;
 import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.session;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -42,7 +42,7 @@ class PongTableKeyboardRepeatTest {
             table.setSize(790, 419);
             table.resetGame();
             table.startGame();
-            clock = (Timer) read(PongTable.class, table, "clock");
+            clock = ballTimer(table);
             clock.stop();
             left = session(table).paddle(0);
             right = session(table).paddle(1);

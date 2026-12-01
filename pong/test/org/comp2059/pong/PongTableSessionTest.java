@@ -19,6 +19,8 @@ import java.util.function.BiConsumer;
 import org.comp2059.pong.GameSession.Control;
 
 import static java.util.concurrent.TimeUnit.SECONDS;
+import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.ballTimer;
+import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.inputTimer;
 import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.read;
 import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.session;
 import static org.junit.jupiter.api.Assertions.assertAll;
@@ -200,8 +202,8 @@ class PongTableSessionTest {
     private static final class SessionFixture {
         private final ScorePanel scorePanel = new ScorePanel();
         private final PongTable table = new PongTable(scorePanel::updateScore);
-        private final Timer clock = (Timer) read(PongTable.class, table, "clock");
-        private final Timer inputClock = (Timer) read(PongTable.class, table, "inputClock");
+        private final Timer clock = ballTimer(table);
+        private final Timer inputClock = inputTimer(table);
         private final JButton start;
         private final JButton reset;
 

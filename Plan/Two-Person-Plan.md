@@ -10,7 +10,9 @@
 
 **M04 进度。** GitHub 的 P07.1 和 P07.2 已合入 `develop`。11 月 30 日，macOS 和 Windows 验证各通过 4 项会话隔离用例和全套 147 项 Maven 测试，Swing 的启动、计分、Reset 和关窗重开也已验证。P07.2 合并后，`develop` 的 CI 再次通过全部 147 项。Zihui 确认 `GameSession` 的只读状态和推进接口满足 P08.1。
 
-**下一步。** Yiwei 做 P07.3，继续拆分游戏规则、计时和生命周期回调。Zihui 可并行做 P08.1，用 `GameSession` 验证 JavaFX 球桌。
+12 月 1 日，P07.3 通过 Zihui 审阅并合入 `develop`。碰撞处理从事件排序中提取，Swing 球的计时和按键重复由 `SwingGameTimers` 管理。移除球桌会清除待发球延迟，TC-010.11 覆盖复用同一球桌后的启动。macOS、Windows 和 MR 的 CI 各通过 148 项测试。双机 Swing 窗口都核对了发球等待期间的输入、Reset 和关闭重开。
+
+**下一步。** Yiwei 接续 P07.4，整理几何、键位和界面设置。P08.1 已核对双机的 151 项测试和 JavaFX 窗口操作，由 Zihui 整理结果并发起 MR。P07.3、P07.4 和 P08.1 就绪后再进入 P08.2。
 
 | 编号与英文名称 | 北京时间 | 状态 | 完成条件 |
 | --- | --- | --- | --- |

@@ -50,7 +50,7 @@ class PongTableScoringTest {
     private void createTable() {
         scorePanel = new ScorePanel();
         table = new PongTable(scorePanel::updateScore);
-        clock = (Timer) read(PongTable.class, table, "clock");
+        clock = ballTimer(table);
         table.setSize(790, 419);
         ControlPanel controls = new ControlPanel(table);
         start = (JButton) read(ControlPanel.class, controls, "start");
