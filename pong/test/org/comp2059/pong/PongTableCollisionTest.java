@@ -341,7 +341,7 @@ class PongTableCollisionTest {
 
     private static final class TableFixture {
         private final PongTable table = new PongTable();
-        private final Timer clock = (Timer) read(PongTable.class, table, "clock");
+        private final Timer clock = ballTimer(table);
         private final Ball ball;
 
         TableFixture(int x, int y, int dx, int dy) {
