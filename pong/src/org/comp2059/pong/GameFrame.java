@@ -1,6 +1,7 @@
 package org.comp2059.pong;
 
 import java.awt.BorderLayout;
+import java.awt.Color;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
@@ -9,7 +10,10 @@ import javax.swing.border.EmptyBorder;
 /**
  * Swing window that owns one table and its control and score panels.
  */
-public class GameFrame extends JFrame implements Customization{
+public class GameFrame extends JFrame {
+    private static final int WINDOW_WIDTH = 800;
+    private static final int WINDOW_HEIGHT = 500;
+
     private final PongTable myGame;
     private final ScorePanel score;
     private final ControlPanel control;
@@ -20,8 +24,8 @@ public class GameFrame extends JFrame implements Customization{
      */
     public GameFrame(){
         super("Pong");
-        setBounds(10, 10, windowWidth, windowHeight);
-        setBackground(windowColor);
+        setBounds(10, 10, WINDOW_WIDTH, WINDOW_HEIGHT);
+        setBackground(Color.DARK_GRAY);
             overall = new JPanel();
             overall.setLayout(new BorderLayout());
             overall.setBorder(new EmptyBorder(0, 5, 0, 5));

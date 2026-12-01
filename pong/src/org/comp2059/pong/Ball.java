@@ -1,10 +1,10 @@
 package org.comp2059.pong;
 
-import java.awt.Graphics;
 import java.awt.Point;
 import java.awt.Rectangle;
 
-public class Ball implements Customization{
+/** Owns the ball centre, velocity and contact state within one playfield. */
+public class Ball {
     private static final int AXIS_LIMIT = 6;
     // Bounds successive zero-time contacts in crowded or unsupported layouts.
     private static final int MAX_CONTACTS_PER_TICK = 8;
@@ -57,11 +57,13 @@ public class Ball implements Customization{
         radius = r;
         setStateAsInit();
     }
+    /**
+     * Returns the whole-pixel rectangle enclosing this ball.
+     *
+     * @return a drawing rectangle independent of the ball
+     */
     public Rectangle getAsRectangle(){
-        Rectangle semicircle = new Rectangle();
-        semicircle.setSize(2*radius, 2*radius);
-        semicircle.setLocation((int)xCenter - radius, (int)yCenter - radius);
-        return semicircle;
+        return new Rectangle(centreX() - radius, centreY() - radius, 2 * radius, 2 * radius);
     }
     public int getDirectionX(){
         if (xSpeed < 0){
@@ -85,8 +87,21 @@ public class Ball implements Customization{
             return 0;
         }
     }
+    /**
+     * Returns the centre truncated to whole-pixel drawing coordinates.
+     *
+     * @return a point independent of the ball
+     */
     public Point getLocation(){
-        return new Point((int)xCenter, (int)yCenter);
+        return new Point(centreX(), centreY());
+    }
+
+    int centreX(){
+        return (int) xCenter;
+    }
+
+    int centreY(){
+        return (int) yCenter;
     }
     /** @return the ball radius in pixels */
     int getRadius(){
@@ -451,10 +466,4 @@ public class Ball implements Customization{
         return null;
     }
 
-    public void draw(Graphics g){
-        int xCorner = (int)xCenter - radius;
-        int yCorner = (int)yCenter - radius;
-        g.setColor(ballColor);
-        g.fillOval(xCorner, yCorner, 2*radius, 2*radius);
-    }
 }

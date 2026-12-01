@@ -1,6 +1,7 @@
 package org.comp2059.pong;
 
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -12,7 +13,11 @@ import javax.swing.border.LineBorder;
 /**
  * Start and Reset buttons for one Swing table.
  */
-public class ControlPanel extends JPanel implements ActionListener, Customization {
+public class ControlPanel extends JPanel implements ActionListener {
+        private static final int BORDER_WIDTH = 2;
+        private static final Color BUTTON_FOREGROUND = Color.BLACK;
+        private static final Color BUTTON_BACKGROUND = Color.GREEN;
+
         private final PongTable table;
         private JButton start;
         private JButton reset;
@@ -25,14 +30,14 @@ public class ControlPanel extends JPanel implements ActionListener, Customizatio
         public ControlPanel(PongTable table){
             this.table = Objects.requireNonNull(table, "table");
             setLayout(new GridLayout(0, 3, 140, 0));
-            setBackground(cPanel);
-            setBorder(new LineBorder(cBorder, borderSize));
+            setBackground(Color.DARK_GRAY);
+            setBorder(new LineBorder(Color.BLACK, BORDER_WIDTH));
             start = new JButton("Start Game"); 
             reset = new JButton("Reset");
-                start.setForeground(buttonForeground);
-                reset.setForeground(buttonForeground);
-                start.setBackground(buttonBackground);
-                reset.setBackground(buttonBackground);
+                start.setForeground(BUTTON_FOREGROUND);
+                reset.setForeground(BUTTON_FOREGROUND);
+                start.setBackground(BUTTON_BACKGROUND);
+                reset.setBackground(BUTTON_BACKGROUND);
             reset.setEnabled(false);
             start.addActionListener(this); 
             reset.addActionListener(this);
