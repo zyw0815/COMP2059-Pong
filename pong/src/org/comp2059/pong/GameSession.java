@@ -4,7 +4,7 @@ import java.util.EnumSet;
 
 /**
  * Owns the ball, paddles, scores and held controls for one game.
- * The caller supplies the playfield size and drives ticks and input repeats
+ * The caller supplies the playfield size and drives ticks and held input
  * from one thread. A new session should be reset before starting play.
  */
 public final class GameSession {
@@ -14,11 +14,19 @@ public final class GameSession {
     /** Time before the next ball tick after a point, in milliseconds. */
     public static final int SERVE_DELAY_MILLIS = 1_500;
 
-    /** Time before the first input repeat after a fresh press, in milliseconds. */
+    /** Legacy Swing delay before its first input repeat, in milliseconds. */
     public static final int INPUT_INITIAL_DELAY_MILLIS = 250;
 
-    /** Interval between input repeats while controls are held, in milliseconds. */
+    /** Legacy Swing interval between held-input repeats, in milliseconds. */
     public static final int INPUT_REPEAT_MILLIS = 40;
+
+    /** Candidate continuous paddle speed, in pixels per second. */
+    public static final int PADDLE_PIXELS_PER_SECOND = 420;
+
+    /** Largest elapsed-input interval accepted after a delayed UI pulse, in nanoseconds. */
+    public static final long MAX_PADDLE_ADVANCE_NANOS = 50_000_000L;
+
+    private static final long NANOS_PER_SECOND = 1_000_000_000L;
 
     private static final int PLAYFIELD_INSET = 3;
     private static final int PADDLE_EDGE_GAP = 2;
@@ -32,6 +40,8 @@ public final class GameSession {
     private int leftScore;
     private int rightScore;
     private boolean inputEnabled;
+    private long leftPaddleRemainder;
+    private long rightPaddleRemainder;
 
     /** Creates a session in its pre-layout state, with input disabled. */
     public GameSession() {
@@ -94,15 +104,16 @@ public final class GameSession {
     }
 
     /**
-     * Records a new press during play and moves its paddle once if its opposite
+     * Records a legacy step-based press and moves its paddle once if its opposite
      * control is not held. Start input repetition when the first press is accepted
-     * and keep that schedule when additional controls are accepted.
+     * and keep that schedule when additional controls are accepted. Continuous
+     * callers instead use {@link #hold(Control)} and {@link #advanceHeldControls(long)}.
      *
      * @param control the pressed control
      * @return whether the control was newly accepted
      */
     public boolean press(Control control) {
-        if (!inputEnabled || !held.add(control)) {
+        if (!hold(control)) {
             return false;
         }
         switch (control) {
@@ -119,13 +130,79 @@ public final class GameSession {
     }
 
     /**
+     * Records a continuous control without applying the legacy whole-field step.
+     * Repeated presses leave input and fractional travel unchanged.
+     *
+     * @param control the pressed direction
+     * @return whether the enabled session accepted a new held direction
+     */
+    public boolean hold(Control control) {
+        if (!inputEnabled || !held.add(control)) {
+            return false;
+        }
+        clearPaddleRemainder(control);
+        return true;
+    }
+
+    /**
+     * Advances unopposed held directions at the continuous paddle speed.
+     * Fractional pixels are retained independently for the two players. The
+     * caller supplies elapsed time on its owning thread and bounds UI catch-up.
+     * Whole-pixel snapshots and the legacy step-based methods remain available.
+     *
+     * @param elapsedNanos elapsed input time, between zero and
+     *                     {@link #MAX_PADDLE_ADVANCE_NANOS}
+     * @throws IllegalArgumentException if the interval is negative or exceeds the limit
+     */
+    public void advanceHeldControls(long elapsedNanos) {
+        if (elapsedNanos < 0 || elapsedNanos > MAX_PADDLE_ADVANCE_NANOS) {
+            throw new IllegalArgumentException("Input advancement must be between zero and 50 ms");
+        }
+        if (inputEnabled) {
+            leftPaddleRemainder = advancePaddle(paddles[0], Control.LEFT_UP,
+                    Control.LEFT_DOWN, leftPaddleRemainder, elapsedNanos);
+            rightPaddleRemainder = advancePaddle(paddles[1], Control.RIGHT_UP,
+                    Control.RIGHT_DOWN, rightPaddleRemainder, elapsedNanos);
+        }
+    }
+
+    private long advancePaddle(Paddle paddle, Control up, Control down,
+                              long remainder, long elapsedNanos) {
+        int direction = (isHeld(down) ? 1 : 0) - (isHeld(up) ? 1 : 0);
+        if (direction == 0) {
+            return 0;
+        }
+        // Integer pixel-nanoseconds avoid losing travel when pulse intervals differ.
+        long travel = remainder + direction * elapsedNanos * PADDLE_PIXELS_PER_SECOND;
+        int distance = (int) (travel / NANOS_PER_SECOND);
+        int before = paddle.getY();
+        paddle.move(distance);
+        return paddle.getY() - before == distance ? travel % NANOS_PER_SECOND : 0;
+    }
+
+    private void clearPaddleRemainder(Control control) {
+        switch (control) {
+            case LEFT_UP:
+            case LEFT_DOWN:
+                leftPaddleRemainder = 0;
+                break;
+            case RIGHT_UP:
+            case RIGHT_DOWN:
+                rightPaddleRemainder = 0;
+                break;
+        }
+    }
+
+    /**
      * Releases one held control. The caller can stop repeating when no controls
      * remain held.
      *
      * @param control the released control
      */
     public void release(Control control) {
-        held.remove(control);
+        if (held.remove(control)) {
+            clearPaddleRemainder(control);
+        }
     }
 
     /**
@@ -152,6 +229,8 @@ public final class GameSession {
     /** Clears all held controls, for example when the view loses focus. */
     public void clearHeldControls() {
         held.clear();
+        leftPaddleRemainder = 0;
+        rightPaddleRemainder = 0;
     }
 
     /**

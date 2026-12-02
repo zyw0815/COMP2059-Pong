@@ -26,9 +26,10 @@ class PongSessionControllerTest {
             game.start();
             assertTrue(game.press(Control.LEFT_DOWN));
             assertTrue(game.press(Control.RIGHT_UP));
+            at(10);
             assertAll(
-                    () -> assertEquals(213, game.snapshot().getLeftPaddle().getY()),
-                    () -> assertEquals(95, game.snapshot().getRightPaddle().getY()),
+                    () -> assertEquals(158, game.snapshot().getLeftPaddle().getY()),
+                    () -> assertEquals(150, game.snapshot().getRightPaddle().getY()),
                     () -> assertEquals(154, saved.getLeftPaddle().getY()),
                     () -> assertEquals(395, saved.getBallX()),
                     () -> assertEquals(209, saved.getBallY()),
@@ -41,13 +42,13 @@ class PongSessionControllerTest {
             second.start();
             second.press(Control.LEFT_DOWN);
             second.reset();
-            assertEquals(213, game.snapshot().getLeftPaddle().getY());
+            assertEquals(158, game.snapshot().getLeftPaddle().getY());
             assertEquals(787, game.snapshot().getPlayfield().getRight());
         }
     }
 
     @Test
-    @DisplayName("TC-016.2 Ball ticks and held-input repeats keep separate deadlines")
+    @DisplayName("TC-016.2 Ball ticks and continuous held input keep their separate timing")
     void respectsBallAndInputDeadlines() {
         game.start();
         at(9);
@@ -56,22 +57,21 @@ class PongSessionControllerTest {
         assertEquals(6, Math.abs(game.snapshot().getBallX() - 395));
         assertEquals(6, Math.abs(game.snapshot().getBallY() - 209));
         assertTrue(game.press(Control.LEFT_DOWN));
-        assertEquals(213, game.snapshot().getLeftPaddle().getY());
-        at(259);
+        assertEquals(154, game.snapshot().getLeftPaddle().getY());
+        for (long time = 20; time <= 110; time += 10) {
+            at(time);
+        }
         assertFalse(game.press(Control.LEFT_DOWN), "OS repeat is ignored");
-        assertEquals(213, game.snapshot().getLeftPaddle().getY());
-        at(260);
-        assertEquals(272, game.snapshot().getLeftPaddle().getY());
-        at(299);
-        assertEquals(272, game.snapshot().getLeftPaddle().getY());
-        at(300);
-        assertEquals(306, game.snapshot().getLeftPaddle().getY(), "movement clamps at the lower bound");
+        assertEquals(196, game.snapshot().getLeftPaddle().getY());
+        at(120);
+        assertEquals(200, game.snapshot().getLeftPaddle().getY());
         game.release(Control.LEFT_DOWN);
         assertTrue(game.press(Control.LEFT_UP));
-        assertEquals(247, game.snapshot().getLeftPaddle().getY());
+        at(130);
+        assertEquals(196, game.snapshot().getLeftPaddle().getY());
         game.clearHeldControls();
         at(600);
-        assertEquals(247, game.snapshot().getLeftPaddle().getY(), "focus cleanup stops movement away from a boundary");
+        assertEquals(196, game.snapshot().getLeftPaddle().getY(), "focus cleanup stops movement away from a boundary");
     }
 
     @Test
@@ -127,11 +127,12 @@ class PongSessionControllerTest {
         game.start();
         game.press(Control.LEFT_UP);
         game.press(Control.RIGHT_UP);
-        at(250);
-        at(290);
+        for (long time = 10; time <= 350; time += 10) {
+            at(time);
+        }
         game.release(Control.LEFT_UP);
         game.release(Control.RIGHT_UP);
-        for (long time = 300; time <= 3000; time += 10) {
+        for (long time = 360; time <= 5000; time += 10) {
             at(time);
             if (totalScore() == 1) {
                 return time;
