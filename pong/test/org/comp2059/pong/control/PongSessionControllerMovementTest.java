@@ -24,27 +24,29 @@ class PongSessionControllerMovementTest {
         assertTrue(game.press(Control.LEFT_DOWN));
         assertEquals(154, leftY(), "a key event must not apply the legacy 59-pixel step");
         advanceTo(10, 10);
-        assertEquals(158, leftY());
+        assertEquals(160, leftY());
         advanceTo(20, 10);
-        assertEquals(162, leftY());
+        assertEquals(166, leftY());
         advanceTo(100, 10);
-        assertEquals(196, leftY(), "held movement must not wait 250 ms");
+        assertEquals(214, leftY(), "held movement must not wait 250 ms");
     }
 
     @Test
     @DisplayName("TC-016.8 Equal elapsed time gives equal travel across pulse intervals")
     void matchesDistanceAcrossPulseIntervals() {
-        for (long interval : new long[]{5, 10, 20, 40}) {
+        for (long interval : new long[]{5, 7, 10, 13, 20, 40}) {
             AtomicLong now = new AtomicLong();
             try (PongSessionController other = new PongSessionController(790, 419, now::get)) {
                 other.start();
                 other.press(Control.LEFT_DOWN);
-                for (long time = interval; time <= 200; time += interval) {
+                long time = 0;
+                while (time < 200) {
+                    time = Math.min(200, time + interval);
                     now.set(time * 1_000_000L);
                     other.pulse();
                 }
-                assertEquals(238, other.snapshot().getLeftPaddle().getY(),
-                        "200 ms at 420 px/s with " + interval + " ms pulses");
+                assertEquals(274, other.snapshot().getLeftPaddle().getY(),
+                        "200 ms at 600 px/s with " + interval + " ms pulses");
             }
         }
     }
@@ -55,12 +57,12 @@ class PongSessionControllerMovementTest {
         game.start();
         game.press(Control.LEFT_DOWN);
         advanceTo(100, 10);
-        assertEquals(196, leftY());
+        assertEquals(214, leftY());
         assertFalse(game.press(Control.LEFT_DOWN));
         assertFalse(game.press(Control.LEFT_DOWN));
-        assertEquals(196, leftY());
+        assertEquals(214, leftY());
         advanceTo(200, 10);
-        assertEquals(238, leftY());
+        assertEquals(274, leftY());
     }
 
     @Test
@@ -70,21 +72,21 @@ class PongSessionControllerMovementTest {
         game.press(Control.LEFT_DOWN);
         game.press(Control.RIGHT_UP);
         advanceTo(100, 10);
-        assertEquals(196, leftY());
-        assertEquals(112, rightY());
+        assertEquals(214, leftY());
+        assertEquals(94, rightY());
         game.press(Control.LEFT_UP);
         advanceTo(200, 10);
-        assertEquals(196, leftY());
-        assertEquals(70, rightY());
+        assertEquals(214, leftY());
+        assertEquals(34, rightY());
         game.release(Control.LEFT_DOWN);
         advanceTo(300, 10);
         assertEquals(154, leftY());
-        assertEquals(28, rightY());
+        assertEquals(3, rightY());
         game.release(Control.LEFT_UP);
         game.release(Control.RIGHT_UP);
         advanceTo(400, 10);
         assertEquals(154, leftY());
-        assertEquals(28, rightY());
+        assertEquals(3, rightY());
     }
 
     @Test
@@ -93,13 +95,13 @@ class PongSessionControllerMovementTest {
         game.start();
         game.press(Control.LEFT_DOWN);
         advanceTo(100, 10);
-        assertEquals(196, leftY());
+        assertEquals(214, leftY());
         game.clearHeldControls();
         advanceTo(400, 10);
-        assertEquals(196, leftY());
+        assertEquals(214, leftY());
         game.press(Control.LEFT_DOWN);
         advanceTo(410, 10);
-        assertEquals(200, leftY());
+        assertEquals(220, leftY());
     }
 
     @Test
@@ -109,7 +111,7 @@ class PongSessionControllerMovementTest {
         game.press(Control.LEFT_DOWN);
         clock.set(500_000_000L);
         game.pulse();
-        assertEquals(175, leftY(), "a resumed pulse advances at most 50 ms of input");
+        assertEquals(184, leftY(), "a resumed pulse advances at most 50 ms of input");
         game.reset();
         game.start();
         game.press(Control.LEFT_DOWN);
@@ -118,7 +120,7 @@ class PongSessionControllerMovementTest {
         game.release(Control.LEFT_DOWN);
         game.press(Control.LEFT_UP);
         advanceTo(1510, 10);
-        assertEquals(302, leftY(), "outward motion must not be stored at the boundary");
+        assertEquals(300, leftY(), "outward motion must not be stored at the boundary");
     }
 
     private void advanceTo(long targetMillis, long intervalMillis) {
