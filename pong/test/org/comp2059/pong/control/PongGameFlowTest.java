@@ -54,10 +54,14 @@ class PongGameFlowTest {
     @Test
     @DisplayName("TC-011.2 Replacing a game disposes the previous controller")
     void replacementDisposesPreviousGame() {
-        try (PongGameFlow flow = new PongGameFlow(790, 419)) {
+        AtomicLong clock = new AtomicLong();
+        try (PongGameFlow flow = new PongGameFlow(790, 419, clock::get)) {
             PongSessionController old = flow.openGame();
             old.start();
             old.press(Control.RIGHT_DOWN);
+            clock.set(10_000_000L);
+            old.pulse();
+            assertEquals(158, old.snapshot().getRightPaddle().getY());
             PongSessionController fresh = flow.openGame();
             assertNotSame(old, fresh);
             assertFalse(old.isRunning());
