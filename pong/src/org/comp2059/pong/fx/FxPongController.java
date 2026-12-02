@@ -12,22 +12,23 @@ import org.comp2059.pong.control.PongSessionController;
 
 /** Adapts JavaFX events and pulses to one session on the JavaFX application thread. */
 final class FxPongController implements AutoCloseable {
-    private final PongSessionController game =
-            new PongSessionController(PongView.FIELD_WIDTH, PongView.FIELD_HEIGHT);
+    private final PongSessionController game;
     private final PongView view;
     private final Scene scene;
     private final Stage stage;
     private final EventHandler<KeyEvent> pressed = this::keyPressed;
     private final EventHandler<KeyEvent> released = this::keyReleased;
-    private final ChangeListener<Boolean> focus = (property, before, focused) -> {
-        if (!focused) {
-            game.clearHeldControls();
-        }
-    };
+    private final ChangeListener<Boolean> focus;
     private final AnimationTimer animation;
     private boolean closed;
 
-    FxPongController(PongView view, Scene scene, Stage stage) {
+    FxPongController(PongSessionController game, PongView view, Scene scene, Stage stage) {
+        this.game = game;
+        focus = (property, before, focused) -> {
+            if (!focused) {
+                game.clearHeldControls();
+            }
+        };
         this.view = view;
         this.scene = scene;
         this.stage = stage;
@@ -97,6 +98,7 @@ final class FxPongController implements AutoCloseable {
             stage.focusedProperty().removeListener(focus);
             view.start.setOnAction(null);
             view.reset.setOnAction(null);
+            view.leave.setOnAction(null);
             game.close();
         }
     }
