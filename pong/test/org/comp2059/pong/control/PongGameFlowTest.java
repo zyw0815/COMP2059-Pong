@@ -61,7 +61,7 @@ class PongGameFlowTest {
             old.press(Control.RIGHT_DOWN);
             clock.set(10_000_000L);
             old.pulse();
-            assertEquals(158, old.snapshot().getRightPaddle().getY());
+            assertEquals(160, old.snapshot().getRightPaddle().getY());
             PongSessionController fresh = flow.openGame();
             assertNotSame(old, fresh);
             assertFalse(old.isRunning());

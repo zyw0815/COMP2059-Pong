@@ -21,7 +21,7 @@ public final class GameSession {
     public static final int INPUT_REPEAT_MILLIS = 40;
 
     /** Candidate continuous paddle speed, in pixels per second. */
-    public static final int PADDLE_PIXELS_PER_SECOND = 420;
+    public static final int PADDLE_PIXELS_PER_SECOND = 600;
 
     /** Largest elapsed-input interval accepted after a delayed UI pulse, in nanoseconds. */
     public static final long MAX_PADDLE_ADVANCE_NANOS = 50_000_000L;

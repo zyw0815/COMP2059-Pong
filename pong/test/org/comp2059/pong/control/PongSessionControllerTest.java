@@ -28,8 +28,8 @@ class PongSessionControllerTest {
             assertTrue(game.press(Control.RIGHT_UP));
             at(10);
             assertAll(
-                    () -> assertEquals(158, game.snapshot().getLeftPaddle().getY()),
-                    () -> assertEquals(150, game.snapshot().getRightPaddle().getY()),
+                    () -> assertEquals(160, game.snapshot().getLeftPaddle().getY()),
+                    () -> assertEquals(148, game.snapshot().getRightPaddle().getY()),
                     () -> assertEquals(154, saved.getLeftPaddle().getY()),
                     () -> assertEquals(395, saved.getBallX()),
                     () -> assertEquals(209, saved.getBallY()),
@@ -42,7 +42,7 @@ class PongSessionControllerTest {
             second.start();
             second.press(Control.LEFT_DOWN);
             second.reset();
-            assertEquals(158, game.snapshot().getLeftPaddle().getY());
+            assertEquals(160, game.snapshot().getLeftPaddle().getY());
             assertEquals(787, game.snapshot().getPlayfield().getRight());
         }
     }
@@ -62,16 +62,16 @@ class PongSessionControllerTest {
             at(time);
         }
         assertFalse(game.press(Control.LEFT_DOWN), "OS repeat is ignored");
-        assertEquals(196, game.snapshot().getLeftPaddle().getY());
+        assertEquals(214, game.snapshot().getLeftPaddle().getY());
         at(120);
-        assertEquals(200, game.snapshot().getLeftPaddle().getY());
+        assertEquals(220, game.snapshot().getLeftPaddle().getY());
         game.release(Control.LEFT_DOWN);
         assertTrue(game.press(Control.LEFT_UP));
         at(130);
-        assertEquals(196, game.snapshot().getLeftPaddle().getY());
+        assertEquals(214, game.snapshot().getLeftPaddle().getY());
         game.clearHeldControls();
         at(600);
-        assertEquals(196, game.snapshot().getLeftPaddle().getY(), "focus cleanup stops movement away from a boundary");
+        assertEquals(214, game.snapshot().getLeftPaddle().getY(), "focus cleanup stops movement away from a boundary");
     }
 
     @Test
