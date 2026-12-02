@@ -16,7 +16,9 @@
 
 **P07.6 候选进度。** 12 月 2 日，任务分支完成修前复现、6 项新断言及连续输入实现。原 155 项基线通过；新断言先在原实现上 6 项全部失败，修后专项 6 项和全套 161 项全部通过，随后两轮 161 项回归也通过。默认 10 ms 脉冲下，按下不再跳步，100 ms 从 y=154 到 y=196。真实 JavaFX 临时审核窗口通过自动按键、边界、Reset、重开和离场检查。候选 420 px/s 的实体键盘手感仍待 Yiwei 确认，Windows 专项、全套及窗口由 Zihui 复核；Issue 保持开放，尚未开 MR。README、球速、碰撞和计分规则均未改动。
 
-**下一步。** Yiwei 在 P07.6 处理实玩发现的球拍跳步问题。先保留修前的位置与时间样本，再验证连续输入。候选速度为每秒 420 像素，单次 UI 恢复最多推进 50 ms 的球拍行程，最终手感由 Yiwei 和 Zihui 双机确认。这是明确的输入行为改进，不改写旧版步长测试的历史结果，也不混入 P07.5 清理。P07.6 验收后进行 P07.5 和 P08.3。新增验证将 M04 目标结束日延至 12 月 3 日，M05 的独立界面准备仍可按原计划开始。
+**P07.6 速度调整。** 12 月 3 日，Yiwei 实玩认为初版 420 px/s 太慢、难以接球，因此不按已验收处理。候选速度调整为 600 px/s（约快 43%），连续移动、50 ms 恢复上限、松键停止和边界规则不变。6 项新速度断言先在 420 px/s 版本失败，再于 600 px/s 版本通过；macOS 干净全套仍为 161 项通过。脉冲等时等距检查补入 7、13 ms 间隔，继续覆盖小数行程。新速度仍待 Yiwei 手感确认和 Zihui 的 Windows 复核，旧版 420 px/s 记录保留。
+
+**下一步。** Yiwei 在 P07.6 处理实玩发现的球拍跳步问题。先保留修前的位置与时间样本，再验证连续输入。候选速度按 12 月 3 日手测反馈调整为每秒 600 像素，单次 UI 恢复最多推进 50 ms 的球拍行程，最终手感由 Yiwei 和 Zihui 双机确认。这是明确的输入行为改进，不改写旧版步长测试的历史结果，也不混入 P07.5 清理。P07.6 验收后进行 P07.5 和 P08.3。新增验证将 M04 目标结束日延至 12 月 3 日，M05 的独立界面准备仍可按原计划开始。
 
 | 编号与英文名称 | 北京时间 | 状态 | 完成条件 |
 | --- | --- | --- | --- |
@@ -93,7 +95,7 @@ GitHub [M04](https://github.com/zyw0815/COMP2059-Pong/milestone/5)。下列 Issu
 | [P07.4] Separate geometry, input bindings and presentation settings · [#49](https://github.com/zyw0815/COMP2059-Pong/issues/49) | 12/01 | P07.3 | S04、S07、S08、S11。封装几何并按职责归置规则、键位与样式。保留半径、位置、取整、碰撞形状和 TC-004.15/.17。检查双拍独立、反向键抵消、按住与松开、失焦和等待发球时输入 | Yiwei / Zihui | `chore`, `test` |
 | [P08.1] Verify a JavaFX slice against the Pong model · [#50](https://github.com/zyw0815/COMP2059-Pong/issues/50) | 11/30–12/01 | P07.2 | 课程 JavaFX 工具链和首个可运行球桌切片。UI 画真实模型的球与球拍，键盘经过控制器进入同一模型，比分随之刷新。Windows 与 macOS 分别登记干净构建、启动与交互结果 | Zihui / Yiwei | `build`, `test` |
 | [P08.2] Migrate the playable legacy flow to JavaFX MVC · [#51](https://github.com/zyw0815/COMP2059-Pong/issues/51) | 12/01–12/02 | P07.3、P07.4、P08.1 | 迁移双人可玩入口。核对应用线程、输入、绘制、计分及 1,500 ms 待发球，真实窗口验证焦点、Reset、重开与关闭。两人各自实测，检查计时与监听器释放 | Zihui / Yiwei | `chore`, `test` |
-| [P07.6] Replace stepped paddle input with continuous movement · [#60](https://github.com/zyw0815/COMP2059-Pong/issues/60) | 12/02–12/03 | P08.2 | 记录 59 像素首步、250 ms 等待及 40 ms 重复的修前证据。JavaFX 采用按住状态和经过时间推进球拍，保留小数行程；验收无首跳、不同脉冲下等时等距、双拍独立、反向键抵消、失焦清除、边界、待发球输入、Reset 和离场。候选速度 420 px/s，单次恢复上限 50 ms；Swing 原步长契约保留至 P07.5 核对 | Yiwei / Zihui | `bug`, `test` |
+| [P07.6] Replace stepped paddle input with continuous movement · [#60](https://github.com/zyw0815/COMP2059-Pong/issues/60) | 12/02–12/03 | P08.2 | 记录 59 像素首步、250 ms 等待及 40 ms 重复的修前证据。JavaFX 采用按住状态和经过时间推进球拍，保留小数行程；验收无首跳、不同脉冲下等时等距、双拍独立、反向键抵消、失焦清除、边界、待发球输入、Reset 和离场。候选速度 600 px/s，单次恢复上限 50 ms；Swing 原步长契约保留至 P07.5 核对 | Yiwei / Zihui | `bug`, `test` |
 | [P07.5] Remove verified unused legacy paths and clarify names · [#52](https://github.com/zyw0815/COMP2059-Pong/issues/52) | 12/03 | P07.4、P08.2、P07.6 | S08–S10。核对重复边界复位、未用标志、旧转发和可能的间接入口。分步清理已确认的旧路径，覆盖 `PongGame.close()` 对应的关闭契约及正常启动和重开 | Yiwei / Zihui | `chore`, `test` |
 | [P08.3] Review MVC boundaries and capture class diagram inputs · [#53](https://github.com/zyw0815/COMP2059-Pong/issues/53) | 12/03 | P07.5、P07.6、P08.2 | 核对真实包与依赖、控制器和生命周期，追踪一次按键和一次得分。记录位置、实际方案、学术依据、取舍、测试和类图关系。Yiwei 汇总，Zihui 核对 JavaFX 与 Windows 证据 | Yiwei / Zihui | `documentation`, `test` |
 
