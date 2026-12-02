@@ -20,12 +20,13 @@ final class PongView extends BorderPane {
     final Canvas canvas = new Canvas(FIELD_WIDTH, FIELD_HEIGHT);
     final Button start = new Button("Start Game");
     final Button reset = new Button("Reset");
+    final Button leave = new Button("Leave Game");
     private final Label scores = new Label();
     private final Label status = new Label();
 
     PongView() {
         setPadding(new Insets(12));
-        HBox controls = new HBox(14, start, reset, scores);
+        HBox controls = new HBox(14, start, reset, leave, scores);
         controls.setAlignment(Pos.CENTER_LEFT);
         BorderPane.setMargin(controls, new Insets(0, 0, 10, 0));
         setTop(controls);

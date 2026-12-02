@@ -1,0 +1,86 @@
+package org.comp2059.pong.control;
+
+import java.util.concurrent.atomic.AtomicLong;
+import org.comp2059.pong.GameSession;
+import org.comp2059.pong.GameSession.Control;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+
+class PongGameFlowTest {
+    @Test
+    @DisplayName("TC-011.1 Leaving during a serve closes the old session and new play starts clean")
+    void leaveDuringServeStartsCleanGame() {
+        AtomicLong clock = new AtomicLong();
+        try (PongGameFlow flow = new PongGameFlow(790, 419, clock::get)) {
+            PongSessionController old = flow.openGame();
+            old.start();
+            old.press(Control.LEFT_UP);
+            old.press(Control.RIGHT_UP);
+            pulse(old, clock, 250);
+            pulse(old, clock, 290);
+            old.clearHeldControls();
+            for (long time = 300; time <= 3000 && !old.isWaitingForServe(); time += 10) {
+                pulse(old, clock, time);
+            }
+            assertTrue(old.isWaitingForServe(), "the old session must have a pending serve");
+            old.press(Control.LEFT_DOWN);
+            flow.leaveGame();
+            GameSession.Snapshot stopped = old.snapshot();
+            clock.addAndGet(2_000_000_000L);
+            old.pulse();
+            assertFalse(old.isRunning());
+            assertFalse(old.isWaitingForServe());
+            assertEquals(stopped.getBallX(), old.snapshot().getBallX());
+            assertEquals(stopped.getLeftPaddle().getY(), old.snapshot().getLeftPaddle().getY());
+            assertThrows(IllegalStateException.class, old::start);
+            PongSessionController fresh = flow.openGame();
+            assertEquals(0, fresh.snapshot().getLeftScore() + fresh.snapshot().getRightScore());
+            assertEquals(395, fresh.snapshot().getBallX());
+            assertEquals(209, fresh.snapshot().getBallY());
+            fresh.start();
+            int initialY = fresh.snapshot().getLeftPaddle().getY();
+            clock.addAndGet(300_000_000L);
+            fresh.pulse();
+            assertEquals(initialY, fresh.snapshot().getLeftPaddle().getY(), "old input must not reach the new game");
+            assertTrue(fresh.press(Control.LEFT_DOWN));
+            assertTrue(fresh.snapshot().getLeftPaddle().getY() > initialY);
+        }
+    }
+
+    @Test
+    @DisplayName("TC-011.2 Replacing a game disposes the previous controller")
+    void replacementDisposesPreviousGame() {
+        try (PongGameFlow flow = new PongGameFlow(790, 419)) {
+            PongSessionController old = flow.openGame();
+            old.start();
+            old.press(Control.RIGHT_DOWN);
+            PongSessionController fresh = flow.openGame();
+            assertNotSame(old, fresh);
+            assertFalse(old.isRunning());
+            assertFalse(old.press(Control.LEFT_UP));
+            assertThrows(IllegalStateException.class, old::reset);
+            assertFalse(fresh.isRunning());
+            assertEquals(154, fresh.snapshot().getRightPaddle().getY());
+        }
+    }
+
+    @Test
+    @DisplayName("TC-011.3 Closing the application flow is final and idempotent")
+    void closePreventsReopening() {
+        PongGameFlow flow = new PongGameFlow(790, 419);
+        PongSessionController game = flow.openGame();
+        game.start();
+        flow.close();
+        flow.close();
+        flow.leaveGame();
+        assertFalse(game.isRunning());
+        assertFalse(game.press(Control.LEFT_UP));
+        assertThrows(IllegalStateException.class, flow::openGame);
+    }
+
+    private void pulse(PongSessionController game, AtomicLong clock, long millis) {
+        clock.set(millis * 1_000_000L);
+        game.pulse();
+    }
+}
