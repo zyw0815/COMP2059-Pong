@@ -12,14 +12,16 @@
 
 12 月 1 日，P07.3 通过 Zihui 审阅并合入 `develop`。碰撞处理从事件排序中提取，Swing 球的计时和按键重复由 `SwingGameTimers` 管理。移除球桌会清除待发球延迟，TC-010.11 覆盖复用同一球桌后的启动。macOS、Windows 和 MR 的 CI 各通过 148 项测试。双机 Swing 窗口都核对了发球等待期间的输入、Reset 和关闭重开。
 
-**下一步。** Yiwei 接续 P07.4，整理几何、键位和界面设置。P08.1 已核对双机的 151 项测试和 JavaFX 窗口操作，由 Zihui 整理结果并发起 MR。P07.3、P07.4 和 P08.1 就绪后再进入 P08.2。
+12 月 2 日，P07.4、P08.1 和 P08.2 已合入 GitHub 的 `develop`。P08.2 双机全套 Maven 各通过 155 项，JavaFX 会话切换、实体按键及正式应用退出已有记录。学校侧由两人按各平台状态继续核对与同步。
+
+**下一步。** Yiwei 在 P07.6 处理实玩发现的球拍跳步问题。先保留修前的位置与时间样本，再验证连续输入。候选速度为每秒 420 像素，单次 UI 恢复最多推进 50 ms 的球拍行程，最终手感由 Yiwei 和 Zihui 双机确认。这是明确的输入行为改进，不改写旧版步长测试的历史结果，也不混入 P07.5 清理。P07.6 验收后进行 P07.5 和 P08.3。新增验证将 M04 目标结束日延至 12 月 3 日，M05 的独立界面准备仍可按原计划开始。
 
 | 编号与英文名称 | 北京时间 | 状态 | 完成条件 |
 | --- | --- | --- | --- |
 | M01 · Legacy Pong baseline and environment | 11/06–11/10 | GitHub 已关闭 | 两人分别运行旧版，汇总可复现行为、缺陷和环境差异，基线记录合入 `main` |
 | M02 · Reproducible build and legacy tests | 11/11–11/21 | GitHub 已关闭，11 月 22 日合入 `main` | 两人在 macOS arm64 和 Windows x64 用同一 Maven 入口与 JDK 26 从干净检出运行 JUnit。已认可的旧版行为有回归，已确认缺陷有复现，英文测试计划开始维护 |
 | M03 · Confirmed legacy defect fixes | 11/22–11/27 | 11 月 28 日完成双机验收并合入两边的 `main` | 逐项修复已确认的旧版缺陷。每项都有修前复现、修后结果和回归。对待验证问题给出实测结论或继续跟踪的理由 |
-| M04 · Behaviour-preserving refactoring and JavaFX MVC | 11/29–12/02 | GitHub 已建单 | CI 执行全套 JUnit。不同尺寸的两局相互独立，模型可脱离界面测试。原双人 Pong 通过 JavaFX MVC 在两台电脑运行，设计和验证证据齐全 |
+| M04 · Behaviour-preserving refactoring and JavaFX MVC | 11/29–12/03 | P08.2 已合入；P07.6 输入改进及最终清理、设计审查待验收 | CI 执行全套 JUnit。不同尺寸的两局相互独立，模型可脱离界面测试。原双人 Pong 通过 JavaFX MVC 在两台电脑运行；追加连续球拍输入的明确行为验收，设计和验证证据齐全 |
 | M05 · Game features, UI and acceptance | 12/03–12/09 | 计划 | 课程必做界面与选定玩法同阶段开发、测试和互审。各项可独立演示，核对评分所需的设计证据，冻结交付范围 |
 | M06 · Cross-platform verification and demonstration | 12/10–12/12 | 计划 | 同一学校 GitLab 候选提交的 ZIP 在 macOS、Windows、实验室桌面完成解压、构建和实跑。两人审核基于该版本的演示 |
 | M07 · Final documentation and submission | 12/13–12/14 10:00 | 计划 | 类图 PDF、Javadocs、README、测试证据和视频与最终候选匹配，两人核对学校 GitLab 项目交付物 |
@@ -89,8 +91,9 @@ GitHub [M04](https://github.com/zyw0815/COMP2059-Pong/milestone/5)。下列 Issu
 | [P07.4] Separate geometry, input bindings and presentation settings · [#49](https://github.com/zyw0815/COMP2059-Pong/issues/49) | 12/01 | P07.3 | S04、S07、S08、S11。封装几何并按职责归置规则、键位与样式。保留半径、位置、取整、碰撞形状和 TC-004.15/.17。检查双拍独立、反向键抵消、按住与松开、失焦和等待发球时输入 | Yiwei / Zihui | `chore`, `test` |
 | [P08.1] Verify a JavaFX slice against the Pong model · [#50](https://github.com/zyw0815/COMP2059-Pong/issues/50) | 11/30–12/01 | P07.2 | 课程 JavaFX 工具链和首个可运行球桌切片。UI 画真实模型的球与球拍，键盘经过控制器进入同一模型，比分随之刷新。Windows 与 macOS 分别登记干净构建、启动与交互结果 | Zihui / Yiwei | `build`, `test` |
 | [P08.2] Migrate the playable legacy flow to JavaFX MVC · [#51](https://github.com/zyw0815/COMP2059-Pong/issues/51) | 12/01–12/02 | P07.3、P07.4、P08.1 | 迁移双人可玩入口。核对应用线程、输入、绘制、计分及 1,500 ms 待发球，真实窗口验证焦点、Reset、重开与关闭。两人各自实测，检查计时与监听器释放 | Zihui / Yiwei | `chore`, `test` |
-| [P07.5] Remove verified unused legacy paths and clarify names · [#52](https://github.com/zyw0815/COMP2059-Pong/issues/52) | 12/02 | P07.4、P08.2 | S08–S10。核对重复边界复位、未用标志、旧转发和可能的间接入口。分步清理已确认的旧路径，覆盖 `PongGame.close()` 对应的关闭契约及正常启动和重开 | Yiwei / Zihui | `chore`, `test` |
-| [P08.3] Review MVC boundaries and capture class diagram inputs · [#53](https://github.com/zyw0815/COMP2059-Pong/issues/53) | 12/02 | P07.5、P08.2 | 核对真实包与依赖、控制器和生命周期，追踪一次按键和一次得分。记录位置、实际方案、学术依据、取舍、测试和类图关系。Yiwei 汇总，Zihui 核对 JavaFX 与 Windows 证据 | Yiwei / Zihui | `documentation`, `test` |
+| [P07.6] Replace stepped paddle input with continuous movement · [#60](https://github.com/zyw0815/COMP2059-Pong/issues/60) | 12/02–12/03 | P08.2 | 记录 59 像素首步、250 ms 等待及 40 ms 重复的修前证据。JavaFX 采用按住状态和经过时间推进球拍，保留小数行程；验收无首跳、不同脉冲下等时等距、双拍独立、反向键抵消、失焦清除、边界、待发球输入、Reset 和离场。候选速度 420 px/s，单次恢复上限 50 ms；Swing 原步长契约保留至 P07.5 核对 | Yiwei / Zihui | `bug`, `test` |
+| [P07.5] Remove verified unused legacy paths and clarify names · [#52](https://github.com/zyw0815/COMP2059-Pong/issues/52) | 12/03 | P07.4、P08.2、P07.6 | S08–S10。核对重复边界复位、未用标志、旧转发和可能的间接入口。分步清理已确认的旧路径，覆盖 `PongGame.close()` 对应的关闭契约及正常启动和重开 | Yiwei / Zihui | `chore`, `test` |
+| [P08.3] Review MVC boundaries and capture class diagram inputs · [#53](https://github.com/zyw0815/COMP2059-Pong/issues/53) | 12/03 | P07.5、P07.6、P08.2 | 核对真实包与依赖、控制器和生命周期，追踪一次按键和一次得分。记录位置、实际方案、学术依据、取舍、测试和类图关系。Yiwei 汇总，Zihui 核对 JavaFX 与 Windows 证据 | Yiwei / Zihui | `documentation`, `test` |
 
 **并行顺序。** P07.1 验证 CI 后进入 P07.2。会话接口确认后，Yiwei 依次做 P07.3、P07.4，Zihui 并行做 P08.1。三项就绪后由 Zihui 做 P08.2。JavaFX 可玩流程验收后，Yiwei 做 P07.5 清理，再汇总 P08.3。若分支共享模型、构建配置或文档，先约定修改和合入顺序。
 
