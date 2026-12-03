@@ -514,10 +514,7 @@ The strengthened TC-006.38 and TC-009.18 assertions passed on Windows before and
 
 ## TDD and Regression
 
-- **P07.6 continuous paddle input.** Preserve the successful P08.2 baseline and its historical stepped input. TC-016.7 to TC-016.12 first failed against that implementation, then passed after the new elapsed-time contract was implemented. Retain the original TC IDs for affected session and lifecycle checks; explain their changed input setup rather than deleting the assertions. Verify the candidate speed and native input on both computers before acceptance.
-
-
 - **M02 · Original game.** Verify the build and JUnit setup, check original gameplay and reproduce suspected defects. In P05.4, review the P05.2 and P05.3 evidence together. Carry confirmed defects into M03 with their reproduction steps and keep unresolved observations open.
 - **M03 · Defect fixes.** Keep the original reproduction and write down the intended behaviour. After the fix, rerun the same check and any affected regression cases. Record the original and corrected results under the same case ID.
-- **M04 · Refactoring and JavaFX migration.** Identify the passing checks for the behaviour verified after the fixes. Run them again after each refactoring change and repeat the affected desktop checks during the migration.
+- **M04 · Refactoring and JavaFX migration.** Identify the passing checks for the behaviour verified after the fixes. Run them again after each refactoring change and repeat the affected desktop checks during the migration. For the agreed P07.6 input change, establish the new expectations with TC-016.7 to TC-016.12 before implementation, retain earlier results and session/lifecycle coverage, and verify the revised controls on both computers.
 - **M05 · New features.** Add acceptance checks for each selected feature. When a new rule has a clear expected outcome, add a test before implementing it. Record the expected first failure, the passing result and the subsequent regression run. Candidate rules include match completion, opponent difficulty, level progression, boss state, power-up effects and score storage. Assign concrete inputs and case IDs when each rule is agreed.
