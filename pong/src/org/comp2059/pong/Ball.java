@@ -9,16 +9,11 @@ public class Ball {
     // Bounds successive zero-time contacts in crowded or unsupported layouts.
     private static final int MAX_CONTACTS_PER_TICK = 8;
 
-    private double initialX;
-    private double initialY;
-    private double initialXSpeed;
-    private double initialYSpeed;
-    private int initialRadius;
     private double xCenter;
     private double yCenter;
     private double xSpeed;
     private double ySpeed;
-    private int radius;
+    private final int radius;
     private final PlayfieldBounds playfield;
     private ScoringLine pendingMiss;
     private boolean paddleSavedBallAtLine;
@@ -37,7 +32,6 @@ public class Ball {
         xSpeed = 0;
         ySpeed = 0;
         radius = 1;
-        saveInitialState();
     }
     /**
      * Creates a ball at the whole-pixel centre of its owning table's playfield.
@@ -55,7 +49,6 @@ public class Ball {
         xSpeed = xMove;
         ySpeed = yMove;
         radius = r;
-        saveInitialState();
     }
     private static double wholePixelMidpoint(int minimum, int maximum){
         long halfSpan = ((long) maximum - minimum) / 2;
@@ -141,28 +134,6 @@ public class Ball {
         yCenter = y;
         pendingMiss = null;
         paddleSavedBallAtLine = false;
-    }
-    /** Restores the construction position, velocity and radius, clearing pending scoring. */
-    public void reset(){
-        xCenter = initialX;
-        yCenter = initialY;
-        xSpeed = initialXSpeed;
-        ySpeed = initialYSpeed;
-        radius = initialRadius;
-        pendingMiss = null;
-        paddleSavedBallAtLine = false;
-    }
-    /** Sets both velocity components to zero without moving the centre. */
-    public void stop(){
-        xSpeed = 0;
-        ySpeed = 0;
-    }
-    private void saveInitialState(){
-        initialX = xCenter;
-        initialY = yCenter;
-        initialXSpeed = xSpeed;
-        initialYSpeed = ySpeed;
-        initialRadius  = radius;
     }
     /**
      * Limits each velocity component to six pixels in either direction,
