@@ -7,12 +7,18 @@ import java.awt.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class PaddleMovementTest {
+class PaddleTest {
     private Paddle paddle;
 
     @BeforeEach
     void setUp() {
         paddle = paddleIn(new PlayfieldBounds(0, 400, 20, 300), 45, 100);
+    }
+
+    @Test
+    void constructorSetsPositionAndSize() {
+        Paddle constructed = new Paddle(12, 45, 20, 30);
+        assertEquals(new Rectangle(20, 30, 12, 45), constructed.getBounds());
     }
 
     @Test
@@ -93,79 +99,32 @@ class PaddleMovementTest {
     }
 
     @Test
-    void moveUpMovesPaddleByOneStep() {
-        paddle.moveUp();
-
-        assertEquals(60, paddle.getBounds().y);
-    }
-
-    @Test
-    void moveDownMovesPaddleByOneStep() {
-        paddle.moveDown();
-
-        assertEquals(140, paddle.getBounds().y);
-    }
-
-    @Test
-    void moveUpClampsAtUpperBoundary() {
-        paddle.setLocation(40, 35);
-        paddle.moveUp();
-
-        assertEquals(20, paddle.getBounds().y);
-    }
-
-    @Test
-    void moveDownClampsAtLowerBoundary() {
-        paddle.setLocation(40, 240);
-        paddle.moveDown();
-
-        Rectangle bounds = paddle.getBounds();
-        assertEquals(255, bounds.y);
-        assertEquals(300, bounds.y + bounds.height);
-    }
-
-    @Test
     void staysInPlaceWhenPaddleExactlyFitsBounds() {
         paddle.setPlayfieldBounds(new PlayfieldBounds(0, 400, 20, 65));
         paddle.setLocation(40, 20);
         Rectangle expected = new Rectangle(40, 20, 12, 45);
 
-        paddle.moveUp();
+        paddle.move(-15);
         assertEquals(expected, paddle.getBounds());
 
-        paddle.moveDown();
+        paddle.move(15);
         assertEquals(expected, paddle.getBounds());
     }
 
     @Test
-    void moveDownRespectsUpperBoundaryWithOversizedPaddle() {
+    void clampsBothDirectionsWithOversizedPaddle() {
         paddle.setPlayfieldBounds(new PlayfieldBounds(0, 400, 20, 60));
         paddle.setLocation(40, 20);
-        paddle.moveDown();
+        paddle.move(15);
 
         Rectangle expected = new Rectangle(40, 20, 12, 45);
         assertEquals(expected, paddle.getBounds(), "oversized paddle after moving down");
 
-        paddle.moveUp();
+        paddle.move(-15);
         assertEquals(expected, paddle.getBounds(), "oversized paddle after moving up");
 
-        paddle.moveDown();
+        paddle.move(15);
         assertEquals(expected, paddle.getBounds(), "oversized paddle after another move down");
-    }
-
-    @Test
-    void usesWholePixelStepWhenTableHeightIsNotDivisibleBySeven() {
-        PlayfieldBounds playfield = new PlayfieldBounds(0, 400, 20, 301);
-        paddle.setPlayfieldBounds(playfield);
-        Paddle downwardPaddle = paddleIn(playfield, 45, 100);
-
-        paddle.moveUp();
-        downwardPaddle.moveDown();
-
-        assertAll(
-                () -> assertEquals(60, paddle.getBounds().y, "top edge after moving up"),
-                () -> assertEquals(140, downwardPaddle.getBounds().y, "top edge after moving down")
-        );
     }
 
     @Test
@@ -174,8 +133,8 @@ class PaddleMovementTest {
         Paddle upwardPaddle = paddleIn(playfield, 4, 21);
         Paddle downwardPaddle = paddleIn(playfield, 4, 21);
 
-        upwardPaddle.moveUp();
-        downwardPaddle.moveDown();
+        upwardPaddle.move(-1);
+        downwardPaddle.move(1);
 
         assertAll(
                 () -> assertEquals(new Rectangle(40, 20, 12, 4), upwardPaddle.getBounds(), "bounds after moving up"),

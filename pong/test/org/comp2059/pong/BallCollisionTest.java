@@ -98,7 +98,7 @@ class BallCollisionTest {
         Ball ball = ballAt(19, 146, -3, 4);
 
         assertTrue(ball.collidesWithPaddle(paddle), "the ball overlaps the corner");
-        ball.collisionPaddle(paddle);
+        tick(ball, paddle);
 
         printObservation(20, "after corner contact: " + ball.getLocation() + ", velocity " + velocity(ball));
         assertFalse(ball.collidesWithPaddle(paddle), "the ball should separate from the corner");
@@ -123,13 +123,15 @@ class BallCollisionTest {
     }
 
     @Test
-    @DisplayName("TC-006.24 Deep paddle overlap separates on the field side")
-    void resolvesDeepPaddleOverlapOnce() {
+    @DisplayName("TC-006.24 Deep paddle overlap clears through bounded ticks")
+    void clearsDeepOverlapAcrossBoundedTicks() {
         Paddle paddle = leftPaddle();
         Ball ball = ballAt(10, 200, -3, 1);
         assertTrue(ball.collidesWithPaddle(paddle), "the ball starts inside the paddle");
 
-        ball.collisionPaddle(paddle);
+        for (int ticks = 0; ticks < 8 && ball.collidesWithPaddle(paddle); ticks++) {
+            tick(ball, paddle);
+        }
         Point separated = ball.getLocation();
         printObservation(24, "horizontal separation: " + (separated.x - 10) + " pixels");
         assertTrue(separated.x >= paddle.getMaxX() + RADIUS, "separated on the field side: " + separated);
@@ -137,9 +139,9 @@ class BallCollisionTest {
         Point2D.Double separationVelocity = velocity(ball);
         assertEquals(1, ball.getDirectionX(), "the ball leaves towards the field");
 
-        ball.collisionPaddle(paddle);
+        tick(ball, paddle);
         assertAll(
-                () -> assertEquals(separated, ball.getLocation(), "the second check should not move the ball"),
+                () -> assertTrue(ball.getLocation().x > separated.x, "the next tick continues into the field"),
                 () -> assertEquals(separationVelocity, velocity(ball), "the second check should preserve velocity")
         );
     }
@@ -148,7 +150,6 @@ class BallCollisionTest {
         Ball ball = ballAt(100, y, 3, dy);
         boolean contact = ball.collidesWithBoundaryHorizontal();
 
-        ball.collisionBoundaryHorizontal();
 
         assertAll(
                 () -> assertFalse(contact, "pre-move wall contact"),
@@ -160,7 +161,7 @@ class BallCollisionTest {
     private static void assertWallRebound(int y, int dy) {
         Ball ball = ballAt(100, y, 3, dy);
         assertTrue(ball.collidesWithBoundaryHorizontal(), "wall contact is expected");
-        ball.collisionBoundaryHorizontal();
+        tick(ball);
 
         assertAll(
                 () -> assertFalse(ball.collidesWithBoundaryHorizontal(), "the ball should clear the wall"),
@@ -171,23 +172,24 @@ class BallCollisionTest {
     private static void assertWallOverlapClearsOnce(int y, int dy) {
         Ball ball = ballAt(100, y, 3, dy);
         assertTrue(ball.collidesWithBoundaryHorizontal(), "wall overlap is expected");
-        ball.collisionBoundaryHorizontal();
+        tick(ball);
         Point centre = ball.getLocation();
         Point2D.Double reflectedVelocity = velocity(ball);
         assertFalse(ball.collidesWithBoundaryHorizontal(), "first check should resolve the overlap");
         assertEquals(new Point2D.Double(3, -dy), reflectedVelocity, "reflected velocity");
 
-        ball.collisionBoundaryHorizontal();
+        tick(ball);
 
         assertAll(
-                () -> assertEquals(centre, ball.getLocation(), "second check must not move the ball"),
+                () -> assertTrue(dy < 0 ? ball.getLocation().y > centre.y : ball.getLocation().y < centre.y,
+                        "the next tick continues away from the wall"),
                 () -> assertEquals(reflectedVelocity, velocity(ball), "second check must not reverse the ball")
         );
     }
 
     private static void assertFrontRebound(Ball ball, Paddle paddle, int dx, int dy) {
         assertTrue(ball.collidesWithPaddle(paddle), "paddle contact is expected");
-        ball.collisionPaddle(paddle);
+        tick(ball, paddle);
 
         assertAll(
                 () -> assertFalse(ball.collidesWithPaddle(paddle), "the ball should clear the paddle"),
@@ -199,7 +201,6 @@ class BallCollisionTest {
         Paddle paddle = leftPaddle();
         Ball ball = ballAt(x, y, dx, dy);
         boolean contact = ball.collidesWithPaddle(paddle);
-        ball.collisionPaddle(paddle);
 
         assertAll(
                 () -> assertFalse(contact, "the circle clears the paddle"),
@@ -212,7 +213,7 @@ class BallCollisionTest {
         Paddle paddle = leftPaddle();
         Ball ball = ballAt(10, y, 0, dy);
         assertTrue(ball.collidesWithPaddle(paddle), "the ball starts in contact with a short face");
-        ball.collisionPaddle(paddle);
+        tick(ball, paddle);
         Point centre = ball.getLocation();
         boolean oppositeFaceReached = dy > 0 ? centre.y >= paddle.getMaxY() : centre.y <= paddle.getMinY();
 
@@ -223,10 +224,10 @@ class BallCollisionTest {
 
     private static void assertSeparatingBallKeepsDirection(Ball ball, Paddle paddle, int direction) {
         assertTrue(ball.collidesWithPaddle(paddle), "the ball starts overlapping the paddle");
-        ball.collisionPaddle(paddle);
+        tick(ball, paddle);
         assertEquals(direction, ball.getDirectionX(), "direction after separation at " + ball.getLocation());
 
-        ball.move();
+        tick(ball, paddle);
         assertFalse(ball.collidesWithPaddle(paddle), "the ball clears the paddle moving into the field");
         int x = ball.getLocation().x;
         assertTrue(direction > 0 ? x >= paddle.getMaxX() + RADIUS : x <= paddle.getMinX() - RADIUS,

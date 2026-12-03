@@ -2,9 +2,8 @@ package org.comp2059.pong;
 
 import java.awt.geom.Point2D;
 import java.lang.reflect.Field;
-import javax.swing.Timer;
 
-/** Shared controlled geometry and reflection access for the legacy Swing regressions. */
+/** Shared controlled geometry and reflection access for model regressions. */
 final class CollisionFixtures {
     static final int RADIUS = 6;
     private static final PlayfieldBounds DEFAULT_FIELD = new PlayfieldBounds(3, 787, 3, 416);
@@ -31,6 +30,14 @@ final class CollisionFixtures {
         return new Paddle(10, 110, 775, 150);
     }
 
+    static void tick(Ball ball) {
+        ball.advanceTick(new Paddle(0, 0, 0, 0), new Paddle(0, 0, 0, 0));
+    }
+
+    static void tick(Ball ball, Paddle paddle) {
+        ball.advanceTick(paddle, new Paddle(0, 0, 0, 0));
+    }
+
     static Point2D.Double velocity(Ball ball) {
         return new Point2D.Double(
                 (Double) read(Ball.class, ball, "xSpeed"),
@@ -40,23 +47,6 @@ final class CollisionFixtures {
 
     static void printObservation(int caseNumber, String observation) {
         System.out.println("TC-006." + caseNumber + " " + observation);
-    }
-
-    static GameSession session(PongTable table) {
-        return (GameSession) read(PongTable.class, table, "session");
-    }
-
-    static Timer ballTimer(PongTable table) {
-        return timer(table, "ballClock");
-    }
-
-    static Timer inputTimer(PongTable table) {
-        return timer(table, "inputClock");
-    }
-
-    private static Timer timer(PongTable table, String name) {
-        Object timers = read(PongTable.class, table, "timers");
-        return (Timer) read(SwingGameTimers.class, timers, name);
     }
 
     static Object read(Class<?> owner, Object object, String name) {

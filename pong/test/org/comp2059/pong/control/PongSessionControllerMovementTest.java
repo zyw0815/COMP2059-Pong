@@ -5,6 +5,9 @@ import org.comp2059.pong.GameSession.Control;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -121,6 +124,49 @@ class PongSessionControllerMovementTest {
         game.press(Control.LEFT_UP);
         advanceTo(1510);
         assertEquals(300, leftY(), "outward motion must not be stored at the boundary");
+    }
+
+    @ParameterizedTest(name = "TC-008.4 / TC-009.13 {0} is local and gated by Start")
+    @EnumSource(Control.class)
+    void gatesEachDirectionAndMovesOnlyItsPaddle(Control control) {
+        assertFalse(game.press(control));
+        advanceTo(10);
+        assertEquals(154, leftY());
+        assertEquals(154, rightY());
+        game.start();
+        assertTrue(game.press(control));
+        advanceTo(20);
+        boolean leftControl = control == Control.LEFT_UP || control == Control.LEFT_DOWN;
+        int moved = control == Control.LEFT_UP || control == Control.RIGHT_UP ? 148 : 160;
+        int left = leftControl ? moved : 154;
+        int right = leftControl ? 154 : moved;
+        assertEquals(left, leftY());
+        assertEquals(right, rightY());
+        game.release(control);
+        advanceTo(30);
+        assertEquals(left, leftY());
+        assertEquals(right, rightY());
+        game.reset();
+        assertFalse(game.press(control));
+        advanceTo(40);
+        assertEquals(154, leftY());
+        assertEquals(154, rightY());
+    }
+
+    @ParameterizedTest(name = "TC-009.10 / TC-009.15 {0} remains independent of {1}")
+    @CsvSource({"LEFT_UP, RIGHT_UP, -1, -1", "LEFT_UP, RIGHT_DOWN, -1, 1",
+            "LEFT_DOWN, RIGHT_UP, 1, -1", "LEFT_DOWN, RIGHT_DOWN, 1, 1"})
+    void releasingOtherPlayerPreservesHeldMovement(Control left, Control right, int dyLeft, int dyRight) {
+        game.start();
+        game.press(left);
+        game.press(right);
+        advanceTo(10);
+        assertEquals(154 + 6 * dyLeft, leftY());
+        assertEquals(154 + 6 * dyRight, rightY());
+        game.release(right);
+        advanceTo(20);
+        assertEquals(154 + 12 * dyLeft, leftY());
+        assertEquals(154 + 6 * dyRight, rightY());
     }
 
     private void advanceTo(long targetMillis) {

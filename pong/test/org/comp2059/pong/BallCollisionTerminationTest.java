@@ -196,9 +196,9 @@ class BallCollisionTerminationTest {
             }
 
             if (caseNumber == 25) {
-                ball.collisionPaddle(leftPaddle());
+                ball.advanceTick(leftPaddle(), rightPaddle());
             } else {
-                ball.collisionBoundaryHorizontal();
+                tick(ball);
             }
 
             Point centre = ball.getLocation();
