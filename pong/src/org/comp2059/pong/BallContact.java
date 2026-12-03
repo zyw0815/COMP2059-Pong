@@ -103,7 +103,7 @@ final class BallContact {
             double across = vertical ? y + vy * time : x + vx * time;
             double acrossMinimum = vertical ? top : left;
             double acrossMaximum = vertical ? bottom : right;
-            if (!inTick(time, remaining) || across < acrossMinimum || across > acrossMaximum) {
+            if (!(inTick(time, remaining) && across >= acrossMinimum && across <= acrossMaximum)) {
                 return null;
             }
             return new BallContact(Math.max(0, time), vertical ? normal : 0, vertical ? 0 : normal, 0);
