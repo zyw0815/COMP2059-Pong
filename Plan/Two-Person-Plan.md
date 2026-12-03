@@ -20,14 +20,14 @@
 
 **P07.6 验收与合并。** 12 月 3 日，Yiwei 与 Zihui 均认可 600 px/s 的速度和手感。macOS 和 Windows 各通过 13 项控制器／会话专项及全套 161 项测试，均无失败、错误或跳过；两人分别确认实际按键、焦点、Reset／重开、离场／新局和正常关闭，Windows 正式 Maven 启动器退出码为 0。共享测试计划已把 13 项相关用例补齐为 Pass，并保留原步长和 420 px/s 的历史结果。Zihui 批准最新记录后，P07.6 通过 MR 合入 GitHub 的 `develop`，Issue 验收项全部勾选并关闭；课程评估分支保留。学校侧仍由两人同步最终文档和完成对应 MR。
 
-**下一步。** Yiwei 接续 P07.5，先核对生产、测试和间接调用，再清理已确认未使用的旧路径；不借清理改变已验收的 600 px/s 连续输入、50 ms 恢复上限及游戏规则。P07.5 验收后进行 P08.3 的 MVC、设计依据和类图输入审查。M04 计划结束日仍为 12 月 3 日，M05 的独立界面准备可按原计划推进。
+**下一步。** Yiwei 接续 P07.5，先对生产和测试代码做 IDEA 与 SonarQube 全量扫描并登记基线，再核对调用、小步清理旧路径、整理测试和拆分复杂碰撞方法。按相同检查配置复扫，解决有效问题并逐条说明误报或保留项；不借清理改变已验收的 600 px/s 连续输入、50 ms 恢复上限及游戏规则。Zihui 复核调用依据、警告处理和 Windows 回归。P07.5 验收后进行 P08.3 的 MVC、设计依据和类图输入审查。M04 计划结束日仍为 12 月 3 日，M05 的独立界面准备可按原计划推进。
 
 | 编号与英文名称 | 北京时间 | 状态 | 完成条件 |
 | --- | --- | --- | --- |
 | M01 · Legacy Pong baseline and environment | 11/06–11/10 | GitHub 已关闭 | 两人分别运行旧版，汇总可复现行为、缺陷和环境差异，基线记录合入 `main` |
 | M02 · Reproducible build and legacy tests | 11/11–11/21 | GitHub 已关闭，11 月 22 日合入 `main` | 两人在 macOS arm64 和 Windows x64 用同一 Maven 入口与 JDK 26 从干净检出运行 JUnit。已认可的旧版行为有回归，已确认缺陷有复现，英文测试计划开始维护 |
 | M03 · Confirmed legacy defect fixes | 11/22–11/27 | 11 月 28 日完成双机验收并合入两边的 `main` | 逐项修复已确认的旧版缺陷。每项都有修前复现、修后结果和回归。对待验证问题给出实测结论或继续跟踪的理由 |
-| M04 · Behaviour-preserving refactoring and JavaFX MVC | 11/29–12/03 | P08.2、P07.6 已合入；P07.5 清理和 P08.3 设计审查待验收 | CI 执行全套 JUnit。不同尺寸的两局相互独立，模型可脱离界面测试。原双人 Pong 通过 JavaFX MVC 在两台电脑运行；追加连续球拍输入的明确行为验收，设计和验证证据齐全 |
+| M04 · Behaviour-preserving refactoring and JavaFX MVC | 11/29–12/03 | P08.2、P07.6 已合入；P07.5 清理与静态检查整改、P08.3 设计审查待验收 | CI 执行全套 JUnit。不同尺寸的两局相互独立，模型可脱离界面测试。原双人 Pong 通过 JavaFX MVC 在两台电脑运行；连续输入、代码质量检查、设计和验证证据齐全 |
 | M05 · Game features, UI and acceptance | 12/03–12/09 | 计划 | 课程必做界面与选定玩法同阶段开发、测试和互审。各项可独立演示，核对评分所需的设计证据，冻结交付范围 |
 | M06 · Cross-platform verification and demonstration | 12/10–12/12 | 计划 | 同一学校 GitLab 候选提交的 ZIP 在 macOS、Windows、实验室桌面完成解压、构建和实跑。两人审核基于该版本的演示 |
 | M07 · Final documentation and submission | 12/13–12/14 10:00 | 计划 | 类图 PDF、Javadocs、README、测试证据和视频与最终候选匹配，两人核对学校 GitLab 项目交付物 |
@@ -98,8 +98,22 @@ GitHub [M04](https://github.com/zyw0815/COMP2059-Pong/milestone/5)。下列 Issu
 | [P08.1] Verify a JavaFX slice against the Pong model · [#50](https://github.com/zyw0815/COMP2059-Pong/issues/50) | 11/30–12/01 | P07.2 | 课程 JavaFX 工具链和首个可运行球桌切片。UI 画真实模型的球与球拍，键盘经过控制器进入同一模型，比分随之刷新。Windows 与 macOS 分别登记干净构建、启动与交互结果 | Zihui / Yiwei | `build`, `test` |
 | [P08.2] Migrate the playable legacy flow to JavaFX MVC · [#51](https://github.com/zyw0815/COMP2059-Pong/issues/51) | 12/01–12/02 | P07.3、P07.4、P08.1 | 迁移双人可玩入口。核对应用线程、输入、绘制、计分及 1,500 ms 待发球，真实窗口验证焦点、Reset、重开与关闭。两人各自实测，检查计时与监听器释放 | Zihui / Yiwei | `chore`, `test` |
 | [P07.6] Replace stepped paddle input with continuous movement · [#60](https://github.com/zyw0815/COMP2059-Pong/issues/60) | 12/02–12/03 | P08.2 | 记录 59 像素首步、250 ms 等待及 40 ms 重复的修前证据。JavaFX 采用按住状态和经过时间推进球拍，保留小数行程；验收无首跳、不同脉冲下等时等距、双拍独立、反向键抵消、失焦清除、边界、待发球输入、Reset 和离场。已验收速度 600 px/s，单次恢复上限 50 ms；Swing 原步长契约保留至 P07.5 核对 | Yiwei / Zihui | `bug`, `test` |
-| [P07.5] Remove verified unused legacy paths and clarify names · [#52](https://github.com/zyw0815/COMP2059-Pong/issues/52) | 12/03 | P07.4、P08.2、P07.6 | S08–S10。核对重复边界复位、未用标志、旧转发和可能的间接入口。分步清理已确认的旧路径，覆盖 `PongGame.close()` 对应的关闭契约及正常启动和重开 | Yiwei / Zihui | `chore`, `test` |
+| [P07.5] Clean up legacy paths and resolve static-analysis findings · [#52](https://github.com/zyw0815/COMP2059-Pong/issues/52) | 12/03 | P07.4、P08.2、P07.6 | S06、S08–S10。全量检查生产和测试代码，记录 IDEA、SonarQube 的版本、配置和去重基线。核对调用后清理旧路径及失效测试，保留有效断言；整理命名、类型、空回调和 Javadoc，拆分复杂碰撞方法。以同配置复扫、全套回归和双机桌面验证验收 | Yiwei / Zihui | `chore`, `test` |
 | [P08.3] Review MVC boundaries and capture class diagram inputs · [#53](https://github.com/zyw0815/COMP2059-Pong/issues/53) | 12/03 | P07.5、P07.6、P08.2 | 核对真实包与依赖、控制器和生命周期，追踪一次按键和一次得分。记录位置、实际方案、学术依据、取舍、测试和类图关系。Yiwei 汇总，Zihui 核对 JavaFX 与 Windows 证据 | Yiwei / Zihui | `documentation`, `test` |
+
+#### P07.5 静态检查与清理安排
+
+12 月 3 日，根据 IDEA 和 SonarQube 截图，将静态检查整改明确纳入 P07.5。截图中的单文件提示作为调查线索，全量扫描的数量在实际执行后登记；IDEA 的问题窗口可能同时列出 Sonar 结果，按文件、位置和规则去重。目标是代码错误为零、有效警告全部解决，剩余误报或有理由保留的项目逐条列明，不将有剩余提示的扫描写成“零警告”。
+
+| 顺序 | 工作与提交边界 | 验证和记录 |
+| --- | --- | --- |
+| 1 · 基线和调用核对 | 扫描 `pong/src/` 与 `pong/test/`，排除生成输出。记录 IDEA、SonarQube 版本、检查配置、启用规则及阈值，核对生产、测试、配置和间接入口 | 记录规则、位置、问题分类和去重数量。先确认当前相关用例和全套 JUnit 的实际结果，入口、生命周期及代码清理范围写入 Issue |
+| 2 · 旧路径与测试整理 | 小步移除已确认无用的转发、成员和重复路径。测试夹具随有效接口调整，只删仅针对已移除路径或确有替代覆盖的重复测试 | 保留原 TC 编号、历史结果和有效行为断言。每次删除写明原覆盖行为、保留或替代检查；仍有实际调用的 Swing 路径保留 |
+| 3 · 简单警告与契约 | 分批整理局部变量、`final`、单行多声明、条件表达式、命名和 Javadoc。核对浮点转换、空回调、框架入口及 Swing 序列化意图 | 保留奇数尺寸的整像素取整；JavaFX 启动方法与公开无参构造能力按框架调用核对。有意为空的方法体说明原因，不用抛异常消提示。序列化告警不靠随意加 `Serializable` 或 `transient` 处理 |
+| 4 · 碰撞方法拆分 | 按 Lecture 04–05 的 Extract Method 等手法，分别处理 `Ball.advanceTick()` 与 `BallContact.sweptPaddle()` 的步骤和复杂度 | 保留正面、短边、角点及同时接触的几何、候选优先顺序、累计行程预算和计分时序。每步跑相关回归，再跑全套；不只为降低数字拆出无意义的方法 |
+| 5 · 最终复扫与双机验收 | 使用基线相同的启用规则和阈值复扫生产与测试代码，核对干净编译、全套 JUnit、Javadoc，以及受影响的 JavaFX 桌面操作 | Yiwei 记录 macOS 与扫描结果，Zihui 复核整改并记录 Windows 结果。检查控制、焦点、边界、发球等待、Reset、重开、离场和关闭，继续保护 600 px/s、50 ms 及原玩法；实际结果在 `Plan/test-plan.md` 登记 |
+
+有效问题直接修复；误报、框架入口识别和英式拼写等根据实际原因设置入口或词典，并记录必要配置。禁止通过全局关闭规则、提高阈值、排除业务或测试源码、批量抑制来凑“零”。代码整改、测试适配和结果记录按用途分开提交；英文共享改动与中文内部安排分开提交。测试计划只按行为覆盖变化维护用例，扫描规则、范围、数量和整改结果用阶段记录说明，不为每条格式或 `final` 提示创建 TC。上述内容目前是待执行安排，不是已完成的扫描或验证结果。
 
 **并行顺序。** P07.1 验证 CI 后进入 P07.2。会话接口确认后，Yiwei 依次做 P07.3、P07.4，Zihui 并行做 P08.1。三项就绪后由 Zihui 做 P08.2。JavaFX 可玩流程验收后，先完成 P07.6 连续输入验收，再由 Yiwei 做 P07.5 清理，最后汇总 P08.3。若分支共享模型、构建配置或文档，先约定修改和合入顺序。
 
