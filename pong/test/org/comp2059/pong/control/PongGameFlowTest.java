@@ -17,10 +17,11 @@ class PongGameFlowTest {
             old.start();
             old.press(Control.LEFT_UP);
             old.press(Control.RIGHT_UP);
-            pulse(old, clock, 250);
-            pulse(old, clock, 290);
+            for (long time = 10; time <= 350; time += 10) {
+                pulse(old, clock, time);
+            }
             old.clearHeldControls();
-            for (long time = 300; time <= 3000 && !old.isWaitingForServe(); time += 10) {
+            for (long time = 360; time <= 5000 && !old.isWaitingForServe(); time += 10) {
                 pulse(old, clock, time);
             }
             assertTrue(old.isWaitingForServe(), "the old session must have a pending serve");
@@ -44,6 +45,8 @@ class PongGameFlowTest {
             fresh.pulse();
             assertEquals(initialY, fresh.snapshot().getLeftPaddle().getY(), "old input must not reach the new game");
             assertTrue(fresh.press(Control.LEFT_DOWN));
+            clock.addAndGet(10_000_000L);
+            fresh.pulse();
             assertTrue(fresh.snapshot().getLeftPaddle().getY() > initialY);
         }
     }
@@ -51,10 +54,14 @@ class PongGameFlowTest {
     @Test
     @DisplayName("TC-011.2 Replacing a game disposes the previous controller")
     void replacementDisposesPreviousGame() {
-        try (PongGameFlow flow = new PongGameFlow(790, 419)) {
+        AtomicLong clock = new AtomicLong();
+        try (PongGameFlow flow = new PongGameFlow(790, 419, clock::get)) {
             PongSessionController old = flow.openGame();
             old.start();
             old.press(Control.RIGHT_DOWN);
+            clock.set(10_000_000L);
+            old.pulse();
+            assertEquals(160, old.snapshot().getRightPaddle().getY());
             PongSessionController fresh = flow.openGame();
             assertNotSame(old, fresh);
             assertFalse(old.isRunning());

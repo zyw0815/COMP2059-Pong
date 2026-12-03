@@ -19,7 +19,7 @@ public final class PongSessionController implements AutoCloseable {
     private boolean closed;
     private boolean waitingForServe;
     private long nextBallTick;
-    private long nextInputRepeat;
+    private long lastInputTime;
 
     /**
      * Creates a reset session driven by {@link System#nanoTime()}.
@@ -47,7 +47,8 @@ public final class PongSessionController implements AutoCloseable {
             session.start();
             running = true;
             waitingForServe = false;
-            nextBallTick = clock.getAsLong() + millis(GameSession.TICK_MILLIS);
+            lastInputTime = clock.getAsLong();
+            nextBallTick = lastInputTime + millis(GameSession.TICK_MILLIS);
         }
     }
 
@@ -63,8 +64,9 @@ public final class PongSessionController implements AutoCloseable {
     }
 
     /**
-     * Delivers a new logical press. Repeated OS press events do not add moves
-     * or postpone the repeat deadline. A second held control shares that deadline.
+     * Records a new held direction without an immediate movement step or repeat
+     * delay. Accounts for elapsed movement before changing the held state.
+     * Repeated OS press events do not add movement.
      * @param control the player's logical direction
      * @return whether the session accepted a fresh press
      */
@@ -72,32 +74,33 @@ public final class PongSessionController implements AutoCloseable {
         if (!running || closed) {
             return false;
         }
-        boolean alreadyRepeating = session.hasHeldControls();
-        if (!session.press(control)) {
-            return false;
-        }
-        if (!alreadyRepeating) {
-            nextInputRepeat = clock.getAsLong() + millis(GameSession.INPUT_INITIAL_DELAY_MILLIS);
-        }
-        return true;
+        advanceInput(clock.getAsLong());
+        return session.hold(control);
     }
 
     /**
-     * Releases only the matching logical control.
+     * Accounts for movement up to this event, then releases only its direction.
      * @param control the released direction
      */
     public void release(GameSession.Control control) {
+        if (running && !closed) {
+            advanceInput(clock.getAsLong());
+        }
         session.release(control);
     }
 
-    /** Clears all held controls when the owning window loses focus. */
+    /** Accounts for elapsed input, then clears held directions and fractional travel on focus loss. */
     public void clearHeldControls() {
+        if (running && !closed) {
+            advanceInput(clock.getAsLong());
+        }
         session.clearHeldControls();
     }
 
     /**
-     * Advances due model work. Input repeats remain independent of the serve
-     * delay. Ball steps retain their 10 ms interval between UI pulses. A long
+     * Advances due model work. Continuous input uses elapsed nanoseconds with
+     * at most 50 ms of catch-up and remains active during the serve delay.
+     * Ball steps retain their 10 ms interval between UI pulses. A long
      * UI stall is coalesced after five steps to avoid an unbounded catch-up loop.
      * After a point, the full serve delay starts at this observed pulse.
      */
@@ -106,10 +109,7 @@ public final class PongSessionController implements AutoCloseable {
             return;
         }
         long now = clock.getAsLong();
-        if (session.hasHeldControls() && now - nextInputRepeat >= 0) {
-            session.repeatHeldControls();
-            nextInputRepeat = now + millis(GameSession.INPUT_REPEAT_MILLIS);
-        }
+        advanceInput(now);
         int ticks = 0;
         while (now - nextBallTick >= 0 && ticks < MAX_CATCH_UP_TICKS) {
             waitingForServe = false;
@@ -124,6 +124,13 @@ public final class PongSessionController implements AutoCloseable {
         if (now - nextBallTick >= 0) {
             nextBallTick = now + millis(GameSession.TICK_MILLIS);
         }
+    }
+
+    private void advanceInput(long now) {
+        long elapsed = Math.max(0, Math.min(now - lastInputTime,
+                GameSession.MAX_PADDLE_ADVANCE_NANOS));
+        lastInputTime = now;
+        session.advanceHeldControls(elapsed);
     }
 
     /**
