@@ -79,6 +79,16 @@ A retrospective native scan of an isolated original-source copy on 3 December re
 | `PongTable.writeObject(ObjectOutputStream)` parameter `output` | Unused parameter | The standard serialization hook rejects live-table serialization before using the stream. Keep the required signature and explicit rejection. |
 | `PongTable.readObject(ObjectInputStream)` parameter `input` | Unused parameter | The standard deserialization hook rejects restoration of live runtime resources before using the stream. Keep the required signature and explicit rejection. |
 
+### P07.5 Swing retirement follow-up
+
+The previous cleanup build retained the migration-period Swing runtime. On 3 December the scope was corrected: JavaFX is the sole supported playable UI. The earlier cleanup verification remains historical, and its Windows review request was withdrawn. The retirement build and migrated tests are not yet verified.
+
+- Move TC-006 session-level collision and scoring-order assertions from Swing tables to GameSession ticks.
+- Move model scoring, replacement-ball, reset and isolation checks from TC-007 and TC-015 to session tests. Controller timing and lifecycle tests retain the 1500 ms wait, 10 ms ticks, continuous input and disposal contracts.
+- Retire Swing-specific key events, repeat timers, hierarchy notifications, labels, button listeners and serialization hooks. Preserve their old TC IDs and results as historical records, with explicit links to current coverage where the underlying behaviour remains relevant.
+- Consolidate fragmented paddle tests; keep independent geometry, speed-limit, corner, bounds and termination coverage. Report actual discovered, passed, failed, errored and skipped counts after migration, not a required total of 161.
+
+
 ### Collision test setup
 
 - For TC-006, coordinates refer to the ball centre and velocities are in pixels per move. Use a fresh radius-`6` ball for each case. Unless a row specifies otherwise, use field bounds `left = 3`, `right = 787`, `top = 3` and `bottom = 416`. Use a `10 × 110` left paddle at `(5, 150)` and a `10 × 110` right paddle at `(775, 150)` for the in-bounds collision checks.
