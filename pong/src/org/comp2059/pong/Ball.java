@@ -267,23 +267,18 @@ public class Ball {
         speedLimitCheck();
         double remaining = 1;
         for (int count = 0; count < MAX_CONTACTS_PER_TICK && remaining > BallContact.EPSILON; count++){
-            ScoringLine lineAtStart = scoringLineAtPosition();
-            if (lineAtStart == null || movingOutAcrossScoringLine()){
-                paddleSavedBallAtLine = false;
-            }
+            ScoringLine lineAtStart = prepareScoringLine();
 
             BallContact leftContact = paddleContact(left, remaining);
             BallContact rightContact = paddleContact(right, remaining);
             BallContact wall = wallContact(remaining);
-            if (count == 0 && lineAtStart != null && !paddleSavedBallAtLine
-                    && !paddleCanReboundAt(leftContact, rightContact, 0)){
+            if (count == 0 && missedAtLine(lineAtStart, leftContact, rightContact)){
                 return lineAtStart;
             }
             double contactTime = Math.min(timeOf(wall), Math.min(timeOf(leftContact), timeOf(rightContact)));
-            double lineTime = lineAtStart != null ? Double.POSITIVE_INFINITY : timeToScoringLine();
+            double lineTime = timeToNewMiss(lineAtStart);
             // A valid paddle rebound takes priority over a simultaneous crossing.
-            if (lineTime <= remaining && lineTime <= contactTime + BallContact.EPSILON
-                    && !paddleCanReboundAt(leftContact, rightContact, lineTime)){
+            if (crossesUnprotectedLine(lineTime, contactTime, remaining, leftContact, rightContact)){
                 pendingMiss = xSpeed < 0 ? ScoringLine.LEFT : ScoringLine.RIGHT;
                 translate(remaining);
                 return null;
@@ -300,8 +295,30 @@ public class Ball {
         return null;
     }
 
-    private boolean paddleCanReboundAt(BallContact left, BallContact right, double time){
-        return approachingAt(left, time) || approachingAt(right, time);
+    private ScoringLine prepareScoringLine(){
+        ScoringLine line = scoringLineAtPosition();
+        if (line == null || movingOutAcrossScoringLine()){
+            paddleSavedBallAtLine = false;
+        }
+        return line;
+    }
+
+    private double timeToNewMiss(ScoringLine lineAtStart){
+        return lineAtStart != null ? Double.POSITIVE_INFINITY : timeToScoringLine();
+    }
+
+    private boolean missedAtLine(ScoringLine line, BallContact left, BallContact right){
+        return line != null && !paddleSavedBallAtLine && paddlesMissAt(left, right, 0);
+    }
+
+    private boolean crossesUnprotectedLine(double lineTime, double contactTime, double remaining,
+                                            BallContact left, BallContact right){
+        return lineTime <= remaining && lineTime <= contactTime + BallContact.EPSILON
+                && paddlesMissAt(left, right, lineTime);
+    }
+
+    private boolean paddlesMissAt(BallContact left, BallContact right, double time){
+        return paddleMissesAt(left, time) && paddleMissesAt(right, time);
     }
 
     private double resolveContactsAt(double time, double remaining,
@@ -428,8 +445,8 @@ public class Ball {
         return contact != null && Math.abs(contact.time - time) <= BallContact.EPSILON;
     }
 
-    private boolean approachingAt(BallContact contact, double time){
-        return atTime(contact, time) && approaching(contact);
+    private boolean paddleMissesAt(BallContact contact, double time){
+        return !atTime(contact, time) || !approaching(contact);
     }
 
     private boolean approaching(BallContact contact){
