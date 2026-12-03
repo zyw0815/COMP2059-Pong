@@ -14,7 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
-import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.*;
+import static org.comp2059.pong.CollisionFixtures.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class PongTableCollisionTest {

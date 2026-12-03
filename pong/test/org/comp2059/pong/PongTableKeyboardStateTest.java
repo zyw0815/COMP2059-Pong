@@ -14,7 +14,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 import org.comp2059.pong.GameSession.Control;
 
-import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.session;
+import static org.comp2059.pong.CollisionFixtures.session;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -31,7 +31,7 @@ class PongTableKeyboardStateTest {
             assertAll(
                     () -> assertEquals(left, state.left.getBounds(), "X does not advance the left paddle"),
                     () -> assertEquals(right, state.right.getBounds(), "X does not advance the right paddle"),
-                    () -> assertTrue(state.held(Control.LEFT_UP), "X does not release Q")
+                    () -> assertTrue(state.leftUpHeld(), "X does not release Q")
             );
         });
     }
@@ -113,8 +113,8 @@ class PongTableKeyboardStateTest {
             table.keyPressed(new KeyEvent(table, KeyEvent.KEY_PRESSED, 0, 0, keyCode, KeyEvent.CHAR_UNDEFINED));
         }
 
-        boolean held(Control control) {
-            return session(table).isHeld(control);
+        boolean leftUpHeld() {
+            return session(table).isHeld(Control.LEFT_UP);
         }
     }
 }

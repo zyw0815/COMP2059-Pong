@@ -19,10 +19,10 @@ import java.util.function.BiConsumer;
 import org.comp2059.pong.GameSession.Control;
 
 import static java.util.concurrent.TimeUnit.SECONDS;
-import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.ballTimer;
-import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.inputTimer;
-import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.read;
-import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.session;
+import static org.comp2059.pong.CollisionFixtures.ballTimer;
+import static org.comp2059.pong.CollisionFixtures.inputTimer;
+import static org.comp2059.pong.CollisionFixtures.read;
+import static org.comp2059.pong.CollisionFixtures.session;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -158,7 +158,7 @@ class PongTableSessionTest {
                         () -> assertTrue(running.clock.isRunning(), "first ball timer stays running"),
                         () -> assertFalse(closing.clock.isRunning(), "second ball timer stops"),
                         () -> assertFalse(closing.inputClock.isRunning(), "second input timer stops"),
-                        () -> assertEquals(false, session(closing.table).isHeld(Control.LEFT_DOWN), "held input clears"),
+                        () -> assertFalse(session(closing.table).isHeld(Control.LEFT_DOWN), "held input clears"),
                         () -> assertEquals(0, closedTicks.get(), "second table receives no further ticks"),
                         () -> assertEquals(closedBallPosition.get(), closing.table.getBall().getLocation(),
                                 "second ball stays stationary")

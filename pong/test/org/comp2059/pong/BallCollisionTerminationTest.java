@@ -12,7 +12,7 @@ import java.util.concurrent.TimeoutException;
 
 import static java.util.concurrent.TimeUnit.NANOSECONDS;
 import static java.util.concurrent.TimeUnit.SECONDS;
-import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.*;
+import static org.comp2059.pong.CollisionFixtures.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class BallCollisionTerminationTest {

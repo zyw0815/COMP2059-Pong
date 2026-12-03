@@ -22,7 +22,7 @@ import java.util.stream.Stream;
 
 import org.comp2059.pong.GameSession.Control;
 
-import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.*;
+import static org.comp2059.pong.CollisionFixtures.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class PongTableScoringTest {

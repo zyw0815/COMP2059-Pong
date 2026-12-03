@@ -10,7 +10,7 @@ import java.awt.event.KeyEvent;
 import java.lang.reflect.InvocationTargetException;
 import java.util.stream.Stream;
 
-import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.session;
+import static org.comp2059.pong.CollisionFixtures.session;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
