@@ -2,6 +2,7 @@ package org.comp2059.pong.control;
 
 import java.util.concurrent.atomic.AtomicLong;
 import org.comp2059.pong.GameSession.Control;
+import org.comp2059.pong.GameSession.Snapshot;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -90,6 +91,19 @@ class PongSessionControllerMovementTest {
         advanceTo(400);
         assertEquals(154, leftY());
         assertEquals(3, rightY());
+        game.reset();
+        game.start();
+        game.press(Control.RIGHT_UP);
+        game.press(Control.RIGHT_DOWN);
+        game.press(Control.LEFT_UP);
+        advanceTo(500);
+        assertEquals(154, rightY(), "right opposites cancel independently");
+        assertEquals(94, leftY());
+        game.release(Control.RIGHT_UP);
+        game.release(Control.LEFT_UP);
+        advanceTo(600);
+        assertEquals(214, rightY(), "releasing one opposite resumes the other");
+        assertEquals(94, leftY());
     }
 
     @Test
@@ -97,14 +111,18 @@ class PongSessionControllerMovementTest {
     void clearsMovementOnFocusLoss() {
         game.start();
         game.press(Control.LEFT_DOWN);
+        game.press(Control.RIGHT_UP);
         advanceTo(100);
         assertEquals(214, leftY());
+        assertEquals(94, rightY());
         game.clearHeldControls();
         advanceTo(400);
         assertEquals(214, leftY());
+        assertEquals(94, rightY());
         game.press(Control.LEFT_DOWN);
         advanceTo(410);
         assertEquals(220, leftY());
+        assertEquals(94, rightY());
     }
 
     @Test
@@ -134,7 +152,10 @@ class PongSessionControllerMovementTest {
         assertEquals(154, leftY());
         assertEquals(154, rightY());
         game.start();
+        Snapshot before = game.snapshot();
         assertTrue(game.press(control));
+        assertEquals(154, leftY(), "a press records state without a jump");
+        assertEquals(154, rightY());
         advanceTo(20);
         boolean leftControl = control == Control.LEFT_UP || control == Control.LEFT_DOWN;
         int moved = control == Control.LEFT_UP || control == Control.RIGHT_UP ? 148 : 160;
@@ -142,6 +163,15 @@ class PongSessionControllerMovementTest {
         int right = leftControl ? 154 : moved;
         assertEquals(left, leftY());
         assertEquals(right, rightY());
+        Snapshot after = game.snapshot();
+        assertAll(
+                () -> assertEquals(before.getLeftPaddle().getX(), after.getLeftPaddle().getX()),
+                () -> assertEquals(before.getRightPaddle().getX(), after.getRightPaddle().getX()),
+                () -> assertEquals(before.getLeftPaddle().getWidth(), after.getLeftPaddle().getWidth()),
+                () -> assertEquals(before.getLeftPaddle().getHeight(), after.getLeftPaddle().getHeight()),
+                () -> assertEquals(before.getRightPaddle().getWidth(), after.getRightPaddle().getWidth()),
+                () -> assertEquals(before.getRightPaddle().getHeight(), after.getRightPaddle().getHeight())
+        );
         game.release(control);
         advanceTo(30);
         assertEquals(left, leftY());
@@ -160,8 +190,13 @@ class PongSessionControllerMovementTest {
         game.start();
         game.press(left);
         game.press(right);
+        assertEquals(154, leftY(), "a second player press adds no immediate movement");
+        assertEquals(154, rightY());
         advanceTo(10);
         assertEquals(154 + 6 * dyLeft, leftY());
+        assertEquals(154 + 6 * dyRight, rightY());
+        assertFalse(game.press(right), "an OS repeat is not a fresh press");
+        assertEquals(154 + 6 * dyLeft, leftY(), "right repeat adds no left movement");
         assertEquals(154 + 6 * dyRight, rightY());
         game.release(right);
         advanceTo(20);
