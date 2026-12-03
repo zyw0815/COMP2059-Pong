@@ -2,6 +2,7 @@ package org.comp2059.pong;
 
 import java.awt.Color;
 import java.awt.Graphics;
+import java.io.IOException;
 import java.io.NotSerializableException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
@@ -250,18 +251,19 @@ public class PongTable extends JPanel implements ActionListener, KeyListener {
     /**
      * Rejects serializing a live table with timers and callbacks.
      * @param output requested serialization stream
-     * @throws NotSerializableException always; a table is not a saved-game format
+     * @throws IOException always as a NotSerializableException; live tables cannot be saved
      */
-    private void writeObject(ObjectOutputStream output) throws NotSerializableException {
+    private void writeObject(ObjectOutputStream output) throws IOException {
         throw new NotSerializableException(PongTable.class.getName());
     }
 
     /**
      * Rejects restoring a table without its live runtime resources.
      * @param input requested deserialization stream
-     * @throws NotSerializableException always; create a fresh table instead
+     * @throws IOException always as a NotSerializableException; create a fresh table instead
+     * @throws ClassNotFoundException declared by the standard serialization hook
      */
-    private void readObject(ObjectInputStream input) throws NotSerializableException {
+    private void readObject(ObjectInputStream input) throws IOException, ClassNotFoundException {
         throw new NotSerializableException(PongTable.class.getName());
     }
 
