@@ -14,12 +14,6 @@ public final class GameSession {
     /** Time before the next ball tick after a point, in milliseconds. */
     public static final int SERVE_DELAY_MILLIS = 1_500;
 
-    /** Legacy Swing delay before its first input repeat, in milliseconds. */
-    public static final int INPUT_INITIAL_DELAY_MILLIS = 250;
-
-    /** Legacy Swing interval between held-input repeats, in milliseconds. */
-    public static final int INPUT_REPEAT_MILLIS = 40;
-
     /** Accepted continuous paddle speed, in pixels per second. */
     public static final int PADDLE_PIXELS_PER_SECOND = 600;
 
@@ -51,7 +45,7 @@ public final class GameSession {
     /**
      * Centres the ball and paddles in a playfield laid out from the given
      * dimensions, clears the score and disables input until {@link #start()}.
-     * The caller cancels any scheduled tick or input repeat.
+     * The caller cancels any scheduled tick.
      *
      * @param width width of the available drawing area in pixels
      * @param height height of the available drawing area in pixels
@@ -105,33 +99,7 @@ public final class GameSession {
     }
 
     /**
-     * Records a legacy step-based press and moves its paddle once if its opposite
-     * control is not held. Start input repetition when the first press is accepted
-     * and keep that schedule when additional controls are accepted. Continuous
-     * callers instead use {@link #hold(Control)} and {@link #advanceHeldControls(long)}.
-     *
-     * @param control the pressed control
-     * @return whether the control was newly accepted
-     */
-    public boolean press(Control control) {
-        if (!hold(control)) {
-            return false;
-        }
-        switch (control) {
-            case LEFT_UP:
-            case LEFT_DOWN:
-                moveIfUnopposed(paddles[0], Control.LEFT_UP, Control.LEFT_DOWN);
-                break;
-            case RIGHT_UP:
-            case RIGHT_DOWN:
-                moveIfUnopposed(paddles[1], Control.RIGHT_UP, Control.RIGHT_DOWN);
-                break;
-        }
-        return true;
-    }
-
-    /**
-     * Records a continuous control without applying the legacy whole-field step.
+     * Records a held direction without applying an immediate movement step.
      * Repeated presses leave input and fractional travel unchanged.
      *
      * @param control the pressed direction
@@ -149,7 +117,7 @@ public final class GameSession {
      * Advances unopposed held directions at the continuous paddle speed.
      * Fractional pixels are retained independently for the two players. The
      * caller supplies elapsed time on its owning thread and bounds UI catch-up.
-     * Whole-pixel snapshots and the legacy step-based methods remain available.
+     * Snapshots retain whole-pixel drawing coordinates.
      *
      * @param elapsedNanos elapsed input time, between zero and
      *                     {@link #MAX_PADDLE_ADVANCE_NANOS}
@@ -195,8 +163,7 @@ public final class GameSession {
     }
 
     /**
-     * Releases one held control. The caller can stop repeating when no controls
-     * remain held.
+     * Releases one held direction and discards its fractional travel.
      *
      * @param control the released control
      */
@@ -206,41 +173,11 @@ public final class GameSession {
         }
     }
 
-    /**
-     * Applies one repeat step to each paddle with an unopposed held control.
-     * The caller may continue repeating during the delay after a point.
-     */
-    public void repeatHeldControls() {
-        if (inputEnabled) {
-            moveIfUnopposed(paddles[0], Control.LEFT_UP, Control.LEFT_DOWN);
-            moveIfUnopposed(paddles[1], Control.RIGHT_UP, Control.RIGHT_DOWN);
-        }
-    }
-
-    private void moveIfUnopposed(Paddle paddle, Control up, Control down) {
-        boolean upHeld = isHeld(up);
-        boolean downHeld = isHeld(down);
-        if (upHeld && !downHeld) {
-            paddle.moveUp();
-        } else if (downHeld && !upHeld) {
-            paddle.moveDown();
-        }
-    }
-
     /** Clears all held controls, for example when the view loses focus. */
     public void clearHeldControls() {
         held.clear();
         leftPaddleRemainder = 0;
         rightPaddleRemainder = 0;
-    }
-
-    /**
-     * Reports whether input repetition is still needed.
-     *
-     * @return whether at least one control is held
-     */
-    public boolean hasHeldControls() {
-        return !held.isEmpty();
     }
 
     boolean isHeld(Control control) {
@@ -262,11 +199,6 @@ public final class GameSession {
         }
         awardPoint(miss == Ball.ScoringLine.RIGHT);
         return true;
-    }
-
-    void awardPointForCurrentBall() {
-        Ball.ScoringLine line = ball.scoringLineAtPosition();
-        awardPoint(line == Ball.ScoringLine.RIGHT || (line == null && ball.getDirectionX() == 1));
     }
 
     private void awardPoint(boolean leftPlayerScores) {

@@ -7,8 +7,6 @@ public class Paddle {
     static final int DEFAULT_WIDTH = 10;
     static final int DEFAULT_HEIGHT = 110;
 
-    private static final int STEP_DIVISOR = 7;
-
     private final int width;
     private final int height;
     private int x;
@@ -129,24 +127,4 @@ public class Paddle {
         }
     }
 
-    /**
-     * Moves up by the whole-pixel field step, using at least one pixel
-     * when space remains. Disabled paddles do not move.
-     */
-    public void moveUp() {
-        move(-fieldStep());
-    }
-
-    /**
-     * Moves down by the whole-pixel field step, using at least one pixel
-     * when space remains. Disabled paddles do not move.
-     */
-    public void moveDown() {
-        move(fieldStep());
-    }
-
-    private int fieldStep() {
-        int tableHeight = playfield.bottom - playfield.top;
-        return Math.max(1, tableHeight / STEP_DIVISOR);
-    }
 }

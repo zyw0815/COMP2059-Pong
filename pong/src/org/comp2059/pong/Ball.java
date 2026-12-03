@@ -1,7 +1,6 @@
 package org.comp2059.pong;
 
 import java.awt.Point;
-import java.awt.Rectangle;
 
 /** Owns the ball centre, velocity and contact state within one playfield. */
 public class Ball {
@@ -55,14 +54,6 @@ public class Ball {
         return minimum + (double) halfSpan;
     }
 
-    /**
-     * Returns the whole-pixel rectangle enclosing this ball.
-     *
-     * @return a drawing rectangle independent of the ball
-     */
-    public Rectangle getAsRectangle(){
-        return new Rectangle(centreX() - radius, centreY() - radius, 2 * radius, 2 * radius);
-    }
     /**
      * Reports the sign of horizontal velocity without changing its magnitude.
      * @return -1 for left, 1 for right, or 0 when stationary on this axis
@@ -135,15 +126,6 @@ public class Ball {
         pendingMiss = null;
         paddleSavedBallAtLine = false;
     }
-    /**
-     * Limits each velocity component to six pixels in either direction,
-     * then advances the centre once. A zero component leaves that axis still.
-     */
-    public void move(){
-        speedLimitCheck();
-        xCenter += xSpeed;
-        yCenter += ySpeed;
-    }
     private void capLegacyServeSpeed(){
         // Preserve the old positive-only cap; the removed random additions were always zero.
         int max = 10;
@@ -176,7 +158,7 @@ public class Ball {
      * moving the ball. Signs and components already within the limit,
      * including zero, are preserved.
      */
-    public void speedLimitCheck(){
+    private void speedLimitCheck(){
         if (xSpeed > AXIS_LIMIT){
             xSpeed = AXIS_LIMIT;
         } else if (xSpeed < -AXIS_LIMIT){
@@ -188,37 +170,6 @@ public class Ball {
             ySpeed = -AXIS_LIMIT;
         }
     }
-    /**
-     * Separates an overlapping ball from the paddle and reflects an
-     * approaching velocity about the contact normal.
-     *
-     * @param p the paddle to check
-     */
-    public void collisionPaddle(Paddle p){
-        BallContact contact = paddleOverlap(p);
-        if (contact != null){
-            reflect(contact);
-            xCenter += contact.normalX * contact.depth;
-            yCenter += contact.normalY * contact.depth;
-        }
-    }
-    /**
-     * Clears a horizontal wall contact when there is room for the ball.
-     * An approaching ball reverses its vertical velocity.
-     */
-    public void collisionBoundaryHorizontal(){
-        double top = playfield.top + (double) radius;
-        double bottom = playfield.bottom - (double) radius;
-        if (top >= bottom || (yCenter > top && yCenter < bottom)){
-            return;
-        }
-        boolean atTop = yCenter <= top;
-        if (atTop ? ySpeed < 0 : ySpeed > 0){
-            ySpeed = -ySpeed;
-        }
-        yCenter = atTop ? Math.nextUp(top) : Math.nextDown(bottom);
-    }
-
     /**
      * Advances the ball through one table tick. A miss reached during this
      * movement is reported at the beginning of the next tick.
