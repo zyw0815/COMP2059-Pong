@@ -9,11 +9,15 @@ public class Ball {
     // Bounds successive zero-time contacts in crowded or unsupported layouts.
     private static final int MAX_CONTACTS_PER_TICK = 8;
 
-    private double ixC, iyC, ixS, iyS, ixA, iyA;
-    private int ir;
-    private double xCenter, yCenter;
-    private double xSpeed, ySpeed;
-    private double xAccel, yAccel;
+    private double initialX;
+    private double initialY;
+    private double initialXSpeed;
+    private double initialYSpeed;
+    private int initialRadius;
+    private double xCenter;
+    private double yCenter;
+    private double xSpeed;
+    private double ySpeed;
     private int radius;
     private final PlayfieldBounds playfield;
     private ScoringLine pendingMiss;
@@ -32,10 +36,8 @@ public class Ball {
         yCenter = -1;
         xSpeed = 0;
         ySpeed = 0;
-        xAccel = 0;
-        yAccel = 0;
         radius = 1;
-        setStateAsInit();
+        saveInitialState();
     }
     /**
      * Creates a ball at the whole-pixel centre of its owning table's playfield.
@@ -48,15 +50,18 @@ public class Ball {
      */
     public Ball(PlayfieldBounds playfield, int r, int xMove, int yMove){
         this.playfield = playfield;
-        xCenter = playfield.left + ((long) playfield.right - playfield.left) / 2;
-        yCenter = playfield.top + ((long) playfield.bottom - playfield.top) / 2;
+        xCenter = wholePixelMidpoint(playfield.left, playfield.right);
+        yCenter = wholePixelMidpoint(playfield.top, playfield.bottom);
         xSpeed = xMove;
         ySpeed = yMove;
-        xAccel = 0;
-        yAccel = 0;
         radius = r;
-        setStateAsInit();
+        saveInitialState();
     }
+    private static double wholePixelMidpoint(int minimum, int maximum){
+        long halfSpan = ((long) maximum - minimum) / 2;
+        return minimum + (double) halfSpan;
+    }
+
     /**
      * Returns the whole-pixel rectangle enclosing this ball.
      *
@@ -65,6 +70,10 @@ public class Ball {
     public Rectangle getAsRectangle(){
         return new Rectangle(centreX() - radius, centreY() - radius, 2 * radius, 2 * radius);
     }
+    /**
+     * Reports the sign of horizontal velocity without changing its magnitude.
+     * @return -1 for left, 1 for right, or 0 when stationary on this axis
+     */
     public int getDirectionX(){
         if (xSpeed < 0){
             return -1;
@@ -76,6 +85,10 @@ public class Ball {
             return 0;
         }
     }
+    /**
+     * Reports the sign of vertical velocity without changing its magnitude.
+     * @return -1 for up, 1 for down, or 0 when stationary on this axis
+     */
     public int getDirectionY(){
         if (ySpeed < 0){
             return -1;
@@ -103,47 +116,53 @@ public class Ball {
     int centreY(){
         return (int) yCenter;
     }
-    /** @return the ball radius in pixels */
+    /** Returns the ball radius in pixels.
+     * @return the ball radius in pixels
+     */
     int getRadius(){
         return radius;
     }
-    public void reverseDirection(){
-        xSpeed *= -1;
-        ySpeed *= -1;
-    }
+    /**
+     * Sets velocity components; movement applies the per-axis limit.
+     * @param x horizontal pixels per tick
+     * @param y vertical pixels per tick
+     */
     public void setSpeed(int x, int y){
         xSpeed = x;
         ySpeed = y;
     }
+    /**
+     * Places the centre directly and clears pending scoring-line state.
+     * @param x horizontal centre coordinate
+     * @param y vertical centre coordinate
+     */
     public void setLocation(int x, int y){
         xCenter = x;
         yCenter = y;
         pendingMiss = null;
         paddleSavedBallAtLine = false;
     }
+    /** Restores the construction position, velocity and radius, clearing pending scoring. */
     public void reset(){
-        xCenter = ixC;
-        yCenter = iyC;
-        xSpeed = ixS;
-        ySpeed = iyS;
-        xAccel = ixA;
-        yAccel = iyA;
-        radius = ir;
+        xCenter = initialX;
+        yCenter = initialY;
+        xSpeed = initialXSpeed;
+        ySpeed = initialYSpeed;
+        radius = initialRadius;
         pendingMiss = null;
         paddleSavedBallAtLine = false;
     }
+    /** Sets both velocity components to zero without moving the centre. */
     public void stop(){
         xSpeed = 0;
         ySpeed = 0;
     }
-    private void setStateAsInit(){
-        ixC = xCenter;
-        iyC = yCenter;
-        ixS = xSpeed;
-        iyS = ySpeed;
-        ixA = xAccel;
-        iyA = yAccel;
-        ir  = radius;
+    private void saveInitialState(){
+        initialX = xCenter;
+        initialY = yCenter;
+        initialXSpeed = xSpeed;
+        initialYSpeed = ySpeed;
+        initialRadius  = radius;
     }
     /**
      * Limits each velocity component to six pixels in either direction,
@@ -154,9 +173,8 @@ public class Ball {
         xCenter += xSpeed;
         yCenter += ySpeed;
     }
-    private void randomSpeedChange(){
-        xSpeed += getDirectionX() * (int)(Math.random() * 1);
-        ySpeed += getDirectionY() * (int)(Math.random() * 1);
+    private void capLegacyServeSpeed(){
+        // Preserve the old positive-only cap; the removed random additions were always zero.
         int max = 10;
         if (xSpeed > max){
             xSpeed = max;
@@ -165,6 +183,10 @@ public class Ball {
             ySpeed = max;
         }
     }
+    /**
+     * Independently chooses each velocity sign and retains the legacy positive cap of ten.
+     * Normal six-pixel serves keep their component magnitudes.
+     */
     public void randomizeStartDirection(){
         int xRand = 1;
         int yRand = 1;
@@ -176,7 +198,7 @@ public class Ball {
         }
         xSpeed = xSpeed * xRand;
         ySpeed = ySpeed * yRand;
-        randomSpeedChange();
+        capLegacyServeSpeed();
     }
     /**
      * Clamps each velocity component to the range {@code [-6, 6]} without
@@ -423,13 +445,9 @@ public class Ball {
         ySpeed -= 2 * normalSpeed * contact.normalY;
         return true;
     }
-    public void collisionBoundaryVertical(){
-        if (collidesWithBoundaryVertical()){
-            reset();
-            randomizeStartDirection();
-        }
-    }
     /**
+     * Checks whether the drawn circle overlaps a paddle.
+     *
      * @param p the paddle to check
      * @return whether the drawn circle overlaps the paddle
      */
@@ -442,10 +460,7 @@ public class Ball {
      * @return whether the ball touches or extends beyond either wall
      */
     public boolean collidesWithBoundaryHorizontal(){
-        if ((yCenter + radius >= playfield.bottom) || (yCenter - radius <= playfield.top)){
-            return true;
-        }
-        return false;
+        return yCenter + radius >= playfield.bottom || yCenter - radius <= playfield.top;
     }
     /**
      * Checks the left and right scoring lines of this ball's playfield.

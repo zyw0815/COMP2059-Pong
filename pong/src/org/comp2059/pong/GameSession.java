@@ -20,7 +20,7 @@ public final class GameSession {
     /** Legacy Swing interval between held-input repeats, in milliseconds. */
     public static final int INPUT_REPEAT_MILLIS = 40;
 
-    /** Candidate continuous paddle speed, in pixels per second. */
+    /** Accepted continuous paddle speed, in pixels per second. */
     public static final int PADDLE_PIXELS_PER_SECOND = 600;
 
     /** Largest elapsed-input interval accepted after a delayed UI pulse, in nanoseconds. */
@@ -45,6 +45,7 @@ public final class GameSession {
 
     /** Creates a session in its pre-layout state, with input disabled. */
     public GameSession() {
+        // Field initializers provide the deliberately unlaid-out, stopped state.
     }
 
     /**
@@ -337,42 +338,58 @@ public final class GameSession {
             this.rightScore = rightScore;
         }
 
-        /** @return the walls and scoring lines in drawing coordinates */
+        /** Returns the walls and scoring lines in drawing coordinates.
+         * @return the walls and scoring lines in drawing coordinates
+         */
         public PlayfieldBounds getPlayfield() {
             return playfield;
         }
 
-        /** @return the whole-pixel horizontal coordinate of the ball centre */
+        /** Returns the whole-pixel horizontal coordinate of the ball centre.
+         * @return the whole-pixel horizontal coordinate of the ball centre
+         */
         public int getBallX() {
             return ballX;
         }
 
-        /** @return the whole-pixel vertical coordinate of the ball centre */
+        /** Returns the whole-pixel vertical coordinate of the ball centre.
+         * @return the whole-pixel vertical coordinate of the ball centre
+         */
         public int getBallY() {
             return ballY;
         }
 
-        /** @return the ball radius in pixels */
+        /** Returns the ball radius in pixels.
+         * @return the ball radius in pixels
+         */
         public int getBallRadius() {
             return ballRadius;
         }
 
-        /** @return the left paddle's drawing bounds */
+        /** Returns the left paddle's drawing bounds.
+         * @return the left paddle's drawing bounds
+         */
         public PaddleState getLeftPaddle() {
             return leftPaddle;
         }
 
-        /** @return the right paddle's drawing bounds */
+        /** Returns the right paddle's drawing bounds.
+         * @return the right paddle's drawing bounds
+         */
         public PaddleState getRightPaddle() {
             return rightPaddle;
         }
 
-        /** @return the left player's score */
+        /** Returns the left player's score.
+         * @return the left player's score
+         */
         public int getLeftScore() {
             return leftScore;
         }
 
-        /** @return the right player's score */
+        /** Returns the right player's score.
+         * @return the right player's score
+         */
         public int getRightScore() {
             return rightScore;
         }
@@ -392,22 +409,30 @@ public final class GameSession {
             height = paddle.getHeight();
         }
 
-        /** @return the horizontal position of the left edge */
+        /** Returns the horizontal position of the left edge.
+         * @return the horizontal position of the left edge
+         */
         public int getX() {
             return x;
         }
 
-        /** @return the vertical position of the top edge */
+        /** Returns the vertical position of the top edge.
+         * @return the vertical position of the top edge
+         */
         public int getY() {
             return y;
         }
 
-        /** @return the width in pixels */
+        /** Returns the width in pixels.
+         * @return the width in pixels
+         */
         public int getWidth() {
             return width;
         }
 
-        /** @return the height in pixels */
+        /** Returns the height in pixels.
+         * @return the height in pixels
+         */
         public int getHeight() {
             return height;
         }

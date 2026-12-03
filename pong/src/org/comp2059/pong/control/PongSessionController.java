@@ -21,15 +21,6 @@ public final class PongSessionController implements AutoCloseable {
     private long nextBallTick;
     private long lastInputTime;
 
-    /**
-     * Creates a reset session driven by {@link System#nanoTime()}.
-     * @param width drawing area width in pixels
-     * @param height drawing area height in pixels
-     */
-    public PongSessionController(int width, int height) {
-        this(width, height, System::nanoTime);
-    }
-
     PongSessionController(int width, int height, LongSupplier clock) {
         this.width = width;
         this.height = height;

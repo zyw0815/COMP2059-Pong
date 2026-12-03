@@ -2,6 +2,9 @@ package org.comp2059.pong;
 
 import java.awt.Color;
 import java.awt.Graphics;
+import java.io.NotSerializableException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.FocusAdapter;
@@ -27,8 +30,11 @@ public class PongTable extends JPanel implements ActionListener, KeyListener {
     private static final Color PADDLE_COLOR = Color.WHITE;
     private static final Color BALL_COLOR = Color.WHITE.brighter();
 
+    /** Live state belonging to this table; saved-game serialization is unsupported. */
     private final GameSession session = new GameSession();
+    /** Callback for this table's score display. */
     private final BiConsumer<Integer, Integer> scoreDisplay;
+    /** Live Swing clocks owned and stopped by this table. */
     private final SwingGameTimers timers;
 
     /**
@@ -108,12 +114,24 @@ public class PongTable extends JPanel implements ActionListener, KeyListener {
     private void publishScore(){
         scoreDisplay.accept(session.leftScore(), session.rightScore());
     }
+    /**
+     * Returns the current left player's score.
+     * @return points awarded to the left player
+     */
     public int getScoreLeft(){
         return session.leftScore();
     }
+    /**
+     * Returns the current right player's score.
+     * @return points awarded to the right player
+     */
     public int getScoreRight(){
         return session.rightScore();
     }
+    /**
+     * Returns the active ball for retained Swing integration and controlled setup.
+     * @return this table's mutable ball
+     */
     public Ball getBall(){
         return session.ball();
     }
@@ -145,6 +163,7 @@ public class PongTable extends JPanel implements ActionListener, KeyListener {
      */
     @Override
     public void keyTyped(KeyEvent e){
+        // Typed characters must not duplicate movement handled by press and release events.
     }
     /**
      * Releases only the matching control. Other held controls continue on the
@@ -227,4 +246,23 @@ public class PongTable extends JPanel implements ActionListener, KeyListener {
         timers.delayNextServe();
         publishScore();
     }
+
+    /**
+     * Rejects serializing a live table with timers and callbacks.
+     * @param output requested serialization stream
+     * @throws NotSerializableException always; a table is not a saved-game format
+     */
+    private void writeObject(ObjectOutputStream output) throws NotSerializableException {
+        throw new NotSerializableException(PongTable.class.getName());
+    }
+
+    /**
+     * Rejects restoring a table without its live runtime resources.
+     * @param input requested deserialization stream
+     * @throws NotSerializableException always; create a fresh table instead
+     */
+    private void readObject(ObjectInputStream input) throws NotSerializableException {
+        throw new NotSerializableException(PongTable.class.getName());
+    }
+
 }

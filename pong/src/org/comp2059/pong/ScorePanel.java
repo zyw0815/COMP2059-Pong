@@ -14,7 +14,10 @@ public class ScorePanel extends JPanel {
         private static final int BORDER_WIDTH = 2;
         private static final Color TEXT_COLOR = Color.WHITE.brighter();
 
-        private final JLabel playerScoreLeft, playerScoreRight;
+        /** Current score of the left player. */
+        private final JLabel playerScoreLeft;
+        /** Current score of the right player. */
+        private final JLabel playerScoreRight;
 
         /**
          * Creates a score display with both scores set to zero.

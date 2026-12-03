@@ -3,84 +3,48 @@ package org.comp2059.pong;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import javax.swing.JFrame;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.WindowConstants;
 import javax.swing.border.EmptyBorder;
 
-/**
- * Swing window that owns one table and its control and score panels.
- */
+/** Swing window that owns one table and its control and score panels. */
 public class GameFrame extends JFrame {
     private static final int WINDOW_WIDTH = 800;
     private static final int WINDOW_HEIGHT = 500;
 
-    private final PongTable myGame;
-    private final ScorePanel score;
+    /** Controls used by programmatic Reset on this window. */
     private final ControlPanel control;
-    private JPanel overall;
 
-    /**
-     * Creates and displays a window with its own game and score display.
-     */
+    /** Creates and displays a window with its own game and score display. */
     public GameFrame(){
         super("Pong");
         setBounds(10, 10, WINDOW_WIDTH, WINDOW_HEIGHT);
         setBackground(Color.DARK_GRAY);
-            overall = new JPanel();
-            overall.setLayout(new BorderLayout());
-            overall.setBorder(new EmptyBorder(0, 5, 0, 5));
-                score = new ScorePanel();
-                myGame = new PongTable(score::updateScore);
-                control = new ControlPanel(myGame);
-            overall.add(myGame, BorderLayout.CENTER);
-            overall.add(control, BorderLayout.NORTH);
-            overall.add(score, BorderLayout.SOUTH);
+        JPanel overall = new JPanel(new BorderLayout());
+        overall.setBorder(new EmptyBorder(0, 5, 0, 5));
+        ScorePanel score = new ScorePanel();
+        PongTable table = new PongTable(score::updateScore);
+        control = new ControlPanel(table);
+        overall.add(table, BorderLayout.CENTER);
+        overall.add(control, BorderLayout.NORTH);
+        overall.add(score, BorderLayout.SOUTH);
         add(overall);
-        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
         setVisible(true);
-        setResizable(false);             
+        setResizable(false);
     }
+
     /**
-     * @return the table owned by this window
-     */
-    public PongTable getPongTable(){
-        return myGame;
-    }
-    /**
-     * @return the score display bound to this window's table
-     */
-    public ScorePanel getScorePanel(){
-        return score;
-    }
-    /**
-     * @return the buttons bound to this window's table
-     */
-    public ControlPanel getControlPanel(){
-        return control;
-    }
-    /**
-     * @return the current ball in this window's table
-     */
-    public Ball getBall(){
-        return myGame.getBall();
-    }
-    /**
-     * Disposes this window. Swing removes the table from the window, stopping
-     * its ball and input timers and releasing held controls before this method returns.
-     * Call this method on the event-dispatch thread.
+     * Disposes this window. Removing its table stops ball and input timers,
+     * cancels a pending serve and releases held controls before returning.
+     * Call on the Swing event-dispatch thread.
      */
     public void close(){
         dispose();
     }
+
+    /** Resets this window's table and buttons on the Swing event-dispatch thread. */
     public void reset(){
         control.resetClick();
-    }
-    public void displayControls(){
-        String message;
-        message = "'Q' and 'A' move the left paddle.\n";
-        message += "The Up and Down arrow keys move the right paddle (Two-Player only). \n\n";
-        message += "Starting the game without changing the settings will be an AI demonstration. \n";
-        message += "Good Luck!";
-        JOptionPane.showMessageDialog(null, message);
     }
 }

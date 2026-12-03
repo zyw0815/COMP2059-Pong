@@ -25,7 +25,7 @@ final class FxPongController implements AutoCloseable {
     FxPongController(PongSessionController game, PongView view, Scene scene, Stage stage) {
         this.game = game;
         focus = (property, before, focused) -> {
-            if (!focused) {
+            if (Boolean.FALSE.equals(focused)) {
                 game.clearHeldControls();
             }
         };

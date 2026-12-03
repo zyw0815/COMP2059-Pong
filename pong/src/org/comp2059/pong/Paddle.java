@@ -8,8 +8,6 @@ public class Paddle {
     static final int DEFAULT_HEIGHT = 110;
 
     private static final int STEP_DIVISOR = 7;
-    private static int defaultWidth = DEFAULT_WIDTH;
-    private static int defaultHeight = DEFAULT_HEIGHT;
 
     private final int width;
     private final int height;
@@ -20,7 +18,7 @@ public class Paddle {
 
     /** Creates the off-field paddle used before the table is laid out. */
     public Paddle() {
-        this(defaultWidth, defaultHeight, -defaultWidth, -defaultHeight);
+        this(DEFAULT_WIDTH, DEFAULT_HEIGHT, -DEFAULT_WIDTH, -DEFAULT_HEIGHT);
     }
 
     /**
@@ -57,17 +55,6 @@ public class Paddle {
      */
     public Rectangle getBounds() {
         return new Rectangle(x, y, width, height);
-    }
-
-    /**
-     * Sets dimensions for future paddles constructed before table layout.
-     *
-     * @param w default width in pixels
-     * @param h default height in pixels
-     */
-    public static void setSizePaddle(int w, int h) {
-        defaultWidth = w;
-        defaultHeight = h;
     }
 
     int getX() {

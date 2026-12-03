@@ -46,18 +46,24 @@ final class PongView extends BorderPane {
         graphics.setStroke(Color.GREEN);
         graphics.setLineWidth(2);
         graphics.strokeRect(bounds.getLeft(), bounds.getTop(),
-                bounds.getRight() - bounds.getLeft(), bounds.getBottom() - bounds.getTop());
+                bounds.getRight() - (double) bounds.getLeft(), bounds.getBottom() - (double) bounds.getTop());
         graphics.setFill(Color.WHITE);
         drawPaddle(graphics, state.getLeftPaddle());
         drawPaddle(graphics, state.getRightPaddle());
         int radius = state.getBallRadius();
-        graphics.fillOval(state.getBallX() - radius, state.getBallY() - radius,
-                radius * 2, radius * 2);
+        graphics.fillOval(state.getBallX() - (double) radius, state.getBallY() - (double) radius,
+                radius * 2.0, radius * 2.0);
         scores.setText("Player 1: " + state.getLeftScore() + "     Player 2: " + state.getRightScore());
         start.setDisable(running);
         reset.setDisable(!running);
-        status.setText(!running ? "Ready - press Start Game"
-                : waiting ? "Waiting for the next serve - paddles remain active" : "Playing");
+        status.setText(statusText(running, waiting));
+    }
+
+    private static String statusText(boolean running, boolean waiting) {
+        if (!running) {
+            return "Ready - press Start Game";
+        }
+        return waiting ? "Waiting for the next serve - paddles remain active" : "Playing";
     }
 
     private void drawPaddle(GraphicsContext graphics, GameSession.PaddleState paddle) {

@@ -18,10 +18,14 @@ public class ControlPanel extends JPanel implements ActionListener {
         private static final Color BUTTON_FOREGROUND = Color.BLACK;
         private static final Color BUTTON_BACKGROUND = Color.GREEN;
 
+        /** The table controlled by this panel. */
         private final PongTable table;
-        private JButton start;
-        private JButton reset;
-        private boolean initialized = false;
+        /** Start action bound to this table. */
+        private final JButton start;
+        /** Reset action bound to this table. */
+        private final JButton reset;
+        /** Whether the first-start layout has been performed. */
+        private boolean initialized;
         /**
          * Creates the controls for one table.
          *
