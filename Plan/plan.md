@@ -156,9 +156,9 @@ The [shared test plan](test-plan.md#p075-cleanup-and-static-analysis-checks) hol
 - P07.5 completes full production and test scans under the recorded inspection settings, with zero code errors and no unresolved valid warnings. Any remaining false positives or justified exceptions are listed explicitly rather than reported as zero warnings. The clean build, full JUnit suite, Javadoc checks and affected macOS and Windows desktop checks pass.
 - The design record identifies actual MVC responsibilities and dependencies. It links significant design decisions to source locations, relevant references and regression evidence for the final class diagram.
 
-### P08.3 review in progress
+### P08.3 review completed
 
-The [MVC design record](test-plan.md#p083-integrated-mvc-review) covers responsibilities, input/scoring paths, lifecycle ownership, design trade-offs and class-diagram relationships. TC-011.6 records the review; the [macOS results](test-plan.md#p083-macos-review-results) include 132 passing invocations, strict Javadoc and successful default-launch Exit/title-bar closure. Production, tests and Maven configuration are unchanged from accepted P07.5. Zihui's independent design/document review and confirmation that existing Windows evidence applies remain pending before M04 acceptance; a new full Windows regression is not requested. The final diagram and implemented OO-pattern evidence follow the feature work.
+The [MVC design record](test-plan.md#p083-integrated-mvc-review) covers responsibilities, input/scoring paths, lifecycle ownership, design trade-offs and class-diagram relationships. TC-011.6 records the review; the [macOS results](test-plan.md#p083-macos-review-results) include 132 passing invocations, strict Javadoc and successful default-launch Exit/title-bar closure. Production, tests and Maven configuration are unchanged from accepted P07.5. On 5 December 2026 (Beijing), Zihui completed the independent design/document review with no blocking discrepancy and confirmed that the existing Windows evidence remains applicable with its original dates and scope. No new Windows runtime checks were performed. TC-011.6 is Pass, and the documentation is ready for MR review before M04 integration. The final diagram and implemented OO-pattern evidence follow the feature work.
 
 ## Maintaining this plan
 
