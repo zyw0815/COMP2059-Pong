@@ -162,7 +162,7 @@ The [shared test plan](test-plan.md) provides the M03 baseline and records M04 r
 
 ### P08.3 review in progress
 
-The integrated JavaFX-only build is being reviewed after P07.5 and P07.6. The [MVC design record](test-plan.md#p083-integrated-mvc-review) identifies actual responsibilities, input/scoring paths, lifecycle ownership, significant decisions and class-diagram relationships. Reuse existing regression cases and record the integrated review under TC-011.6. Windows verification and independent JavaFX review remain required before M04 acceptance; final diagram and OO-pattern evidence will follow the implemented features.
+The P08.3 source review and macOS checks are recorded for the integrated JavaFX-only build after P07.5 and P07.6. The [MVC design record](test-plan.md#p083-integrated-mvc-review) identifies actual responsibilities, input/scoring paths, lifecycle ownership, significant decisions and class-diagram relationships. Existing regression cases are reused; TC-011.6 records the integrated review. The macOS full suite passed all 132 invocations, strict Javadoc passed, and separate default-launch Exit and title-bar close checks returned code 0. Windows verification and independent JavaFX review remain required before M04 acceptance; final diagram and OO-pattern evidence will follow the implemented features.
 
 ## Maintaining this plan
 
