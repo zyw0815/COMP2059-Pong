@@ -6,9 +6,9 @@
 
 ## 1 阶段与进度
 
-**当前任务：P08.3。** P07.1–P07.6 及 P08.1–P08.2 已验收合入 GitHub develop；M04 等 P08.3 独立审阅后再验收。12 月 4 日已向 Zihui 发出设计／文档审阅请求。核对实际 MVC 职责、输入／得分链、时间与清理所有权、设计取舍及类图关系，并确认 P07.5 的 Windows 证据适用于源码、测试和 POM 均相同的版本。无需重做全量 Windows 回归，发现具体差异才补专项检查。后续评论、MR、合并和学校侧操作按 Yiwei 当次授权执行。
+**当前任务：P08.3。** 12 月 5 日（北京时间），Zihui 已在 Issue 回复设计／文档审阅通过：实际 MVC 职责、输入／得分链、计时与清理归属及类图关系均无阻塞差异，21 个源码／测试／POM 输入与 P07.5 验收版一致。沿用 12 月 3–4 日 Windows 证据的原日期和范围，本次未新增 Windows 运行检查。已将结论写入 TC-011.6 并标为 Pass，按 Yiwei 授权准备 MR；M04 在 MR 审阅和集成后再验收。后续合并及学校侧操作按当次授权执行。
 
-P08.3 的正式证据在[共享测试计划](test-plan.md#p083-integrated-mvc-review)及 TC-011.6；这是类图输入，不是最终 PDF，也不代表候选 OO 模式已实现。21 个源码／测试／POM 输入与 P07.5 验收版一致。本机两轮干净套件各通过 132 项，严格 Javadoc、依赖方向和 608 规则独立扫描通过；原生输入配合只读观察器核对模型、画面和旧会话清理，另两次正式 Maven Exit／标题栏关闭均退出 0。实际方法与范围见[本机结果](test-plan.md#p083-macos-review-results)，独立审阅仍待记录。
+P08.3 的正式证据在[共享测试计划](test-plan.md#p083-integrated-mvc-review)及 TC-011.6；这是类图输入，不是最终 PDF，也不代表候选 OO 模式已实现。21 个源码／测试／POM 输入与 P07.5 验收版一致。本机两轮干净套件各通过 132 项，严格 Javadoc、依赖方向和 608 规则独立扫描通过；原生输入配合只读观察器核对模型、画面和旧会话清理，另两次正式 Maven Exit／标题栏关闭均退出 0。实际方法与范围见[本机结果](test-plan.md#p083-macos-review-results)；独立结论见[P08.3 审阅记录](test-plan.md#p083-independent-review)。
 
 ### 已完成阶段与关键决定
 
@@ -28,7 +28,7 @@ macOS 的一次正常退出出现 InvokeLaterDispatcher 线程异常，后续同
 | M01 · Legacy Pong baseline and environment | 11/06–11/10 | GitHub 已关闭 | 两人分别运行旧版，汇总可复现行为、缺陷和环境差异，基线记录合入 `main` |
 | M02 · Reproducible build and legacy tests | 11/11–11/21 | GitHub 已关闭，11 月 22 日合入 `main` | 两人在 macOS arm64 和 Windows x64 用同一 Maven 入口与 JDK 26 从干净检出运行 JUnit。已认可的旧版行为有回归，已确认缺陷有复现，英文测试计划开始维护 |
 | M03 · Confirmed legacy defect fixes | 11/22–11/27 | 11 月 28 日完成双机验收并合入两边的 `main` | 逐项修复已确认的旧版缺陷。每项都有修前复现、修后结果和回归。对待验证问题给出实测结论或继续跟踪的理由 |
-| M04 · Behaviour-preserving refactoring and JavaFX MVC | 11/29–12/03 | P08.3 已提交设计／文档审阅，待 Zihui 确认既有 Windows 证据适用 | CI 执行全套 JUnit。不同尺寸的两局相互独立，模型可脱离界面测试。原双人 Pong 通过 JavaFX MVC 在两台电脑运行；连续输入、代码质量检查、设计和验证证据齐全 |
+| M04 · Behaviour-preserving refactoring and JavaFX MVC | 11/29–12/03 | P08.3 独立审阅通过，既有 Windows 证据适用，待 MR 审阅与集成 | CI 执行全套 JUnit。不同尺寸的两局相互独立，模型可脱离界面测试。原双人 Pong 通过 JavaFX MVC 在两台电脑运行；连续输入、代码质量检查、设计和验证证据齐全 |
 | M05 · Game features, UI and acceptance | 12/03–12/09 | 计划 | 课程必做界面与选定玩法同阶段开发、测试和互审。各项可独立演示，核对评分所需的设计证据，冻结交付范围 |
 | M06 · Cross-platform verification and demonstration | 12/10–12/12 | 计划 | 同一学校 GitLab 候选提交的 ZIP 在 macOS、Windows、实验室桌面完成解压、构建和实跑。两人审核基于该版本的演示 |
 | M07 · Final documentation and submission | 12/13–12/14 10:00 | 计划 | 类图 PDF、Javadocs、README、测试证据和视频与最终候选匹配，两人核对学校 GitLab 项目交付物 |
