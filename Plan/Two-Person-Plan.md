@@ -20,7 +20,25 @@
 
 **P07.6 验收与合并。** 12 月 3 日，Yiwei 与 Zihui 均认可 600 px/s 的速度和手感。macOS 和 Windows 各通过 13 项控制器／会话专项及全套 161 项测试，均无失败、错误或跳过；两人分别确认实际按键、焦点、Reset／重开、离场／新局和正常关闭，Windows 正式 Maven 启动器退出码为 0。共享测试计划已把 13 项相关用例补齐为 Pass，并保留原步长和 420 px/s 的历史结果。Zihui 批准最新记录后，P07.6 通过 MR 合入 GitHub 的 `develop`，Issue 验收项全部勾选并关闭；课程评估分支保留。学校侧仍由两人同步最终文档和完成对应 MR。
 
-**下一步。** Yiwei 接续 P07.5，先对生产和测试代码做 IDEA 与 SonarQube 全量扫描并登记基线，再核对调用、小步清理旧路径、整理测试和拆分复杂碰撞方法。按相同检查配置复扫，解决有效问题并逐条说明误报或保留项；不借清理改变已验收的 600 px/s 连续输入、50 ms 恢复上限及游戏规则。Zihui 复核调用依据、警告处理和 Windows 回归。P07.5 验收后进行 P08.3 的 MVC、设计依据和类图输入审查。M04 计划结束日仍为 12 月 3 日，M05 的独立界面准备可按原计划推进。
+**P07.5 早期清理进度（Swing 退役前）。** 12 月 3 日，从最新 `develop` 建任务分支，分笔记录基线、清理旧接口与状态、明确 Swing 序列化约定、提取碰撞步骤、整理共享测试夹具。原版和清理版全套均为 161 项通过；使用已安装 Sonar Java 分析器的同一 608 规则配置，提示从 38 条降为 0；严格 Javadoc 从 57 条警告到零警告通过。另做 30,000 组布局／90,000 次 tick 和 50,000 次接触查询的独立对照，结果一致。两版各通过两轮真实 Swing peer 的受控 API 验证，覆盖启动、注入计分、门面 Reset、重开和程序关闭，退出码均为 0。测试行为断言与 TC 编号保留；README、构建、CI 和已验收输入参数不改。测试结果与扫描配置保留在[共享测试计划](test-plan.md)；按 Yiwei 的要求撤掉独立清理文件，删除依据、重构策略和取舍放进 P07.5 MR 正文。
+
+**P07.5 早期本机复查与交接（Swing 退役前）。** 原版副本的 33 个 Java 文件逐一核对后，在 IDEA 用相同 Project Default、全项目含测试范围补做回溯基线：28 条 Java 警告、零 Java 代码错误。该扫描在实现之后补做，不倒写成修前已扫描。清理版原生复跑从 7 条降为 5 条：继续删去 `Ball.reset()`、`Ball.stop()` 和专用快照字段；保留 JavaFX `main`、Swing Reset／close 门面及两个序列化钩子参数，理由列入测试计划。测试源码无 Java 警告，全项目的 Markdown、XML 和校对项另算。原生 Sonar 全文件报告确认 17 个生产与 17 个测试 Java 文件全部分析，0 issue／0 Security Hotspot；日志中的工作目录、类型／preview 和 IDE 元数据 blame 诊断单独保留，不写成日志零警告。IDEA Rebuild Project 完成，随后同配置独立分析器再次为 0，161 项、严格 Javadoc 和独立行为对照均通过。
+
+**P07.5 早期 macOS 实操（Swing 退役前）。** 临时审核应用的 27 个生产 class 与最终 Maven 输出逐字节一致；computer use 完成真实窗口的 Start、各方向输入、松键与无关键、边界、计分和等待发球显示、Reset／重开、离场／新局、标题栏关闭和 Exit。组合非修饰键的自动输入接口不支持，因此由 Yiwei 实按确认 Q+A、↑+↓ 抵消、Q+↓ 两人独立移动，以及按住 A 切到 IDEA 后松开、切回不粘键，速度手感也认可。正式 Maven 启动另由 Yiwei 点 Leave Game → Exit，20:05 的日志为 BUILD SUCCESS／退出码 0；早先主动终止的 143／1 记录只作历史，不当成功结果。共享测试计划补入本次记录并保留此前历史；先前提前发出的评论已删除。本机结果已提交并推送；当时曾发出 Windows 复测请求。随后 Yiwei 要求把 Swing 旧入口和过时测试一起清完，因此已撤回该评论并核实删除，重新打开受扩展范围影响的验收项；这次退役完成并检查后再发新请求。早期结果只属于保留 Swing 的构建。
+
+**P07.5 Swing 退役和测试迁移。** 12 月 3 日，按 Yiwei 的补充要求，JavaFX 成为唯一可玩的受支持入口。先把有效断言迁到真实模型与控制器，在保留 Swing 源码时跑通 132 项，再删 `Main`、`PongGame`、`GameFrame`、`ControlPanel`、`ScorePanel`、`PongTable`、`SwingGameTimers` 和旧 Ant/NetBeans 入口；清理只为这些适配器服务的步长、重复输入、独立球移动／碰撞包装接口。测试从 16 类加 1 夹具、161 项，整理为 9 类加 1 夹具、132 项。19 项碰撞／计分顺序用例迁到 `GameSessionCollisionTest`，29 项计分、重置、发球和隔离集中在 `GameSessionTest`；球拍构造／移动集中为 13 项。新补四方向门控、四组两人输入、重复右键不带动左拍、双拍失焦清理、两侧反向抵消、重复 Start、待发球 Reset／重开、关闭另一局不影响当前局。共享表保留全部 168 个 TC ID 和历史，35 行历史 Swing／旧步长契约标 Retired，活动用例在 macOS 通过后等 Windows，再转 Pass。深度重叠用例明确改验现有有界 tick 的最多八步脱离，不把旧无界直接处理器的一次完全分离写成现实现行为。
+
+**P07.5 退役构建本机检查。** 迁移前基线 161/161；迁移后、删除后和补强断言后均为 132/132，失败／错误／跳过均为零，Maven 退出 0。同配置 608 规则独立 Sonar 扫描覆盖 10 个生产与 10 个测试 Java 文件，零发现；严格 Javadoc 零警告。IDEA 关闭并重新打开本项目后，20:43 的原生 Sonar 确认 21 个索引文件（20 Java 加 pom）、10 个生产及 10 个测试全部分析，0 issue／0 Security Hotspot；该轮在最后的测试断言补强前，断言补强后的独立分析器复扫仍为 0。原生日志只保留 No workDir 工具提示。原生 IDEA 用 Project Default、整个项目并包含测试重扫：0 Java 错误、1 条 Java 警告（间接调用的 JavaFX main），测试 Java 零警告；全项目仍有 Markdown／校对提示，不能写全文件零警告。忽略的 NetBeans 私有元数据与旧编译输出共 24 个文件移到临时备份，逐文件 SHA256 核对，最终项目无 XML 错误。碰撞重构对照再次匹配 90,000 次 tick 和 50,000 次接触扫掠。
+
+**P07.5 退役构建桌面结果。** 19 个生产 class 与 Maven 一致的临时应用经原生 UI 检查 Start、各键、边界、松键、无关键、计分和居中等待、Reset 后静止超过两秒、重开、离场／新局及 Exit；另在 Ready 状态从原生标题栏关闭并确认进程消失。Yiwei 对正式 Maven 应用完成 Q/A、↑/↓、同侧相反键抵消、双人输入、切去 IDEA 松键再返回不粘键、手感、Reset／重开和 Leave／New Game／Exit，回复“完全没问题”。正式启动日志在 20:51 记录 BUILD SUCCESS／退出 0，但出现一次 JavaFX/macOS InvokeLaterDispatcher 的 Main Java thread is detached 异常及 IMK 诊断；后续同源临时应用正常 Exit 返回 0，未复现该线程异常。OpenJFX 8359108 的审核讨论出现过相同消息，只作为线索，不据此认定本次根因；不加 System.exit、屏蔽日志或升级依赖来掩盖。共享测试记录保留异常，Windows 复测与独立审阅继续待验收。README 已事先告知 Yiwei 后最小修正为 Maven javafx:run；pom、CI 和已验收的 600 px/s、50 ms 参数保持原样。 **4 December 补充判断：** 结合 OpenJFX 26 的 macOS Glass 退出逻辑与上游同栈报告，暂按 JavaFX/macOS 退出时序问题跟踪；现有双机玩法与退出检查通过，列为 P07.5 非阻塞诊断。具体根因尚未确认，不写成“已证实与程序代码无关”或“可以永久忽略”；复现到玩法期间、阻碍关闭或伴随非零退出时继续调查。共享测试计划已集中说明。
+
+**Windows 来报版本核对。** Zihui 随后在 Issue 报告 161/161、严格 Javadoc 无警告、Swing 生命周期通过、JavaFX 手感合适，Exit／标题栏关闭的三轮启动均返回 0。这是保留 Swing 的旧清理版，作为历史结果保留；不能据此勾选后续 132 项 JavaFX-only 退役构建的双机验收。新请求需明确他拉取任务分支后重新运行当前套件。
+
+**P07.5 当前停点与评论授权。** 本轮范围说明、有效覆盖迁移、Swing 运行路径删除、双人输入补强和测试结果已分用途提交并推送。刚发出的新版 Windows 复测评论已按 Yiwei 要求撤回，并核对 Issue 当前没有评论。当前按实际 132 项、9 个测试类核对；旧 161 项结果只属历史。Issue 的 6 项本机检查完成；双机运行与 Zihui 独立审阅两项待验收，JavaFX/macOS 偶发退出线程诊断保留在测试计划。以后必须等 Yiwei 明确要求发表评论后再发，不因本机检查完成就自动发出复测请求。当前停止交接，不开 MR、不合并、不关闭 Issue；学校侧待团队同步共享差异，本内部计划不搬到学校。
+
+**P07.5 文档补记与课程重构核对。** 12 月 3 日，按 Yiwei 要求在共享测试计划补齐删除依据、方法／类提取的理由与代价、对应回归和 Fowler 学术来源；Swing 退役、碰撞重构、测试迁移、静态检查、行为验证五项证据均由同一测试计划承接，后续 MR 可引用，不另建清理文件。另补登记 JavaFX `main` 和公开无参构造函数后的原生 IDEA 全项目含测试复扫：0 Java 错误、0 Java 警告；保留早先 1 条警告的历史。入口登记仅在忽略的本机 IDEA 元数据内，源码和规则配置未改，Windows 需自行核对。调试断点已证明正式 JavaFX 启动反射调用 `main`；该诊断进程主动终止，不计正常退出验收。当前 20 个生产／测试 Java 文件与既有 132 项验收输入逐一匹配。课程重构部分尚不能整体标完成：P07.5 当前构建的 Windows 复测／互审和 P08.3 仍未验收；评分表最高档要求 JavaFX MVC 与至少五种正确应用的不同 OO 模式及学术论证，现有模式表仍是后续功能的候选，不能把方法提取、框架监听或候选名称算成已实现模式。最终类图、生成的 Javadocs、README 设计／测试说明与视频仍按 M06–M07 收齐。评论和 MR 继续等 Yiwei 明确授权。
+
+**P07.5 当前复测交接。** 12 月 3 日 22:16，按 Yiwei 本次明确授权，在 [P07.5 Issue](https://github.com/zyw0815/COMP2059-Pong/issues/52#issuecomment-7381180612) 发布并回读核对新版 Windows 复测与独立审阅请求。评论明确使用当前任务分支的 JavaFX-only、132 项构建，不沿用旧 Swing／161 项验收；列出 macOS 结果、IDEA 本机入口登记、退出线程诊断，以及 Windows 构建、扫描、实体输入、两种关闭路径和代码／覆盖审查要求。P08.3 与后续 OO 模式工作单列为未完成，不算进 P07.5 已完成项。Issue 保持开放，等 Zihui 复测和独立审阅；尚未开 MR。此次授权仅用于这条评论，后续评论及 MR 继续等 Yiwei 明确要求。
 
 | 编号与英文名称 | 北京时间 | 状态 | 完成条件 |
 | --- | --- | --- | --- |
@@ -108,12 +126,12 @@ GitHub [M04](https://github.com/zyw0815/COMP2059-Pong/milestone/5)。下列 Issu
 | 顺序 | 工作与提交边界 | 验证和记录 |
 | --- | --- | --- |
 | 1 · 基线和调用核对 | 扫描 `pong/src/` 与 `pong/test/`，排除生成输出。记录 IDEA、SonarQube 版本、检查配置、启用规则及阈值，核对生产、测试、配置和间接入口 | 记录规则、位置、问题分类和去重数量。先确认当前相关用例和全套 JUnit 的实际结果，入口、生命周期及代码清理范围写入 Issue |
-| 2 · 旧路径与测试整理 | 小步移除已确认无用的转发、成员和重复路径。测试夹具随有效接口调整，只删仅针对已移除路径或确有替代覆盖的重复测试 | 保留原 TC 编号、历史结果和有效行为断言。每次删除写明原覆盖行为、保留或替代检查；仍有实际调用的 Swing 路径保留 |
+| 2 · 旧路径与测试整理 | 小步移除已确认无用的转发、成员和重复路径。测试夹具随有效接口调整，只删仅针对已移除路径或确有替代覆盖的重复测试 | 保留原 TC 编号、历史结果和有效行为断言。每次删除写明原覆盖行为、保留或替代检查；P08.2／P07.6 已验收后，移除 Swing 整套内部调用树；历史分支保留。不得仅凭类内互相调用就继续保留已被替代的整条运行路径 |
 | 3 · 简单警告与契约 | 分批整理局部变量、`final`、单行多声明、条件表达式、命名和 Javadoc。核对浮点转换、空回调、框架入口及 Swing 序列化意图 | 保留奇数尺寸的整像素取整；JavaFX 启动方法与公开无参构造能力按框架调用核对。有意为空的方法体说明原因，不用抛异常消提示。序列化告警不靠随意加 `Serializable` 或 `transient` 处理 |
 | 4 · 碰撞方法拆分 | 按 Lecture 04–05 的 Extract Method 等手法，分别处理 `Ball.advanceTick()` 与 `BallContact.sweptPaddle()` 的步骤和复杂度 | 保留正面、短边、角点及同时接触的几何、候选优先顺序、累计行程预算和计分时序。每步跑相关回归，再跑全套；不只为降低数字拆出无意义的方法 |
 | 5 · 最终复扫与双机验收 | 使用基线相同的启用规则和阈值复扫生产与测试代码，核对干净编译、全套 JUnit、Javadoc，以及受影响的 JavaFX 桌面操作 | Yiwei 记录 macOS 与扫描结果，Zihui 复核整改并记录 Windows 结果。检查控制、焦点、边界、发球等待、Reset、重开、离场和关闭，继续保护 600 px/s、50 ms 及原玩法；实际结果在 `Plan/test-plan.md` 登记 |
 
-有效问题直接修复；误报、框架入口识别和英式拼写等根据实际原因设置入口或词典，并记录必要配置。禁止通过全局关闭规则、提高阈值、排除业务或测试源码、批量抑制来凑“零”。代码整改、测试适配和结果记录按用途分开提交；英文共享改动与中文内部安排分开提交。测试计划只按行为覆盖变化维护用例，扫描规则、范围、数量和整改结果用阶段记录说明，不为每条格式或 `final` 提示创建 TC。上述内容目前是待执行安排，不是已完成的扫描或验证结果。
+有效问题直接修复；误报、框架入口识别和英式拼写等根据实际原因设置入口或词典，并记录必要配置。禁止通过全局关闭规则、提高阈值、排除业务或测试源码、批量抑制来凑“零”。代码整改、测试适配和结果记录按用途分开提交；英文共享改动与中文内部安排分开提交。测试计划只按行为覆盖变化维护用例，扫描规则、范围、数量和整改结果用阶段记录说明，不为每条格式或 `final` 提示创建 TC。上述步骤的实际完成情况见第 1 节；Windows 和独立复核完成前不当作 P07.5 已验收。
 
 **并行顺序。** P07.1 验证 CI 后进入 P07.2。会话接口确认后，Yiwei 依次做 P07.3、P07.4，Zihui 并行做 P08.1。三项就绪后由 Zihui 做 P08.2。JavaFX 可玩流程验收后，先完成 P07.6 连续输入验收，再由 Yiwei 做 P07.5 清理，最后汇总 P08.3。若分支共享模型、构建配置或文档，先约定修改和合入顺序。
 
@@ -171,19 +189,21 @@ GitHub [M04](https://github.com/zyw0815/COMP2059-Pong/milestone/5)。下列 Issu
 
 审阅对象为 `pong/src` 下与 M01 原版基线一致的 Swing 源码。这是 M01–M02 的历史审阅。表中的位置指原版，可从历史基线回查。M04 以第 4 节的修复后源码和验证结果为准。此轮使用 Oracle JDK 26.0.2.1，以 `javac --release 8 -encoding UTF-8` 从源码编译九个文件，成功并出现 Java 8 目标过时警告。反汇编忽略常量池索引后，两个旧编译目录的 `Ball`、`GameFrame`、`PongTable` 均与新编译结果存在声明或指令差异。旧版 GUI 实测沿用 [M01 基线记录](m01-baseline.md) 及历史受控观察。本轮的新增源码发现由 M02 的对应 Issue 实测。
 
+以下源码路径和行号对应原始导入版本，应从保留的历史分支查看；P07.5 已退役的类不再链接到当前工作树。
+
 ### 3.1 九个类与主要调用路径
 
 | 源码 | 现有职责与重要依赖 |
 | --- | --- |
-| [Main](../pong/src/org/comp2059/pong/Main.java#L5) | 入口创建 `PongGame` 并直接调用 `run()` |
-| [PongGame](../pong/src/org/comp2059/pong/PongGame.java#L3) | 公开窗口引用，创建窗口并转发帮助、重置与关闭 |
-| [GameFrame](../pong/src/org/comp2059/pong/GameFrame.java#L9) | 装配球桌、操作栏、比分栏，静态暴露组件。负责窗口关闭及一段旧帮助文本 |
-| [ControlPanel](../pong/src/org/comp2059/pong/ControlPanel.java#L15) | 首次 Start 初始化，Reset 停表及清分，通过全局球桌调用并维护按钮状态 |
-| [PongTable](../pong/src/org/comp2059/pong/PongTable.java#L13) | 同时承担 Swing 绘制、输入、定时、边界、实体、碰撞调度、发球和计分 |
-| [Ball](../pong/src/org/comp2059/pong/Ball.java#L7) | 位置、速度、半径、初始状态、静态边界、随机发球、碰撞和 AWT 绘制 |
-| [Paddle](../pong/src/org/comp2059/pong/Paddle.java#L6) | 继承可变 AWT `Rectangle`，持有启用状态，依赖静态边界与默认尺寸，移动并绘制 |
-| [ScorePanel](../pong/src/org/comp2059/pong/ScorePanel.java#L9) | 静态持有标签，通过 `GameFrame` 查当前球桌的分数并更新 |
-| [Customization](../pong/src/org/comp2059/pong/Customization.java#L6) | 常量接口混合样式、窗体、物理尺寸、时钟、键位和控制模式标志 |
+| `Main`（原版 `pong/src/org/comp2059/pong/Main.java:5`） | 入口创建 `PongGame` 并直接调用 `run()` |
+| `PongGame`（原版 `pong/src/org/comp2059/pong/PongGame.java:3`） | 公开窗口引用，创建窗口并转发帮助、重置与关闭 |
+| `GameFrame`（原版 `pong/src/org/comp2059/pong/GameFrame.java:9`） | 装配球桌、操作栏、比分栏，静态暴露组件。负责窗口关闭及一段旧帮助文本 |
+| `ControlPanel`（原版 `pong/src/org/comp2059/pong/ControlPanel.java:15`） | 首次 Start 初始化，Reset 停表及清分，通过全局球桌调用并维护按钮状态 |
+| `PongTable`（原版 `pong/src/org/comp2059/pong/PongTable.java:13`） | 同时承担 Swing 绘制、输入、定时、边界、实体、碰撞调度、发球和计分 |
+| `Ball`（原版 `pong/src/org/comp2059/pong/Ball.java:7`） | 位置、速度、半径、初始状态、静态边界、随机发球、碰撞和 AWT 绘制 |
+| `Paddle`（原版 `pong/src/org/comp2059/pong/Paddle.java:6`） | 继承可变 AWT `Rectangle`，持有启用状态，依赖静态边界与默认尺寸，移动并绘制 |
+| `ScorePanel`（原版 `pong/src/org/comp2059/pong/ScorePanel.java:9`） | 静态持有标签，通过 `GameFrame` 查当前球桌的分数并更新 |
+| `Customization`（原版 `pong/src/org/comp2059/pong/Customization.java:6`） | 常量接口混合样式、窗体、物理尺寸、时钟、键位和控制模式标志 |
 
 运行路径为 `Main.main → PongGame.run → GameFrame`。首次 Start 通过 `resetGame()` 依次设置边界、清键、清分、创建球拍和球、停表并重绘，再请求焦点和开表。时钟每 10 ms 调用球的更新，按键回调单独移动球拍。每次更新先判断上下墙，再判断左右球拍和左右得分线，最后移动当前球。得分路径先重启时钟并设初始延迟，再按横向速度加分、更新标签并创建下一球。当前 tick 还会执行一次移动。Reset 复位并停表。系统关闭按钮走 `EXIT_ON_CLOSE`，程序方法 `close()` 走 `dispose()`。
 
@@ -193,27 +213,27 @@ GitHub [M04](https://github.com/zyw0815/COMP2059-Pong/milestone/5)。下列 Issu
 
 | 证据 | 位置与现象 | 判断和验收入口 |
 | --- | --- | --- |
-| A01 · 右拍不可见 | [PongTable.resetPaddles](../pong/src/org/comp2059/pong/PongTable.java#L61) 将右拍左缘设在 `getWidth()`。默认球桌宽 790、右拍 x=790、宽 10。从首次 Start 推进两种向右的发球，不移动球拍，球分别在 `(782, 200)`、`(782, 224)` 到达计分区。两种高度都在右拍范围内，球还没碰到球拍就给左方计了一分 | **双机复现不可见，计分影响已在默认开局的逐 tick 检查中观察**。TC-006.33 保存受控碰撞和开局跟进步骤。TC-008.4 用坐标检查方向键，桌面可见性仍由 TC-008.2 验证。P05.2、P05.3、P06.2 |
-| A02 · 速度上限不对称 | [Ball.speedLimitCheck](../pong/src/org/comp2059/pong/Ball.java#L135) 只钳制大于 6 的分量。从 (100,100) 各走一步，速度 (20,-20) 到 (106,80)，(-20,20) 到 (80,106) | **受控复现**。旧版普通发球为 ±6，常速对打是否能到超限输入待实测。P05.2、P06.4、P14.2 |
-| A03 · 随机幅值 | [Ball.randomSpeedChange](../pong/src/org/comp2059/pong/Ball.java#L111) 中 `(int)(Math.random() * 1)` 恒为 0。方法另有只限制正向的 10，移动时又应用 6。发球的独立符号翻转仍有效 | **源码可证**。现行行为是固定幅值、随机方向。查清预期后决定保留、删除无效路径或单列行为变更。P06.4、P07.5 |
-| A04 · 碰撞分离可能无法结束 | [Ball.collisionPaddle / collisionBoundaryHorizontal](../pong/src/org/comp2059/pong/Ball.java#L144) 反向后一直移动直到脱离。上下墙重叠且纵向速度为零时无法脱离。两轴都为零时球拍路径同样无法前进。已重叠但正在离墙时，无条件反向也会推向墙外 | **源码可证的受控输入风险**。限时验证正常对打是否可达、终止条件与正确反弹方向。P05.2、P06.5 |
-| A05 · 接触顺序、角碰和穿透 | [PongTable.ballAction](../pong/src/org/comp2059/pong/PongTable.java#L146) 在最终移动前依次检查墙、左拍、右拍、得分。球拍用整数化的包围盒。接触时分离环会额外移动，再执行最终移动。同样从 `x=10` 以 `(-6,-6)` 移动，在 `y=9` 碰到上墙时第一 tick 就得分，在 `y=70` 时第一 tick 只移动球 | **受控观察到墙面处理影响计分时机**。TC-006.38 补四个墙与计分线组合，先验证只计一分，再在 P05.4 核定时序。自然对打的可达性另行验证。P05.2、P06.5、P06.6 |
-| A06 · 用速度方向推断得分侧 | [PongTable.scoreSequence](../pong/src/org/comp2059/pong/PongTable.java#L155) 横向方向为 1 才给左方，其他都给右方。速度为零或与越界侧不一致时结果取决于方向。既有受控漏接得到 1:0、1:1，Reset 得到 0:0 | **受控复现正常漏接，源码可证异常分支**。独立验证靠边接触、连续得分和每次只计一分。P05.2、P06.6 |
-| A07 · 第二条左右边界路径 | [Ball.collisionBoundaryVertical](../pong/src/org/comp2059/pong/Ball.java#L161) 直接复位并随机发球，实际更新路径另走 `PongTable.scoreSequence()` | **九类中未找到调用**。核对调用契约再清理，避免两条状态变更路径。P07.5 |
-| A08 · 边界原点与取整 | [Ball 构造函数](../pong/src/org/comp2059/pong/Ball.java#L25) 对边界差做整数除法，未加左或上原点。 [PongTable.resetBounds](../pong/src/org/comp2059/pong/PongTable.java#L47) 按组件尺寸扣固定边距，球拍另用固定位置和尺寸 | **源码可证算式**。核对旧尺寸下发球坐标、非零原点、奇数尺寸、有效区和小窗口。P05.2、P06.2、P07.4 |
-| A09 · 球拍步幅和夹取 | [Paddle.move](../pong/src/org/comp2059/pong/Paddle.java#L38) 依赖静态上下界，步幅取高度整除 7。有效高度小于球拍时无法满足两端约束，步幅还可能取 0。上下界为 20 和 300、球拍高 45、起始 y=100 时，传入 `Integer.MAX_VALUE` 会使边界计算溢出，球拍到达 y=20 | **极大移动量已受控复现**。按现有夹取规则，向下超界应停在 y=255。普通按键步长无法触发此条件，留作 P05.4 的方法边界候选。极小尺寸按 TC-004 现有证据复核。P05.2、P06.2 |
-| A10 · 事件路径与焦点 | [PongTable.keyTyped / keyPressed](../pong/src/org/comp2059/pong/PongTable.java#L102) 有两条读取键码的路径。按下保存标志，松开清除，Reset 也清除。普通失焦未见清理，计时回调只移动球 | **源码可证事件分工**。按住重复、错过松开、切换窗口和焦点恢复待双机实测。P05.3、P06.7、P08.2 |
-| A11 · 静态跨会话依赖 | [GameFrame](../pong/src/org/comp2059/pong/GameFrame.java#L9)、[ScorePanel](../pong/src/org/comp2059/pong/ScorePanel.java#L9)、[Ball](../pong/src/org/comp2059/pong/Ball.java#L14) 和 [Paddle](../pong/src/org/comp2059/pong/Paddle.java#L7) 共享组件、标签或几何。后一窗口构造会覆盖全局引用 | **源码可证共享状态**。原版以单窗口为基线，M04 的双会话复现和验收见第 4 节。P05.3、P07.2 |
-| A12 · UI 线程与关闭路径 | [Main.main](../pong/src/org/comp2059/pong/Main.java#L5) 直接建 Swing 窗口。[GameFrame.close](../pong/src/org/comp2059/pong/GameFrame.java#L44) 只 dispose，与标题栏关闭不同。时钟的显式停止在球桌重置路径 | **源码可证线程入口与清理差异**。M01 的标题栏关闭成功。程序关闭后是否仍推进、可否退出以及重开行为待实测。P05.3、P06.3、P08.2 |
-| A13 · 常量和未用状态 | [Customization](../pong/src/org/comp2059/pong/Customization.java#L6) 混放 UI、物理、键位和标志。球的加速度只写入和恢复，移动未读取。 `isHumanLeft/Right` 未见调用，`userLeft/Right` 为固定初值且未见设置入口 | **源码可证**。保留实际默认行为，验证调用后再改。P07.4–P07.5、P10.1 |
-| A14 · 帮助和缺失界面 | [GameFrame.displayControls](../pong/src/org/comp2059/pong/GameFrame.java#L50) 描述电脑演示和设置，原入口没有可用的模式设置或帮助入口。旧比分为常驻标签，未定义自动结束回合或整局 | **源码与 M01 基线一致**。帮助要匹配实际玩法，课程 MAIN、OPTION、INFO、SCORE 及新规则由 M05 验收。P09.1–P09.3、P10、P11 |
-| A15 · 旧构建入口 | 原版 [build.xml](../pong/build.xml) 使用 NetBeans Ant，目标 Java 8，私有属性引用旧电脑路径。原版导入时没有已跟踪的 JUnit 测试 | **仓库可证**。M02 建立了 Maven 和 JUnit，当前入口为 `pong/pom.xml`。旧产物的清理范围由 P04.3 核对 |
+| A01 · 右拍不可见 | `PongTable.resetPaddles`（原版 `pong/src/org/comp2059/pong/PongTable.java:61`） 将右拍左缘设在 `getWidth()`。默认球桌宽 790、右拍 x=790、宽 10。从首次 Start 推进两种向右的发球，不移动球拍，球分别在 `(782, 200)`、`(782, 224)` 到达计分区。两种高度都在右拍范围内，球还没碰到球拍就给左方计了一分 | **双机复现不可见，计分影响已在默认开局的逐 tick 检查中观察**。TC-006.33 保存受控碰撞和开局跟进步骤。TC-008.4 用坐标检查方向键，桌面可见性仍由 TC-008.2 验证。P05.2、P05.3、P06.2 |
+| A02 · 速度上限不对称 | `Ball.speedLimitCheck`（原版 `pong/src/org/comp2059/pong/Ball.java:135`） 只钳制大于 6 的分量。从 (100,100) 各走一步，速度 (20,-20) 到 (106,80)，(-20,20) 到 (80,106) | **受控复现**。旧版普通发球为 ±6，常速对打是否能到超限输入待实测。P05.2、P06.4、P14.2 |
+| A03 · 随机幅值 | `Ball.randomSpeedChange`（原版 `pong/src/org/comp2059/pong/Ball.java:111`） 中 `(int)(Math.random() * 1)` 恒为 0。方法另有只限制正向的 10，移动时又应用 6。发球的独立符号翻转仍有效 | **源码可证**。现行行为是固定幅值、随机方向。查清预期后决定保留、删除无效路径或单列行为变更。P06.4、P07.5 |
+| A04 · 碰撞分离可能无法结束 | `Ball.collisionPaddle / collisionBoundaryHorizontal`（原版 `pong/src/org/comp2059/pong/Ball.java:144`） 反向后一直移动直到脱离。上下墙重叠且纵向速度为零时无法脱离。两轴都为零时球拍路径同样无法前进。已重叠但正在离墙时，无条件反向也会推向墙外 | **源码可证的受控输入风险**。限时验证正常对打是否可达、终止条件与正确反弹方向。P05.2、P06.5 |
+| A05 · 接触顺序、角碰和穿透 | `PongTable.ballAction`（原版 `pong/src/org/comp2059/pong/PongTable.java:146`） 在最终移动前依次检查墙、左拍、右拍、得分。球拍用整数化的包围盒。接触时分离环会额外移动，再执行最终移动。同样从 `x=10` 以 `(-6,-6)` 移动，在 `y=9` 碰到上墙时第一 tick 就得分，在 `y=70` 时第一 tick 只移动球 | **受控观察到墙面处理影响计分时机**。TC-006.38 补四个墙与计分线组合，先验证只计一分，再在 P05.4 核定时序。自然对打的可达性另行验证。P05.2、P06.5、P06.6 |
+| A06 · 用速度方向推断得分侧 | `PongTable.scoreSequence`（原版 `pong/src/org/comp2059/pong/PongTable.java:155`） 横向方向为 1 才给左方，其他都给右方。速度为零或与越界侧不一致时结果取决于方向。既有受控漏接得到 1:0、1:1，Reset 得到 0:0 | **受控复现正常漏接，源码可证异常分支**。独立验证靠边接触、连续得分和每次只计一分。P05.2、P06.6 |
+| A07 · 第二条左右边界路径 | `Ball.collisionBoundaryVertical`（原版 `pong/src/org/comp2059/pong/Ball.java:161`） 直接复位并随机发球，实际更新路径另走 `PongTable.scoreSequence()` | **九类中未找到调用**。核对调用契约再清理，避免两条状态变更路径。P07.5 |
+| A08 · 边界原点与取整 | `Ball 构造函数`（原版 `pong/src/org/comp2059/pong/Ball.java:25`） 对边界差做整数除法，未加左或上原点。 `PongTable.resetBounds`（原版 `pong/src/org/comp2059/pong/PongTable.java:47`） 按组件尺寸扣固定边距，球拍另用固定位置和尺寸 | **源码可证算式**。核对旧尺寸下发球坐标、非零原点、奇数尺寸、有效区和小窗口。P05.2、P06.2、P07.4 |
+| A09 · 球拍步幅和夹取 | `Paddle.move`（原版 `pong/src/org/comp2059/pong/Paddle.java:38`） 依赖静态上下界，步幅取高度整除 7。有效高度小于球拍时无法满足两端约束，步幅还可能取 0。上下界为 20 和 300、球拍高 45、起始 y=100 时，传入 `Integer.MAX_VALUE` 会使边界计算溢出，球拍到达 y=20 | **极大移动量已受控复现**。按现有夹取规则，向下超界应停在 y=255。普通按键步长无法触发此条件，留作 P05.4 的方法边界候选。极小尺寸按 TC-004 现有证据复核。P05.2、P06.2 |
+| A10 · 事件路径与焦点 | `PongTable.keyTyped / keyPressed`（原版 `pong/src/org/comp2059/pong/PongTable.java:102`） 有两条读取键码的路径。按下保存标志，松开清除，Reset 也清除。普通失焦未见清理，计时回调只移动球 | **源码可证事件分工**。按住重复、错过松开、切换窗口和焦点恢复待双机实测。P05.3、P06.7、P08.2 |
+| A11 · 静态跨会话依赖 | `GameFrame`（原版 `pong/src/org/comp2059/pong/GameFrame.java:9`）、`ScorePanel`（原版 `pong/src/org/comp2059/pong/ScorePanel.java:9`）、`Ball`（原版 `pong/src/org/comp2059/pong/Ball.java:14`） 和 `Paddle`（原版 `pong/src/org/comp2059/pong/Paddle.java:7`） 共享组件、标签或几何。后一窗口构造会覆盖全局引用 | **源码可证共享状态**。原版以单窗口为基线，M04 的双会话复现和验收见第 4 节。P05.3、P07.2 |
+| A12 · UI 线程与关闭路径 | `Main.main`（原版 `pong/src/org/comp2059/pong/Main.java:5`） 直接建 Swing 窗口。`GameFrame.close`（原版 `pong/src/org/comp2059/pong/GameFrame.java:44`） 只 dispose，与标题栏关闭不同。时钟的显式停止在球桌重置路径 | **源码可证线程入口与清理差异**。M01 的标题栏关闭成功。程序关闭后是否仍推进、可否退出以及重开行为待实测。P05.3、P06.3、P08.2 |
+| A13 · 常量和未用状态 | `Customization`（原版 `pong/src/org/comp2059/pong/Customization.java:6`） 混放 UI、物理、键位和标志。球的加速度只写入和恢复，移动未读取。 `isHumanLeft/Right` 未见调用，`userLeft/Right` 为固定初值且未见设置入口 | **源码可证**。保留实际默认行为，验证调用后再改。P07.4–P07.5、P10.1 |
+| A14 · 帮助和缺失界面 | `GameFrame.displayControls`（原版 `pong/src/org/comp2059/pong/GameFrame.java:50`） 描述电脑演示和设置，原入口没有可用的模式设置或帮助入口。旧比分为常驻标签，未定义自动结束回合或整局 | **源码与 M01 基线一致**。帮助要匹配实际玩法，课程 MAIN、OPTION、INFO、SCORE 及新规则由 M05 验收。P09.1–P09.3、P10、P11 |
+| A15 · 旧构建入口 | 原版 `build.xml`（原版 `pong/build.xml`） 使用 NetBeans Ant，目标 Java 8，私有属性引用旧电脑路径。原版导入时没有已跟踪的 JUnit 测试 | **仓库可证**。M02 建立了 Maven 和 JUnit，当前入口为 `pong/pom.xml`。旧产物的清理范围由 P04.3 核对 |
 | A16 · 资源和持久化 | 九个源码未见 MAIN 图片、FXML 或持久化。新增布局、图片、数据后，资源大小写、ZIP 相对路径和首次/失败写入需要验证 | **交付验证风险**。P09.1、P15、P17.1 |
-| A17 · 发球延迟内先移动一次 | [PongTable.ballAction / scoreSequence](../pong/src/org/comp2059/pong/PongTable.java#L146) 重启时钟时设 1500 ms 初始延迟，创建新球后当前回调仍走 `b.move()`。在得分后的等待期直接向球桌发送方向键，球拍移动，球保持在得分回调结束时的位置 | **受控观察**。用 TC-007 的时钟结果核对发球位置和间隔，在 P05.4 确认等待期间是否允许球拍提前站位。P05.2、P06.6 |
-| A18 · 无关键与同时输入 | [PongTable.keyPressed / keyAction](../pong/src/org/comp2059/pong/PongTable.java#L118) 在识别键码的分支之外调用 `keyAction()`，所有仍为真的标志都执行。同一球拍先上后下，边界夹取会影响结果 | **源码可证处理顺序**。实测按住时按无关键、左右同时按、上下同时按及释放先后。P05.3、P06.7 |
-| A19 · 首次初始化与重复调用 | [ControlPanel.startClick](../pong/src/org/comp2059/pong/ControlPanel.java#L39) 用 `initialized` 控制第一次 Start 的初始化。[PongGame](../pong/src/org/comp2059/pong/PongGame.java#L4) 公共转发在窗口创建前直接解引用，重复 run 会重建窗口。受控检查中，Reset 后向球桌发送 `Q`，左拍从 y=154 移至 y=95，再次 Start 沿用该位置 | **首次 Start 的 TC-007.30 已在 macOS 通过**。Reset 后输入的实际桌面表现还取决于焦点，在 P05.4 确认可否预先移动。公开 API 的非正常时序单独验证。P05.2、P05.3、P06.3、P07.2 |
+| A17 · 发球延迟内先移动一次 | `PongTable.ballAction / scoreSequence`（原版 `pong/src/org/comp2059/pong/PongTable.java:146`） 重启时钟时设 1500 ms 初始延迟，创建新球后当前回调仍走 `b.move()`。在得分后的等待期直接向球桌发送方向键，球拍移动，球保持在得分回调结束时的位置 | **受控观察**。用 TC-007 的时钟结果核对发球位置和间隔，在 P05.4 确认等待期间是否允许球拍提前站位。P05.2、P06.6 |
+| A18 · 无关键与同时输入 | `PongTable.keyPressed / keyAction`（原版 `pong/src/org/comp2059/pong/PongTable.java:118`） 在识别键码的分支之外调用 `keyAction()`，所有仍为真的标志都执行。同一球拍先上后下，边界夹取会影响结果 | **源码可证处理顺序**。实测按住时按无关键、左右同时按、上下同时按及释放先后。P05.3、P06.7 |
+| A19 · 首次初始化与重复调用 | `ControlPanel.startClick`（原版 `pong/src/org/comp2059/pong/ControlPanel.java:39`） 用 `initialized` 控制第一次 Start 的初始化。`PongGame`（原版 `pong/src/org/comp2059/pong/PongGame.java:4`） 公共转发在窗口创建前直接解引用，重复 run 会重建窗口。受控检查中，Reset 后向球桌发送 `Q`，左拍从 y=154 移至 y=95，再次 Start 沿用该位置 | **首次 Start 的 TC-007.30 已在 macOS 通过**。Reset 后输入的实际桌面表现还取决于焦点，在 P05.4 确认可否预先移动。公开 API 的非正常时序单独验证。P05.2、P05.3、P06.3、P07.2 |
 | A20 · 两套导入产物的漂移 | `pong/out/production/gravity-pong/` 与 `pong/out/production/pong/` 共 18 个跟踪类文件。当前 JDK 新编译对照中，两套产物的三个关键类均有反汇编差异 | **反汇编已核对**。复现须记录实际编译和运行入口。清理后验证干净检出不读取旧产物。P04.1、P04.3 |
-| A21 · 初始与绘制行为 | [Ball](../pong/src/org/comp2059/pong/Ball.java#L15)、[Paddle](../pong/src/org/comp2059/pong/Paddle.java#L10) 在启动前使用负坐标占位。[ControlPanel](../pong/src/org/comp2059/pong/ControlPanel.java#L16) 在 `GridLayout` 下传入方向约束 | **源码可证**。启动前空场属于旧版界面观察范围。布局、空白状态和反馈随 JavaFX UI 核对。P05.3、P08.2、P09.1 |
+| A21 · 初始与绘制行为 | `Ball`（原版 `pong/src/org/comp2059/pong/Ball.java:15`）、`Paddle`（原版 `pong/src/org/comp2059/pong/Paddle.java:10`） 在启动前使用负坐标占位。`ControlPanel`（原版 `pong/src/org/comp2059/pong/ControlPanel.java:16`） 在 `GridLayout` 下传入方向约束 | **源码可证**。启动前空场属于旧版界面观察范围。布局、空白状态和反馈随 JavaFX UI 核对。P05.3、P08.2、P09.1 |
 
 ## 4 课件与重构依据
 

@@ -3,13 +3,11 @@ package org.comp2059.pong;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import java.awt.*;
+import java.awt.Point;
 import java.awt.geom.Point2D;
-import java.lang.reflect.Field;
 
-import javax.swing.Timer;
 
-import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.*;
+import static org.comp2059.pong.CollisionFixtures.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class BallCollisionTest {
@@ -100,7 +98,7 @@ class BallCollisionTest {
         Ball ball = ballAt(19, 146, -3, 4);
 
         assertTrue(ball.collidesWithPaddle(paddle), "the ball overlaps the corner");
-        ball.collisionPaddle(paddle);
+        tick(ball, paddle);
 
         printObservation(20, "after corner contact: " + ball.getLocation() + ", velocity " + velocity(ball));
         assertFalse(ball.collidesWithPaddle(paddle), "the ball should separate from the corner");
@@ -125,13 +123,15 @@ class BallCollisionTest {
     }
 
     @Test
-    @DisplayName("TC-006.24 Deep paddle overlap separates on the field side")
-    void resolvesDeepPaddleOverlapOnce() {
+    @DisplayName("TC-006.24 Deep paddle overlap clears through bounded ticks")
+    void clearsDeepOverlapAcrossBoundedTicks() {
         Paddle paddle = leftPaddle();
         Ball ball = ballAt(10, 200, -3, 1);
         assertTrue(ball.collidesWithPaddle(paddle), "the ball starts inside the paddle");
 
-        ball.collisionPaddle(paddle);
+        for (int ticks = 0; ticks < 8 && ball.collidesWithPaddle(paddle); ticks++) {
+            tick(ball, paddle);
+        }
         Point separated = ball.getLocation();
         printObservation(24, "horizontal separation: " + (separated.x - 10) + " pixels");
         assertTrue(separated.x >= paddle.getMaxX() + RADIUS, "separated on the field side: " + separated);
@@ -139,9 +139,9 @@ class BallCollisionTest {
         Point2D.Double separationVelocity = velocity(ball);
         assertEquals(1, ball.getDirectionX(), "the ball leaves towards the field");
 
-        ball.collisionPaddle(paddle);
+        tick(ball, paddle);
         assertAll(
-                () -> assertEquals(separated, ball.getLocation(), "the second check should not move the ball"),
+                () -> assertTrue(ball.getLocation().x > separated.x, "the next tick continues into the field"),
                 () -> assertEquals(separationVelocity, velocity(ball), "the second check should preserve velocity")
         );
     }
@@ -150,7 +150,6 @@ class BallCollisionTest {
         Ball ball = ballAt(100, y, 3, dy);
         boolean contact = ball.collidesWithBoundaryHorizontal();
 
-        ball.collisionBoundaryHorizontal();
 
         assertAll(
                 () -> assertFalse(contact, "pre-move wall contact"),
@@ -162,7 +161,7 @@ class BallCollisionTest {
     private static void assertWallRebound(int y, int dy) {
         Ball ball = ballAt(100, y, 3, dy);
         assertTrue(ball.collidesWithBoundaryHorizontal(), "wall contact is expected");
-        ball.collisionBoundaryHorizontal();
+        tick(ball);
 
         assertAll(
                 () -> assertFalse(ball.collidesWithBoundaryHorizontal(), "the ball should clear the wall"),
@@ -173,23 +172,24 @@ class BallCollisionTest {
     private static void assertWallOverlapClearsOnce(int y, int dy) {
         Ball ball = ballAt(100, y, 3, dy);
         assertTrue(ball.collidesWithBoundaryHorizontal(), "wall overlap is expected");
-        ball.collisionBoundaryHorizontal();
+        tick(ball);
         Point centre = ball.getLocation();
         Point2D.Double reflectedVelocity = velocity(ball);
         assertFalse(ball.collidesWithBoundaryHorizontal(), "first check should resolve the overlap");
         assertEquals(new Point2D.Double(3, -dy), reflectedVelocity, "reflected velocity");
 
-        ball.collisionBoundaryHorizontal();
+        tick(ball);
 
         assertAll(
-                () -> assertEquals(centre, ball.getLocation(), "second check must not move the ball"),
+                () -> assertTrue(dy < 0 ? ball.getLocation().y > centre.y : ball.getLocation().y < centre.y,
+                        "the next tick continues away from the wall"),
                 () -> assertEquals(reflectedVelocity, velocity(ball), "second check must not reverse the ball")
         );
     }
 
     private static void assertFrontRebound(Ball ball, Paddle paddle, int dx, int dy) {
         assertTrue(ball.collidesWithPaddle(paddle), "paddle contact is expected");
-        ball.collisionPaddle(paddle);
+        tick(ball, paddle);
 
         assertAll(
                 () -> assertFalse(ball.collidesWithPaddle(paddle), "the ball should clear the paddle"),
@@ -201,7 +201,6 @@ class BallCollisionTest {
         Paddle paddle = leftPaddle();
         Ball ball = ballAt(x, y, dx, dy);
         boolean contact = ball.collidesWithPaddle(paddle);
-        ball.collisionPaddle(paddle);
 
         assertAll(
                 () -> assertFalse(contact, "the circle clears the paddle"),
@@ -214,7 +213,7 @@ class BallCollisionTest {
         Paddle paddle = leftPaddle();
         Ball ball = ballAt(10, y, 0, dy);
         assertTrue(ball.collidesWithPaddle(paddle), "the ball starts in contact with a short face");
-        ball.collisionPaddle(paddle);
+        tick(ball, paddle);
         Point centre = ball.getLocation();
         boolean oppositeFaceReached = dy > 0 ? centre.y >= paddle.getMaxY() : centre.y <= paddle.getMinY();
 
@@ -225,89 +224,14 @@ class BallCollisionTest {
 
     private static void assertSeparatingBallKeepsDirection(Ball ball, Paddle paddle, int direction) {
         assertTrue(ball.collidesWithPaddle(paddle), "the ball starts overlapping the paddle");
-        ball.collisionPaddle(paddle);
+        tick(ball, paddle);
         assertEquals(direction, ball.getDirectionX(), "direction after separation at " + ball.getLocation());
 
-        ball.move();
+        tick(ball, paddle);
         assertFalse(ball.collidesWithPaddle(paddle), "the ball clears the paddle moving into the field");
         int x = ball.getLocation().x;
         assertTrue(direction > 0 ? x >= paddle.getMaxX() + RADIUS : x <= paddle.getMinX() - RADIUS,
                 "the ball clears the paddle on the field side");
     }
 
-    static final class CollisionFixtures {
-        static final int RADIUS = 6;
-        private static final PlayfieldBounds DEFAULT_FIELD = new PlayfieldBounds(3, 787, 3, 416);
-
-        private CollisionFixtures() {
-        }
-
-        static Ball ballAt(int x, int y, int dx, int dy) {
-            return ballAt(DEFAULT_FIELD, x, y, dx, dy);
-        }
-
-        static Ball ballAt(PlayfieldBounds playfield, int x, int y, int dx, int dy) {
-            Ball ball = new Ball(playfield, RADIUS, dx, dy);
-            ball.setLocation(x, y);
-            return ball;
-        }
-
-        static Paddle leftPaddle() {
-            return new Paddle(10, 110, 5, 150);
-        }
-
-        static Paddle rightPaddle() {
-            return new Paddle(10, 110, 775, 150);
-        }
-
-        static Point2D.Double velocity(Ball ball) {
-            return new Point2D.Double(
-                    (Double) read(Ball.class, ball, "xSpeed"),
-                    (Double) read(Ball.class, ball, "ySpeed")
-            );
-        }
-
-        static void printObservation(int caseNumber, String observation) {
-            System.out.println("TC-006." + caseNumber + " " + observation);
-        }
-
-        static GameSession session(PongTable table) {
-            return (GameSession) read(PongTable.class, table, "session");
-        }
-
-        static Timer ballTimer(PongTable table) {
-            return timer(table, "ballClock");
-        }
-
-        static Timer inputTimer(PongTable table) {
-            return timer(table, "inputClock");
-        }
-
-        private static Timer timer(PongTable table, String name) {
-            Object timers = read(PongTable.class, table, "timers");
-            return (Timer) read(SwingGameTimers.class, timers, name);
-        }
-
-        static Object read(Class<?> owner, Object object, String name) {
-            return read(field(owner, name), object);
-        }
-
-        private static Field field(Class<?> owner, String name) {
-            try {
-                Field field = owner.getDeclaredField(name);
-                field.setAccessible(true);
-                return field;
-            } catch (ReflectiveOperationException e) {
-                throw new IllegalStateException("Cannot access " + owner.getSimpleName() + "." + name, e);
-            }
-        }
-
-        private static Object read(Field field, Object object) {
-            try {
-                return field.get(object);
-            } catch (IllegalAccessException e) {
-                throw new IllegalStateException("Cannot read " + field, e);
-            }
-        }
-    }
 }

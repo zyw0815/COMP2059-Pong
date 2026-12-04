@@ -14,13 +14,7 @@ public final class GameSession {
     /** Time before the next ball tick after a point, in milliseconds. */
     public static final int SERVE_DELAY_MILLIS = 1_500;
 
-    /** Legacy Swing delay before its first input repeat, in milliseconds. */
-    public static final int INPUT_INITIAL_DELAY_MILLIS = 250;
-
-    /** Legacy Swing interval between held-input repeats, in milliseconds. */
-    public static final int INPUT_REPEAT_MILLIS = 40;
-
-    /** Candidate continuous paddle speed, in pixels per second. */
+    /** Accepted continuous paddle speed, in pixels per second. */
     public static final int PADDLE_PIXELS_PER_SECOND = 600;
 
     /** Largest elapsed-input interval accepted after a delayed UI pulse, in nanoseconds. */
@@ -45,12 +39,13 @@ public final class GameSession {
 
     /** Creates a session in its pre-layout state, with input disabled. */
     public GameSession() {
+        // Field initializers provide the deliberately unlaid-out, stopped state.
     }
 
     /**
      * Centres the ball and paddles in a playfield laid out from the given
      * dimensions, clears the score and disables input until {@link #start()}.
-     * The caller cancels any scheduled tick or input repeat.
+     * The caller cancels any scheduled tick.
      *
      * @param width width of the available drawing area in pixels
      * @param height height of the available drawing area in pixels
@@ -104,33 +99,7 @@ public final class GameSession {
     }
 
     /**
-     * Records a legacy step-based press and moves its paddle once if its opposite
-     * control is not held. Start input repetition when the first press is accepted
-     * and keep that schedule when additional controls are accepted. Continuous
-     * callers instead use {@link #hold(Control)} and {@link #advanceHeldControls(long)}.
-     *
-     * @param control the pressed control
-     * @return whether the control was newly accepted
-     */
-    public boolean press(Control control) {
-        if (!hold(control)) {
-            return false;
-        }
-        switch (control) {
-            case LEFT_UP:
-            case LEFT_DOWN:
-                moveIfUnopposed(paddles[0], Control.LEFT_UP, Control.LEFT_DOWN);
-                break;
-            case RIGHT_UP:
-            case RIGHT_DOWN:
-                moveIfUnopposed(paddles[1], Control.RIGHT_UP, Control.RIGHT_DOWN);
-                break;
-        }
-        return true;
-    }
-
-    /**
-     * Records a continuous control without applying the legacy whole-field step.
+     * Records a held direction without applying an immediate movement step.
      * Repeated presses leave input and fractional travel unchanged.
      *
      * @param control the pressed direction
@@ -148,7 +117,7 @@ public final class GameSession {
      * Advances unopposed held directions at the continuous paddle speed.
      * Fractional pixels are retained independently for the two players. The
      * caller supplies elapsed time on its owning thread and bounds UI catch-up.
-     * Whole-pixel snapshots and the legacy step-based methods remain available.
+     * Snapshots retain whole-pixel drawing coordinates.
      *
      * @param elapsedNanos elapsed input time, between zero and
      *                     {@link #MAX_PADDLE_ADVANCE_NANOS}
@@ -194,8 +163,7 @@ public final class GameSession {
     }
 
     /**
-     * Releases one held control. The caller can stop repeating when no controls
-     * remain held.
+     * Releases one held direction and discards its fractional travel.
      *
      * @param control the released control
      */
@@ -205,41 +173,11 @@ public final class GameSession {
         }
     }
 
-    /**
-     * Applies one repeat step to each paddle with an unopposed held control.
-     * The caller may continue repeating during the delay after a point.
-     */
-    public void repeatHeldControls() {
-        if (inputEnabled) {
-            moveIfUnopposed(paddles[0], Control.LEFT_UP, Control.LEFT_DOWN);
-            moveIfUnopposed(paddles[1], Control.RIGHT_UP, Control.RIGHT_DOWN);
-        }
-    }
-
-    private void moveIfUnopposed(Paddle paddle, Control up, Control down) {
-        boolean upHeld = isHeld(up);
-        boolean downHeld = isHeld(down);
-        if (upHeld && !downHeld) {
-            paddle.moveUp();
-        } else if (downHeld && !upHeld) {
-            paddle.moveDown();
-        }
-    }
-
     /** Clears all held controls, for example when the view loses focus. */
     public void clearHeldControls() {
         held.clear();
         leftPaddleRemainder = 0;
         rightPaddleRemainder = 0;
-    }
-
-    /**
-     * Reports whether input repetition is still needed.
-     *
-     * @return whether at least one control is held
-     */
-    public boolean hasHeldControls() {
-        return !held.isEmpty();
     }
 
     boolean isHeld(Control control) {
@@ -261,11 +199,6 @@ public final class GameSession {
         }
         awardPoint(miss == Ball.ScoringLine.RIGHT);
         return true;
-    }
-
-    void awardPointForCurrentBall() {
-        Ball.ScoringLine line = ball.scoringLineAtPosition();
-        awardPoint(line == Ball.ScoringLine.RIGHT || (line == null && ball.getDirectionX() == 1));
     }
 
     private void awardPoint(boolean leftPlayerScores) {
@@ -337,42 +270,58 @@ public final class GameSession {
             this.rightScore = rightScore;
         }
 
-        /** @return the walls and scoring lines in drawing coordinates */
+        /** Returns the walls and scoring lines in drawing coordinates.
+         * @return the walls and scoring lines in drawing coordinates
+         */
         public PlayfieldBounds getPlayfield() {
             return playfield;
         }
 
-        /** @return the whole-pixel horizontal coordinate of the ball centre */
+        /** Returns the whole-pixel horizontal coordinate of the ball centre.
+         * @return the whole-pixel horizontal coordinate of the ball centre
+         */
         public int getBallX() {
             return ballX;
         }
 
-        /** @return the whole-pixel vertical coordinate of the ball centre */
+        /** Returns the whole-pixel vertical coordinate of the ball centre.
+         * @return the whole-pixel vertical coordinate of the ball centre
+         */
         public int getBallY() {
             return ballY;
         }
 
-        /** @return the ball radius in pixels */
+        /** Returns the ball radius in pixels.
+         * @return the ball radius in pixels
+         */
         public int getBallRadius() {
             return ballRadius;
         }
 
-        /** @return the left paddle's drawing bounds */
+        /** Returns the left paddle's drawing bounds.
+         * @return the left paddle's drawing bounds
+         */
         public PaddleState getLeftPaddle() {
             return leftPaddle;
         }
 
-        /** @return the right paddle's drawing bounds */
+        /** Returns the right paddle's drawing bounds.
+         * @return the right paddle's drawing bounds
+         */
         public PaddleState getRightPaddle() {
             return rightPaddle;
         }
 
-        /** @return the left player's score */
+        /** Returns the left player's score.
+         * @return the left player's score
+         */
         public int getLeftScore() {
             return leftScore;
         }
 
-        /** @return the right player's score */
+        /** Returns the right player's score.
+         * @return the right player's score
+         */
         public int getRightScore() {
             return rightScore;
         }
@@ -392,22 +341,30 @@ public final class GameSession {
             height = paddle.getHeight();
         }
 
-        /** @return the horizontal position of the left edge */
+        /** Returns the horizontal position of the left edge.
+         * @return the horizontal position of the left edge
+         */
         public int getX() {
             return x;
         }
 
-        /** @return the vertical position of the top edge */
+        /** Returns the vertical position of the top edge.
+         * @return the vertical position of the top edge
+         */
         public int getY() {
             return y;
         }
 
-        /** @return the width in pixels */
+        /** Returns the width in pixels.
+         * @return the width in pixels
+         */
         public int getWidth() {
             return width;
         }
 
-        /** @return the height in pixels */
+        /** Returns the height in pixels.
+         * @return the height in pixels
+         */
         public int getHeight() {
             return height;
         }

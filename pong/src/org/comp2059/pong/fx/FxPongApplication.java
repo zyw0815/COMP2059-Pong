@@ -16,6 +16,7 @@ public final class FxPongApplication extends Application {
 
     /** Creates an application whose window resources are initialized in {@link #start(Stage)}. */
     public FxPongApplication() {
+        // JavaFX constructs this entry point before start(Stage) creates the window resources.
     }
 
     /**
@@ -47,7 +48,7 @@ public final class FxPongApplication extends Application {
         Button exit = new Button("Exit");
         VBox screen = new VBox(18, new Label("Pong - session ended"), play, exit);
         screen.setAlignment(Pos.CENTER);
-        screen.setPrefSize(PongView.FIELD_WIDTH + 24, PongView.FIELD_HEIGHT + 110);
+        screen.setPrefSize(PongView.FIELD_WIDTH + 24.0, PongView.FIELD_HEIGHT + 110.0);
         play.setOnAction(event -> {
             play.setOnAction(null);
             exit.setOnAction(null);

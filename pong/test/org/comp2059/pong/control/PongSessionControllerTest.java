@@ -6,6 +6,8 @@ import org.comp2059.pong.GameSession.Control;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -123,19 +125,82 @@ class PongSessionControllerTest {
         );
     }
 
+    @Test
+    @DisplayName("TC-007.29 Start cannot bypass a pending serve")
+    void repeatedStartPreservesPendingServe() {
+        long point = reachFirstPoint();
+        GameSession.Snapshot waiting = game.snapshot();
+        game.start();
+        at(point + 1499);
+        assertTrue(game.isWaitingForServe());
+        assertBallAtCentre();
+        assertEquals(waiting.getLeftScore(), game.snapshot().getLeftScore());
+        assertEquals(waiting.getRightScore(), game.snapshot().getRightScore());
+        at(point + 1500);
+        assertFalse(game.isWaitingForServe());
+        assertEquals(1, totalScore());
+    }
+
+    @Test
+    @DisplayName("TC-007.27 / TC-007.28 Reset cancels an old serve and restart schedules a fresh wait")
+    void restartAfterPendingServeSchedulesFreshPoint() {
+        long point = reachFirstPoint();
+        game.reset();
+        at(point + 2000);
+        assertBallAtCentre();
+        assertEquals(0, totalScore());
+        assertFalse(game.isWaitingForServe());
+        long nextPoint = reachFirstPoint();
+        assertTrue(nextPoint > point + 2000);
+        assertEquals(1, totalScore());
+        at(nextPoint + 1499);
+        assertBallAtCentre();
+        assertTrue(game.isWaitingForServe());
+        at(nextPoint + 1500);
+        assertFalse(game.isWaitingForServe());
+    }
+
+    @ParameterizedTest(name = "TC-010.9 / TC-015.4 Closing a second controller clears {0} locally")
+    @EnumSource(Control.class)
+    void closingSecondControllerPreservesFirst(Control control) {
+        try (PongSessionController second = new PongSessionController(400, 200, nanos::get)) {
+            game.start();
+            second.start();
+            game.press(Control.LEFT_DOWN);
+            second.press(control);
+            at(10);
+            second.pulse();
+            second.close();
+            GameSession.Snapshot stopped = second.snapshot();
+            GameSession.Snapshot running = game.snapshot();
+            at(20);
+            second.pulse();
+            assertTrue(game.isRunning());
+            assertEquals(running.getLeftPaddle().getY() + 6, game.snapshot().getLeftPaddle().getY());
+            assertFalse(second.isRunning());
+            assertFalse(second.press(control));
+            assertFalse(second.isWaitingForServe());
+            assertEquals(stopped.getBallX(), second.snapshot().getBallX());
+            assertEquals(stopped.getBallY(), second.snapshot().getBallY());
+            assertEquals(stopped.getLeftPaddle().getY(), second.snapshot().getLeftPaddle().getY());
+            assertEquals(stopped.getRightPaddle().getY(), second.snapshot().getRightPaddle().getY());
+        }
+    }
+
     private long reachFirstPoint() {
+        long start = nanos.get() / 1_000_000L;
         game.start();
         game.press(Control.LEFT_UP);
         game.press(Control.RIGHT_UP);
         for (long time = 10; time <= 350; time += 10) {
-            at(time);
+            at(start + time);
         }
         game.release(Control.LEFT_UP);
         game.release(Control.RIGHT_UP);
         for (long time = 360; time <= 5000; time += 10) {
-            at(time);
+            at(start + time);
             if (totalScore() == 1) {
-                return time;
+                return start + time;
             }
         }
         fail("a normal diagonal serve should miss the paddles moved to the top");

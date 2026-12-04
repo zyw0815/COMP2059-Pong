@@ -48,63 +48,102 @@ final class BallContact {
         if (paddle.isEmpty() || (vx == 0 && vy == 0)) {
             return null;
         }
-
-        double left = paddle.getMinX(), right = paddle.getMaxX();
-        double top = paddle.getMinY(), bottom = paddle.getMaxY();
-        BallContact first = null;
-        if (vx != 0) {
-            int normal = vx > 0 ? -1 : 1;
-            double face = vx > 0 ? left : right;
-            double time = (face + normal * radius - x) / vx;
-            double contactY = y + vy * time;
-            if (inTick(time, remaining) && contactY >= top && contactY <= bottom) {
-                first = new BallContact(Math.max(0, time), normal, 0, 0);
-            }
-        }
-        if (vy != 0) {
-            int normal = vy > 0 ? -1 : 1;
-            double face = vy > 0 ? top : bottom;
-            double time = (face + normal * radius - y) / vy;
-            double contactX = x + vx * time;
-            if (inTick(time, remaining) && contactX >= left && contactX <= right) {
-                first = earlier(first, new BallContact(Math.max(0, time), 0, normal, 0));
-            }
-        }
-
-        // Between the flat faces, expand each paddle corner by a quarter
-        // circle so that a crossing can be found between two clear samples.
-        double speedSquared = vx * vx + vy * vy;
-        for (int sideX = -1; sideX <= 1; sideX += 2) {
-            for (int sideY = -1; sideY <= 1; sideY += 2) {
-                double cornerX = sideX < 0 ? left : right;
-                double cornerY = sideY < 0 ? top : bottom;
-                double dx = x - cornerX;
-                double dy = y - cornerY;
-                double projection = dx * vx + dy * vy;
-                double discriminant = projection * projection
-                        - speedSquared * (dx * dx + dy * dy - radius * radius);
-                if (discriminant <= 0) {
-                    continue;
-                }
-                double time = (-projection - Math.sqrt(discriminant)) / speedSquared;
-                if (!inTick(time, remaining)) {
-                    continue;
-                }
-                double normalX = (dx + vx * time) / radius;
-                double normalY = (dy + vy * time) / radius;
-                if (normalX * sideX >= 0 && normalY * sideY >= 0) {
-                    first = earlier(first, new BallContact(Math.max(0, time), normalX, normalY, 0));
-                }
-            }
-        }
-        return first;
+        return new PaddleSweep(x, y, vx, vy, radius, paddle, remaining).firstContact();
     }
 
-    private static boolean inTick(double time, double remaining) {
-        return time >= -EPSILON && time <= remaining;
+    /** One immutable trajectory and paddle-bounds snapshot for face and corner queries. */
+    private static final class PaddleSweep {
+        private final double x;
+        private final double y;
+        private final double vx;
+        private final double vy;
+        private final int radius;
+        private final double remaining;
+        private final double left;
+        private final double right;
+        private final double top;
+        private final double bottom;
+
+        private PaddleSweep(double x, double y, double vx, double vy,
+                            int radius, Paddle paddle, double remaining) {
+            this.x = x;
+            this.y = y;
+            this.vx = vx;
+            this.vy = vy;
+            this.radius = radius;
+            this.remaining = remaining;
+            left = paddle.getMinX();
+            right = paddle.getMaxX();
+            top = paddle.getMinY();
+            bottom = paddle.getMaxY();
+        }
+
+        private BallContact firstContact() {
+            // Keep the original tie order: front/back face, short face, then corners.
+            BallContact first = earlier(faceContact(true), faceContact(false));
+            for (int sideX = -1; sideX <= 1; sideX += 2) {
+                for (int sideY = -1; sideY <= 1; sideY += 2) {
+                    first = earlier(first, cornerContact(sideX, sideY));
+                }
+            }
+            return first;
+        }
+
+        private BallContact faceContact(boolean vertical) {
+            double speed = vertical ? vx : vy;
+            if (speed == 0) {
+                return null;
+            }
+            int normal = speed > 0 ? -1 : 1;
+            double minimum = vertical ? left : top;
+            double maximum = vertical ? right : bottom;
+            double face = speed > 0 ? minimum : maximum;
+            double position = vertical ? x : y;
+            double time = (face + normal * radius - position) / speed;
+            double across = vertical ? y + vy * time : x + vx * time;
+            double acrossMinimum = vertical ? top : left;
+            double acrossMaximum = vertical ? bottom : right;
+            if (!(inTick(time, remaining) && across >= acrossMinimum && across <= acrossMaximum)) {
+                return null;
+            }
+            return new BallContact(Math.max(0, time), vertical ? normal : 0, vertical ? 0 : normal, 0);
+        }
+
+        private BallContact cornerContact(int sideX, int sideY) {
+            // A quarter-circle around each corner detects crossings between clear samples.
+            double cornerX = sideX < 0 ? left : right;
+            double cornerY = sideY < 0 ? top : bottom;
+            double dx = x - cornerX;
+            double dy = y - cornerY;
+            double speedSquared = vx * vx + vy * vy;
+            double projection = dx * vx + dy * vy;
+            double discriminant = projection * projection
+                    - speedSquared * (dx * dx + dy * dy - radius * radius);
+            if (discriminant <= 0) {
+                return null;
+            }
+            double time = (-projection - Math.sqrt(discriminant)) / speedSquared;
+            if (!inTick(time, remaining)) {
+                return null;
+            }
+            double normalX = (dx + vx * time) / radius;
+            double normalY = (dy + vy * time) / radius;
+            if (normalX * sideX >= 0 && normalY * sideY >= 0) {
+                return new BallContact(Math.max(0, time), normalX, normalY, 0);
+            }
+            return null;
+        }
+
+        private static boolean inTick(double time, double remaining) {
+            return time >= -EPSILON && time <= remaining;
+        }
+
+        private static BallContact earlier(BallContact first, BallContact candidate) {
+            if (candidate == null) {
+                return first;
+            }
+            return first == null || candidate.time < first.time ? candidate : first;
+        }
     }
 
-    private static BallContact earlier(BallContact first, BallContact candidate) {
-        return first == null || candidate.time < first.time ? candidate : first;
-    }
 }

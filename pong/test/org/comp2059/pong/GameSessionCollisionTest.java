@@ -6,34 +6,32 @@ import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-import javax.swing.*;
 import java.awt.*;
 import java.awt.geom.Point2D;
-import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
-import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.*;
+import static org.comp2059.pong.CollisionFixtures.*;
 import static org.junit.jupiter.api.Assertions.*;
 
-class PongTableCollisionTest {
+class GameSessionCollisionTest {
     @Test
     @DisplayName("TC-006.14 Left face tangency results in one rebound")
-    void reboundsOnceAtLeftFace() throws Throwable {
-        withTable(21, 200, -6, 2, fixture -> assertFaceRebound(14, fixture, 0, 1));
+    void reboundsOnceAtLeftFace() {
+        withSession(21, 200, -6, 2, fixture -> assertFaceRebound(14, fixture, 0, 1));
     }
 
     @Test
     @DisplayName("TC-006.15 Right face tangency results in one rebound")
-    void reboundsOnceAtRightFace() throws Throwable {
-        withTable(769, 200, 6, -2, fixture -> assertFaceRebound(15, fixture, 1, -1));
+    void reboundsOnceAtRightFace() {
+        withSession(769, 200, 6, -2, fixture -> assertFaceRebound(15, fixture, 1, -1));
     }
 
     @Test
     @DisplayName("TC-006.26 Record displacement during a wall rebound tick")
-    void recordsDisplacementAfterWallRebound() throws Throwable {
-        withTable(100, 9, 3, -4, fixture -> {
+    void recordsDisplacementAfterWallRebound() {
+        withSession(100, 9, 3, -4, fixture -> {
             recordTick(26, fixture);
             assertBallRemainsInPlay(fixture);
             assertFalse(fixture.ball.collidesWithBoundaryHorizontal(), "top-wall contact should be cleared");
@@ -43,8 +41,8 @@ class PongTableCollisionTest {
 
     @Test
     @DisplayName("TC-006.27 Record displacement during a paddle rebound tick")
-    void recordsDisplacementAfterPaddleRebound() throws Throwable {
-        withTable(20, 200, -6, 2, fixture -> {
+    void recordsDisplacementAfterPaddleRebound() {
+        withSession(20, 200, -6, 2, fixture -> {
             recordTick(27, fixture);
             assertBallRemainsInPlay(fixture);
             assertFalse(fixture.ball.collidesWithPaddle(fixture.paddle(0)), "paddle contact should be cleared");
@@ -54,8 +52,8 @@ class PongTableCollisionTest {
 
     @Test
     @DisplayName("TC-006.28 Clear the top wall and left paddle in one tick")
-    void resolvesTopWallAndLeftPaddleContact() throws Throwable {
-        withTable(20, 8, -3, -4, fixture -> {
+    void resolvesTopWallAndLeftPaddleContact() {
+        withSession(20, 8, -3, -4, fixture -> {
             Paddle paddle = fixture.paddle(0);
             paddle.setLocation(5, 3);
             assertCombinedContactClears(28, fixture, paddle, 1);
@@ -64,8 +62,8 @@ class PongTableCollisionTest {
 
     @Test
     @DisplayName("TC-006.29 Clear the bottom wall and right paddle in one tick")
-    void resolvesBottomWallAndRightPaddleContact() throws Throwable {
-        withTable(770, 411, 3, 4, fixture -> {
+    void resolvesBottomWallAndRightPaddleContact() {
+        withSession(770, 411, 3, 4, fixture -> {
             Paddle paddle = fixture.paddle(1);
             paddle.setLocation(775, 306);
             assertCombinedContactClears(29, fixture, paddle, -1);
@@ -74,8 +72,8 @@ class PongTableCollisionTest {
 
     @Test
     @DisplayName("TC-006.30 Left paddle contact takes priority over scoring")
-    void leftPaddleHitDoesNotScore() throws Throwable {
-        withTable(8, 200, -6, 0, fixture -> {
+    void leftPaddleHitDoesNotScore() {
+        withSession(8, 200, -6, 0, fixture -> {
             fixture.paddle(0).setLocation(5, 154);
             assertPaddleHitTakesPriority(30, fixture, 0, 1);
         });
@@ -83,8 +81,8 @@ class PongTableCollisionTest {
 
     @Test
     @DisplayName("TC-006.31 Right paddle contact clears the scoring line")
-    void rightPaddleHitClearingLineDoesNotScore() throws Throwable {
-        withTable(786, 200, 6, 0, fixture -> {
+    void rightPaddleHitClearingLineDoesNotScore() {
+        withSession(786, 200, 6, 0, fixture -> {
             fixture.paddle(1).setLocation(790, 154);
             assertPaddleHitTakesPriority(31, fixture, 1, -1);
         });
@@ -92,8 +90,8 @@ class PongTableCollisionTest {
 
     @Test
     @DisplayName("TC-006.32 Right paddle contact keeps the ball in play near the scoring line")
-    void rightPaddleHitNearScoringLineDoesNotScore() throws Throwable {
-        withTable(788, 200, 6, 0, fixture -> {
+    void rightPaddleHitNearScoringLineDoesNotScore() {
+        withSession(788, 200, 6, 0, fixture -> {
             fixture.paddle(1).setLocation(790, 154);
             assertPaddleHitTakesPriority(32, fixture, 1, -1);
         });
@@ -101,8 +99,8 @@ class PongTableCollisionTest {
 
     @Test
     @DisplayName("TC-006.33 An aligned shot reaches the default right paddle before scoring")
-    void alignedBallCanReachDefaultRightPaddle() throws Throwable {
-        withTable(764, 188, 6, 6, true, fixture -> {
+    void alignedBallCanReachDefaultRightPaddle() {
+        withSession(764, 188, 6, 6, true, fixture -> {
             printObservation(33, "default right paddle: " + fixture.paddle(1).getBounds());
             assertReboundsBeforeScoring(33, fixture, 4, -1);
         });
@@ -110,8 +108,8 @@ class PongTableCollisionTest {
 
     @Test
     @DisplayName("TC-006.34 Detect a corner crossing between two clear samples")
-    void detectsCornerCrossingWithinSpeedLimit() throws Throwable {
-        withTable(22, 149, -6, -6, fixture -> {
+    void detectsCornerCrossingWithinSpeedLimit() {
+        withSession(22, 149, -6, -6, fixture -> {
             Paddle paddle = fixture.paddle(0);
             // At its closest approach the centre is (4, -4) relative to the corner.
             // The first radius-6 contact is sqrt(2) pixels earlier on each axis.
@@ -140,20 +138,20 @@ class PongTableCollisionTest {
 
     @Test
     @DisplayName("TC-006.35 An overspeed ball cannot skip the left paddle and score")
-    void overspeedBallReboundsBeforeScoring() throws Throwable {
-        withTable(30, 200, -40, 0, fixture -> assertReboundsBeforeScoring(35, fixture, 12, 1));
+    void overspeedBallReboundsBeforeScoring() {
+        withSession(30, 200, -40, 0, fixture -> assertReboundsBeforeScoring(35, fixture, 12, 1));
     }
 
     @Test
     @DisplayName("TC-006.36 Record top-wall contact reached during a tick")
-    void resolvesTopContactReachedDuringTick() throws Throwable {
-        withTable(100, 13, 3, -6, fixture -> assertWallCrossingResolves(36, fixture, 1));
+    void resolvesTopContactReachedDuringTick() {
+        withSession(100, 13, 3, -6, fixture -> assertWallCrossingResolves(36, fixture, 1));
     }
 
     @Test
     @DisplayName("TC-006.37 Record bottom-wall contact reached during a tick")
-    void resolvesBottomContactReachedDuringTick() throws Throwable {
-        withTable(100, 406, 3, 6, fixture -> assertWallCrossingResolves(37, fixture, -1));
+    void resolvesBottomContactReachedDuringTick() {
+        withSession(100, 406, 3, 6, fixture -> assertWallCrossingResolves(37, fixture, -1));
     }
 
     @ParameterizedTest(name = "TC-006.38 {0}")
@@ -164,8 +162,8 @@ class PongTableCollisionTest {
             "Bottom wall and right line, 780, 410, 6, 6, 1, 0"
     })
     void awardsOnePointWhenWallReboundReachesScoringLine(
-            String scenario, int x, int y, int dx, int dy, int leftScore, int rightScore) throws Throwable {
-        withTable(x, y, dx, dy, fixture -> {
+            String scenario, int x, int y, int dx, int dy, int leftScore, int rightScore) {
+        withSession(x, y, dx, dy, fixture -> {
             assertTrue(fixture.ball.collidesWithBoundaryHorizontal(), "ball starts in wall contact");
             assertFalse(fixture.ball.collidesWithBoundaryVertical(), "ball starts clear of the scoring line");
             assertFalse(fixture.ball.collidesWithPaddle(fixture.paddle(0)), "ball starts clear of the left paddle");
@@ -177,20 +175,20 @@ class PongTableCollisionTest {
             assertTrue(fixture.ball.collidesWithBoundaryVertical(), "the crossing tick reaches the scoring line");
 
             fixture.tick();
-            Ball replacement = fixture.table.getBall();
+            Ball replacement = fixture.game.ball();
             printObservation(38, scenario + ", crossing tick: " + crossingTick
                     + ", scoring tick two: " + fixture.describe());
             assertAll(
                     () -> assertNotSame(fixture.ball, replacement, "the missed ball should be replaced"),
-                    () -> assertEquals(leftScore, fixture.table.getScoreLeft(), "left score after the miss"),
-                    () -> assertEquals(rightScore, fixture.table.getScoreRight(), "right score after the miss")
+                    () -> assertEquals(leftScore, fixture.game.leftScore(), "left score after the miss"),
+                    () -> assertEquals(rightScore, fixture.game.rightScore(), "right score after the miss")
             );
 
             fixture.tick();
             assertAll(
-                    () -> assertSame(replacement, fixture.table.getBall(), "one ball replacement"),
-                    () -> assertEquals(leftScore, fixture.table.getScoreLeft(), "no additional left point"),
-                    () -> assertEquals(rightScore, fixture.table.getScoreRight(), "no additional right point")
+                    () -> assertSame(replacement, fixture.game.ball(), "one ball replacement"),
+                    () -> assertEquals(leftScore, fixture.game.leftScore(), "no additional left point"),
+                    () -> assertEquals(rightScore, fixture.game.rightScore(), "no additional right point")
             );
         });
     }
@@ -198,8 +196,8 @@ class PongTableCollisionTest {
     @Test
     @Timeout(2)
     @DisplayName("TC-006.39 Wall and paddle-corner contact does not stop play")
-    void continuesAfterWallAndPaddleCornerContact() throws Throwable {
-        withTable(19, 9, -6, -6, fixture -> {
+    void continuesAfterWallAndPaddleCornerContact() {
+        withSession(19, 9, -6, -6, fixture -> {
             Paddle paddle = fixture.paddle(0);
             paddle.setLocation(5, 11);
             assertTrue(fixture.ball.collidesWithBoundaryHorizontal(), "initial wall contact");
@@ -221,7 +219,7 @@ class PongTableCollisionTest {
         });
     }
 
-    private static void assertFaceRebound(int caseNumber, TableFixture fixture, int paddle, int direction) {
+    private static void assertFaceRebound(int caseNumber, SessionFixture fixture, int paddle, int direction) {
         boolean contactAtStart = fixture.ball.collidesWithPaddle(fixture.paddle(paddle));
         fixture.tick();
         String first = fixture.describe();
@@ -244,7 +242,7 @@ class PongTableCollisionTest {
                 "the ball should continue moving into the field");
     }
 
-    private static void recordTick(int caseNumber, TableFixture fixture) {
+    private static void recordTick(int caseNumber, SessionFixture fixture) {
         Point before = fixture.ball.getLocation();
         Point2D.Double incoming = velocity(fixture.ball);
         fixture.tick();
@@ -255,7 +253,7 @@ class PongTableCollisionTest {
     }
 
     private static void assertCombinedContactClears(
-            int caseNumber, TableFixture fixture, Paddle paddle, int direction) {
+            int caseNumber, SessionFixture fixture, Paddle paddle, int direction) {
         assertTrue(fixture.ball.collidesWithBoundaryHorizontal(), "initial wall overlap");
         assertTrue(fixture.ball.collidesWithPaddle(paddle), "initial paddle overlap");
 
@@ -270,7 +268,7 @@ class PongTableCollisionTest {
     }
 
     private static void assertPaddleHitTakesPriority(
-            int caseNumber, TableFixture fixture, int paddle, int direction) {
+            int caseNumber, SessionFixture fixture, int paddle, int direction) {
         assertTrue(fixture.ball.collidesWithBoundaryVertical(), "ball overlaps the scoring line");
         assertTrue(fixture.ball.collidesWithPaddle(fixture.paddle(paddle)), "ball overlaps the paddle");
 
@@ -280,14 +278,14 @@ class PongTableCollisionTest {
     }
 
     private static void assertReboundsBeforeScoring(
-            int caseNumber, TableFixture fixture, int ticks, int direction) {
+            int caseNumber, SessionFixture fixture, int ticks, int direction) {
         List<String> path = new ArrayList<>();
         path.add(fixture.describe());
         for (int tick = 0; tick < ticks; tick++) {
             fixture.tick();
             path.add(fixture.describe());
-            if (fixture.table.getBall() != fixture.ball || fixture.ball.getDirectionX() == direction
-                    || fixture.table.getScoreLeft() != 0 || fixture.table.getScoreRight() != 0) {
+            if (fixture.game.ball() != fixture.ball || fixture.ball.getDirectionX() == direction
+                    || fixture.game.leftScore() != 0 || fixture.game.rightScore() != 0) {
                 break;
             }
         }
@@ -296,7 +294,7 @@ class PongTableCollisionTest {
         assertEquals(direction, fixture.ball.getDirectionX(), "outgoing horizontal direction: " + fixture.describe());
     }
 
-    private static void assertWallCrossingResolves(int caseNumber, TableFixture fixture, int direction) {
+    private static void assertWallCrossingResolves(int caseNumber, SessionFixture fixture, int direction) {
         assertFalse(fixture.ball.collidesWithBoundaryHorizontal(), "ball starts clear of the wall");
         fixture.tick();
         String first = fixture.describe();
@@ -310,65 +308,53 @@ class PongTableCollisionTest {
         assertEquals(direction, fixture.ball.getDirectionY(), "outgoing vertical direction");
     }
 
-    private static void assertBallRemainsInPlay(TableFixture fixture) {
+    private static void assertBallRemainsInPlay(SessionFixture fixture) {
         String state = fixture.describe();
         assertAll(
-                () -> assertSame(fixture.ball, fixture.table.getBall(), "original ball stays in play: " + state),
-                () -> assertEquals(0, fixture.table.getScoreLeft(), "left score: " + state),
-                () -> assertEquals(0, fixture.table.getScoreRight(), "right score: " + state)
+                () -> assertSame(fixture.ball, fixture.game.ball(), "original ball stays in play: " + state),
+                () -> assertEquals(0, fixture.game.leftScore(), "left score: " + state),
+                () -> assertEquals(0, fixture.game.rightScore(), "right score: " + state)
         );
     }
 
-    private static void withTable(int x, int y, int dx, int dy, Consumer<TableFixture> check) throws Throwable {
-        withTable(x, y, dx, dy, false, check);
+    private static void withSession(int x, int y, int dx, int dy, Consumer<SessionFixture> check) {
+        withSession(x, y, dx, dy, false, check);
     }
 
-    private static void withTable(
-            int x, int y, int dx, int dy, boolean keepResetPaddles, Consumer<TableFixture> check) throws Throwable {
-        try {
-            SwingUtilities.invokeAndWait(() -> {
-                TableFixture fixture = new TableFixture(x, y, dx, dy);
-                if (!keepResetPaddles) {
-                    fixture.paddle(0).setLocation(5, 150);
-                    fixture.paddle(1).setLocation(775, 150);
-                }
-                check.accept(fixture);
-            });
-        } catch (InvocationTargetException e) {
-            throw e.getCause();
+    private static void withSession(
+            int x, int y, int dx, int dy, boolean keepResetPaddles, Consumer<SessionFixture> check) {
+        SessionFixture fixture = new SessionFixture(x, y, dx, dy);
+        if (!keepResetPaddles) {
+            fixture.paddle(0).setLocation(5, 150);
+            fixture.paddle(1).setLocation(775, 150);
         }
+        check.accept(fixture);
     }
 
-    private static final class TableFixture {
-        private final PongTable table = new PongTable();
-        private final Timer clock = ballTimer(table);
+    private static final class SessionFixture {
+        private final GameSession game = new GameSession();
         private final Ball ball;
 
-        TableFixture(int x, int y, int dx, int dy) {
-            table.setSize(790, 419);
-            table.resetGame();
+        SessionFixture(int x, int y, int dx, int dy) {
+            game.reset(790, 419);
 
-            ball = table.getBall();
+            ball = game.ball();
             ball.setLocation(x, y);
             ball.setSpeed(dx, dy);
         }
 
         Paddle paddle(int index) {
-            return session(table).paddle(index);
+            return game.paddle(index);
         }
 
         void tick() {
-            try {
-                table.ballAction();
-            } finally {
-                clock.stop();
-            }
+            game.advanceTick();
         }
 
         String describe() {
-            Ball current = table.getBall();
+            Ball current = game.ball();
             String state = current.getLocation() + ", velocity " + velocity(current) + ", score "
-                    + table.getScoreLeft() + ":" + table.getScoreRight();
+                    + game.leftScore() + ":" + game.rightScore();
             if (current != ball) {
                 state += ", original ball replaced at " + ball.getLocation() + ", velocity " + velocity(ball);
             }
