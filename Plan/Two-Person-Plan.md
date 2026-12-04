@@ -42,12 +42,14 @@
 
 **P07.5 验收与合并，12 月 4 日。** Zihui 正式批准清理范围、旧调用者检查、有效覆盖迁移及双机记录。批准后的修改仅补充退出诊断说明，生产与测试源码未变；最新 MR CI 执行全部 132 项，失败、错误和跳过均为零。Yiwei 授权后，GitHub MR 已用 merge commit 合入 `develop`，Issue 的 8 项验收逐一核对后以 completed 关闭，课程评估分支保留。macOS 偶发退出线程诊断按共享测试计划列为非阻塞项，根因未确认，保留复现时的调查条件。P07.5 已完成；下一项为 P08.3 的 MVC 依赖与设计证据审查，M04 尚未整体结束。学校 GitLab 的共享改动及对应 Issue／MR 状态仍由两人按五笔同步计划操作；内部计划和本次进度记录不搬到学校。后续发表评论继续等 Yiwei 明确授权。
 
+**P08.3 本机审查与待复核，12 月 4 日。** 从最新 GitHub develop 建立 `yiwei-zhang/p08.3-review-mvc-boundaries-and-class-diagram-inputs`，在共享测试计划补齐实际 MVC 职责、按键与得分链、时间／线程与清理所有权、主要设计取舍、学术依据及类图关系。编译依赖检查未发现模型反向依赖控制器／界面，也未发现通用控制器依赖 JavaFX；21 个生产／测试／POM 输入与 P07.5 验收版一致，本次以审查和证据整理为主，不为凑模式增加代码。修前和记录后的干净套件各通过 132 项，严格 Javadoc 零警告；同一 608 规则的独立 Sonar 复查覆盖 20 个 Java 文件，零源码发现，工具自身诊断单列。原生输入配合只读观察器核对实际模型、快照、画面和离场后旧会话静止；19 个生产 class 与 Maven 一致，观察器正常退出。Yiwei 分别操作正式 Maven 应用的 Leave／Exit 和标题栏关闭，两次 BUILD SUCCESS／退出 0。已有 168 行 TC 历史原样保留，新增 TC-011.6 汇总此次集成审查；当前 Blocked 表示仍需 Windows 复测与 Zihui 独立 JavaFX／类图审阅，M04 尚未整体验收。共享计划记录本机进度，日期暂不调整。现已准备复核内容；评论与 MR 继续等 Yiwei 明确要求，学校侧同步也等另行授权。
+
 | 编号与英文名称 | 北京时间 | 状态 | 完成条件 |
 | --- | --- | --- | --- |
 | M01 · Legacy Pong baseline and environment | 11/06–11/10 | GitHub 已关闭 | 两人分别运行旧版，汇总可复现行为、缺陷和环境差异，基线记录合入 `main` |
 | M02 · Reproducible build and legacy tests | 11/11–11/21 | GitHub 已关闭，11 月 22 日合入 `main` | 两人在 macOS arm64 和 Windows x64 用同一 Maven 入口与 JDK 26 从干净检出运行 JUnit。已认可的旧版行为有回归，已确认缺陷有复现，英文测试计划开始维护 |
 | M03 · Confirmed legacy defect fixes | 11/22–11/27 | 11 月 28 日完成双机验收并合入两边的 `main` | 逐项修复已确认的旧版缺陷。每项都有修前复现、修后结果和回归。对待验证问题给出实测结论或继续跟踪的理由 |
-| M04 · Behaviour-preserving refactoring and JavaFX MVC | 11/29–12/03 | P08.2、P07.6、P07.5 已合入；P08.3 设计审查待验收 | CI 执行全套 JUnit。不同尺寸的两局相互独立，模型可脱离界面测试。原双人 Pong 通过 JavaFX MVC 在两台电脑运行；连续输入、代码质量检查、设计和验证证据齐全 |
+| M04 · Behaviour-preserving refactoring and JavaFX MVC | 11/29–12/03 | P08.3 本机设计审查与验证已记录，待 Windows 和 Zihui 独立审阅 | CI 执行全套 JUnit。不同尺寸的两局相互独立，模型可脱离界面测试。原双人 Pong 通过 JavaFX MVC 在两台电脑运行；连续输入、代码质量检查、设计和验证证据齐全 |
 | M05 · Game features, UI and acceptance | 12/03–12/09 | 计划 | 课程必做界面与选定玩法同阶段开发、测试和互审。各项可独立演示，核对评分所需的设计证据，冻结交付范围 |
 | M06 · Cross-platform verification and demonstration | 12/10–12/12 | 计划 | 同一学校 GitLab 候选提交的 ZIP 在 macOS、Windows、实验室桌面完成解压、构建和实跑。两人审核基于该版本的演示 |
 | M07 · Final documentation and submission | 12/13–12/14 10:00 | 计划 | 类图 PDF、Javadocs、README、测试证据和视频与最终候选匹配，两人核对学校 GitLab 项目交付物 |
