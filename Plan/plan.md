@@ -160,6 +160,10 @@ The [shared test plan](test-plan.md) provides the M03 baseline and records M04 r
 - P07.5 completes full production and test scans under the recorded inspection settings, with zero code errors and no unresolved valid warnings. Any remaining false positives or justified exceptions are listed explicitly rather than reported as zero warnings. The clean build, full JUnit suite, Javadoc checks and affected macOS and Windows desktop checks pass.
 - The design record identifies actual MVC responsibilities and dependencies. It links significant design decisions to source locations, relevant references and regression evidence for the final class diagram.
 
+### P08.3 review in progress
+
+The integrated JavaFX-only build is being reviewed after P07.5 and P07.6. The [MVC design record](test-plan.md#p083-integrated-mvc-review) identifies actual responsibilities, input/scoring paths, lifecycle ownership, significant decisions and class-diagram relationships. Reuse existing regression cases and record the integrated review under TC-011.6. Windows verification and independent JavaFX review remain required before M04 acceptance; final diagram and OO-pattern evidence will follow the implemented features.
+
 ## Maintaining this plan
 
 Add issues under the relevant milestone when they are opened. Log changes to scope, responsibilities or dates with the reason and the associated issue. At the end of each milestone, record the verified outcome and carry any unfinished work forward explicitly. Append the next milestone and its confirmed tasks as work is planned.
