@@ -99,7 +99,7 @@ For active TC-005 movement cases, use empty paddle fixtures and advance one boun
 
 This documentation-only review retains the accepted P07.5 production, test and Maven inputs. Reuse their macOS/Windows regression and physical-desktop evidence with the original dates and scopes. Zihui reviews the JavaFX responsibilities, lifecycle ownership, design rationale and diagram inputs against the implementation and confirms that the existing Windows evidence remains applicable. A new full Windows regression is not required; investigate a specific mismatch or coverage gap with a targeted check if one is found.
 
-Reuse TC-015.1–TC-015.4, TC-016.1–TC-016.4, TC-016.7–TC-016.12 and TC-011.1–TC-011.5. TC-011.6 records the integrated review. The additional macOS checks below support the new descriptions; they do not turn earlier Windows runs into new P08.3 measurements. The independent review and completed M04 integration acceptance are recorded below.
+Reuse TC-015.1–TC-015.4, TC-016.1–TC-016.4, TC-016.7–TC-016.12 and TC-011.1–TC-011.5. TC-011.6 records the integrated review. The additional macOS checks below support the new descriptions; they do not turn earlier Windows runs into new P08.3 measurements. The completed P08.3 review and evidence for the pending M04 stage review are recorded below.
 
 ### Collision test setup
 
@@ -376,13 +376,13 @@ In separate default Maven launches, Yiwei selected Leave Game -> Exit (23:40) an
 
 ### P08.3 independent review
 
-5 December 2026 (Beijing), Zihui Zeng independently reviewed the documented JavaFX responsibilities, input/scoring paths, timing and cleanup ownership, and class-diagram relationships against the implementation. He found no blocking design discrepancies and confirmed that all 21 source, test and Maven configuration files match the accepted P07.5 build. The Windows verification recorded on 3–4 December remains applicable with its original dates and scope; no new Windows runtime checks were performed. TC-011.6 is Pass. The subsequent M04 integration acceptance is recorded below; final class-diagram production remains P18.1.
+5 December 2026 (Beijing), Zihui Zeng independently reviewed the documented JavaFX responsibilities, input/scoring paths, timing and cleanup ownership, and class-diagram relationships against the implementation. He found no blocking design discrepancies and confirmed that all 21 source, test and Maven configuration files match the accepted P07.5 build. The Windows verification recorded on 3–4 December remains applicable with its original dates and scope; no new Windows runtime checks were performed. TC-011.6 is Pass. The M04 stage review uses the integration evidence recorded below; final class-diagram production remains P18.1.
 
 ### M04 integration and acceptance
 
 5 December 2026, P08.3 integrated build. Zihui Zeng approved the final MVC/documentation review with no blocking issue, and P08.3 was merged into develop with the assessment branch retained. The post-merge headless Maven CI passed **132/132**, with zero failures, errors or skips and BUILD SUCCESS.
 
-The six M04 exit criteria are satisfied by that integration result, the P07.5 quality records and the accepted checks in TC-015.1–TC-015.4, TC-016.1–TC-016.4, TC-016.7–TC-016.12 and TC-011.1–TC-011.6. All 21 production, test and Maven inputs match accepted P07.5. The original Windows runtime evidence remains applicable with its original dates and scope; this acceptance adds no new Windows run. The [project-plan outcome](plan.md#m04-behaviour-preserving-refactoring-and-javafx-mvc) records the handoff to feature development, justified OO patterns and later diagram/documentation delivery. The non-blocking macOS shutdown diagnostic remains subject to its recorded investigation conditions.
+The pending M04 stage review will compare its six exit criteria with that integration result, the P07.5 quality records and the accepted checks in TC-015.1–TC-015.4, TC-016.1–TC-016.4, TC-016.7–TC-016.12 and TC-011.1–TC-011.6. All 21 production, test and Maven inputs match accepted P07.5. The original Windows runtime evidence remains applicable with its original dates and scope; this evidence summary adds no new Windows run. Formal stage approval and develop-to-main integration remain pending. The [project plan](plan.md#m04-behaviour-preserving-refactoring-and-javafx-mvc) records that status and the later feature and diagram/documentation work. The non-blocking macOS shutdown diagnostic remains subject to its recorded investigation conditions.
 
 ### Shared result records
 
@@ -539,6 +539,8 @@ See the P07.5 JavaFX-only desktop result in TC-011.4: Yiwei completed the final 
 4 December 2026, macOS, local P07.5 retirement build. Yiwei Zhang confirmed normal keyboard controls, Reset, Leave Game and New Game. The separately logged standard Maven launch returned exit 0. See the local JavaFX desktop repeat; Windows verification remains pending.
 
 ### Completed checks
+
+- **P07.7 main-branch integration preparation · 5 December 2026.** On macOS 27.2.1 arm64, Oracle JDK 26.0.2.1 and Maven 3.9.16, isolated clean copies of the original develop inputs and the preparation inputs each passed 132/132 JUnit invocations, with zero failures, errors or skips, BUILD SUCCESS and exit 0. All 21 production, test and Maven files are unchanged. Actionlint 1.7.12 accepted both the original workflow and the workflow covering MRs targeting develop/main and pushes to develop/main. Documentation links and unchanged case histories were checked. The reconciled history merges with main without conflicts. Actual main-target MR and main-push CI results remain to be recorded during the separate stage integration; no new desktop or Windows run is claimed.
 
 - **P07.5 Windows retirement-build verification · 3 December 2026.** On Zihui Zeng's Windows 11 x64 computer with Eclipse Temurin 26.0.2.1, Maven 3.9.16 and JavaFX 26.0.2, the clean headless Maven suite discovered and passed all 132 invocations across 9 test classes, with 0 failures, 0 errors, 0 skips and exit 0. Strict production Javadoc passed with full doclint and warnings treated as errors. Each mapped automated case was checked against its Surefire class/method result. Zihui confirmed the physical gameplay checklist and accepted the continuous movement feel. Separate production Maven launches closed through Leave Game/Exit and the title-bar X, each with BUILD SUCCESS and exit 0. Both launch logs contained no recorded shutdown exception. The earlier 161-test/Swing result remains historical.
 
@@ -719,7 +721,7 @@ P04.1 and P04.2 were verified before the Maven project moved into `pong/`. Their
 
 ## Pending checks and defect review
 
-The P05/P06 subsections below preserve the historical defect review and agreed rules. Their old follow-up wording is not a current backlog: M03 completion is recorded under [Completed checks](#completed-checks), and retired Swing contracts are marked in the case rows. P08.3 and M04 integration acceptance are recorded above, with TC-011.6 Pass.
+The P05/P06 subsections below preserve the historical defect review and agreed rules. Their old follow-up wording is not a current backlog: M03 completion is recorded under [Completed checks](#completed-checks), and retired Swing contracts are marked in the case rows. The completed P08.3 review and evidence for the pending M04 stage review are recorded above, with TC-011.6 Pass.
 
 ### P05.4 evidence review
 
