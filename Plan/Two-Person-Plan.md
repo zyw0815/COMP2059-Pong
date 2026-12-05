@@ -6,7 +6,7 @@
 
 ## 1 阶段与进度
 
-**当前进度：P08.3 已在 GitHub 合入 develop，M04 阶段验收留到阶段级 MR。** 12 月 5 日，Zihui 批准 P08.3 Issue MR 后，按 Yiwei 授权合入 develop，课程评估分支保留；合入后的 CI 通过 132 项，失败、错误及跳过均为零。21 个源码／测试／POM 输入与 P07.5 验收版一致，Windows 沿用原日期和范围。以上是 P08.3 任务集成证据，不直接作为 M04 阶段 MR 已验收的结论。下一步先补齐学校 P08.3 Issue MR 的材料，再在 develop 的本阶段工作齐备后发起阶段级 MR 核对 M04。学校侧同步按另行授权逐笔操作。
+**当前进度：P08.3 已在 GitHub 合入 develop，正在定稿 M04 的 develop → main 集成材料。** Zihui 已批准 P08.3 Issue MR，合入后的 CI 通过 132 项，失败、错误及跳过均为零；21 个源码／测试／POM 输入与 P07.5 验收版一致，Windows 沿用原日期和范围。按 Yiwei 要求，直接在 develop 定稿共享项目计划、测试计划和 CI 配置，再发起 develop → main 的 M04 阶段 MR，不另设准备任务。共享文档与 CI 使用英文提交，双人计划单独使用中文提交；学校同步按实际差异逐笔核对。共享文档在合并前写齐已完成的技术结果，正式审批、合并、main CI 和 tag 由平台留档。main 验证通过后使用首个标签 `v0.1.0-m04`；长期 develop 和课程评估分支保留。
 
 P08.3 的设计说明与类图输入见 [P08.3 MR](https://github.com/zyw0815/COMP2059-Pong/pull/63#mvc-design-and-class-diagram-inputs)，验证见[共享测试计划](test-plan.md#p083-verification-procedure)及 TC-011.6；候选引用和后续整理见 [README 引用与内部备忘待办](#readme-引用与内部备忘待办)。最终类图 PDF 留到 P18.1，候选 OO 模式仍按实际实现核对。21 个源码／测试／POM 输入与 P07.5 验收版一致。本机两轮干净套件各通过 132 项，严格 Javadoc、依赖方向和 608 规则独立扫描通过；原生输入配合只读观察器核对模型、画面和旧会话清理，另两次正式 Maven Exit／标题栏关闭均退出 0。实际方法与范围见[本机结果](test-plan.md#p083-macos-review-results)；独立结论见[P08.3 审阅记录](test-plan.md#p083-independent-review)。
 
@@ -28,7 +28,7 @@ macOS 的一次正常退出出现 InvokeLaterDispatcher 线程异常，后续同
 | M01 · Legacy Pong baseline and environment | 11/06–11/10 | GitHub 已关闭 | 两人分别运行旧版，汇总可复现行为、缺陷和环境差异，基线记录合入 `main` |
 | M02 · Reproducible build and legacy tests | 11/11–11/21 | GitHub 已关闭，11 月 22 日合入 `main` | 两人在 macOS arm64 和 Windows x64 用同一 Maven 入口与 JDK 26 从干净检出运行 JUnit。已认可的旧版行为有回归，已确认缺陷有复现，英文测试计划开始维护 |
 | M03 · Confirmed legacy defect fixes | 11/22–11/27 | 11 月 28 日完成双机验收并合入两边的 `main` | 逐项修复已确认的旧版缺陷。每项都有修前复现、修后结果和回归。对待验证问题给出实测结论或继续跟踪的理由 |
-| M04 · Behaviour-preserving refactoring and JavaFX MVC | 11/29–12/03 | P08.3 Issue MR 已在 GitHub 合入 develop；M04 待阶段级 MR 验收 | CI 执行全套 JUnit。不同尺寸的两局相互独立，模型可脱离界面测试。原双人 Pong 通过 JavaFX MVC 在两台电脑运行；连续输入、代码质量检查、设计和验证证据齐全 |
+| M04 · Behaviour-preserving refactoring and JavaFX MVC | 11/29–12/03 | P08.3 已在 develop 集成；直接定稿文档与 CI 后进入 develop → main 阶段 MR | CI 执行全套 JUnit。不同尺寸的两局相互独立，模型可脱离界面测试。原双人 Pong 通过 JavaFX MVC 在两台电脑运行；连续输入、代码质量检查、设计和验证证据齐全 |
 | M05 · Game features, UI and acceptance | 12/03–12/09 | 计划 | 课程必做界面与选定玩法同阶段开发、测试和互审。各项可独立演示，核对评分所需的设计证据，冻结交付范围 |
 | M06 · Cross-platform verification and demonstration | 12/10–12/12 | 计划 | 同一学校 GitLab 候选提交的 ZIP 在 macOS、Windows、实验室桌面完成解压、构建和实跑。两人审核基于该版本的演示 |
 | M07 · Final documentation and submission | 12/13–12/14 10:00 | 计划 | 类图 PDF、Javadocs、README、测试证据和视频与最终候选匹配，两人核对学校 GitLab 项目交付物 |
@@ -343,9 +343,11 @@ P06.1 从编译检查起步，P07.1 已切换为干净的无头 Maven 全套 JUn
 - **目标与文件：** 只完善学校 `Plan/test-plan.md` 的 P08.3 最终验证记录。保留已有 macOS、Windows 的原日期、执行方法和历史结果；核对并同步已有通过依据，将 TC-011.6 记为 Pass。TC 结果与学校 MR 的正式审批状态分开记录，不能把尚未发生的审批、合并或 CI 写成完成。
 - **不纳入本笔：** M04 的 `Outcome`、阶段已验收声明、阶段级 MR 结论，以及把 P08.3 Issue MR 合并直接写成 M04 完成。学校 `Plan/plan.md` 本笔不补 M04 验收段落。
 - **检查与提交：** 核对通过结论的实际依据、未解决事项、既有覆盖、相对链接和同步边界；只留本笔文件的未暂存改动，由 Yiwei 检查、提交并推送同一任务分支。建议提交说明为 `docs(test): finalize P08.3 verification records`。
-- **后续顺序：** 第五笔推入当前 Issue MR → Zihui 审阅完整材料 → 按反馈修订并复核 → 合并该 Issue MR 到 develop。M04 在 develop 的阶段工作齐备后通过阶段级 MR 验收，届时才记录阶段 Outcome 和相应 CI／交接。
+- **后续顺序：** 第五笔推入当前 Issue MR → Zihui 审阅完整材料 → 按反馈修订并复核 → 合并该 Issue MR 到 develop。M04 在 develop 的阶段工作齐备后通过阶段级 MR 验收；共享文档先写齐技术结果，正式审批、合并与相应 CI 在平台留档。
 
-**阶段记录校正待办：** GitHub 共享计划和测试计划中此前按旧理解写入的“M04 已验收”段落，需要另行按阶段级 MR 的实际状态核对、更正。第五笔不把这些旧阶段结论搬入学校仓库；P08.3 的真实测试、审阅和集成结果照常保留。
+**阶段记录校正：** GitHub 共享项目计划和测试计划已定稿为技术结果与实际验证，不提前登记 M04 阶段 MR 的审批或合并。P08.3 的真实测试、审阅和集成结果照常保留；学校同步时按当前实际差异核对。
+
+**阶段文档定稿约定：** 共享项目计划写已完成的技术结果和后续工作，测试计划保留实际检查、原日期、覆盖、结果及失败历史。正式审批、合并时间、main 合入后 CI 和 tag 以 MR／Actions／Git 为准，不为复制平台流程再补共享文档提交。CI 配置属于可同步改动，使用英文提交；学校的同步仍由 Yiwei 逐笔授权，按学校实际差异处理。
 
 ## 7 来源索引
 
