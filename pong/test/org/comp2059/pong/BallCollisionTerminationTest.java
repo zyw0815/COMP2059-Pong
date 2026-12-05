@@ -12,7 +12,7 @@ import java.util.concurrent.TimeoutException;
 
 import static java.util.concurrent.TimeUnit.NANOSECONDS;
 import static java.util.concurrent.TimeUnit.SECONDS;
-import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.*;
+import static org.comp2059.pong.CollisionFixtures.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class BallCollisionTerminationTest {
@@ -169,7 +169,6 @@ class BallCollisionTerminationTest {
     public static final class CollisionProbe {
         public static void main(String[] args) throws Exception {
             int caseNumber = Integer.parseInt(args[0]);
-            Ball.setTableBounds(3, 787, 3, 416);
             Ball ball;
             switch (caseNumber) {
                 case 7:
@@ -182,8 +181,7 @@ class BallCollisionTerminationTest {
                     ball = ballAt(100, 7, 3, 0);
                     break;
                 case 10:
-                    Ball.setTableBounds(3, 787, 0, 12);
-                    ball = ballAt(100, 6, 3, 4);
+                    ball = ballAt(new PlayfieldBounds(3, 787, 0, 12), 100, 6, 3, 4);
                     break;
                 case 25:
                     ball = ballAt(20, 200, 0, 0);
@@ -198,9 +196,9 @@ class BallCollisionTerminationTest {
             }
 
             if (caseNumber == 25) {
-                ball.collisionPaddle(leftPaddle());
+                ball.advanceTick(leftPaddle(), rightPaddle());
             } else {
-                ball.collisionBoundaryHorizontal();
+                tick(ball);
             }
 
             Point centre = ball.getLocation();

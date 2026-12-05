@@ -10,7 +10,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
-import static org.comp2059.pong.BallCollisionTest.CollisionFixtures.saveStatics;
+import static org.comp2059.pong.CollisionFixtures.tick;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
@@ -115,13 +115,8 @@ class BallMovementTest {
     }
 
     private static void assertServeCentre(int left, int right, int top, int bottom, Point expected) {
-        Runnable restoreBounds = saveStatics(Ball.class, "tableLeft", "tableRight", "tableTop", "tableBottom");
-        try {
-            Ball.setTableBounds(left, right, top, bottom);
-            assertEquals(expected, new Ball(6, 6, 6).getLocation());
-        } finally {
-            restoreBounds.run();
-        }
+        PlayfieldBounds playfield = new PlayfieldBounds(left, right, top, bottom);
+        assertEquals(expected, new Ball(playfield, 6, 6, 6).getLocation());
     }
 
     @Test
@@ -192,7 +187,7 @@ class BallMovementTest {
 
     private static void assertMove(int xSpeed, int ySpeed, Point expectedPosition) {
         Ball ball = ballAtStart(xSpeed, ySpeed);
-        ball.move();
+        tick(ball);
 
         assertEquals(expectedPosition, ball.getLocation());
     }
@@ -201,7 +196,7 @@ class BallMovementTest {
             int xSpeed, int ySpeed, Point expectedDirection, Point expectedPosition) {
         Ball ball = ballAtStart(xSpeed, ySpeed);
         Point direction = new Point(ball.getDirectionX(), ball.getDirectionY());
-        ball.move();
+        tick(ball);
 
         assertAll(
                 () -> assertEquals(expectedDirection, direction, "direction before moving"),
@@ -210,7 +205,7 @@ class BallMovementTest {
     }
 
     private static Ball ballAtStart(int xSpeed, int ySpeed) {
-        Ball ball = new Ball();
+        Ball ball = new Ball(new PlayfieldBounds(3, 787, 3, 416), 6, xSpeed, ySpeed);
         ball.setLocation(100, 100);
         ball.setSpeed(xSpeed, ySpeed);
         return ball;
@@ -218,7 +213,7 @@ class BallMovementTest {
 
     private static Point moveAndMeasure(Ball ball) {
         Point before = ball.getLocation();
-        ball.move();
+        tick(ball);
         Point after = ball.getLocation();
         return new Point(after.x - before.x, after.y - before.y);
     }

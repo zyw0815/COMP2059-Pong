@@ -2,11 +2,11 @@
 
 ## Project Overview
 
-This coursework project starts from the provided two-player Pong game, written in Java with Swing. The original source is in `pong/`. The team will first record the game's behaviour, then use that baseline to verify changes as the code is refactored and extended.
+This coursework project refactors the provided two-player Swing Pong game into JavaFX. Active source is in `pong/`; the original implementation and its verified behaviour remain in the project history as the refactoring baseline.
 
 ## Build and Test
 
-Import `pong/pom.xml` in IntelliJ IDEA and select JDK 26 for the project and Maven runner. In the Maven panel, run **Lifecycle → clean**, then **test** to compile Pong and run the JUnit suite. To play the game, run `org.comp2059.pong.Main`.
+Import `pong/pom.xml` in IntelliJ IDEA and select JDK 26 for the project and Maven runner. In the Maven panel, run **Lifecycle → clean**, then **test** to compile Pong and run the JUnit suite. To play the JavaFX game, run **Maven → Plugins → javafx → javafx:run**, or run `mvn javafx:run` from `pong/`.
 
 The [test plan](Plan/test-plan.md) gives the build and launch steps and records the test cases and results.
 

@@ -1,21 +1,19 @@
 package org.comp2059.pong;
 
-import java.awt.Graphics;
 import java.awt.Point;
-import java.awt.Rectangle;
 
-public class Ball implements Customization{
+/** Owns the ball centre, velocity and contact state within one playfield. */
+public class Ball {
     private static final int AXIS_LIMIT = 6;
     // Bounds successive zero-time contacts in crowded or unsupported layouts.
     private static final int MAX_CONTACTS_PER_TICK = 8;
 
-    private double ixC, iyC, ixS, iyS, ixA, iyA;
-    private int ir;
-    private double xCenter, yCenter;
-    private double xSpeed, ySpeed;
-    private double xAccel, yAccel;
-    private int radius;
-    private static int tableTop, tableBottom, tableLeft, tableRight;
+    private double xCenter;
+    private double yCenter;
+    private double xSpeed;
+    private double ySpeed;
+    private final int radius;
+    private final PlayfieldBounds playfield;
     private ScoringLine pendingMiss;
     private boolean paddleSavedBallAtLine;
 
@@ -23,40 +21,43 @@ public class Ball implements Customization{
         LEFT, RIGHT
     }
 
+    /**
+     * Creates the stationary placeholder ball used before the table's first reset.
+     */
     public Ball(){
+        playfield = PlayfieldBounds.UNINITIALIZED;
         xCenter = -1;
         yCenter = -1;
         xSpeed = 0;
         ySpeed = 0;
-        xAccel = 0;
-        yAccel = 0;
         radius = 1;
-        setStateAsInit();
     }
     /**
-     * Creates a ball at the whole-pixel centre of the configured playfield.
+     * Creates a ball at the whole-pixel centre of its owning table's playfield.
      * With an odd span, the midpoint is rounded towards the left or top edge.
      *
+     * @param playfield the non-null bounds of the owning table
      * @param r ball radius in pixels
      * @param xMove initial horizontal velocity
      * @param yMove initial vertical velocity
      */
-    public Ball(int r, int xMove, int yMove){
-        xCenter = tableLeft + ((long) tableRight - tableLeft) / 2;
-        yCenter = tableTop + ((long) tableBottom - tableTop) / 2;
+    public Ball(PlayfieldBounds playfield, int r, int xMove, int yMove){
+        this.playfield = playfield;
+        xCenter = wholePixelMidpoint(playfield.left, playfield.right);
+        yCenter = wholePixelMidpoint(playfield.top, playfield.bottom);
         xSpeed = xMove;
         ySpeed = yMove;
-        xAccel = 0;
-        yAccel = 0;
         radius = r;
-        setStateAsInit();
     }
-    public Rectangle getAsRectangle(){
-        Rectangle semicircle = new Rectangle();
-        semicircle.setSize(2*radius, 2*radius);
-        semicircle.setLocation((int)xCenter - radius, (int)yCenter - radius);
-        return semicircle;
+    private static double wholePixelMidpoint(int minimum, int maximum){
+        long halfSpan = ((long) maximum - minimum) / 2;
+        return minimum + (double) halfSpan;
     }
+
+    /**
+     * Reports the sign of horizontal velocity without changing its magnitude.
+     * @return -1 for left, 1 for right, or 0 when stationary on this axis
+     */
     public int getDirectionX(){
         if (xSpeed < 0){
             return -1;
@@ -68,6 +69,10 @@ public class Ball implements Customization{
             return 0;
         }
     }
+    /**
+     * Reports the sign of vertical velocity without changing its magnitude.
+     * @return -1 for up, 1 for down, or 0 when stationary on this axis
+     */
     public int getDirectionY(){
         if (ySpeed < 0){
             return -1;
@@ -79,65 +84,50 @@ public class Ball implements Customization{
             return 0;
         }
     }
+    /**
+     * Returns the centre truncated to whole-pixel drawing coordinates.
+     *
+     * @return a point independent of the ball
+     */
     public Point getLocation(){
-        return new Point((int)xCenter, (int)yCenter);
+        return new Point(centreX(), centreY());
     }
-    public static void setTableBounds(int tblLeft, int tblRight, int tblTop, int tblBottom){
-        tableLeft = tblLeft;
-        tableRight = tblRight;
-        tableTop = tblTop;
-        tableBottom = tblBottom;
+
+    int centreX(){
+        return (int) xCenter;
     }
-    public void reverseDirection(){
-        xSpeed *= -1;
-        ySpeed *= -1;
+
+    int centreY(){
+        return (int) yCenter;
     }
+    /** Returns the ball radius in pixels.
+     * @return the ball radius in pixels
+     */
+    int getRadius(){
+        return radius;
+    }
+    /**
+     * Sets velocity components; movement applies the per-axis limit.
+     * @param x horizontal pixels per tick
+     * @param y vertical pixels per tick
+     */
     public void setSpeed(int x, int y){
         xSpeed = x;
         ySpeed = y;
     }
+    /**
+     * Places the centre directly and clears pending scoring-line state.
+     * @param x horizontal centre coordinate
+     * @param y vertical centre coordinate
+     */
     public void setLocation(int x, int y){
         xCenter = x;
         yCenter = y;
         pendingMiss = null;
         paddleSavedBallAtLine = false;
     }
-    public void reset(){
-        xCenter = ixC;
-        yCenter = iyC;
-        xSpeed = ixS;
-        ySpeed = iyS;
-        xAccel = ixA;
-        yAccel = iyA;
-        radius = ir;
-        pendingMiss = null;
-        paddleSavedBallAtLine = false;
-    }
-    public void stop(){
-        xSpeed = 0;
-        ySpeed = 0;
-    }
-    private void setStateAsInit(){
-        ixC = xCenter;
-        iyC = yCenter;
-        ixS = xSpeed;
-        iyS = ySpeed;
-        ixA = xAccel;
-        iyA = yAccel;
-        ir  = radius;
-    }
-    /**
-     * Limits each velocity component to six pixels in either direction,
-     * then advances the centre once. A zero component leaves that axis still.
-     */
-    public void move(){
-        speedLimitCheck();
-        xCenter += xSpeed;
-        yCenter += ySpeed;
-    }
-    private void randomSpeedChange(){
-        xSpeed += getDirectionX() * (int)(Math.random() * 1);
-        ySpeed += getDirectionY() * (int)(Math.random() * 1);
+    private void capLegacyServeSpeed(){
+        // Preserve the old positive-only cap; the removed random additions were always zero.
         int max = 10;
         if (xSpeed > max){
             xSpeed = max;
@@ -146,6 +136,10 @@ public class Ball implements Customization{
             ySpeed = max;
         }
     }
+    /**
+     * Independently chooses each velocity sign and retains the legacy positive cap of ten.
+     * Normal six-pixel serves keep their component magnitudes.
+     */
     public void randomizeStartDirection(){
         int xRand = 1;
         int yRand = 1;
@@ -157,14 +151,14 @@ public class Ball implements Customization{
         }
         xSpeed = xSpeed * xRand;
         ySpeed = ySpeed * yRand;
-        randomSpeedChange();
+        capLegacyServeSpeed();
     }
     /**
      * Clamps each velocity component to the range {@code [-6, 6]} without
      * moving the ball. Signs and components already within the limit,
      * including zero, are preserved.
      */
-    public void speedLimitCheck(){
+    private void speedLimitCheck(){
         if (xSpeed > AXIS_LIMIT){
             xSpeed = AXIS_LIMIT;
         } else if (xSpeed < -AXIS_LIMIT){
@@ -177,37 +171,6 @@ public class Ball implements Customization{
         }
     }
     /**
-     * Separates an overlapping ball from the paddle and reflects an
-     * approaching velocity about the contact normal.
-     *
-     * @param p the paddle to check
-     */
-    public void collisionPaddle(Paddle p){
-        BallContact contact = paddleOverlap(p);
-        if (contact != null){
-            reflect(contact);
-            xCenter += contact.normalX * contact.depth;
-            yCenter += contact.normalY * contact.depth;
-        }
-    }
-    /**
-     * Clears a horizontal wall contact when there is room for the ball.
-     * An approaching ball reverses its vertical velocity.
-     */
-    public void collisionBoundaryHorizontal(){
-        double top = tableTop + (double) radius;
-        double bottom = tableBottom - (double) radius;
-        if (top >= bottom || (yCenter > top && yCenter < bottom)){
-            return;
-        }
-        boolean atTop = yCenter <= top;
-        if (atTop ? ySpeed < 0 : ySpeed > 0){
-            ySpeed = -ySpeed;
-        }
-        yCenter = atTop ? Math.nextUp(top) : Math.nextDown(bottom);
-    }
-
-    /**
      * Advances the ball through one table tick. A miss reached during this
      * movement is reported at the beginning of the next tick.
      *
@@ -219,72 +182,100 @@ public class Ball implements Customization{
         if (pendingMiss != null){
             return pendingMiss;
         }
-        if (tableBottom - (double) tableTop <= 2.0 * radius){
+        if (playfield.bottom - (double) playfield.top <= 2.0 * radius){
             return null;
         }
 
         speedLimitCheck();
         double remaining = 1;
         for (int count = 0; count < MAX_CONTACTS_PER_TICK && remaining > BallContact.EPSILON; count++){
-            ScoringLine lineAtStart = scoringLineAtPosition();
-            if (lineAtStart == null || movingOutAcrossScoringLine()){
-                paddleSavedBallAtLine = false;
-            }
+            ScoringLine lineAtStart = prepareScoringLine();
 
             BallContact leftContact = paddleContact(left, remaining);
             BallContact rightContact = paddleContact(right, remaining);
             BallContact wall = wallContact(remaining);
-            if (count == 0 && lineAtStart != null && !paddleSavedBallAtLine
-                    && !approachingAt(leftContact, 0) && !approachingAt(rightContact, 0)){
+            if (count == 0 && missedAtLine(lineAtStart, leftContact, rightContact)){
                 return lineAtStart;
             }
-            double first = Math.min(timeOf(wall), Math.min(timeOf(leftContact), timeOf(rightContact)));
-            double lineTime = lineAtStart != null ? Double.POSITIVE_INFINITY : timeToScoringLine();
-            if (lineTime <= remaining && lineTime <= first + BallContact.EPSILON
-                    && !approachingAt(leftContact, lineTime) && !approachingAt(rightContact, lineTime)){
+            double contactTime = Math.min(timeOf(wall), Math.min(timeOf(leftContact), timeOf(rightContact)));
+            double lineTime = timeToNewMiss(lineAtStart);
+            // A valid paddle rebound takes priority over a simultaneous crossing.
+            if (crossesUnprotectedLine(lineTime, contactTime, remaining, leftContact, rightContact)){
                 pendingMiss = xSpeed < 0 ? ScoringLine.LEFT : ScoringLine.RIGHT;
                 translate(remaining);
                 return null;
             }
-            if (first > remaining){
+            if (contactTime > remaining){
                 translate(remaining);
                 return null;
             }
 
-            translate(first);
-            remaining -= first;
-            boolean hitLeft = atTime(leftContact, first);
-            boolean hitRight = atTime(rightContact, first);
-            boolean hitWall = atTime(wall, first);
-            boolean saved = hitLeft && reflect(leftContact);
-            if (hitRight){
-                saved |= reflect(rightContact);
-            }
-            if (hitWall){
-                reflect(wall);
-                if (hitLeft && approaching(leftContact)){
-                    redirectBetweenContacts(wall, leftContact);
-                }
-                if (hitRight && approaching(rightContact)){
-                    redirectBetweenContacts(wall, rightContact);
-                }
-            }
-            if (saved && collidesWithBoundaryVertical() && !movingOutAcrossScoringLine()){
-                paddleSavedBallAtLine = true;
-            }
-
-            if (hitWall){
-                remaining = separateWithinTick(wall, remaining);
-            }
-            if (hitLeft){
-                remaining = separateWithinTick(leftContact, remaining);
-            }
-            if (hitRight){
-                remaining = separateWithinTick(rightContact, remaining);
-            }
+            translate(contactTime);
+            remaining = resolveContactsAt(contactTime, remaining - contactTime, leftContact, rightContact, wall);
             speedLimitCheck();
         }
         return null;
+    }
+
+    private ScoringLine prepareScoringLine(){
+        ScoringLine line = scoringLineAtPosition();
+        if (line == null || movingOutAcrossScoringLine()){
+            paddleSavedBallAtLine = false;
+        }
+        return line;
+    }
+
+    private double timeToNewMiss(ScoringLine lineAtStart){
+        return lineAtStart != null ? Double.POSITIVE_INFINITY : timeToScoringLine();
+    }
+
+    private boolean missedAtLine(ScoringLine line, BallContact left, BallContact right){
+        return line != null && !paddleSavedBallAtLine && paddlesMissAt(left, right, 0);
+    }
+
+    private boolean crossesUnprotectedLine(double lineTime, double contactTime, double remaining,
+                                            BallContact left, BallContact right){
+        return lineTime <= remaining && lineTime <= contactTime + BallContact.EPSILON
+                && paddlesMissAt(left, right, lineTime);
+    }
+
+    private boolean paddlesMissAt(BallContact left, BallContact right, double time){
+        return paddleMissesAt(left, time) && paddleMissesAt(right, time);
+    }
+
+    private double resolveContactsAt(double time, double remaining,
+                                     BallContact left, BallContact right, BallContact wall){
+        boolean hitLeft = atTime(left, time);
+        boolean hitRight = atTime(right, time);
+        boolean hitWall = atTime(wall, time);
+        boolean saved = hitLeft && reflect(left);
+        if (hitRight){
+            saved |= reflect(right);
+        }
+        if (hitWall){
+            reflect(wall);
+            if (hitLeft && approaching(left)){
+                redirectBetweenContacts(wall, left);
+            }
+            if (hitRight && approaching(right)){
+                redirectBetweenContacts(wall, right);
+            }
+        }
+        if (saved && collidesWithBoundaryVertical() && !movingOutAcrossScoringLine()){
+            paddleSavedBallAtLine = true;
+        }
+
+        // Separation consumes the same budget as travel.
+        if (hitWall){
+            remaining = separateWithinTick(wall, remaining);
+        }
+        if (hitLeft){
+            remaining = separateWithinTick(left, remaining);
+        }
+        if (hitRight){
+            remaining = separateWithinTick(right, remaining);
+        }
+        return remaining;
     }
 
     private void redirectBetweenContacts(BallContact wall, BallContact paddle){
@@ -303,7 +294,7 @@ public class Ball implements Customization{
     }
 
     private BallContact paddleOverlap(Paddle paddle){
-        double centre = (tableLeft + (double) tableRight) / 2;
+        double centre = (playfield.left + (double) playfield.right) / 2;
         int fieldDirection = paddle.getCenterX() <= centre ? 1 : -1;
         return BallContact.paddleOverlap(xCenter, yCenter, radius, paddle, fieldDirection);
     }
@@ -315,8 +306,8 @@ public class Ball implements Customization{
     }
 
     private BallContact wallContact(double remaining){
-        double top = tableTop + (double) radius;
-        double bottom = tableBottom - (double) radius;
+        double top = playfield.top + (double) radius;
+        double bottom = playfield.bottom - (double) radius;
         if (yCenter < top - BallContact.EPSILON){
             return new BallContact(0, 0, 1, top - yCenter);
         }
@@ -335,17 +326,17 @@ public class Ball implements Customization{
 
     private double timeToScoringLine(){
         if (xSpeed > 0){
-            return (tableRight - (double) radius - xCenter) / xSpeed;
+            return (playfield.right - (double) radius - xCenter) / xSpeed;
         }
         if (xSpeed < 0){
-            return (tableLeft + (double) radius - xCenter) / xSpeed;
+            return (playfield.left + (double) radius - xCenter) / xSpeed;
         }
         return Double.POSITIVE_INFINITY;
     }
 
     private boolean movingOutAcrossScoringLine(){
-        return (xSpeed < 0 && xCenter - radius <= tableLeft)
-                || (xSpeed > 0 && xCenter + radius >= tableRight);
+        return (xSpeed < 0 && xCenter - radius <= playfield.left)
+                || (xSpeed > 0 && xCenter + radius >= playfield.right);
     }
 
     private void translate(double duration){
@@ -376,8 +367,8 @@ public class Ball implements Customization{
         return contact != null && Math.abs(contact.time - time) <= BallContact.EPSILON;
     }
 
-    private boolean approachingAt(BallContact contact, double time){
-        return atTime(contact, time) && approaching(contact);
+    private boolean paddleMissesAt(BallContact contact, double time){
+        return !atTime(contact, time) || !approaching(contact);
     }
 
     private boolean approaching(BallContact contact){
@@ -393,43 +384,40 @@ public class Ball implements Customization{
         ySpeed -= 2 * normalSpeed * contact.normalY;
         return true;
     }
-    public void collisionBoundaryVertical(){
-        if (collidesWithBoundaryVertical()){
-            reset();
-            randomizeStartDirection();
-        }
-    }
     /**
+     * Checks whether the drawn circle overlaps a paddle.
+     *
      * @param p the paddle to check
      * @return whether the drawn circle overlaps the paddle
      */
     public boolean collidesWithPaddle(Paddle p){
         return paddleOverlap(p) != null;
     }
+    /**
+     * Checks the top and bottom walls of this ball's playfield.
+     *
+     * @return whether the ball touches or extends beyond either wall
+     */
     public boolean collidesWithBoundaryHorizontal(){
-        if ((yCenter + radius >= tableBottom) || (yCenter - radius <= tableTop)){
-            return true;
-        }
-        return false;
+        return yCenter + radius >= playfield.bottom || yCenter - radius <= playfield.top;
     }
+    /**
+     * Checks the left and right scoring lines of this ball's playfield.
+     *
+     * @return whether the ball touches or extends beyond either scoring line
+     */
     public boolean collidesWithBoundaryVertical(){
         return scoringLineAtPosition() != null;
     }
 
     ScoringLine scoringLineAtPosition(){
-        if (xCenter - radius <= tableLeft){
+        if (xCenter - radius <= playfield.left){
             return ScoringLine.LEFT;
         }
-        if (xCenter + radius >= tableRight){
+        if (xCenter + radius >= playfield.right){
             return ScoringLine.RIGHT;
         }
         return null;
     }
 
-    public void draw(Graphics g){
-        int xCorner = (int)xCenter - radius;
-        int yCorner = (int)yCenter - radius;
-        g.setColor(ballColor);
-        g.fillOval(xCorner, yCorner, 2*radius, 2*radius);
-    }
 }

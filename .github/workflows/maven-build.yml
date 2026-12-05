@@ -2,16 +2,16 @@ name: Maven build
 
 on:
   pull_request:
-    branches: [develop]
+    branches: [develop, main]
   push:
-    branches: [develop]
+    branches: [develop, main]
 
 permissions:
   contents: read
 
 jobs:
-  compile:
-    name: Compile game and tests
+  test:
+    name: Run full JUnit suite
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -19,5 +19,5 @@ jobs:
         with:
           distribution: temurin
           java-version: '26'
-      - name: Compile sources with Maven
-        run: mvn -B -f pong/pom.xml test-compile
+      - name: Run JUnit with Maven
+        run: mvn -B -Djava.awt.headless=true -DfailIfNoTests=true -f pong/pom.xml clean test
