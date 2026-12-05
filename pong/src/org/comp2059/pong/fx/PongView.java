@@ -53,10 +53,13 @@ final class PongView extends BorderPane {
         int radius = state.getBallRadius();
         graphics.fillOval(state.getBallX() - (double) radius, state.getBallY() - (double) radius,
                 radius * 2.0, radius * 2.0);
-        scores.setText("Player 1: " + state.getLeftScore() + "     Player 2: " + state.getRightScore());
         start.setDisable(running);
         reset.setDisable(!running);
         status.setText(statusText(running, waiting));
+    }
+
+    void showScores(int left, int right) {
+        scores.setText("Player 1: " + left + "     Player 2: " + right);
     }
 
     private static String statusText(boolean running, boolean waiting) {

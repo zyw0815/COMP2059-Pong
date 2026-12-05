@@ -1,6 +1,10 @@
 package org.comp2059.pong;
 
 import java.util.EnumSet;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.Objects;
+import java.util.Set;
 
 /**
  * Owns the ball, paddles, scores and held controls for one game.
@@ -29,6 +33,7 @@ public final class GameSession {
 
     private final Paddle[] paddles = {new Paddle(), new Paddle()};
     private final EnumSet<Control> held = EnumSet.noneOf(Control.class);
+    private final Set<ScoreObserver> scoreObservers = new LinkedHashSet<>();
     private PlayfieldBounds playfield = PlayfieldBounds.UNINITIALIZED;
     private Ball ball = new Ball();
     private int leftScore;
@@ -61,6 +66,44 @@ public final class GameSession {
         paddles[0] = createPaddle(playfield.left + PADDLE_EDGE_GAP, top);
         paddles[1] = createPaddle(playfield.right - PADDLE_EDGE_GAP - Paddle.DEFAULT_WIDTH, top);
         resetBall();
+        notifyScores();
+    }
+
+    /**
+     * Registers an observer once and immediately supplies the complete current scores.
+     * Call on the owning thread; duplicate registration does not notify again.
+     * @param observer the non-null consumer, compared using set equality
+     * @return whether this registration was new
+     * @throws NullPointerException if observer is null
+     */
+    public boolean addScoreObserver(ScoreObserver observer) {
+        if (!scoreObservers.add(Objects.requireNonNull(observer, "observer"))) {
+            return false;
+        }
+        observer.scoresChanged(leftScore, rightScore);
+        return true;
+    }
+
+    /**
+     * Cancels one registration, including during notification; repeated removal is safe.
+     * @param observer the consumer to detach
+     */
+    public void removeScoreObserver(ScoreObserver observer) {
+        scoreObservers.remove(observer);
+    }
+
+    /** Releases all score consumers when the owning controller is disposed. */
+    public void clearScoreObservers() {
+        scoreObservers.clear();
+    }
+
+    private void notifyScores() {
+        // Preserve subscription order while allowing cancellation in a callback.
+        for (ScoreObserver observer : new ArrayList<>(scoreObservers)) {
+            if (scoreObservers.contains(observer)) {
+                observer.scoresChanged(leftScore, rightScore);
+            }
+        }
     }
 
     private Paddle createPaddle(int x, int y) {
@@ -208,6 +251,7 @@ public final class GameSession {
             rightScore++;
         }
         resetBall();
+        notifyScores();
     }
 
     Ball ball() {

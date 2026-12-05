@@ -8,6 +8,7 @@ import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.stage.Stage;
 import org.comp2059.pong.GameSession.Control;
+import org.comp2059.pong.ScoreObserver;
 import org.comp2059.pong.control.PongSessionController;
 
 /** Adapts JavaFX events and pulses to one session on the JavaFX application thread. */
@@ -16,6 +17,7 @@ final class FxPongController implements AutoCloseable {
     private final PongView view;
     private final Scene scene;
     private final Stage stage;
+    private final ScoreObserver scores;
     private final EventHandler<KeyEvent> pressed = this::keyPressed;
     private final EventHandler<KeyEvent> released = this::keyReleased;
     private final ChangeListener<Boolean> focus;
@@ -30,6 +32,8 @@ final class FxPongController implements AutoCloseable {
             }
         };
         this.view = view;
+        scores = view::showScores;
+        game.addScoreObserver(scores);
         this.scene = scene;
         this.stage = stage;
         animation = new AnimationTimer() {
@@ -99,6 +103,7 @@ final class FxPongController implements AutoCloseable {
             view.start.setOnAction(null);
             view.reset.setOnAction(null);
             view.leave.setOnAction(null);
+            game.removeScoreObserver(scores);
             game.close();
         }
     }

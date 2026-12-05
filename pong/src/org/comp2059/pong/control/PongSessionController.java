@@ -2,6 +2,7 @@ package org.comp2059.pong.control;
 
 import java.util.function.LongSupplier;
 import org.comp2059.pong.GameSession;
+import org.comp2059.pong.ScoreObserver;
 
 /**
  * Drives one session from a UI pulse using a monotonic nanosecond clock.
@@ -133,6 +134,27 @@ public final class PongSessionController implements AutoCloseable {
     }
 
     /**
+     * Subscribes to initial scores and completed point/reset changes on the owning thread.
+     * Duplicate registration does not notify again; callbacks must not mutate the session.
+     * @param observer the non-null score consumer
+     * @return whether the registration was new
+     * @throws IllegalStateException if this controller is closed
+     * @throws NullPointerException if observer is null
+     */
+    public boolean addScoreObserver(ScoreObserver observer) {
+        requireOpen();
+        return session.addScoreObserver(observer);
+    }
+
+    /**
+     * Detaches a score consumer; safe after removal or closure.
+     * @param observer the consumer to remove
+     */
+    public void removeScoreObserver(ScoreObserver observer) {
+        session.removeScoreObserver(observer);
+    }
+
+    /**
      * Reports whether model advancement is enabled, including during a serve wait.
      * @return whether this controller currently advances the game
      */
@@ -155,6 +177,7 @@ public final class PongSessionController implements AutoCloseable {
         waitingForServe = false;
         closed = true;
         session.stop();
+        session.clearScoreObservers();
     }
 
     private void requireOpen() {
