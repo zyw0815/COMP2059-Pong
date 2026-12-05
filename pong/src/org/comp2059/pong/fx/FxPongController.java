@@ -63,7 +63,6 @@ final class FxPongController implements AutoCloseable {
         if (!closed) {
             closed = true;
             animation.stop();
-            input.close();
             scene.removeEventFilter(KeyEvent.KEY_PRESSED, input);
             scene.removeEventFilter(KeyEvent.KEY_RELEASED, input);
             stage.focusedProperty().removeListener(focus);
@@ -72,6 +71,7 @@ final class FxPongController implements AutoCloseable {
             view.leave.setOnAction(null);
             game.removeScoreObserver(scores);
             game.close();
+            input.close();
         }
     }
 }

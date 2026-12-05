@@ -138,7 +138,7 @@ public final class PongSessionController implements PaddleInput, AutoCloseable {
 
     /**
      * Subscribes to initial scores and completed point/reset changes on the owning thread.
-     * Duplicate registration does not notify again; callbacks must not mutate the session.
+     * Duplicate registration does not notify again; callbacks must not mutate gameplay state.
      * @param observer the non-null score consumer
      * @return whether the registration was new
      * @throws IllegalStateException if this controller is closed

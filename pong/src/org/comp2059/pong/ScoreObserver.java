@@ -5,7 +5,7 @@ package org.comp2059.pong;
 public interface ScoreObserver {
     /**
      * Displays the initial scores or a completed point/reset update.
-     * Observers must not mutate the session or throw from this callback.
+     * Observers must not mutate gameplay state or throw from this callback.
      * @param leftScore the left player's score
      * @param rightScore the right player's score
      */
