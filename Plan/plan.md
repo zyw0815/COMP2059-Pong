@@ -156,9 +156,13 @@ The [shared test plan](test-plan.md#p075-cleanup-and-static-analysis-checks) hol
 - P07.5 completes full production and test scans under the recorded inspection settings, with zero code errors and no unresolved valid warnings. Any remaining false positives or justified exceptions are listed explicitly rather than reported as zero warnings. The clean build, full JUnit suite, Javadoc checks and affected macOS and Windows desktop checks pass.
 - The design record identifies actual MVC responsibilities and dependencies. It links significant design decisions to source locations, relevant references and regression evidence for the final class diagram.
 
-### P08.3 review completed
+### Outcome
 
-The [MVC design record](test-plan.md#p083-integrated-mvc-review) covers responsibilities, input/scoring paths, lifecycle ownership, design trade-offs and class-diagram relationships. TC-011.6 records the review; the [macOS results](test-plan.md#p083-macos-review-results) include 132 passing invocations, strict Javadoc and successful default-launch Exit/title-bar closure. Production, tests and Maven configuration are unchanged from accepted P07.5. On 5 December 2026 (Beijing), Zihui completed the independent design/document review with no blocking discrepancy and confirmed that the existing Windows evidence remains applicable with its original dates and scope. No new Windows runtime checks were performed. TC-011.6 is Pass, and the documentation is ready for MR review before M04 integration. The final diagram and implemented OO-pattern evidence follow the feature work.
+M04 was integrated and accepted on 5 December 2026. P07.1–P07.6 and P08.1–P08.3 complete full-suite CI, session/model separation, the JavaFX playable flow, accepted continuous input and legacy/static-analysis cleanup. The [shared test plan](test-plan.md#m04-integration-and-acceptance) records the acceptance and retains the original failures and intermediate results.
+
+Zihui approved the P08.3 design and documentation for integration. The post-merge develop CI passed all 132 invocations, with zero failures, errors or skips. All 21 source, test and Maven inputs remain identical to accepted P07.5, so the existing Windows evidence retains its original dates and scope; no new Windows runtime checks were performed for P08.3. The [MVC record](test-plan.md#p083-integrated-mvc-review) provides the design decisions and class-diagram inputs. The existing non-blocking macOS shutdown diagnostic retains its recorded follow-up conditions.
+
+The next stage develops the selected features and their justified OO patterns. The final class-diagram PDF and delivery documentation follow that implementation; they are not completed by this milestone.
 
 ## Maintaining this plan
 
