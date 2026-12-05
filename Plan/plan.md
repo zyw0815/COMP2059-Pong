@@ -145,7 +145,7 @@ P07.1 comes first. After P07.2 establishes the session interface, P08.1 can proc
 
 P07.6 was added on 2 December as a behaviour change, separate from refactoring. Desktop acceptance established 600 px/s movement and a 50 ms input-recovery limit. P07.5 was expanded on 3 December to include production/test scans, retirement of the accepted migration's Swing entry points and consolidation of tests around live model/controller APIs. Preserve effective assertions and historical TC results rather than a fixed test count.
 
-The [shared test plan](test-plan.md#p075-cleanup-and-static-analysis-checks) holds scan settings, caller/removal checks, warning dispositions, coverage migration and actual macOS/Windows results. It also records the M03 baseline and significant design decisions. P08.3 is a documentation-only review of the accepted JavaFX inputs: retain the original verification dates and investigate new gaps with targeted checks. Update Javadoc with any later public-contract changes.
+The [shared test plan](test-plan.md#p075-cleanup-and-static-analysis-checks) holds scan settings, caller/removal checks, warning dispositions, coverage migration and actual macOS/Windows results. It also records the M03 baseline. The P07.5 and P08.3 MRs hold the design decisions and supporting references. P08.3 is a documentation-only review of the accepted JavaFX inputs: retain the original verification dates and investigate new gaps with targeted checks. Update Javadoc with any later public-contract changes.
 
 ### Exit criteria
 
@@ -160,7 +160,7 @@ The [shared test plan](test-plan.md#p075-cleanup-and-static-analysis-checks) hol
 
 M04 was integrated and accepted on 5 December 2026. P07.1–P07.6 and P08.1–P08.3 complete full-suite CI, session/model separation, the JavaFX playable flow, accepted continuous input and legacy/static-analysis cleanup. The [shared test plan](test-plan.md#m04-integration-and-acceptance) records the acceptance and retains the original failures and intermediate results.
 
-Zihui approved the P08.3 design and documentation for integration. The post-merge develop CI passed all 132 invocations, with zero failures, errors or skips. All 21 source, test and Maven inputs remain identical to accepted P07.5, so the existing Windows evidence retains its original dates and scope; no new Windows runtime checks were performed for P08.3. The [MVC record](test-plan.md#p083-integrated-mvc-review) provides the design decisions and class-diagram inputs. The existing non-blocking macOS shutdown diagnostic retains its recorded follow-up conditions.
+Zihui approved the P08.3 design and documentation for integration. The post-merge develop CI passed all 132 invocations, with zero failures, errors or skips. All 21 source, test and Maven inputs remain identical to accepted P07.5, so the existing Windows evidence retains its original dates and scope; no new Windows runtime checks were performed for P08.3. The P08.3 MR provides the design decisions and class-diagram inputs. The existing non-blocking macOS shutdown diagnostic retains its recorded follow-up conditions.
 
 The next stage develops the selected features and their justified OO patterns. The final class-diagram PDF and delivery documentation follow that implementation; they are not completed by this milestone.
 
