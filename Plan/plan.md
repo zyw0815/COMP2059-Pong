@@ -158,9 +158,11 @@ The [shared test plan](test-plan.md#p075-cleanup-and-static-analysis-checks) hol
 
 ### Outcome
 
-M04 was integrated and accepted on 5 December 2026. P07.1–P07.6 and P08.1–P08.3 complete full-suite CI, session/model separation, the JavaFX playable flow, accepted continuous input and legacy/static-analysis cleanup. The [shared test plan](test-plan.md#m04-integration-and-acceptance) records the acceptance and retains the original failures and intermediate results.
+P07.1–P07.6 and P08.1–P08.3 are integrated into develop. JavaFX is the sole supported entry point for the two-player game. Each session owns its model state and bounds; gameplay and collision rules are separated from interface rendering, input binding and timing. P07.6 established continuous paddle movement at 600 px/s with a 50 ms input-recovery limit. The [shared test plan](test-plan.md#m04-verification-summary) retains the verification results and original failures.
 
-Zihui approved the P08.3 design and documentation for integration. The post-merge develop CI passed all 132 invocations, with zero failures, errors or skips. All 21 source, test and Maven inputs remain identical to accepted P07.5, so the existing Windows evidence retains its original dates and scope; no new Windows runtime checks were performed for P08.3. The P08.3 MR provides the design decisions and class-diagram inputs. The existing non-blocking macOS shutdown diagnostic retains its recorded follow-up conditions.
+P07.5 retired the Swing launcher, components, timers and superseded compatibility APIs after checking callers and migrating effective assertions to the live model/controller interfaces. The consolidated suite contains 132 invocations; historical cases and results remain in the test plan. The recorded production/test scans, strict Javadoc checks and affected macOS/Windows desktop checks passed. Framework entry points and the non-blocking macOS shutdown diagnostic retain their documented treatment and follow-up conditions.
+
+Zihui approved the P08.3 design and documentation for integration. The post-merge develop CI passed all 132 invocations, with zero failures, errors or skips. All 21 source, test and Maven inputs remain identical to accepted P07.5, so the existing Windows evidence retains its original dates and scope. The P08.3 MR provides the design decisions and class-diagram inputs. The full-suite workflow covers MRs targeting develop or main and pushes to either branch.
 
 The next stage develops the selected features and their justified OO patterns. The final class-diagram PDF and delivery documentation follow that implementation; they are not completed by this milestone.
 
