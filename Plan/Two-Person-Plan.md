@@ -6,7 +6,7 @@
 
 ## 1 阶段与进度
 
-**当前进度：P08.3 已在 GitHub 合入 develop；P07.7 正在准备 M04 阶段 MR。** P08.3 已有 Zihui 的独立审核、合入 develop 后 132 项 CI 和原双机验证依据，TC-011.6 保持 Pass。12 月 5 日按 Yiwei 授权启动 P07.7，先处理 main 独有文档历史与 develop 的冲突、补 main 的 CI 触发，并把提前写入的 M04 已验收结论更正为待阶段审核。准备 MR 合回 develop 后，再开 develop → main 的 M04 阶段 MR；经 Zihui 审核、合并并验证 main 后，才创建首个标签 `v0.1.0-m04`。保留长期 develop 和评估分支。学校侧任何修改或状态操作仍需另行授权。 本机原 develop 输入与准备版各通过 132 项，工作流通过 Actionlint 1.7.12；线上 CI 与独立审核结果在准备 MR 中继续记录。
+**当前进度：P08.3 已在 GitHub 合入 develop；P07.7 正在准备 M04 阶段 MR。** P08.3 已有 Zihui 的独立审核、合入 develop 后 132 项 CI 和原双机验证依据，TC-011.6 保持 Pass。P07.7 已将 main 历史纳入准备分支、补 main 的 CI 触发，并在合并前定稿共享项目计划的技术结果及测试计划的实际验证记录。正式审批、合并、main 合入后 CI 和 tag 在 MR／Actions／Git 留档，不为重复登记这些流程另补共享文档提交。准备 MR 合回 develop 后，再开 develop → main 的 M04 阶段 MR；经 Zihui 审核、合并并验证 main 后，才创建首个标签 `v0.1.0-m04`。保留长期 develop 和评估分支。学校侧任何修改或状态操作仍需另行授权。本机原 develop 输入与准备版各通过 132 项，工作流通过 Actionlint 1.7.12，准备 MR CI 通过 132 项；独立审核继续在准备 MR 中记录。
 
 P08.3 的设计说明与类图输入见 [P08.3 MR](https://github.com/zyw0815/COMP2059-Pong/pull/63#mvc-design-and-class-diagram-inputs)，验证见[共享测试计划](test-plan.md#p083-verification-procedure)及 TC-011.6；候选引用和后续整理见 [README 引用与内部备忘待办](#readme-引用与内部备忘待办)。最终类图 PDF 留到 P18.1，候选 OO 模式仍按实际实现核对。21 个源码／测试／POM 输入与 P07.5 验收版一致。本机两轮干净套件各通过 132 项，严格 Javadoc、依赖方向和 608 规则独立扫描通过；原生输入配合只读观察器核对模型、画面和旧会话清理，另两次正式 Maven Exit／标题栏关闭均退出 0。实际方法与范围见[本机结果](test-plan.md#p083-macos-review-results)；独立结论见[P08.3 审阅记录](test-plan.md#p083-independent-review)。
 
@@ -99,7 +99,7 @@ GitHub [M04](https://github.com/zyw0815/COMP2059-Pong/milestone/5)。下列 Issu
 | [P07.6] Replace stepped paddle input with continuous movement · [#60](https://github.com/zyw0815/COMP2059-Pong/issues/60) | 12/02–12/03 | P08.2 | 记录 59 像素首步、250 ms 等待及 40 ms 重复的修前证据。JavaFX 采用按住状态和经过时间推进球拍，保留小数行程；验收无首跳、不同脉冲下等时等距、双拍独立、反向键抵消、失焦清除、边界、待发球输入、Reset 和离场。已验收速度 600 px/s，单次恢复上限 50 ms；Swing 原步长契约保留至 P07.5 核对 | Yiwei / Zihui | `bug`, `test` |
 | [P07.5] Clean up legacy paths and resolve static-analysis findings · [#52](https://github.com/zyw0815/COMP2059-Pong/issues/52) | 12/03 | P07.4、P08.2、P07.6 | S06、S08–S10。全量检查生产和测试代码，记录 IDEA、SonarQube 的版本、配置和去重基线。核对调用后清理旧路径及失效测试，保留有效断言；整理命名、类型、空回调和 Javadoc，拆分复杂碰撞方法。以同配置复扫、全套回归和双机桌面验证验收 | Yiwei / Zihui | `chore`, `test` |
 | [P08.3] Review MVC boundaries and capture class diagram inputs · [#53](https://github.com/zyw0815/COMP2059-Pong/issues/53) | 12/03 | P07.5、P07.6、P08.2 | 核对真实包与依赖、控制器和生命周期，追踪一次按键和一次得分。记录位置、实际方案、学术依据、取舍、测试和类图关系。Yiwei 汇总，Zihui 核对 JavaFX 与 Windows 证据 | Yiwei / Zihui | `documentation`, `test` |
-| [P07.7] Prepare M04 main-branch integration checks · [#64](https://github.com/zyw0815/COMP2059-Pong/issues/64) | 12/05 | P07.5、P07.6、P08.3 | 仅 GitHub：将 main 历史纳入准备分支，保留 develop 最新协作规则和双人计划；main MR／push 与 develop 同跑全套 JUnit；真实验证与 M04 阶段审批分开记录。准备 MR 审核合入后再开阶段 MR，验证 main 后标记 `v0.1.0-m04` | Yiwei / Zihui | `build`, `test`, `documentation`, `chore` |
+| [P07.7] Prepare M04 main-branch integration checks · [#64](https://github.com/zyw0815/COMP2059-Pong/issues/64) | 12/05 | P07.5、P07.6、P08.3 | 仅 GitHub：将 main 历史纳入准备分支，保留 develop 最新协作规则和双人计划；main MR／push 与 develop 同跑全套 JUnit；共享技术结果和验证记录先定稿，正式阶段审批与集成事件留在平台。准备 MR 审核合入后再开阶段 MR，验证 main 后标记 `v0.1.0-m04` | Yiwei / Zihui | `build`, `test`, `documentation`, `chore` |
 
 P07.5 已完成；原扫描配置、调用核对、删除依据、碰撞提取及覆盖迁移集中在[共享测试计划](test-plan.md#p075-cleanup-and-static-analysis-checks)，不继续维护已执行的五步安排。有效问题修复，误报／框架入口按位置与理由记录；不能关闭规则、提高阈值、排除业务或测试源码来凑零。TC 按行为而非每条格式提示建立。
 
@@ -344,9 +344,9 @@ P06.1 从编译检查起步，P07.1 已切换为干净的无头 Maven 全套 JUn
 - **目标与文件：** 只完善学校 `Plan/test-plan.md` 的 P08.3 最终验证记录。保留已有 macOS、Windows 的原日期、执行方法和历史结果；核对并同步已有通过依据，将 TC-011.6 记为 Pass。TC 结果与学校 MR 的正式审批状态分开记录，不能把尚未发生的审批、合并或 CI 写成完成。
 - **不纳入本笔：** M04 的 `Outcome`、阶段已验收声明、阶段级 MR 结论，以及把 P08.3 Issue MR 合并直接写成 M04 完成。学校 `Plan/plan.md` 本笔不补 M04 验收段落。
 - **检查与提交：** 核对通过结论的实际依据、未解决事项、既有覆盖、相对链接和同步边界；只留本笔文件的未暂存改动，由 Yiwei 检查、提交并推送同一任务分支。建议提交说明为 `docs(test): finalize P08.3 verification records`。
-- **后续顺序：** 第五笔推入当前 Issue MR → Zihui 审阅完整材料 → 按反馈修订并复核 → 合并该 Issue MR 到 develop。M04 在 develop 的阶段工作齐备后通过阶段级 MR 验收，届时才记录阶段 Outcome 和相应 CI／交接。
+- **后续顺序：** 第五笔推入当前 Issue MR → Zihui 审阅完整材料 → 按反馈修订并复核 → 合并该 Issue MR 到 develop。M04 在 develop 的阶段工作齐备后通过阶段级 MR 验收；共享文档先写齐已完成的技术结果，正式审批、合并与相应 CI 在平台留档。
 
-**阶段记录校正：** P07.7 将 GitHub 共享计划、测试计划及里程碑中提前写入的“M04 已验收”更正为“任务已集成、阶段审批待完成”，保留 P08.3 的真实测试、审阅和集成结果。学校第五笔不搬入阶段验收结论；后续仅按学校阶段 MR 的实际状态登记。
+**阶段文档定稿约定：** P07.7 在合并前写齐共享项目计划的已完成技术结果及后续工作，测试计划只保留实际检查、原日期、覆盖与结果。P08.3 的任务 Pass／集成与 M04 的正式审批分开；正式审批、合并时间、main 合入后 CI 及 tag 以 MR／Actions／Git 为准，不为复制平台流程再补共享文档提交。学校第五笔的授权范围不变，后续同步另按 Yiwei 的单笔授权进行。
 
 ## 7 来源索引
 
