@@ -403,6 +403,19 @@ These are planned checks, not implemented test methods or completed runs. Keep t
 - During first-pass validation, record the first result for each required environment with the date, task, tested build and observed outcome. When a change affects the case, append the result for the new revision in the same `Actual Result` cell and update `Status`. If the case requires both development computers, mark it `Pass` once both meet the expected result.
 - Surefire writes XML and text reports under `pong/target/surefire-reports/`. Record a failure before the next clean run replaces its report.
 
+### P09.1 pre-refactoring baseline
+
+6 December 2026 (Beijing), automated Maven execution in Yiwei Zhang's macOS workspace, before any P09.1 production or test-code changes. An isolated copy of the tracked Maven inputs was used so the clean run did not replace the active workspace's build output. All 21 source, test and Maven inputs matched the accepted M04 gameplay build.
+
+| Check | Observed result |
+| --- | --- |
+| Environment | macOS 27.2.1 arm64, Oracle JDK 26.0.2.1, IntelliJ-bundled Maven 3.9.16. |
+| Command | From the isolated pong directory: mvn -B -Djava.awt.headless=true -DfailIfNoTests=true clean test, with JDK 26 selected. |
+| Full suite | 132 invocations across 9 test classes; zero failures, errors or skips. Maven reported BUILD SUCCESS and exit code 0; Surefire XML totals agreed. |
+| Compiler diagnostics | The retained Java 8 source/target settings produced obsolete-option warnings. No compiler settings or warning rules were weakened for this baseline. |
+| Coverage boundary | Existing contact, scoring, isolation, movement and controller/flow tests ran. This was not a physical JavaFX desktop check or a completed pattern implementation. |
+| Remaining work | TC-017.1–TC-017.5 remain Planned / Not run. Add actual class/method mappings and post-change results as each pattern is implemented; affected desktop checks, quality scans and the final independent review remain pending. |
+
 ### P08.3 macOS review results
 
 4 December 2026, macOS 27.2.1 arm64, Oracle JDK 26.0.2.1, Maven 3.9.16 and JavaFX 26.0.2. All 21 source/test/Maven inputs match the accepted P07.5 build. Clean isolated Maven runs before and after the design record each passed **132/132** in nine classes, with zero failures/errors/skips and exit 0. Strict production Javadoc passed full doclint with warnings treated as errors. Compiled dependencies showed no model-to-controller/UI or generic-controller-to-JavaFX reference. The standalone 608-rule scan covered all 20 Java files with zero source findings; its JVM/reflection and work-directory diagnostics are tooling output, not a new native IDEA scan.
