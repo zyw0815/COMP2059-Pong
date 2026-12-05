@@ -1,6 +1,7 @@
 package org.comp2059.pong.fx;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Arrays;
 import java.util.List;
 import javafx.scene.input.KeyCode;
@@ -26,8 +27,8 @@ class FxInputAdapterTest {
         KeyEvent release = event(KeyEvent.KEY_RELEASED, code);
         adapter.handle(press);
         adapter.handle(release);
-        assertAll(() -> assertEquals(Arrays.asList(expected), input.presses),
-                () -> assertEquals(Arrays.asList(expected), input.releases),
+        assertAll(() -> assertEquals(Collections.singletonList(expected), input.presses),
+                () -> assertEquals(Collections.singletonList(expected), input.releases),
                 () -> assertTrue(press.isConsumed()),
                 () -> assertTrue(release.isConsumed()),
                 () -> assertEquals(1, refreshes));
@@ -56,7 +57,7 @@ class FxInputAdapterTest {
         adapter.handle(event(KeyEvent.KEY_PRESSED, KeyCode.DOWN));
         adapter.handle(event(KeyEvent.KEY_RELEASED, KeyCode.A));
         assertEquals(Arrays.asList(Control.LEFT_UP, Control.LEFT_DOWN, Control.RIGHT_DOWN), input.presses);
-        assertEquals(Arrays.asList(Control.LEFT_DOWN), input.releases);
+        assertEquals(Collections.singletonList(Control.LEFT_DOWN), input.releases);
     }
 
     @Test

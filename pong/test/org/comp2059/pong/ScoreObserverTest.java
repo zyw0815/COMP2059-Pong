@@ -1,6 +1,7 @@
 package org.comp2059.pong;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Arrays;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
@@ -42,7 +43,7 @@ class ScoreObserverTest {
         assertFalse(game.advanceTick());
         game.snapshot();
         game.stop();
-        assertEquals(Arrays.asList("0:0"), events);
+        assertEquals(Collections.singletonList("0:0"), events);
     }
 
     @Test
@@ -54,7 +55,7 @@ class ScoreObserverTest {
         game.removeScoreObserver(observer);
         game.removeScoreObserver(observer);
         game.reset(790, 419);
-        assertEquals(Arrays.asList("0:0"), events);
+        assertEquals(Collections.singletonList("0:0"), events);
         game.addScoreObserver(observer);
         game.clearScoreObservers();
         game.clearScoreObservers();

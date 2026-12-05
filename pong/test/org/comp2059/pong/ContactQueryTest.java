@@ -60,6 +60,7 @@ class ContactQueryTest {
         BallContact hit = query.find(new ContactQuery.Motion(22, 144, -6, 6, 6, 1));
         BallContact expected = BallContact.sweptPaddle(22, 144, -6, 6, 6, paddle, 1);
         assertNotNull(hit);
+        assertNotNull(expected);
         assertAll(() -> assertEquals(expected.time, hit.time),
                 () -> assertEquals(expected.normalX, hit.normalX),
                 () -> assertEquals(expected.normalY, hit.normalY),

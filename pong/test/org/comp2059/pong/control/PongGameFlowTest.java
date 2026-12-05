@@ -2,6 +2,7 @@ package org.comp2059.pong.control;
 
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Arrays;
 import java.util.List;
 import org.comp2059.pong.ScoreObserver;
@@ -23,7 +24,7 @@ class PongGameFlowTest {
             assertFalse(old.addScoreObserver(observer));
             PongSessionController fresh = flow.openGame();
             fresh.reset();
-            assertEquals(Arrays.asList("0:0"), events);
+            assertEquals(Collections.singletonList("0:0"), events);
             assertThrows(IllegalStateException.class, () -> old.addScoreObserver(observer));
             old.removeScoreObserver(observer);
             assertTrue(fresh.addScoreObserver(observer));
