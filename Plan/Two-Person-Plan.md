@@ -8,7 +8,7 @@
 
 **当前进度：M04 已在 GitHub 完成验收。** 12 月 5 日，Zihui 批准 P08.3 最终 MR 后，按 Yiwei 授权以 merge commit 合入 develop，课程评估分支保留。合并后的全套 CI 通过 132 项，失败、错误及跳过均为零；M04 六项退出条件已有对应证据。21 个源码／测试／POM 输入与 P07.5 验收版一致，Windows 沿用原日期和范围，不计为新的实测。阶段结论见[共享验收记录](test-plan.md#m04-integration-and-acceptance)。下一步先对齐 M05 的比赛规则、导航和共用边界，再按已确认范围开单；学校侧同步按另行授权逐笔核对。
 
-P08.3 的设计说明、依据与类图输入见 [P08.3 MR](https://github.com/zyw0815/COMP2059-Pong/pull/63#mvc-design-and-class-diagram-inputs)，验证见[共享测试计划](test-plan.md#p083-verification-procedure)及 TC-011.6；最终类图 PDF 留到 P18.1，候选 OO 模式仍按实际实现核对。21 个源码／测试／POM 输入与 P07.5 验收版一致。本机两轮干净套件各通过 132 项，严格 Javadoc、依赖方向和 608 规则独立扫描通过；原生输入配合只读观察器核对模型、画面和旧会话清理，另两次正式 Maven Exit／标题栏关闭均退出 0。实际方法与范围见[本机结果](test-plan.md#p083-macos-review-results)；独立结论见[P08.3 审阅记录](test-plan.md#p083-independent-review)。
+P08.3 的设计说明与类图输入见 [P08.3 MR](https://github.com/zyw0815/COMP2059-Pong/pull/63#mvc-design-and-class-diagram-inputs)，验证见[共享测试计划](test-plan.md#p083-verification-procedure)及 TC-011.6；候选引用和后续整理见 [README 引用与内部备忘待办](#readme-引用与内部备忘待办)。最终类图 PDF 留到 P18.1，候选 OO 模式仍按实际实现核对。21 个源码／测试／POM 输入与 P07.5 验收版一致。本机两轮干净套件各通过 132 项，严格 Javadoc、依赖方向和 608 规则独立扫描通过；原生输入配合只读观察器核对模型、画面和旧会话清理，另两次正式 Maven Exit／标题栏关闭均退出 0。实际方法与范围见[本机结果](test-plan.md#p083-macos-review-results)；独立结论见[P08.3 审阅记录](test-plan.md#p083-independent-review)。
 
 ### 已完成阶段与关键决定
 
@@ -284,6 +284,19 @@ P16.1 核对每种实际采用模式的问题、参与者、协作、收益与�
 
 M05 针对可断言规则先验证失败再实现；真实界面的菜单、焦点、反馈和退出单独验收。M07 由实际测试记录汇总 README，保留课程要求的测试小节与用例表。
 
+### README 引用与内部备忘待办
+
+12 月 5 日约定：MR 聚焦实际改动、设计理由、取舍和验证，不强制单列正式 `References`，也不保留没有书目对应的引用编号。候选文献和后续 README 整理事项先留在本计划，不写进共享测试记录。完整书目信息见 [M04 学术来源](#m04-学术来源)，最终引用尚待 P18.3 核对。
+
+| 待整理内容 | 现有线索与适用点 | 后续处理 |
+| --- | --- | --- |
+| 信息隐藏 | Parnas (1972)；P07.2/P07.4 的 `GameSession` 会话边界、几何封装与全局状态移除 | 核对原文和最终实现，说明实际解决的问题与代价 |
+| MVC 职责分离 | Krasner and Pope (1988)；P08.1–P08.3 的模型、调度、JavaFX 交互与快照绘制 | 区分当前 snapshot/pull 方案与原文协作方式，GUI MVC 单独说明 |
+| 重构手法 | Fowler (2018)；P07.5 的 Extract Method / Extract Class，特别是 `Ball.advanceTick()` 决策和 `PaddleSweep` | 按保留的实际改动核对手法名称、来源和取舍，不作为新增 GoF 模式计数 |
+| 后续 OO 模式 | GoF 书目及课程来源，仅作候选 | 等模式真实实现后再选择对应章节和手头版本年份，不把候选写成已采用 |
+
+P18.3 由 Yiwei 汇总设计事实和来源线索，Zihui 结合最终实现汇总 README，双方核对原文适用性、书目信息和正文引用对应关系。最终只保留实际使用且能说明设计的来源。其他内部提醒按各任务归入本计划对应章节；已完成事项更新状态并指向正式记录。
+
 ### 可复现构建与维护文档
 
 | Lecture 09 内容 | Pong 中的应用与验收 |
@@ -323,7 +336,7 @@ P06.1 从编译检查起步，P07.1 已切换为干净的无头 Maven 全套 JUn
 
 从本计划向英文项目计划摘录时，只登记实际开工的阶段和实际建立的 Issue。记录分工、验收、已验证的结果与变更原因。私有课件索引、源码推演及内部候选留在这里。用所在平台的任务编号、实际被测构建描述及仓库相对路径定位。日常 Git、语言、标签、MR、保留分支和同步步骤见 [协作指南](../AGENTS.md)。
 
-学校同步按[协作指南](../AGENTS.md#6-gitlab-同步)逐笔核对。12 月 5 日按 Yiwei 要求，将 P07.5 的重构取舍和 P08.3 的设计说明、引用及类图输入迁至对应 MR，测试计划保留方法、覆盖和结果。P08.3 第二笔本地同步按清理后的文档调整；学校侧开 P08.3 MR 时另行同步设计正文，现有 P07.5 MR 的设计取舍也需补存，学校平台写入仍由成员操作。已完成的 P07.5 同步草案及临时操作交接不再充当待办；两平台各自的提交、讨论和验收是正式过程记录。
+学校同步按[协作指南](../AGENTS.md#6-gitlab-同步)逐笔核对。P08.3 的四笔学校提交已由 Yiwei 提交并推送；Zihui 已在 Issue 确认实现与验证记录，以及 12 月 3–4 日 Windows 证据的复用。设计理由和类图输入留到学校 MR 审阅，学校 TC-011.6 当前仍为 Planned。后续第五笔须等设计审阅、实际合并及 CI 通过后，才补最终 TC 状态、M04 验收与交接。MR 保留必要的设计摘要，候选文献和完整书目信息按上方待办留在本计划，最终 README 统一核对。现有 P07.5 学校 MR 的重构取舍需按实际审阅需要补存；学校平台写入仍由成员操作。已完成的 P07.5 同步草案不再充当待办。
 
 ## 7 来源索引
 
@@ -345,6 +358,8 @@ P06.1 从编译检查起步，P07.1 已切换为干净的无头 Maven 全套 JUn
 课件位于原工作站的 `/Users/yiweizhang/Study/Slides/Year3Autumn/Developing Maintainable Software (COMP2059)/`，换电脑时使用正式课程资料副本。
 
 ### M04 学术来源
+
+以下是供最终 README 核对的来源候选和适用线索，不是已定稿的正式参考文献表。完整引用由 P18.3 结合最终实现和原文统一筛选；本节不用于宣称某种模式已经采用。
 
 - Martin Fowler (2018). *Refactoring: Improving the Design of Existing Code*, 2nd ed. 重构步骤和手法按实际改动引用。 [作者说明](https://martinfowler.com/books/refactoring.html)
 - David L. Parnas (1972). “On the Criteria To Be Used in Decomposing Systems into Modules.” *Communications of the ACM*, 15(12), 1053–1058. 会话边界和配置归属可用信息隐藏解释。 [论文](https://john.cs.olemiss.edu/~hcc/csci658/notes/localcopy/Parnas_Criteria_Decomposing.pdf)
