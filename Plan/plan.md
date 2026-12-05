@@ -145,7 +145,7 @@ P07.1 comes first. After P07.2 establishes the session interface, P08.1 can proc
 
 P07.6 was added on 2 December as a behaviour change, separate from refactoring. Desktop acceptance established 600 px/s movement and a 50 ms input-recovery limit. P07.5 was expanded on 3 December to include production/test scans, retirement of the accepted migration's Swing entry points and consolidation of tests around live model/controller APIs. Preserve effective assertions and historical TC results rather than a fixed test count.
 
-The [shared test plan](test-plan.md#p075-cleanup-and-static-analysis-checks) holds scan settings, caller/removal checks, warning dispositions, coverage migration and actual macOS/Windows results. It also records the M03 baseline. The P07.5 and P08.3 MRs hold the design decisions and supporting references. P08.3 is a documentation-only review of the accepted JavaFX inputs: retain the original verification dates and investigate new gaps with targeted checks. Update Javadoc with any later public-contract changes.
+The [shared test plan](test-plan.md#p075-cleanup-and-static-analysis-checks) holds scan settings, caller/removal checks, warning dispositions, coverage migration and actual macOS/Windows results. It also records the M03 baseline. The P07.5 and P08.3 MRs hold the design decisions and trade-offs. Supporting academic references will be consolidated and checked against the implementation in the final README. P08.3 is a documentation-only review of the accepted JavaFX inputs: retain the original verification dates and investigate new gaps with targeted checks. Update Javadoc with any later public-contract changes.
 
 ### Exit criteria
 
@@ -154,7 +154,7 @@ The [shared test plan](test-plan.md#p075-cleanup-and-static-analysis-checks) hol
 - The original two-player game builds and runs through the JavaFX entry point on macOS and Windows. Both members verify paddle controls, scoring, Reset, restart and closure.
 - The P07.6 JavaFX paddles move continuously without the former large initial jump or repeat delay. Both members verify the accepted speed, independent controls, bounds and lifecycle behaviour.
 - P07.5 completes full production and test scans under the recorded inspection settings, with zero code errors and no unresolved valid warnings. Any remaining false positives or justified exceptions are listed explicitly rather than reported as zero warnings. The clean build, full JUnit suite, Javadoc checks and affected macOS and Windows desktop checks pass.
-- The design record identifies actual MVC responsibilities and dependencies. It links significant design decisions to source locations, relevant references and regression evidence for the final class diagram.
+- The design record identifies actual MVC responsibilities and dependencies. It links significant design decisions to source locations and regression evidence for the final class diagram. Supporting academic references are deferred to the final README.
 
 ### Outcome
 
