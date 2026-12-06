@@ -4,13 +4,14 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.awt.*;
-import java.lang.reflect.Field;
+import java.awt.geom.Point2D;
 import java.util.Arrays;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
 import static org.comp2059.pong.CollisionFixtures.tick;
+import static org.comp2059.pong.CollisionFixtures.velocity;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
@@ -143,12 +144,7 @@ class BallMovementTest {
     }
 
     @Test
-    void checksSpeedBeforeAndAfterMovingOnServe() throws ReflectiveOperationException {
-        Field xSpeed = Ball.class.getDeclaredField("xSpeed");
-        Field ySpeed = Ball.class.getDeclaredField("ySpeed");
-        xSpeed.setAccessible(true);
-        ySpeed.setAccessible(true);
-
+    void checksSpeedBeforeAndAfterMovingOnServe() {
         List<Integer> requiredSigns = Arrays.asList(-1, 1);
         Set<Integer> xSigns = new LinkedHashSet<>();
         Set<Integer> ySigns = new LinkedHashSet<>();
@@ -161,8 +157,9 @@ class BallMovementTest {
         for (; samples < SERVE_SAMPLES && !observedBothSigns; samples++) {
             Ball ball = ballAtStart(20, 20);
             ball.randomizeStartDirection();
-            double beforeX = xSpeed.getDouble(ball);
-            double beforeY = ySpeed.getDouble(ball);
+            Point2D.Double before = velocity(ball);
+            double beforeX = before.x;
+            double beforeY = before.y;
             xSigns.add((int) Math.signum(beforeX));
             ySigns.add((int) Math.signum(beforeY));
             maxSpeedBeforeMove = Math.max(maxSpeedBeforeMove, Math.max(Math.abs(beforeX), Math.abs(beforeY)));
