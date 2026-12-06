@@ -6,9 +6,9 @@
 
 ## 1 阶段与进度
 
-**当前进度：GitHub 的 M04 已合入 main，M05 里程碑及全部 11 张 Issue 已建立，下一步从 P09.1 开始。** M04 阶段 MR 已于 12 月 5 日合并，后续文案修正已同步到 GitHub 的 main 和 develop，两条分支的全套 CI 均通过 132 项。首个标签尚未创建。M05 的 P09.1–P09.4、P10.1–P16.1 已配置唯一负责人、阶段／类别标签、验收、依赖和正文日期。分工调整为 Yiwei 主责 6 项、Zihui 主责 5 项；打砖块关卡和 Boss 的规则、测试与界面整体交给 Zihui。当前文档把已有代码的五模式重构、课程基础必做、明确高分项和五项新增分开；阶段保留 12 月 3–9 日，各 Issue 计划安排在 6–9 日。学校 GitLab 的文件修改继续按 Yiwei 逐笔授权，提交与推送由 Yiwei 操作；下次同步前重新核对学校实际状态。
+**当前进度：P09.1 五模式实现及 macOS 检查已完成，下一步请 Zihui 独立审阅并验证 Windows。** M04 阶段 MR 已于 12 月 5 日合并，后续文案修正已同步到 GitHub 的 main 和 develop，两条分支的全套 CI 均通过 132 项。首个标签尚未创建。M05 的 P09.1–P09.4、P10.1–P16.1 已配置唯一负责人、阶段／类别标签、验收、依赖和正文日期。分工调整为 Yiwei 主责 6 项、Zihui 主责 5 项；打砖块关卡和 Boss 的规则、测试与界面整体交给 Zihui。当前文档把已有代码的五模式重构、课程基础必做、明确高分项和五项新增分开；阶段保留 12 月 3–9 日，各 Issue 计划安排在 6–9 日。学校 GitLab 的文件修改继续按 Yiwei 逐笔授权，提交与推送由 Yiwei 操作；下次同步前重新核对学校实际状态。
 
-P08.3 的设计说明与类图输入见 [P08.3 MR](https://github.com/zyw0815/COMP2059-Pong/pull/63#mvc-design-and-class-diagram-inputs)，验证见[共享测试计划](test-plan.md#p083-verification-procedure)及 TC-011.6；候选引用和后续整理见 [README 引用与内部备忘待办](#readme-引用与内部备忘待办)。最终类图 PDF 留到 P18.1，候选 OO 模式仍按实际实现核对。21 个源码／测试／POM 输入与 P07.5 验收版一致。本机两轮干净套件各通过 132 项，严格 Javadoc、依赖方向和 608 规则独立扫描通过；原生输入配合只读观察器核对模型、画面和旧会话清理，另两次正式 Maven Exit／标题栏关闭均退出 0。实际方法与范围见[本机结果](test-plan.md#p083-macos-review-results)；独立结论见[P08.3 审阅记录](test-plan.md#p083-independent-review)。
+P08.3 的设计说明与类图输入见 [P08.3 MR](https://github.com/zyw0815/COMP2059-Pong/pull/63#mvc-design-and-class-diagram-inputs)，验证见[共享测试计划](test-plan.md#p083-verification-procedure)及 TC-011.6；候选引用和后续整理见 [README 引用与内部备忘待办](#readme-引用与内部备忘待办)。最终类图 PDF 留到 P18.1，五模式实施见下方 P09.1 记录。P08.3 验证时，21 个源码／测试／POM 输入与 P07.5 验收版一致。本机两轮干净套件各通过 132 项，严格 Javadoc、依赖方向和 608 规则独立扫描通过；原生输入配合只读观察器核对模型、画面和旧会话清理，另两次正式 Maven Exit／标题栏关闭均退出 0。实际方法与范围见[本机结果](test-plan.md#p083-macos-review-results)；独立结论见[P08.3 审阅记录](test-plan.md#p083-independent-review)。
 
 ### 已完成阶段与关键决定
 
@@ -29,7 +29,7 @@ macOS 的一次正常退出出现 InvokeLaterDispatcher 线程异常，后续同
 | M02 · Reproducible build and legacy tests | 11/11–11/21 | GitHub 已关闭，11 月 22 日合入 `main` | 两人在 macOS arm64 和 Windows x64 用同一 Maven 入口与 JDK 26 从干净检出运行 JUnit。已认可的旧版行为有回归，已确认缺陷有复现，英文测试计划开始维护 |
 | M03 · Confirmed legacy defect fixes | 11/22–11/27 | 11 月 28 日完成双机验收并合入两边的 `main` | 逐项修复已确认的旧版缺陷。每项都有修前复现、修后结果和回归。对待验证问题给出实测结论或继续跟踪的理由 |
 | M04 · Behaviour-preserving refactoring and JavaFX MVC | 11/29–12/03 | GitHub 阶段 MR 已于 12 月 5 日合入 main，后续 main/develop CI 均通过 | CI 执行全套 JUnit。不同尺寸的两局相互独立，模型可脱离界面测试。原双人 Pong 通过 JavaFX MVC 在两台电脑运行；连续输入、代码质量检查、设计和验证证据齐全 |
-| M05 · Pattern-based refactoring, game features and acceptance | 12/03–12/09 | 12 月 6 日已建里程碑与 11 张 Issue；待从 P09.1 实施 | 先在一个 Issue 完成已有 Pong 的五模式重构，再交付基础界面、高分榜／历史和五项新增，核对实际设计及测试后冻结范围 |
+| M05 · Pattern-based refactoring, game features and acceptance | 12/03–12/09 | 12 月 6 日已建 11 张 Issue；P09.1 本机实现及检查完成，待独立 Windows 验证与审阅 | 先在一个 Issue 完成已有 Pong 的五模式重构，再交付基础界面、高分榜／历史和五项新增，核对实际设计及测试后冻结范围 |
 | M06 · Cross-platform verification and demonstration | 12/10–12/12 | 计划 | 同一学校 GitLab 候选提交的 ZIP 在 macOS、Windows、实验室桌面完成解压、构建和实跑。两人审核基于该版本的演示 |
 | M07 · Final documentation and submission | 12/13–12/14 10:00 | 计划 | 类图 PDF、Javadocs、README、测试证据和视频与最终候选匹配，两人核对学校 GitLab 项目交付物 |
 
@@ -124,11 +124,11 @@ P07.5 已完成；原扫描配置、调用核对、删除依据、碰撞提取�
 
 #### 已建 Issue 与分工
 
-GitHub [M05](https://github.com/zyw0815/COMP2059-Pong/milestone/6) 和下列 11 张 Issue 已于 12 月 6 日建立。每项只有一名 Assignee，均已带 M05 标签，表中另列类别标签；日期为计划时间。12 月 6 日按工作内容重新分配：Yiwei 主责 6 项，Zihui 主责 5 项。关卡和 Boss 包含规则、测试及界面完整交付，Yiwei 负责复核共享碰撞和合作接口，不代做这两项玩法。P09.1 的模式重构和 P16.1 的阶段验证仍按既定分工共同完成。另一位有实现贡献时逐项交叉审查，不能把自己写的部分记成独立审核。
+GitHub [M05](https://github.com/zyw0815/COMP2059-Pong/milestone/6) 和下列 11 张 Issue 已于 12 月 6 日建立。每项只有一名 Assignee，均已带 M05 标签，表中另列类别标签；日期为计划时间。12 月 6 日按工作内容重新分配：Yiwei 主责 6 项，Zihui 主责 5 项。关卡和 Boss 包含规则、测试及界面完整交付，Yiwei 负责复核共享碰撞和合作接口，不代做这两项玩法。P09.1 本次由 Yiwei 授权助手完成实现，Zihui 独立审阅／Windows 验证；P16.1 仍由双方共同验证。另一位有实现贡献时逐项交叉审查，不能把自己写的部分记成独立审核。
 
 | 英文 Issue 标题 | 计划日期 | 依赖 | 范围和验收 | 主责 / 复核 | 标签 |
 | --- | --- | --- | --- | --- | --- |
-| [P09.1] Apply five taught OO patterns to the existing Pong flow · [#67](https://github.com/zyw0815/COMP2059-Pong/issues/67) | 12/6 | 已验收 M04 | 五种模式从现有碰撞、比分、按键和页面流程中提取，详见[模式证据](#m05-五模式重构依据)。不改变球路、计分、默认值、600 px/s、50 ms 恢复上限、1500 ms 发球等待和生命周期；逐步跑回归及 TC-017.1–TC-017.5 | Yiwei 领单并整合 Strategy／比分发布和测试；Zihui 贡献 Adapter／页面重构，互审对方部分 | chore, test |
+| [P09.1] Apply five taught OO patterns to the existing Pong flow · [#67](https://github.com/zyw0815/COMP2059-Pong/issues/67) | 12/6 | 已验收 M04 | 五种模式从现有碰撞、比分、按键和页面流程中提取，详见[模式证据](#m05-五模式重构依据)。不改变球路、计分、默认值、600 px/s、50 ms 恢复上限、1500 ms 发球等待和生命周期；逐步跑回归及 TC-017.1–TC-017.5 | Yiwei 领单并汇总本次实现与证据；Zihui 独立审查五种模式，重点核对输入／页面归属，并完成 Windows 验证 | chore, test |
 | [P09.2] Build the required home screen and mode navigation · [#68](https://github.com/zyw0815/COMP2059-Pong/issues/68) | 12/7 | P09.1 | MAIN 有图片与 START/OPTION/INFO，START 可进入游戏，保留本地双人 Pong，只展示已实现模式。验返回、重进、替换和关闭 | Zihui / Yiwei | enhancement, test |
 | [P09.3] Add background options and accurate game instructions · [#69](https://github.com/zyw0815/COMP2059-Pong/issues/69) | 12/7–12/8 | P09.2 | 至少八种背景色在约定范围生效，选择、默认值与画面一致。INFO 对照实际键位、模式、道具与结束条件更新 | Zihui / Yiwei | enhancement, test |
 | [P09.4] Define round completion and display the required score popup · [#70](https://github.com/zyw0815/COMP2059-Pong/issues/70) | 12/7 | P09.2 | 先约定 point/round/match 及回合终止条件，SCORE 每回合一次；验普通／最终回合、继续、重开、Reset、弹窗中关闭和旧回调。不默认一分等于一回合 | Yiwei 负责规则及测试，Zihui 接弹窗；交叉复核 | enhancement, test |
@@ -144,7 +144,7 @@ GitHub [M05](https://github.com/zyw0815/COMP2059-Pong/milestone/6) 和下列 11 
 
 **开工前待定。** 点／回合／整场的终止与继续条件；两档电脑难度的参数；合作的方位、间距、键位与生命规则；两种道具的幅度、时长、生成／接取和重复策略；关卡计分与生命；Boss 攻击和受击规则；各模式哪些结果可排名。这里不提前填写数值，先在对应 Issue 确认，再把可执行输入补进测试计划。
 
-**排期。** M05 沿用 12 月 3–9 日，Issue 计划日期按依赖安排在 6–9 日，已写入各 Issue 正文。GitHub 里程碑原生截止日期为 9 日；它没有起始日期字段，计划起始日期在里程碑说明中保留。M06/M07 本次不重排，实际开工和完成按真实进展记录。P12.1 只验收单人基础，合作由 P11.1 接入并验收；P10.1 不等待道具，组合由 P14.1 验收，避免循环依赖。测试计划新增项均为 Planned / Not run。
+**排期。** M05 沿用 12 月 3–9 日，Issue 计划日期按依赖安排在 6–9 日，已写入各 Issue 正文。GitHub 里程碑原生截止日期为 9 日；它没有起始日期字段，计划起始日期在里程碑说明中保留。M06/M07 本次不重排，实际开工和完成按真实进展记录。P12.1 只验收单人基础，合作由 P11.1 接入并验收；P10.1 不等待道具，组合由 P14.1 验收，避免循环依赖。除已记录 macOS 结果、等待 Windows 的 TC-017 外，新增功能测试仍为 Planned / Not run。
 
 ### M06 · 跨平台验证与演示
 
@@ -269,30 +269,25 @@ Lecture 05 的其余检查也纳入 P07.5 的审查记录。当前少量位置�
 
 ### M05 五模式重构依据
 
-P09.1 只重构已经存在的 Pong 行为，以下都是实施计划，尚未据此宣称五种模式已完成。现有 FxPongController 本来就在把 JavaFX 事件转成逻辑控制，具有 Adapter 的实际职责；这次把该边界明确提取和验证，不能说原代码毫无模式，也不把框架监听当成成员实现的 Observer。
+P09.1 只重构既有 Pong 行为。12 月 6 日，按 Yiwei 在本聊天中“全部五种由助手完成”的授权，助手在任务分支编写了以下实现与测试，并执行本机自动化验证；不能把这些代码写成 Zihui 已实现或 Yiwei/Zihui 已亲自实测。原定共同编写的分工随此授权调整，Yiwei 汇总并检查，Zihui 负责独立代码／设计审核及 Windows 验证。正式交付前由成员按课程要求核对辅助范围、实际作者与必要披露。
 
-| 模式与课程位置 | 当前代码依据 | 拟做结构变化与必须拿出的证据 |
+| 模式与课程位置 | 实际参与者和协作 | 收益与代价 |
 | --- | --- | --- |
-| Strategy · Lecture 02 pp.4–8 | Ball.advanceTick 调用 paddleContact／wallContact；BallContact 提供拍面和角的接触计算 | 让已有墙／球拍接触查询遵守同一候选接触契约，由上下文委托具体算法；几何、碰撞选择和计分策略不变。必须看得见公共契约、两个真实算法及委托调用，不能仅 Extract Method 后改名。TC-017.1 对照接触结果、同时接触、行程预算及计分顺序 |
-| 自制 Observer · Lecture 03 pp.17–21 | GameSession.reset／awardPoint 改比分，PongView.render 当前每帧重写比分文本 | 提供成员自己实现的注册、取消及通知，比分完成更新后交给实际视图消费者；约定首次显示、Reset、重复注册和通知顺序。场景退出取消订阅，不重复轮询写标签。框架属性监听不能充当自制模式证据；TC-017.2 核对通知与会话隔离 |
-| Adapter · Lecture 03 pp.14–17 | FxPongController 的 keyPressed／keyReleased／controlFor 把 KeyEvent／KeyCode 转成 GameSession.Control | 从动画和绘制协调中分离现有输入转换，仍使用同一逻辑控制契约。展示实际的适配入口、被适配接口及调用方，保留消费事件、无关键、反向键抵消、失焦和关闭清理。TC-017.3 结合 TC-011／TC-016 回归 |
-| Factory Method · Lecture 03 pp.4–9 | FxPongApplication.showGame／showSessionScreen 分别创建球桌和离场页面 | 在共同页面产品契约下，由具体创建者覆盖创建步骤；现有游戏页才取得会话与控制器。需要真实的 Creator／Concrete Creator／Product 协作，不是 switch 工厂或一个 createFoo 帮助方法。TC-017.4 验证产品、会话归属及替换清理 |
-| Template Method · Lecture 04 pp.18–22 | 同一应用的两条页面显示路径均先 detachGame，再建页面、设 Scene 和 sizeToScene，但内容／绑定不同 | 提取有意义的共同显示顺序，差异步骤由现有游戏页／离场页实现。分别说明固定步骤和覆盖点，保留焦点、页面内容和生命周期。可与 Factory Method 在同一页面重构提交中完成，但两种角色与收益分别举证；TC-017.5 验证顺序、两条路径和旧处理器释放 |
+| Strategy · Lecture 02 pp.4–8 | Ball.advanceTick 是上下文，经 ContactQuery.find 委托 WallContactQuery 和 PaddleContactQuery；Motion 提供同一份查询输入，BallContact 保留面／角几何 | 墙和平面／角算法脱离行程与计分循环，新增算法只需实现候选接触契约；增加接口、对象和一次委托。保留原选择顺序，不为未来道具提前加规则 |
+| Observer · Lecture 03 pp.17–21 | GameSession 维护 LinkedHashSet 注册表；ScoreObserver 是通知接口，FxPongController 订阅 PongView.showScores；reset／awardPoint 完成状态更新后通知，退出取消并清空 | 比分不再每帧轮询重写；初次注册立即显示，重复注册不重发，按注册顺序通知，允许取消。增加订阅生命周期；回调在所属线程同步执行，不能改玩法状态或抛异常。这是项目自定义注册／取消／通知，不把框架焦点监听算成 Observer |
+| Adapter · Lecture 03 pp.14–17 | Scene 的事件过滤器接收 EventHandler<KeyEvent>；FxInputAdapter 实现该入口，把 JavaFX 键码和事件转换为 PaddleInput 的 press／release／clear；PongSessionController 实现逻辑输入 | 将原 FxPongController 已存在的适配职责独立出来，可用记录型逻辑输入测试；增加一个接口与适配对象。动画、渲染和监听装卸仍归 FxPongController，不改变键位或速度 |
+| Factory Method · Lecture 03 pp.4–9 | FxPongApplication.ScreenCreator 是 Creator，GameScreenCreator／SessionScreenCreator 真实覆盖 createPage(Stage)，返回共同 FxPage；产品为 GamePage／SessionEndedPage | 把页面构建及会话归属放到具体创建者／产品；避免外层重复创建细节，增加创建者类型。不是 switch 工厂或单个 createFoo 帮助函数 |
+| Template Method · Lecture 04 pp.18–22 | FxPage.show 固定校验、建 Scene、bind、安装 Scene、sizeToScene；两个产品分别覆盖 bind／release，final close 只释放一次 | 页面的固定显示顺序集中，页面自己拥有回调和资源；增加一次性产品约束。与 Factory Method 共用页面重构，但创建覆盖和显示序列是两套独立协作，不重复计同一方法 |
 
-**分支与基线。** P09.1 从最新 develop 建立 `yiwei-zhang/p09.1-apply-five-oo-patterns`。12 月 6 日，助手在 Yiwei 的 macOS 工作区运行跟踪输入的独立副本，使用 JDK 26.0.2.1 和 IDEA 内置 Maven 3.9.16；干净套件 132 项全部通过，退出 0。实际结果见[改动前基线](test-plan.md#p091-pre-refactoring-baseline)。源码与测试尚未重构，TC-017.1–TC-017.5 仍待实现和执行，不能因基线通过便标为 Pass。
+**分支与基线。** 分支为 `yiwei-zhang/p09.1-apply-five-oo-patterns`，从 develop 建立。助手先在跟踪输入的独立副本运行 JDK 26.0.2.1／Maven 3.9.16：原套件 132 项全部通过。最终套件 155 项、12 个测试类全部通过；严格 Javadoc 为零警告，608 规则 Sonar 扫描全部 32 个 Java 文件为零发现。IDEA 使用原 Project Default 配置和实际 Java 8 模块语言级别；早先扫描的工具类私有构造器警告已有保留理由；测试夹具整理后的最终扫描为零代码错误／警告、14 条英式拼写及 7 条调试建议，逐项见[本机检查](test-plan.md#p091-macos-refactoring-checks)，不称零警告。
 
-**提交与验证。** 每笔只包含一个可说明、可检查的目的，源码／测试及对应公开契约由团队成员按原定分工实现，助手协助整理、审阅和验证。共享记录用英文，私有分工用中文独立提交。
+**提交与验证。** 按时区文字、Strategy、查询断言、Observer、订阅断言、Adapter、转换断言、共同页面重构、关闭顺序、扫描修正、测试夹具整理、英文结果及中文交接分别提交；Factory Method／Template Method 形成同一个可运行页面变化。每个代码步骤都重跑当时的全套，新增测试保留原行为用例，不为凑数拆空提交。
 
-| 提交单元 | 范围与分工 | 验证及边界 |
-| --- | --- | --- |
-| 改动前基线 | 英文测试计划记录本次真实环境、命令与结果；私有计划另记分支和分工 | 不修改生产／测试源码，不把旧套件通过当作新模式验收 |
-| 接触 Strategy | Yiwei 负责现有接触查询的委托与对应测试，Zihui 复核 | 对照 TC-006／TC-007 和 TC-017.1；不混入比分或新玩法 |
-| 比分 Observer | Yiwei 负责注册、取消和通知及测试，Zihui 复核 | 核对 TC-017.2 的首次显示、Reset、通知顺序与旧订阅释放 |
-| 输入 Adapter | Zihui 负责现有按键转换的提取与测试，Yiwei 复核 | 核对 TC-017.3、TC-011／TC-016，不顺带改变键位或速度 |
-| 页面 Factory Method／Template Method | Zihui 负责共同页面产品、覆盖创建步骤及显示序列，Yiwei 复核 | 若两个模式形成同一可运行变化可同笔提交；TC-017.4／.5 和两套模式角色分别举证 |
-| 实际验证与互审记录 | 每步补各自真实测试结果，最后统一验收 P09.1 | 全套、Javadoc、同配置扫描、受影响桌面及双方复核按实测追加；不能提前写完成 |
+**测试清理。** 逐类核对全部 12 个测试类及 CollisionFixtures：没有残留 Swing 事件／计时器依赖或无人调用的夹具方法。重复的速度字段反射准备统一复用 CollisionFixtures.velocity；不删除有效用例换取较小数量。BallMovement 的普通／超限发球采样各有不同输入和断言；BallCollision 负责模型几何，GameSessionCollision 负责碰撞与计分时序，终止测试必须保留独立子进程及输入／输出协议。新增三类只覆盖接触查询、订阅和事件转换，不能用最终位置断言替代这些边界检查。TC ID 和既有结果保留。
 
-新增或调整的测试代码与结构实现分别提交，具体先后以可运行的行为检查为准；不得为凑固定提交数制造空提交或刻意破坏构建。整条 Issue 最后统一验收，不拆成五张模式凑数的 Issue。若某处没有足够共同契约或实际收益，先说明问题并修订方案，不为数量引入空壳类。
+**本机桌面证据。** 助手运行真实 Stage 的按钮、比分与生命周期探针、30 次页面替换，以及 JavaFX Robot 原生按键和跨窗口失焦／窗外松键检查；600 px/s、50 ms 上限和 1500 ms 等待由保留的受控时钟测试核对。另用临时 UI 驱动 agent 验证两次正式 Maven 启动，Leave／Exit 和标题栏关闭均 BUILD SUCCESS、退出 0。临时探针的首次标题栏检查误把关闭引发的失焦计时当成额外移动，修正为检查关闭后停止；原始失败与修正输出保留在临时验证目录，不当作游戏缺陷或新关闭异常。当前结果不是 Yiwei 的新一轮手感报告，也不是 Zihui 的 Windows 记录。
+
+**下一步。** 本机代码、测试和记录完成后推送任务分支，停在给 Zihui 发审阅／复测请求之前；Yiwei 明确要求发评论后才发布。请 Zihui 审查五种实际协作、旧断言及警告处置，并执行 Windows 的干净套件、Javadoc、同配置扫描、正式 Maven 启动、输入／焦点、比分／发球／Reset、Leave／New Game 和两种关闭。TC-017.1–.5 当前为 Blocked，待补 Windows 后再改状态。之后再开任务 MR、跑 CI 和取得正式批准；Issue 与分支先保留。
 
 **评分证据。** 五种均来自课内，MVC 另列。会话隔离、职责拆分、碰撞方法提取等保留为 M04 的重构成果，不充当五种 OO 模式名称。电脑难度、道具、关卡、合作及 Boss 的新规则在各自新增 Issue 验收，不作为 P09.1 的行为保持证据。P16.1 核对实际参与者、协作、替代方案、代价、回归和可演示性；学术依据先记线索，最终 README 对照实现统一引用。正确使用五种模式和五项新增分别是目标，不预先承诺评分结果。
 
@@ -359,7 +354,7 @@ P06.1 从编译检查起步，P07.1 已切换为干净的无头 Maven 全套 JUn
 | 成员 | 主要责任 |
 | --- | --- |
 | Yiwei Zhang（20721596，`zyw0815`） | 协调、领域状态、球拍/碰撞/计分、五模式重构整合、电脑难度／合作、Pong 规则、道具与对应测试。负责高层类图定稿，复核 Zihui 的关卡／Boss、构建、界面与数据改动 |
-| Zihui Zeng（20721430，`xinguangjun`） | 主导 Maven/JUnit 工具链、键盘与窗口、JavaFX 迁移、输入 Adapter／页面创建与显示重构、共享 UI、导航和持久化；完整负责打砖块关卡／Boss 的规则、测试和界面。负责 Javadocs 并汇总 README，复核 Yiwei 的 Pong 规则、电脑／合作／道具与测试 |
+| Zihui Zeng（20721430，`xinguangjun`） | 主导 Maven/JUnit 工具链、键盘与窗口、JavaFX 迁移、本次输入 Adapter／页面创建与显示重构的独立复核、共享 UI、导航和持久化；完整负责打砖块关卡／Boss 的规则、测试和界面。负责 Javadocs 并汇总 README，复核 Yiwei 的 Pong 规则、电脑／合作／道具与测试 |
 | 两人 | 先约定共享接口和所有权，再并行开发。分别运行和记录自己的环境与结果，各自真实提交、交叉审查。一起验证候选、演示和学校 GitLab 的最终交付 |
 
 建议每周安排一次接口或联调、一次互审和一次共同验收，具体时段由两人协调。共享文件约定章节负责人和接入顺序。遇到工期变化，先保住原版回归、已确认缺陷修复、课程必做界面、跨平台验证和正式交付。M05 先保证选定玩法各自完整，未完成的候选单独记录。
@@ -369,9 +364,9 @@ P06.1 从编译检查起步，P07.1 已切换为干净的无头 Maven 全套 JUn
 ### 当前交接与同步
 
 - GitHub 已完成 M04 阶段合并及文案修正，实际 MR、审批、CI 和 tag 状态由平台核对；历史技术结果见共享测试计划，不继续使用已经执行过的 P08.3 第五笔操作安排。
-- M05 里程碑与 11 张 Issue 已建立；实施从 P09.1 开始，按任务依赖从 develop 开分支。共享文件为 Plan/plan.md 与 Plan/test-plan.md，使用英文提交；本计划和 AGENTS.md 为私有协作材料，单独中文提交，不同步学校。
+- M05 里程碑与 11 张 Issue 已建立；P09.1 五模式代码、测试及本机记录已完成，下一步是 Zihui 的独立审阅和 Windows 验证。后续 Issue 按依赖从 develop 开分支。共享文件为 Plan/plan.md 与 Plan/test-plan.md，使用英文提交；本计划和 AGENTS.md 为私有协作材料，单独中文提交，不同步学校。
 - GitLab 下次同步前重新比较两边 develop 的文件和历史，确认已有 M04 结果、独立验证及文案修正都被保留。按 Yiwei 明确同意的当笔范围修改学校本地文件，由 Yiwei 检查、提交和推送，不代操作后续任务。
-- M05 尚未实现的功能、模式及测试不写成 Pass 或完成；先确认具体规则，再展开自动化和桌面验收。完整学术引用仍在最终 README 汇总，设计取舍在实际 MR 记录，测试计划只记检查与结果。
+- P09.1 的本机实现与双方验收分开；M05 尚未实现的功能及测试不写成 Pass 或完成；先确认具体规则，再展开自动化和桌面验收。完整学术引用仍在最终 README 汇总，设计取舍在实际 MR 记录，测试计划只记检查与结果。
 
 ## 7 来源索引
 
