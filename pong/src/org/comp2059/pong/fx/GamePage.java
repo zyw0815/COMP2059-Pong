@@ -4,7 +4,7 @@ import javafx.scene.Scene;
 import javafx.stage.Stage;
 import org.comp2059.pong.control.PongSessionController;
 
-/** The game product owns its view, session and JavaFX controller. */
+/** The game product owns its view and controller and starts its fresh session when bound. */
 final class GamePage extends FxPage {
     private final PongView view;
     private final PongSessionController game;
@@ -26,6 +26,7 @@ final class GamePage extends FxPage {
     void bind(Scene scene, Stage stage) {
         controller = new FxPongController(game, view, scene, stage);
         view.leave.setOnAction(event -> leave.run());
+        controller.start();
     }
 
     @Override

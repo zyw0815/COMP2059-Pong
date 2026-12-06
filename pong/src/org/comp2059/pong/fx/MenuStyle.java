@@ -1,0 +1,123 @@
+package org.comp2059.pong.fx;
+
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.RadioButton;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
+
+/** Shared palette, aligned menu containers and accessible interaction states. */
+final class MenuStyle {
+    static final String MENU_BACKGROUND = "#151a21";
+    static final String PREVIEW_BACKGROUND = "#1c2530";
+    static final String MENU_TEXT = "#f3f5f7";
+    static final String MENU_MUTED = "#a4adb9";
+    static final String MENU_MINT = "#79d8bc";
+    static final String MENU_APRICOT = "#f0b77b";
+
+    private MenuStyle() { }
+
+    static void pageRoot(Region root) {
+        root.setStyle("-fx-font-family: 'Segoe UI'; -fx-base: " + PREVIEW_BACKGROUND
+                + "; -fx-background: " + MENU_BACKGROUND + "; -fx-background-color: "
+                + MENU_BACKGROUND + "; -fx-text-background-color: " + MENU_TEXT + ";");
+    }
+
+    static void layout(BorderPane root, VBox sidebar, Region content, boolean back) {
+        root.setPrefSize(FxPage.WIDTH, FxPage.HEIGHT);
+        root.setPadding(new Insets(52, 72, 26, 76));
+        HBox columns = new HBox(56, sidebar, content);
+        columns.setAlignment(Pos.TOP_LEFT);
+        columns.setFillHeight(false);
+        columns.setMaxHeight(Region.USE_PREF_SIZE);
+        root.setCenter(columns);
+        String hint = "Tab / \u2191 \u2193  Navigate     Enter  Select";
+        if (back) hint += "     Esc  Back";
+        Label keys = label(hint, 12, MENU_MUTED, false);
+        BorderPane.setMargin(keys, new Insets(20, 0, 0, 0));
+        root.setBottom(keys);
+    }
+
+    static VBox sidebar(String title, String description, Node... content) {
+        Label intro = label(description, 16, MENU_MUTED, false);
+        intro.setWrapText(true);
+        VBox heading = new VBox(8, label(title, 46, MENU_TEXT, false), intro);
+        VBox sidebar = new VBox(24, heading, new VBox(12, content));
+        sidebar.setMinWidth(300);
+        sidebar.setPrefWidth(300);
+        sidebar.setMaxWidth(300);
+        return sidebar;
+    }
+
+    static Label label(String text, int size, String colour, boolean bold) {
+        Label label = new Label(text);
+        label.setStyle("-fx-font-family: 'Segoe UI'; -fx-text-fill: " + colour
+                + "; -fx-font-size: " + size + "px; -fx-font-weight: "
+                + (bold ? "bold" : "normal") + ";");
+        return label;
+    }
+
+    static void navigationButton(Button button, boolean primary) {
+        button.setGraphic(null);
+        button.setAlignment(Pos.CENTER_LEFT);
+        button.setMinSize(280, 48);
+        button.setPrefSize(280, 48);
+        button.setMaxWidth(280);
+        button.setPickOnBounds(true);
+        highlight(button, primary);
+        button.hoverProperty().addListener((property, before, hover) -> highlight(button, primary));
+        button.focusedProperty().addListener((property, before, focused) -> highlight(button, primary));
+        button.pressedProperty().addListener((property, before, pressed) -> highlight(button, primary));
+    }
+
+    private static void highlight(Button button, boolean primary) {
+        boolean active = button.isHover() || button.isFocused();
+        String background = button.isPressed() ? "#2d3c4d"
+                : button.isFocused() ? "#24303e" : button.isHover() ? PREVIEW_BACKGROUND : "transparent";
+        String foreground = primary ? MENU_MINT : active ? MENU_TEXT : MENU_MUTED;
+        button.setStyle("-fx-font-family: 'Segoe UI'; -fx-background-color: " + background
+                + "; -fx-text-fill: " + foreground + "; -fx-font-size: "
+                + (primary ? 24 : 22) + "px; -fx-font-weight: normal; -fx-underline: "
+                + button.isFocused() + "; -fx-background-radius: 3; -fx-padding: 0; "
+                + "-fx-border-width: 0; -fx-cursor: hand;");
+    }
+
+    static void modeChoice(RadioButton choice) {
+        choice.setMinSize(280, 48);
+        choice.setPrefSize(280, 48);
+        choice.setAlignment(Pos.CENTER_LEFT);
+        choice.setPickOnBounds(true);
+        highlightChoice(choice);
+        choice.hoverProperty().addListener((property, before, hover) -> highlightChoice(choice));
+        choice.focusedProperty().addListener((property, before, focused) -> highlightChoice(choice));
+    }
+
+    static void gameButton(Button button, boolean primary) {
+        button.setMinHeight(44);
+        Runnable update = () -> button.setStyle("-fx-font-family: 'Segoe UI'; -fx-font-size: 14px; "
+                + "-fx-padding: 8 14; -fx-background-radius: 3; -fx-border-radius: 3; "
+                + "-fx-cursor: hand; -fx-text-fill: " + (primary ? MENU_MINT : MENU_TEXT)
+                + "; -fx-background-color: " + (button.isPressed() ? "#2d3c4d"
+                        : button.isHover() || button.isFocused() ? "#24303e" : PREVIEW_BACKGROUND)
+                + "; -fx-border-color: " + (button.isFocused() ? MENU_MINT : "#344456") + ";");
+        button.hoverProperty().addListener((property, before, hover) -> update.run());
+        button.focusedProperty().addListener((property, before, focused) -> update.run());
+        button.pressedProperty().addListener((property, before, pressed) -> update.run());
+        update.run();
+    }
+
+    private static void highlightChoice(RadioButton choice) {
+        boolean active = choice.isHover() || choice.isFocused();
+        choice.setStyle("-fx-font-family: 'Segoe UI'; -fx-font-size: 22px; "
+                + "-fx-text-fill: " + MENU_TEXT + "; -fx-mark-color: " + MENU_MINT
+                + "; -fx-base: " + MENU_BACKGROUND + "; -fx-focus-color: " + MENU_MINT
+                + "; -fx-faint-focus-color: transparent; -fx-cursor: hand; "
+                + "-fx-padding: 0; -fx-background-radius: 3; -fx-background-color: "
+                + (active ? "#24303e" : "transparent") + ";");
+    }
+}

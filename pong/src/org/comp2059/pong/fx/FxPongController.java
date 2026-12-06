@@ -39,18 +39,22 @@ final class FxPongController implements AutoCloseable {
         scene.addEventFilter(KeyEvent.KEY_PRESSED, input);
         scene.addEventFilter(KeyEvent.KEY_RELEASED, input);
         stage.focusedProperty().addListener(focus);
-        view.start.setOnAction(event -> {
-            game.start();
-            animation.start();
-            render();
-            view.canvas.requestFocus();
-        });
+        view.start.setOnAction(event -> start());
         view.reset.setOnAction(event -> {
             animation.stop();
             game.reset();
             render();
         });
         render();
+    }
+
+    /** Starts the visible fresh game or resumes it after Reset on the UI thread. */
+    void start() {
+        if (closed) throw new IllegalStateException("The game page is closed");
+        game.start();
+        animation.start();
+        render();
+        view.canvas.requestFocus();
     }
 
     private void render() {
