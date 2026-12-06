@@ -6,7 +6,7 @@
 
 ## 1 阶段与进度
 
-**当前进度：P09.1 已经 Zihui 正式批准并按 Yiwei 授权合入 GitHub develop，合并后 CI 155 项通过，8 项验收已勾选、GitHub Issue 已关闭，评估分支保留；学校 P09.1 尚待逐笔同步。** M04 阶段 MR 已于 12 月 5 日合并，后续文案修正已同步到 GitHub 的 main 和 develop，两条分支的全套 CI 均通过 132 项。首个标签尚未创建。M05 的 P09.1–P09.4、P10.1–P16.1 已配置唯一负责人、阶段／类别标签、验收、依赖和正文日期。分工调整为 Yiwei 主责 6 项、Zihui 主责 5 项；打砖块关卡和 Boss 的规则、测试与界面整体交给 Zihui。当前文档把已有代码的五模式重构、课程基础必做、明确高分项和五项新增分开；阶段保留 12 月 3–9 日，各 Issue 计划安排在 6–9 日。学校 GitLab 的文件修改继续按 Yiwei 逐笔授权，提交与推送由 Yiwei 操作；下次同步前重新核对学校实际状态。
+**当前进度：P09.1 已经 Zihui 正式批准并按 Yiwei 授权合入 GitHub develop，合并后 CI 155 项通过，8 项验收已勾选、GitHub Issue 已关闭，评估分支保留；学校前 8 笔已由 Yiwei 提交推送，Zihui 正式批准后，Yiwei 于 12 月 6 日合入学校 develop；合并后 CI 155 项通过。第 9 笔集成记录本地已准备，等 Yiwei 检查、提交及推送。** M04 阶段 MR 已于 12 月 5 日合并，后续文案修正已同步到 GitHub 的 main 和 develop，两条分支的全套 CI 均通过 132 项。首个标签尚未创建。M05 的 P09.1–P09.4、P10.1–P16.1 已配置唯一负责人、阶段／类别标签、验收、依赖和正文日期。分工调整为 Yiwei 主责 6 项、Zihui 主责 5 项；打砖块关卡和 Boss 的规则、测试与界面整体交给 Zihui。当前文档把已有代码的五模式重构、课程基础必做、明确高分项和五项新增分开；阶段保留 12 月 3–9 日，各 Issue 计划安排在 6–9 日。学校 GitLab 的文件修改继续按 Yiwei 逐笔授权，提交与推送由 Yiwei 操作；下次同步前重新核对学校实际状态。
 
 P08.3 的设计说明与类图输入见 [P08.3 MR](https://github.com/zyw0815/COMP2059-Pong/pull/63#mvc-design-and-class-diagram-inputs)，验证见[共享测试计划](test-plan.md#p083-verification-procedure)及 TC-011.6；候选引用和后续整理见 [README 引用与内部备忘待办](#readme-引用与内部备忘待办)。最终类图 PDF 留到 P18.1，五模式实施见下方 P09.1 记录。P08.3 验证时，21 个源码／测试／POM 输入与 P07.5 验收版一致。本机两轮干净套件各通过 132 项，严格 Javadoc、依赖方向和 608 规则独立扫描通过；原生输入配合只读观察器核对模型、画面和旧会话清理，另两次正式 Maven Exit／标题栏关闭均退出 0。实际方法与范围见[本机结果](test-plan.md#p083-macos-review-results)；独立结论见[P08.3 审阅记录](test-plan.md#p083-independent-review)。
 
@@ -29,7 +29,7 @@ macOS 的一次正常退出出现 InvokeLaterDispatcher 线程异常，后续同
 | M02 · Reproducible build and legacy tests | 11/11–11/21 | GitHub 已关闭，11 月 22 日合入 `main` | 两人在 macOS arm64 和 Windows x64 用同一 Maven 入口与 JDK 26 从干净检出运行 JUnit。已认可的旧版行为有回归，已确认缺陷有复现，英文测试计划开始维护 |
 | M03 · Confirmed legacy defect fixes | 11/22–11/27 | 11 月 28 日完成双机验收并合入两边的 `main` | 逐项修复已确认的旧版缺陷。每项都有修前复现、修后结果和回归。对待验证问题给出实测结论或继续跟踪的理由 |
 | M04 · Behaviour-preserving refactoring and JavaFX MVC | 11/29–12/03 | GitHub 阶段 MR 已于 12 月 5 日合入 main，后续 main/develop CI 均通过 | CI 执行全套 JUnit。不同尺寸的两局相互独立，模型可脱离界面测试。原双人 Pong 通过 JavaFX MVC 在两台电脑运行；连续输入、代码质量检查、设计和验证证据齐全 |
-| M05 · Pattern-based refactoring, game features and acceptance | 12/03–12/09 | 12 月 6 日 P09.1 经双机验证及正式批准后合入 develop，合并后 CI 155 项通过；其余 M05 任务待实施 | 先在一个 Issue 完成已有 Pong 的五模式重构，再交付基础界面、高分榜／历史和五项新增，核对实际设计及测试后冻结范围 |
+| M05 · Pattern-based refactoring, game features and acceptance | 12/03–12/09 | 12 月 6 日 P09.1 已经验证及正式批准，合入 GitHub 和学校 develop，两边合并后 CI 均通过 155 项；其余 M05 任务按各自 Issue 推进 | 先在一个 Issue 完成已有 Pong 的五模式重构，再交付基础界面、高分榜／历史和五项新增，核对实际设计及测试后冻结范围 |
 | M06 · Cross-platform verification and demonstration | 12/10–12/12 | 计划 | 同一学校 GitLab 候选提交的 ZIP 在 macOS、Windows、实验室桌面完成解压、构建和实跑。两人审核基于该版本的演示 |
 | M07 · Final documentation and submission | 12/13–12/14 10:00 | 计划 | 类图 PDF、Javadocs、README、测试证据和视频与最终候选匹配，两人核对学校 GitLab 项目交付物 |
 
@@ -371,15 +371,15 @@ P06.1 从编译检查起步，P07.1 已切换为干净的无头 Maven 全套 JUn
 
 ### P09.1 学校同步安排
 
-**当前基线。** 12 月 6 日已核对：GitHub 的 P09.1 已正式批准、合并且关闭 Issue，合并后及补记录后 CI 均通过 155 项；最终共享内容从 GitHub develop 取得。本次开分支前学校本地位于 develop，工作区干净，已由 Yiwei 推送 M05 的 Plan/plan.md，三处分工正确；尚未加入 P09.1 代码或测试记录，原 21 项源码／测试／POM 输入仍与已验收 M04 相同。学校线上状态在实际开工前通过 Edge 复核，不把本地远程跟踪缓存当成新的线上确认。
+**开工基线（历史）。** 12 月 6 日开分支前已核对：GitHub 的 P09.1 已正式批准、合并且关闭 Issue，合并后及补记录后 CI 均通过 155 项；最终共享内容从 GitHub develop 取得。本次开分支前学校本地位于 develop，工作区干净，已由 Yiwei 推送 M05 的 Plan/plan.md，三处分工正确；尚未加入 P09.1 代码或测试记录，原 21 项源码／测试／POM 输入仍与已验收 M04 相同。学校线上状态在实际开工前通过 Edge 复核，不把本地远程跟踪缓存当成新的线上确认。
 
-**任务与权限。** 学校 P09.1 是 Issue #28，GitHub 是 #67；MR 编号也各自核对，不直接照抄。12 月 6 日按 Yiwei 本次授权，助手已从经 Edge 核对的最新学校 develop 创建并切换到本地分支 `yiwei-zhang/p09.1-apply-five-oo-patterns`；学校 Issue #28 为 Open，本地 27 个跟踪文件内容与开分支前相同，分支尚未推送。每次 Yiwei 指定开始哪一笔或哪一组，助手只修改对应学校本地文件，Yiwei 检查、提交和推送；本规划不授权一次执行全部步骤，不代办学校网络 CLI／API、评论、审批或合并。
+**任务与权限。** 学校 P09.1 是 Issue #28，GitHub 是 #67；MR 编号也各自核对，不直接照抄。12 月 6 日按 Yiwei 本次授权，助手已从经 Edge 核对的最新学校 develop 创建并切换到本地分支 `yiwei-zhang/p09.1-apply-five-oo-patterns`；开分支时学校 Issue #28 为 Open，本地 27 个跟踪文件内容与开分支前相同，分支当时尚未推送。每次 Yiwei 指定开始哪一笔或哪一组，助手只修改对应学校本地文件，Yiwei 检查、提交和推送；本规划不授权一次执行全部步骤，不代办学校网络 CLI／API、评论、审批或合并。
 
-**本地修改分组建议。** 已按实际文件范围核对，可分为 1–3、4、5–7、8、9 五组，仍保留原来九笔独立提交。1–3 分别是测试计划、Strategy 和 Observer，文件互不重叠；5–7 分别是页面实现、测试和验证文档，也可分文件提交。3／4 同时改 PongSessionController 和 FxPongController，须先提交第 3 笔，再写第 4 笔，避免同一文件混入两阶段变化。第 3 笔采用最终 ScoreObserver 契约文案，第 4 笔纳入最终控制器释放顺序。每个实现阶段先在独立副本验证，再写对应学校本地文件；第 7 笔只能在最终检查完成后登记。8 等 Zihui 本人确认，9 等学校实际合并及流水线。第 1–3 笔已由 Yiwei 按预定文件组分笔提交；第 4 笔现已按后续授权写入学校本地，等待 Yiwei 检查、提交；第 5 笔及以后等待后续授权。
+**本地修改分组建议。** 已按实际文件范围核对，可分为 1–3、4、5–7、8、9 五组，仍保留原来九笔独立提交。1–3 分别是测试计划、Strategy 和 Observer，文件互不重叠；5–7 分别是页面实现、测试和验证文档，也可分文件提交。3／4 同时改 PongSessionController 和 FxPongController，须先提交第 3 笔，再写第 4 笔，避免同一文件混入两阶段变化。第 3 笔采用最终 ScoreObserver 契约文案，第 4 笔纳入最终控制器释放顺序。每个实现阶段先在独立副本验证，再写对应学校本地文件；第 7 笔只能在最终检查完成后登记。8 等 Zihui 本人确认，9 等学校实际合并及流水线。第 1–8 笔现已由 Yiwei 按预定分组提交推送并通过任务 MR 合入学校 develop。第 9 笔只补合并后记录，学校两份英文 Plan 等 Yiwei 检查、提交及推送；本私有计划单独保留，不进入学校提交。
 
-**第 1–3 笔本地交接。** 12 月 6 日，先在独立副本依次验证修前基线、Strategy 阶段和 Observer 阶段，各为 132 项／9 类，失败、错误、跳过均为零；额外临时副本中的接触查询 9 项、比分订阅及会话替换 10 项通过，Observer 阶段 14 个生产源码的严格 Javadoc 无警告。随后只写入这三笔的 10 个学校本地文件；实际 25 项源码／测试／POM 输入与受检 Observer 阶段一致。169 条原用例和历史保留，仅去除两处时区后缀；新增五条 TC-017 仍为 Planned / Not run。新增模式测试暂只在临时验证副本使用，学校测试代码留待第 6 笔同步。已核对 511 个本地文档链接，并在额外副本验证补丁反向应用及恢复脚本。学校索引和历史在写入时保持原状态；Yiwei 随后已按预定文件组分三笔提交，已核对内容一致，推送仍由 Yiwei 处理。
+**第 1–3 笔本地交接（历史）。** 12 月 6 日，先在独立副本依次验证修前基线、Strategy 阶段和 Observer 阶段，各为 132 项／9 类，失败、错误、跳过均为零；额外临时副本中的接触查询 9 项、比分订阅及会话替换 10 项通过，Observer 阶段 14 个生产源码的严格 Javadoc 无警告。随后只写入这三笔的 10 个学校本地文件；实际 25 项源码／测试／POM 输入与受检 Observer 阶段一致。169 条原用例和历史保留，仅去除两处时区后缀；新增五条 TC-017 仍为 Planned / Not run。新增模式测试暂只在临时验证副本使用，学校测试代码留待第 6 笔同步。已核对 511 个本地文档链接，并在额外副本验证补丁反向应用及恢复脚本。学校索引和历史在写入时保持原状态；Yiwei 随后已按预定文件组分三笔提交，已核对内容一致，推送仍由 Yiwei 处理。
 
-**第 4 笔本地交接。** 12 月 6 日已核对前三笔提交与对应文件组、内容一致，学校工作区干净。独立副本的 Adapter 接入前后各通过原有 132 项／9 类；临时加入的 FxInputAdapterTest 通过 7 项，覆盖 Q/A／方向键转换、事件消费、无关／typed 事件、独立及反向输入、失焦与重复释放。16 个生产源码的严格 Javadoc 无警告。随后只写入 PaddleInput、FxInputAdapter、PongSessionController、FxPongController 四份最终确认源文件，保留先停止会话再释放适配器的顺序；实际 27 项源码／测试／POM 与受检 Adapter 阶段一致。其余 29 个学校跟踪文件内容不变，学校测试代码和共享文档不在这笔修改范围。补丁反向应用及带内容校验的恢复脚本已在额外副本通过；学校提交与推送交由 Yiwei，下一组 5–7 等待授权。
+**第 4 笔本地交接（历史）。** 12 月 6 日已核对前三笔提交与对应文件组、内容一致，学校工作区干净。独立副本的 Adapter 接入前后各通过原有 132 项／9 类；临时加入的 FxInputAdapterTest 通过 7 项，覆盖 Q/A／方向键转换、事件消费、无关／typed 事件、独立及反向输入、失焦与重复释放。16 个生产源码的严格 Javadoc 无警告。随后只写入 PaddleInput、FxInputAdapter、PongSessionController、FxPongController 四份最终确认源文件，保留先停止会话再释放适配器的顺序；实际 27 项源码／测试／POM 与受检 Adapter 阶段一致。其余 29 个学校跟踪文件内容不变，学校测试代码和共享文档不在这笔修改范围。补丁反向应用及带内容校验的恢复脚本已在额外副本通过；学校提交与推送交由 Yiwei，下一组 5–7 等待授权。
 
 #### A · 同步代码和本机检查：第 1–7 笔
 
@@ -405,18 +405,22 @@ P06.1 从编译检查起步，P07.1 已切换为干净的无头 Maven 全套 JUn
 
 #### C · 学校任务 MR 与第 9 笔
 
-第 8 笔推送后，由 Yiwei 开学校任务 MR 到 develop，正文参考 GitHub 已修正的最终版本，关联学校 Issue #28，保留五种模式的实际协作和取舍；不恢复已由 Yiwei 删除的 MR／Issue 泛泛辅助表述。学校 Plan/plan.md 中 Yiwei 已决定保留的分工末句保持原样。设置唯一 Assignee、Zihui 为 Reviewer、M05 里程碑及 chore／test／M05 标签，通过 Edge 核对实际 CI 155 项、当前版本的正式批准和差异。批准后由 Yiwei 决定学校合并，保留评估分支。
+第 8 笔已提交推送，Yiwei 已开学校任务 MR !31，关联学校 Issue #28，保留五种模式的实际协作和取舍；未恢复已由 Yiwei 删除的 MR／Issue 泛泛辅助表述。学校 Plan/plan.md 中 Yiwei 已决定保留的分工末句保持原样。已核对 Assignee 为 Yiwei、Reviewer 为 Zihui、M05 里程碑及 chore／test／M05 标签。
+
+**学校合并与第 9 笔本地交接（12 月 6 日）。** Edge 实际页面确认：Zihui 于 18:00 正式批准当前学校任务 MR，并报告当前构建全套 155 项通过、失败／错误／跳过均为零；Yiwei 于 18:22 合入 develop，评估分支保留。任务 MR 流水线为 #1233；合并后 develop 流水线 #1241、作业 #2298 的实际日志同样为 155 项全部通过、BUILD SUCCESS 和 Job succeeded。检出阶段出现 runner Git pack-index 诊断，随后成功检出 develop 并完成构建；将该诊断与 JUnit 的零失败／错误分开记录，不写成 CI 全程没有诊断。
+
+第 9 笔仅在学校本地更新 Plan/plan.md、Plan/test-plan.md：登记真实批准、合并、合并后 CI 和证据适用性；保留第 8 笔的 26 项专项结果、原 169 条历史用例及五条 TC-017 的 Pass。本私有计划同步更新学校交接状态，另行中文提交，不同步学校。当前为本地已准备，等待 Yiwei 检查、提交及推送；学校 Issue 当前仍为 Open、验收 1/8；第 9 笔推送后的 CI 和剩余验收勾选／关闭，待 Yiwei 实际完成后核对。P09.1 完成不写成 M05 验收，也不自动开工后续任务。
 
 | 笔次与英文提交标题 | 对应文件与范围 | 完成条件 |
 | --- | --- | --- |
-| 9 · docs(test): record P09.1 school integration and verified results | 学校 MR 实际合并、develop CI 通过后，更新 Plan/plan.md 和 Plan/test-plan.md 的学校合并记录 | 使用学校真实审批、日期和 CI 结果；GitHub 的已合并状态不能预先当作学校已合并。补记录后核对实际流水线，最后检查并关闭学校 Issue，均由 Yiwei 操作或逐项授权 |
+| 9 · docs(test): record P09.1 school integration and verified results | 学校 Plan/plan.md 与 Plan/test-plan.md 已准备真实审批、合并及 develop CI 结果；本私有计划单独记录交接 | 学校 MR 已合并、develop CI 155 项通过；本地文档等待 Yiwei 检查、提交及推送。推送后再核对实际流水线和 Issue 关闭，不提前写已完成 |
 
 #### 最终一致性验收
 
 - 比较全部 **38 个共享文件**，不是只比较源码：33 项源码／测试／POM 逐字一致，README、.gitignore、M01 基线三份也须一致；两份 Plan 按最新确认版逐段比较。
 - 日期字段文案、各平台真实审批／合并／CI 事件若产生差异，单独列明并请 Yiwei 确认；其余共享内容差异应消除。不得为凑“相同”而改写真实执行日期或把一个平台的事件当作另一平台已经发生。需要额外调整 GitHub 共享文案时先提出差异和建议，取得同意后再修改。
 - 共享新增／修改仍为 22 个文件。AGENTS.md、双人计划、Requirement、本机配置、临时探针／日志、私有链接及对应私有提交不进学校仓库，不整串搬运 GitHub 分支历史。MR 的 Related issue 使用学校编号，不照抄 GitHub 编号。
-- 最终记录哪些文件相同、哪些仅有已确认的平台差异、学校真实 CI 和 Issue 状态。P09.1 关闭只完成该任务，M05 其余功能和后续任务不提前验收或开工。
+- 当前全部 33 项源码／测试／POM 与 GitHub 已验收版一致；README、.gitignore 和 M01 基线也一致，共 36 个共享文件逐字相同。两份 Plan 保留真实平台差异：日期字段写法、学校额外 26 项专项及 MR 中报告的当前构建全套结果、各自实际批准／合并／CI 记录。学校 CI 配置沿用本平台，未复制 GitHub workflow。本次不修改 GitHub 共享文档；若后续要统一新增的学校验证记录，先请 Yiwei 授权。第 9 笔推送后再核对两份 Plan 和流水线，学校 Issue 的关闭按实际页面登记；P09.1 只完成该任务，不提前验收 M05 其他任务。
 
 ### M05 后续测试规划候选
 
