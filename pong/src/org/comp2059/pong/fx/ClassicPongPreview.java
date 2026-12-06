@@ -33,7 +33,8 @@ final class ClassicPongPreview extends VBox implements MenuPreview {
         StackPane court = new StackPane(PongArtwork.background(), actors);
         court.setMinSize(PongArtwork.WIDTH, PongArtwork.HEIGHT);
         court.setMaxSize(PongArtwork.WIDTH, PongArtwork.HEIGHT);
-        getChildren().addAll(MenuStyle.label(modeName(), 18, MenuStyle.MENU_TEXT, false), court);
+        getChildren().addAll(MenuStyle.label(modeName() + " \u00b7 Live Demo", 18,
+                MenuStyle.MENU_TEXT, false), court);
         setMinWidth(PongArtwork.WIDTH);
         setMaxWidth(PongArtwork.WIDTH);
         setMouseTransparent(true);

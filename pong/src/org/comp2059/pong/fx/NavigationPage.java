@@ -64,9 +64,9 @@ final class NavigationPage extends FxPage {
         classic.setSelected(true);
         MenuStyle.modeChoice(classic);
         controls.add(classic);
-        return MenuStyle.sidebar("Play", "Choose a game mode", classic,
+        return MenuStyle.sidebar("Game Mode", "Choose a game mode", classic,
                 body("Two players on one keyboard."),
-                new VBox(6, button("Play", start, true), button("Back", home, false)));
+                new VBox(6, button("Play Classic Pong", start, true), button("Back", home, false)));
     }
 
     private static VBox instructions() {
@@ -77,7 +77,7 @@ final class NavigationPage extends FxPage {
                 body("Score a point when your opponent misses the ball."),
                 body("Paddles stay active while waiting for the next serve."),
                 body("Reset clears the score and stops play."),
-                body("Choose Start, select Classic Pong and press Play to begin."),
+                body("Choose Start, select Classic Pong and press Play Classic Pong to begin."),
                 body("After Reset, press Start Game to resume play."));
         VBox content = new VBox(24, text("Controls", 24), players, rules);
         content.setMinWidth(500);

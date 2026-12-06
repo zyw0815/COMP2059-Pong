@@ -30,11 +30,12 @@ final class MenuStyle {
 
     static void layout(BorderPane root, VBox sidebar, Region content, boolean back) {
         root.setPrefSize(FxPage.WIDTH, FxPage.HEIGHT);
-        root.setPadding(new Insets(52, 72, 26, 76));
+        root.setPadding(new Insets(128, 72, 32, 76));
         HBox columns = new HBox(56, sidebar, content);
         columns.setAlignment(Pos.TOP_LEFT);
         columns.setFillHeight(false);
         columns.setMaxHeight(Region.USE_PREF_SIZE);
+        BorderPane.setAlignment(columns, Pos.TOP_LEFT);
         root.setCenter(columns);
         String hint = "Tab / \u2191 \u2193  Navigate     Enter  Select";
         if (back) hint += "     Esc  Back";
@@ -47,7 +48,7 @@ final class MenuStyle {
         Label intro = label(description, 16, MENU_MUTED, false);
         intro.setWrapText(true);
         VBox heading = new VBox(8, label(title, 46, MENU_TEXT, false), intro);
-        VBox sidebar = new VBox(24, heading, new VBox(12, content));
+        VBox sidebar = new VBox(32, heading, new VBox(12, content));
         sidebar.setMinWidth(300);
         sidebar.setPrefWidth(300);
         sidebar.setMaxWidth(300);
@@ -82,9 +83,10 @@ final class MenuStyle {
         String foreground = primary ? MENU_MINT : active ? MENU_TEXT : MENU_MUTED;
         button.setStyle("-fx-font-family: 'Segoe UI'; -fx-background-color: " + background
                 + "; -fx-text-fill: " + foreground + "; -fx-font-size: "
-                + (primary ? 24 : 22) + "px; -fx-font-weight: normal; -fx-underline: "
-                + button.isFocused() + "; -fx-background-radius: 3; -fx-padding: 0; "
-                + "-fx-border-width: 0; -fx-cursor: hand;");
+                + (primary ? 24 : 22) + "px; -fx-font-weight: normal; -fx-underline: false; "
+                + "-fx-background-radius: 4; -fx-padding: 8 16; -fx-border-radius: 4; "
+                + "-fx-border-width: 1; -fx-border-color: "
+                + (button.isFocused() ? MENU_MINT : "transparent") + "; -fx-cursor: hand;");
     }
 
     static void modeChoice(RadioButton choice) {
@@ -117,7 +119,7 @@ final class MenuStyle {
                 + "-fx-text-fill: " + MENU_TEXT + "; -fx-mark-color: " + MENU_MINT
                 + "; -fx-base: " + MENU_BACKGROUND + "; -fx-focus-color: " + MENU_MINT
                 + "; -fx-faint-focus-color: transparent; -fx-cursor: hand; "
-                + "-fx-padding: 0; -fx-background-radius: 3; -fx-background-color: "
+                + "-fx-padding: 8 16; -fx-background-radius: 4; -fx-background-color: "
                 + (active ? "#24303e" : "transparent") + ";");
     }
 }

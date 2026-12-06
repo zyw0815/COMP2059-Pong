@@ -11,7 +11,7 @@ import javafx.stage.Stage;
 final class SessionEndedPage extends FxPage {
     private final Button play = new Button("New Game");
     private final Button exit = new Button("Exit");
-    private final Button home = new Button("MAIN");
+    private final Button home = new Button("Main Menu");
     private final Runnable newGame;
     private final Runnable main;
     private MenuKeyboard keyboard;
