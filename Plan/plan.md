@@ -176,8 +176,8 @@ Refactor the accepted JavaFX Pong flow using five course-taught OO patterns, the
 
 ### Planned work
 
-- Yiwei Zhang will coordinate the existing-code refactoring, lead collision and score-model changes, and implement computer control, cooperative paddles and power-up effects. He will consolidate the regression evidence and scope review.
-- Zihui Zeng will lead input and page-creation refactoring, required screens, navigation and score persistence. He will own Breakout levels and the boss battle, including gameplay rules, tests and UI integration. Both members will review each other's changes and record affected desktop checks on their own computers.
+- Yiwei Zhang will coordinate and consolidate the five P09.1 refactoring boundaries and their verification evidence, and implement computer control, cooperative paddles and power-up effects. He will consolidate the regression evidence and scope review.
+- Zihui Zeng will independently review the input and page-creation refactoring and lead required screens, navigation and score persistence. He will own Breakout levels and the boss battle, including gameplay rules, tests and UI integration. Both members will review each other's changes and record affected desktop checks on their own computers.
 
 ### Tasks and issues
 
@@ -199,7 +199,7 @@ The scope below was agreed on 6 December. All 11 issues were opened under M05 on
 | P15 | [P15.1] Store and display high scores and match history | Provide the stated higher-mark scoreboard/history with player name, date, mode, rules, difficulty or player configuration where relevant. Compare only compatible results. Verify file persistence, ties, empty/corrupt/unwritable data and one-time saving of a completed result. | **Assignee:** Zihui Zeng owns storage and display. **Reviewer:** Yiwei Zhang checks comparability, failure behaviour and gameplay integration. |
 | P16 | [P16.1] Verify M05 refactoring and features and freeze the release scope | Review the five actual pattern implementations separately from MVC, required screens, score history and the five additions. Verify each feature and their supported combinations, retained Pong behaviour, scans, Javadoc, CI and affected macOS/Windows flows. Freeze the demonstrated scope and carry any unfinished item explicitly. | **Assignee:** Yiwei Zhang consolidates scope and evidence. **Reviewer:** Zihui Zeng reviews the complete result. Each records their own runtime checks and contribution. |
 
-Responsibilities were rebalanced on 6 December: Yiwei Zhang is the assignee for six issues and Zihui Zeng for five. Breakout levels and the boss battle transfer to Zihui as complete gameplay/test/UI tasks, not just coordination. P09.1 and P16.1 retain the shared contributions described above.
+Responsibilities were rebalanced on 6 December: Yiwei Zhang is the assignee for six issues and Zihui Zeng for five. Breakout levels and the boss battle transfer to Zihui as complete gameplay/test/UI tasks, not just coordination. For P09.1, Yiwei consolidates the implementation and evidence, while Zihui provides independent review and Windows verification. P16.1 retains joint verification.
 
 P09.1 uses the accepted M04 build and precedes behaviour additions. P09.2 follows it; P09.3 and P09.4 follow the shared navigation contract. P10.1 and P12.1 can proceed in parallel once navigation and round semantics are agreed. P12.1 accepts the single-player Breakout baseline without waiting for cooperation. P11.1 then adds and accepts cooperation in that flow; P13.1 follows both P12.1 and P11.1. P10.1 accepts the computer-only Pong baseline; P14.1 follows the shared rule boundary and accepts the optional computer-plus-power-up integration after P10.1. P15.1 starts once completed-result and comparability rules are agreed, then integrates each delivered mode. P16.1 follows all work selected for release.
 
