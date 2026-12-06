@@ -207,6 +207,14 @@ The five additions are computer-opponent Pong, front-and-rear cooperation, power
 
 P09.1 targets existing behaviour only. Strategy must delegate real contact-query algorithms through a common contract; method extraction alone is not enough. Observer includes explicit registration, cancellation and notification. Factory Method requires concrete creators overriding a creation step; Template Method must have a meaningful common sequence with different page steps. Adapter makes the existing JavaFX-to-logical-control conversion explicit. Record actual evidence and trade-offs rather than claim implementation from these planned names. Significant design reasons belong in the relevant MR; academic references are checked against the final implementation in the README.
 
+**Testing approach agreed on 6 December.** TDD is required only for these selected core rules, not for every new feature:
+
+- **P09.4:** round-completion conditions and a single completion notification for the SCORE popup.
+- **P14.1:** temporary-effect activation, expiry and restoration on Reset or exit.
+- **P15.1:** saving a completed result once, without duplicate writes on repeated callbacks or navigation.
+
+For these rules, use a genuine failing test, the smallest passing implementation, then refactoring and regression; record the actual results. Other features may be developed directly, without first creating or changing tests. Run the retained suite and affected desktop checks afterward, and add or update coverage when needed for the agreed behaviour. Layout, colours and animation presentation use visual and GUI checks. Preserve existing tests and historical evidence; do not relabel implementation-first work as TDD. Extending the selected TDD scope requires agreement.
+
 Each task branch will add its concrete checks and actual results to the [test plan](test-plan.md). Existing TC IDs, actual results and retired-case history remain available as the regression baseline.
 
 ### Exit criteria
