@@ -422,7 +422,7 @@ JDK 26 still reports obsolete Java 8 source/target options; the compilation targ
 
 ### P09.1 Windows verification and independent review
 
-Reported on 6 December 2026 by Zihui Zeng in the P09.1 issue, for the five-pattern refactoring build on Windows. The report is recorded below with its stated scope. The later planning-document cleanup changed none of the 33 production/test/Maven inputs (32 Java files and the POM); the reported verification remains applicable.
+Reported on 6 December 2026 by Zihui Zeng for the five-pattern refactoring build on Windows. In his P09.1 review on 6 December, he confirmed that all 33 production/test/Maven inputs match the previously verified implementation and that his Windows results remain applicable with their original date, methods and scope. The retained results are summarized below; this confirmation is not a new full Windows execution.
 
 | Check | Zihui's reported result |
 | --- | --- |
@@ -433,15 +433,18 @@ Reported on 6 December 2026 by Zihui Zeng in the P09.1 issue, for the five-patte
 | Physical gameplay and input | Controls, focus recovery, scoring, serve waiting, Reset/restart and Leave/New Game passed. |
 | Formal Maven closure | Both launch/closure checks completed normally with exit code 0. |
 | Supplemental checks | Thirty page replacements, score updates and resource cleanup passed. Physics comparisons found no differences. |
-| Independent design review | No blocking issue in the five pattern collaborations. |
+| Independent design review | Reviewed all five pattern collaborations, notification order, input/page ownership and cleanup; no blocking issue. |
+| Supplemental targeted run | On 6 December, Zihui additionally reported all 26 targeted tests passing with zero failures, errors or skips. The selected test classes were not specified in the reply. This supplements, rather than replaces, the retained 155-test full-suite result. |
 
-Together with the recorded macOS results, this completes TC-017.1–TC-017.5 as Pass. The existing case IDs, macOS observations and M04 history are retained. Zihui requested that these Windows results and case states be recorded before opening the task MR. This issue-level review is not formal approval of an MR, integration into develop or acceptance of M05.
+Together with the recorded macOS results, Zihui's applicability confirmation and independent review complete TC-017.1–TC-017.5 as Pass. The existing case IDs, macOS observations and M04 history are retained. He requested that these results and case states be recorded before opening the task MR. This issue-level review is not formal approval of an MR, integration into develop or acceptance of M05.
 
 ### P09.1 integration result
 
-6 December 2026. Zihui Zeng formally approved the P09.1 MR after reviewing the five pattern collaborations, notification order, input/page ownership, cleanup and the recorded Windows results. Following Yiwei Zhang's authorization, the task was merged into develop with its assessment branch retained.
+6 December 2026. Zihui Zeng formally approved the P09.1 MR after reviewing the five pattern collaborations and verification records. In his approval, he also reported that the current build passed all 155 tests locally with zero failures, errors or skips, and confirmed that the retained Windows evidence remains applicable. Yiwei Zhang merged the task into develop with its assessment branch retained.
 
-The post-merge develop pipeline passed all 155 tests, with zero failures, errors or skips and BUILD SUCCESS. All 33 production/test/Maven inputs match the approved task build, so the recorded desktop and static-analysis evidence retains its original dates, methods and scope. TC-017.1–TC-017.5 remain Pass. This records P09.1 integration only; the remaining M05 screens and features still require their own implementation and acceptance.
+The post-merge develop pipeline ran the clean headless Maven suite and passed all 155 tests, with zero failures, errors or skips and BUILD SUCCESS. All 33 production/test/Maven inputs match the approved task build, so the recorded desktop and static-analysis evidence retains its original dates, methods and scope. TC-017.1–TC-017.5 remain Pass. The school CI runner emitted Git pack-index diagnostics during checkout; checkout then completed and the Maven build and job succeeded.
+
+This records P09.1 integration only; the remaining M05 screens and features still require their own implementation and acceptance.
 
 ### P08.3 macOS review results
 
