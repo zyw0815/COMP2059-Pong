@@ -8,6 +8,8 @@ This plan starts with build, JUnit and gameplay checks for the original Swing Po
 
 The [M01 baseline record](m01-baseline.md) contains the original gameplay and environment observations. The [project plan](plan.md) sets out the task order and responsibilities.
 
+P09.1 adds behaviour-preserving pattern checks to the accepted JavaFX Pong build. Its macOS checks and Zihui Zeng's independent Windows verification are recorded; TC-017.1–TC-017.5 are Pass. Later M05 tasks add their checks on their own task branches; M04 results retain their original dates.
+
 ## Environment and Execution
 
 ### Test environments
@@ -49,10 +51,10 @@ Tests are in `pong/test/`. Maven runs them with JUnit Jupiter 5.13.4 and Maven S
 - **Full suite.** In IDEA, open **Maven → Lifecycle → test**. Check the Surefire summary in the **Run** window for the number of tests run, failures, errors and skips.
 - **Clean headless run.** Create a Maven run configuration in IDEA for the `pong/` project with JDK 26 and enter `-B -Djava.awt.headless=true clean test` in the **Run** field. The equivalent terminal command is `mvn -B -Djava.awt.headless=true clean test`.
 
-- **Controller and lifecycle regression.** From `pong/`, run `mvn -B -Djava.awt.headless=true '-Dtest=PongSessionControllerTest,PongSessionControllerMovementTest,PongGameFlowTest' test`. The P07.5 retirement suite discovers 27 invocations: 10 controller, 14 movement and 3 flow checks. TC-011.4 separately checks the real window and process exit.
+- **Controller and lifecycle regression.** From `pong/`, run `mvn -B -Djava.awt.headless=true '-Dtest=PongSessionControllerTest,PongSessionControllerMovementTest,PongGameFlowTest' test`. The P09.1 suite discovers 28 invocations: 10 controller, 14 movement and 4 flow checks (including replacement of score subscriptions). The earlier P07.5 count was 27. TC-011.4 separately checks the real window and process exit.
 - **Session collision, scoring, reset and isolation.** Run `mvn -B -Djava.awt.headless=true '-Dtest=GameSessionTest,GameSessionCollisionTest' test` (48 invocations: 29 and 19). Each session owns its bounds; controlled ticks require no Swing event thread or real timer.
 - **Geometry, directional speed and termination.** Run `mvn -B -Djava.awt.headless=true '-Dtest=BallMovementTest,BallCollisionTest,BallCollisionTerminationTest,PaddleTest' test` (57 invocations: 21, 18, 5 and 13). Boundary fixtures give each ball/paddle its own `PlayfieldBounds`. Termination probes remain separate bounded child JVMs.
-- **Full acceptance run.** `mvn -B -Djava.awt.headless=true -DfailIfNoTests=true clean test` currently discovers 132 invocations in 9 test classes. These counts describe the retirement build, not a fixed target for future changes.
+- **Full acceptance run.** `mvn -B -Djava.awt.headless=true -DfailIfNoTests=true clean test` discovers 155 invocations in 12 test classes for P09.1. The P07.5 retirement build had 132 in 9 classes; neither count is a fixed target.
 
 ### P07.5 cleanup and static-analysis checks
 
@@ -101,6 +103,10 @@ This documentation-only review retains the accepted P07.5 production, test and M
 
 Reuse TC-015.1–TC-015.4, TC-016.1–TC-016.4, TC-016.7–TC-016.12 and TC-011.1–TC-011.5. TC-011.6 records the integrated review. The additional macOS checks below support the new descriptions; they do not turn earlier Windows runs into new P08.3 measurements. The completed P08.3 review and M04 verification summary are recorded below.
 
+### P09.1 validation procedure
+
+Before P09.1, run the current clean suite and affected JavaFX desktop checks. After each structural step, repeat the relevant TC-006/TC-007 contact and scoring checks, TC-015 isolation, TC-016 timing/input and TC-011 lifecycle checks. Use controlled contact, input and time sequences for TC-017.1–TC-017.5. Compare observable results and ordering; retain the accepted movement, recovery, serve and default-position contracts. The TC-017 rows map the implemented boundaries to their tests; the [P09.1 macOS results](#p091-macos-refactoring-checks) record the execution and remaining independent checks.
+
 ### Collision test setup
 
 - For TC-006, coordinates refer to the ball centre and velocities are in pixels per move. Use a fresh radius-`6` ball for each case. Unless a row specifies otherwise, use field bounds `left = 3`, `right = 787`, `top = 3` and `bottom = 416`. Use a `10 × 110` left paddle at `(5, 150)` and a `10 × 110` right paddle at `(775, 150)` for the in-bounds collision checks.
@@ -133,6 +139,7 @@ This applies only to retired Swing builds in TC-010.6–TC-010.7, not the curren
 - TC-015 · [Session isolation](#session-isolation)
 - TC-016 · [JavaFX model integration slice](#javafx-model-integration-slice)
 - TC-011–TC-013 · [Migration, feature acceptance and release](#migration-feature-acceptance-and-release)
+- TC-017.1–TC-017.5 · [P09.1 pattern refactoring checks](#p091-pattern-refactoring-checks)
 
 ### Build, launch and repository checks
 
@@ -356,6 +363,18 @@ The former JUnit case TC-009.14 is consolidated into TC-009.15, and TC-009.16 in
 | TC-012 | P09.1–P16.1 | Acceptance | Open each selected game mode and exercise its agreed rules, settings, scoring and navigation. | The selected features satisfy their acceptance criteria. Returning to the menu and starting another game leaves a clean session. | Planned | — | — | Not run. |
 | TC-013 | P17.1 | Cross-platform | Extract the same GitLab release candidate ZIP on macOS, Windows and the laboratory desktop. Build, launch and play the selected modes. | The documented commands work in all three environments. Required resources load and supported save data can be written and read. | Planned | — | — | Not run. |
 
+### P09.1 pattern refactoring checks
+
+TC-017 checks the implemented P09.1 boundaries. The macOS results and Zihui Zeng's independent Windows verification pass; TC-017.1–TC-017.5 are Pass. Task MR approval and integration remain separate steps. Existing behavioural TC IDs and historical results are retained. Each development computer records its own affected desktop results.
+
+| ID | Task | Type | Scenario / Inputs | Expected Result | Status | Test Class | Method Under Test | Actual Result |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| TC-017.1 | P09.1 | JUnit and differential regression | Replay controlled wall, paddle-face, corner, overlap, simultaneous-contact and scoring-line inputs before and after contact-query delegation. | The delegated contact algorithms preserve contact geometry, tie selection, bounded return, per-axis travel budgets and next-tick scoring results. | Pass | ContactQueryTest (9 invocations); retained BallCollisionTest, BallCollisionTerminationTest and GameSessionCollisionTest | Ball.advanceTick; ContactQuery; WallContactQuery; PaddleContactQuery; BallContact | 6 December 2026, macOS automated checks: 9 direct query checks and retained contact/scoring regressions passed. A seeded before/after comparison matched 60,000 tick states exactly. [macOS execution](#p091-macos-refactoring-checks).<br>Reported on 6 December 2026 by Zihui Zeng, Windows: The clean 155-test suite passed with no failures, errors or skips, and physics comparisons found no differences. [Windows verification and independent review](#p091-windows-verification-and-independent-review). |
+| TC-017.2 | P09.1 | JUnit and UI integration | Subscribe score consumers, score on either side, Reset, unsubscribe, replace and close a session; check repeated registration and cancellation during notification. | New registration supplies current scores once; completed point/reset updates notify in subscription order. Detached consumers receive no later update; sessions remain independent. | Pass | ScoreObserverTest (6); PongGameFlowTest.replacementRejectsRetiredScoreSubscriptions; JavaFX score-label probe | GameSession.addScoreObserver/removeScoreObserver/notifyScores; ScoreObserver; PongView.showScores | 6 December 2026, macOS automated checks: 6 observer checks and the replacement check passed. The live JavaFX label followed initial, point and Reset notifications. [macOS execution](#p091-macos-refactoring-checks).<br>Reported on 6 December 2026 by Zihui Zeng, Windows: The clean suite, score-update checks and resource-cleanup checks passed; the five-pattern review found no blocking issue. [Windows verification and independent review](#p091-windows-verification-and-independent-review). |
+| TC-017.3 | P09.1 | JUnit and native-input regression | Route Q/A and Up/Down through the adapter; include unrelated/typed keys, both opposite pairs, Q+Down, focus loss, Reset and disposal. | Logical actions and event consumption are preserved; players remain independent, opposite directions cancel and retired input stops. | Pass | FxInputAdapterTest (7); retained controller movement tests; native JavaFX input probe | PaddleInput; FxInputAdapter; FxPongController | 6 December 2026, macOS automated checks: 7 adapter checks and retained timing/input checks passed. Native keys, release outside the focused game, return and Reset passed. [macOS execution](#p091-macos-refactoring-checks).<br>Reported on 6 December 2026 by Zihui Zeng, Windows: Physical controls and focus recovery passed, together with the clean suite; no blocking input-adapter issue was reported. [Windows verification and independent review](#p091-windows-verification-and-independent-review). |
+| TC-017.4 | P09.1 | JavaFX integration regression | Use both concrete creators to open the existing game and session-ended pages; repeat replacement and closure 30 times. | Each overridden creation step returns its intended FxPage product. Only GamePage owns a session/controller; replacement and closure release old resources. | Pass | Temporary JavaFX page probe; retained PongGameFlowTest | FxPongApplication.ScreenCreator/GameScreenCreator/SessionScreenCreator; GamePage; SessionEndedPage | 6 December 2026, macOS automated checks: Both concrete products and 30 replacement cycles passed; retired game/menu callbacks were detached and fresh sessions were stopped at 0:0. [macOS execution](#p091-macos-refactoring-checks).<br>Reported on 6 December 2026 by Zihui Zeng, Windows: Thirty page replacements and resource-cleanup checks passed; the page-creation collaboration had no blocking issue. [Windows verification and independent review](#p091-windows-verification-and-independent-review). |
+| TC-017.5 | P09.1 | JavaFX integration and lifecycle regression | Trace FxPage.show and close with a recording page, then exercise both real products through Start, Reset/restart, Leave/New Game, Exit and title-bar closure. | The fixed display sequence binds before scene installation and sizes the window. Display/release guards work; real page content, focus and cleanup remain correct. | Pass | Temporary JavaFX recording-page and flow probes | FxPage.show/bind/release/close; GamePage.bind/release; SessionEndedPage.bind/release | 6 December 2026, macOS automated checks: Display order, single-use display and idempotent release passed. Both real closure routes stopped their controller and exited the probe process with code 0. [macOS execution](#p091-macos-refactoring-checks).<br>Reported on 6 December 2026 by Zihui Zeng, Windows: Reset/restart and Leave/New Game passed; both formal Maven closure routes exited normally with code 0. Thirty page replacements and the five-pattern review also passed. [Windows verification and independent review](#p091-windows-verification-and-independent-review). |
+
 ## Execution and Follow-up
 
 ### Record results
@@ -365,6 +384,58 @@ The former JUnit case TC-009.14 is consolidated into TC-009.15, and TC-009.16 in
 - Record the observed outcome in `Actual Result` and set `Status` to `Pass`, `Fail` or `Blocked` as appropriate. Use `Retired` only for an explicitly removed contract or consolidated historical procedure; preserve its past results and point to current coverage. For defect reproduction, say whether the observed behaviour matches the intended behaviour.
 - During first-pass validation, record the first result for each required environment with the date, task, tested build and observed outcome. When a change affects the case, append the result for the new revision in the same `Actual Result` cell and update `Status`. If the case requires both development computers, mark it `Pass` once both meet the expected result.
 - Surefire writes XML and text reports under `pong/target/surefire-reports/`. Record a failure before the next clean run replaces its report.
+
+### P09.1 pre-refactoring baseline
+
+6 December 2026, automated Maven execution in Yiwei Zhang's macOS workspace, before any P09.1 production or test-code changes. An isolated copy of the tracked Maven inputs was used so the clean run did not replace the active workspace's build output. All 21 source, test and Maven inputs matched the accepted M04 gameplay build.
+
+| Check | Observed result |
+| --- | --- |
+| Environment | macOS 27.2.1 arm64, Oracle JDK 26.0.2.1, IntelliJ-bundled Maven 3.9.16. |
+| Command | From the isolated pong directory: mvn -B -Djava.awt.headless=true -DfailIfNoTests=true clean test, with JDK 26 selected. |
+| Full suite | 132 invocations across 9 test classes; zero failures, errors or skips. Maven reported BUILD SUCCESS and exit code 0; Surefire XML totals agreed. |
+| Compiler diagnostics | The retained Java 8 source/target settings produced obsolete-option warnings. No compiler settings or warning rules were weakened for this baseline. |
+| Coverage boundary | Existing contact, scoring, isolation, movement and controller/flow tests ran. This was not a physical JavaFX desktop check or a completed pattern implementation. |
+| Remaining work | TC-017.1–TC-017.5 remain Planned / Not run. Add actual class/method mappings and post-change results as each pattern is implemented; affected desktop checks, quality scans and the final independent review remain pending. |
+
+### P09.1 macOS refactoring checks
+
+6 December 2026, automated execution in Yiwei Zhang's macOS workspace, on the five-pattern refactoring build. The checks used isolated copies of all tracked Maven inputs: 19 production Java files, 13 test/helper Java files and the unchanged POM. Environment: macOS 27.2.1 arm64, Oracle JDK 26.0.2.1, Maven 3.9.16, JavaFX 26.0.2 and IntelliJ IDEA 2026.3.1 (IU-263.8311.190).
+
+| Check | Observed result |
+| --- | --- |
+| Clean full suite | `mvn -B -Djava.awt.headless=true -DfailIfNoTests=true clean test`: 155 invocations in 12 test classes, zero failures/errors/skips, BUILD SUCCESS and exit 0. The original 132 invocations remain covered; 23 verify the new contact, subscription and adapter boundaries. Surefire XML totals agree. |
+| Contact differential | Identical seed 91705, 30,000 controlled setups and two ticks per setup in the accepted build and final refactoring build: all 60,000 states matched exactly for ball position, velocity and returned scoring line. The retained face/corner, overlap, simultaneous-contact, travel-budget and bounded-termination assertions also passed. |
+| JavaFX flow and score display | A temporary probe used a real Stage, application start/stop, actual buttons and routed key events. Start, movement, point/1500 ms serve waiting, score-label update, Reset/restart, Leave/New Game and old-handler cleanup passed. Separate Leave/Exit and title-bar-close processes exited 0. Two additional `mvn -B javafx:run` launches used the standard application entry point and a temporary UI-driving Java agent to select Leave/Exit or close the Stage; both reported BUILD SUCCESS and exit 0. These were automated checks, not manual clicks. |
+| Native input and focus | JavaFX Robot sent OS key events to the focused game window: Q/release, Q+A, Up+Down and Q+Down passed. With A held, focus moved to a second window, A was released there, and focus returned; the paddle stayed stopped. Reset stopped play. This is automated native-input evidence, not a new human speed/feel assessment. |
+| Page lifecycle | Both concrete creator overrides returned the intended common product. Thirty game-to-ended-to-new-game cycles released old controller/subscriptions/button handlers and created clean stopped sessions. A temporary recording page verified bind-before-scene-install, single-use display, rejection after closure and release exactly once. |
+| Test cleanup review | All 12 test classes and the shared fixture were checked by responsibility and caller. The duplicated speed-reflection setup now reuses CollisionFixtures.velocity. Geometry, session scoring/order, bounded child-process termination, timing, subscriptions and event conversion retain distinct assertions; no effective coverage or historical TC was retired. |
+| Javadoc | All 19 production sources passed `javadoc -Xdoclint:all -Werror` with the resolved dependencies: zero warnings, exit 0. |
+| Sonar | Installed Java analyzer 8.46.0.59609, all 608 Sonar-way rules with default thresholds (cognitive complexity 15), all 32 production/test Java files, tests classified as tests: zero findings, exit 0. No source exclusions, threshold increases or suppressions were added. |
+| Native IDEA | Offline `inspect.sh`, Project Default profile, JDK 26 with the POM's Java 8 module language level, production and tests included, generated output excluded: exit 0 and no code errors. The unchanged profile retains its pre-existing PackageWithTooFewClasses setting and framework entry-point registrations. The remaining findings are explicitly disposed below; this is not a zero-warning report. The same inspection was also run retrospectively on the pre-refactoring sources. |
+
+The first native IDEA scans of both builds reported one justified warning: `unused` at `pong/test/org/comp2059/pong/CollisionFixtures.java:11`. Its private constructor deliberately prevents creation of the static-only fixture, so deleting it would weaken that restriction. After the fixture cleanup, the final native scan reported no code error or warning, seven `JavaPrintToLogpoint` debugger suggestions in BallMovementTest (lines 141–142, 177–179) and BallCollisionTerminationTest (192, 207); these printouts are repeatable test observations/child-process protocol, not disposable breakpoints. Fourteen GrazieStyle suggestions remain; they concern accepted British spelling in Ball, BallContact, GameSession, GameSessionCollisionTest and FxPage; the pre-refactoring scan had thirteen, with the additional `behaviour` comment at FxPage:17. These language/debugger suggestions are not code errors. New singleton-list suggestions and a missing null precondition in the corner-reference test were corrected before the final scan.
+
+JDK 26 still reports obsolete Java 8 source/target options; the compilation target was not changed during refactoring. The real-window probes retained an IMKCFRunLoopWakeUpReliable input-method diagnostic, also observed on the baseline; successful checks and exit codes are recorded separately from that diagnostic.
+
+**Follow-up at the macOS stage:** independent Windows verification and review were pending when the macOS checks were recorded. Zihui's subsequent results are recorded below and complete TC-017.1–TC-017.5. Task MR approval, CI and integration remain separate steps; this is not M05 acceptance.
+
+### P09.1 Windows verification and independent review
+
+Reported on 6 December 2026 by Zihui Zeng in the P09.1 issue, for the five-pattern refactoring build on Windows. The report is recorded below with its stated scope. The later planning-document cleanup changed none of the 33 production/test/Maven inputs (32 Java files and the POM); the reported verification remains applicable.
+
+| Check | Zihui's reported result |
+| --- | --- |
+| Clean Maven suite | All 155 tests passed, with zero failures, errors or skips. |
+| Strict Javadoc | Passed. |
+| Sonar | All 32 Java files analyzed with 608 active rules; no issues or Security Hotspots. |
+| Native IDEA | No Java errors or warnings after registering the exact JavaFX entry points. Proofreading and debugger suggestions remain documented. |
+| Physical gameplay and input | Controls, focus recovery, scoring, serve waiting, Reset/restart and Leave/New Game passed. |
+| Formal Maven closure | Both launch/closure checks completed normally with exit code 0. |
+| Supplemental checks | Thirty page replacements, score updates and resource cleanup passed. Physics comparisons found no differences. |
+| Independent design review | No blocking issue in the five pattern collaborations. |
+
+Together with the recorded macOS results, this completes TC-017.1–TC-017.5 as Pass. The existing case IDs, macOS observations and M04 history are retained. Zihui requested that these Windows results and case states be recorded before opening the task MR. This issue-level review is not formal approval of an MR, integration into develop or acceptance of M05.
 
 ### P08.3 macOS review results
 
@@ -765,4 +836,5 @@ The strengthened TC-006.38 and TC-009.18 assertions passed on Windows before and
 - **M02 · Original game.** Verify the build and JUnit setup, check original gameplay and reproduce suspected defects. In P05.4, review the P05.2 and P05.3 evidence together. Carry confirmed defects into M03 with their reproduction steps and keep unresolved observations open.
 - **M03 · Defect fixes.** Keep the original reproduction and write down the intended behaviour. After the fix, rerun the same check and any affected regression cases. Record the original and corrected results under the same case ID.
 - **M04 · Refactoring and JavaFX migration.** Identify the passing checks for the behaviour verified after the fixes. Run them again after each refactoring change and repeat the affected desktop checks during the migration. For the agreed P07.6 input change, establish the new expectations with TC-016.7 to TC-016.12 before implementation, retain earlier results and session/lifecycle coverage, and verify the revised controls on both computers. P07.5 retains existing TC IDs and effective assertions while cleaning unused paths and test helpers. Recheck the full suite, TC-006 contact and scoring order, TC-015 session isolation, TC-016 controller timing and input, TC-011 session replacement, and affected desktop lifecycle checks. Record static-analysis findings separately from behavioural cases; a formatting warning does not require a new TC.
+- **M05 · Existing-code pattern refactoring.** In P09.1, establish passing checks before structural changes, then repeat them after each pattern step. TC-017.1–TC-017.5 verify the contact-query, score notification, input adaptation and page-creation/display boundaries. Keep contact/scoring order, input timing, default geometry and lifecycle behaviour unchanged; this is not a new-gameplay TDD cycle.
 - **M05 · New features.** Add acceptance checks for each selected feature. When a new rule has a clear expected outcome, add a test before implementing it. Record the expected first failure, the passing result and the subsequent regression run. Candidate rules include match completion, opponent difficulty, level progression, boss state, power-up effects and score storage. Assign concrete inputs and case IDs when each rule is agreed.

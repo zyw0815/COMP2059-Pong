@@ -2,13 +2,14 @@ package org.comp2059.pong.control;
 
 import java.util.function.LongSupplier;
 import org.comp2059.pong.GameSession;
+import org.comp2059.pong.ScoreObserver;
 
 /**
  * Drives one session from a UI pulse using a monotonic nanosecond clock.
  * All methods belong to the same caller thread. The view receives only
  * immutable snapshots; this controller owns input and scheduling state.
  */
-public final class PongSessionController implements AutoCloseable {
+public final class PongSessionController implements PaddleInput, AutoCloseable {
     private static final int MAX_CATCH_UP_TICKS = 5;
     private static final long NANOS_PER_MILLI = 1_000_000L;
     private final GameSession session = new GameSession();
@@ -61,6 +62,7 @@ public final class PongSessionController implements AutoCloseable {
      * @param control the player's logical direction
      * @return whether the session accepted a fresh press
      */
+    @Override
     public boolean press(GameSession.Control control) {
         if (!running || closed) {
             return false;
@@ -73,6 +75,7 @@ public final class PongSessionController implements AutoCloseable {
      * Accounts for movement up to this event, then releases only its direction.
      * @param control the released direction
      */
+    @Override
     public void release(GameSession.Control control) {
         if (running && !closed) {
             advanceInput(clock.getAsLong());
@@ -81,6 +84,7 @@ public final class PongSessionController implements AutoCloseable {
     }
 
     /** Accounts for elapsed input, then clears held directions and fractional travel on focus loss. */
+    @Override
     public void clearHeldControls() {
         if (running && !closed) {
             advanceInput(clock.getAsLong());
@@ -133,6 +137,27 @@ public final class PongSessionController implements AutoCloseable {
     }
 
     /**
+     * Subscribes to initial scores and completed point/reset changes on the owning thread.
+     * Duplicate registration does not notify again; callbacks must not mutate gameplay state.
+     * @param observer the non-null score consumer
+     * @return whether the registration was new
+     * @throws IllegalStateException if this controller is closed
+     * @throws NullPointerException if observer is null
+     */
+    public boolean addScoreObserver(ScoreObserver observer) {
+        requireOpen();
+        return session.addScoreObserver(observer);
+    }
+
+    /**
+     * Detaches a score consumer; safe after removal or closure.
+     * @param observer the consumer to remove
+     */
+    public void removeScoreObserver(ScoreObserver observer) {
+        session.removeScoreObserver(observer);
+    }
+
+    /**
      * Reports whether model advancement is enabled, including during a serve wait.
      * @return whether this controller currently advances the game
      */
@@ -155,6 +180,7 @@ public final class PongSessionController implements AutoCloseable {
         waitingForServe = false;
         closed = true;
         session.stop();
+        session.clearScoreObservers();
     }
 
     private void requireOpen() {

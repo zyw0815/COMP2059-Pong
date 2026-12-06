@@ -1,18 +1,15 @@
 package org.comp2059.pong.fx;
 
 import javafx.application.Application;
-import javafx.geometry.Pos;
-import javafx.scene.Scene;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import org.comp2059.pong.control.PongGameFlow;
 
 /** Runs the two-player JavaFX flow with window-local sessions and explicit disposal. */
 public final class FxPongApplication extends Application {
     private final PongGameFlow flow = new PongGameFlow(PongView.FIELD_WIDTH, PongView.FIELD_HEIGHT);
-    private FxPongController controller;
+    private final ScreenCreator gameScreen = new GameScreenCreator();
+    private final ScreenCreator sessionScreen = new SessionScreenCreator();
+    private FxPage page;
 
     /** Creates an application whose window resources are initialized in {@link #start(Stage)}. */
     public FxPongApplication() {
@@ -28,47 +25,45 @@ public final class FxPongApplication extends Application {
         stage.setTitle("Pong - JavaFX");
         stage.setResizable(false);
         stage.setOnHidden(event -> close());
-        showGame(stage);
+        gameScreen.show(stage);
         stage.show();
     }
 
-    private void showGame(Stage stage) {
-        detachGame();
-        PongView view = new PongView();
-        Scene scene = new Scene(view);
-        controller = new FxPongController(flow.openGame(), view, scene, stage);
-        view.leave.setOnAction(event -> showSessionScreen(stage));
-        stage.setScene(scene);
-        stage.sizeToScene();
+    /** Creator delegates product construction; page display is the separate template. */
+    private abstract class ScreenCreator {
+        final void show(Stage stage) {
+            detachPage();
+            page = createPage(stage);
+            page.show(stage);
+        }
+
+        abstract FxPage createPage(Stage stage);
     }
 
-    private void showSessionScreen(Stage stage) {
-        detachGame();
-        Button play = new Button("New Game");
-        Button exit = new Button("Exit");
-        VBox screen = new VBox(18, new Label("Pong - session ended"), play, exit);
-        screen.setAlignment(Pos.CENTER);
-        screen.setPrefSize(PongView.FIELD_WIDTH + 24.0, PongView.FIELD_HEIGHT + 110.0);
-        play.setOnAction(event -> {
-            play.setOnAction(null);
-            exit.setOnAction(null);
-            showGame(stage);
-        });
-        exit.setOnAction(event -> stage.close());
-        stage.setScene(new Scene(screen));
-        stage.sizeToScene();
+    private final class GameScreenCreator extends ScreenCreator {
+        @Override
+        FxPage createPage(Stage stage) {
+            return new GamePage(flow.openGame(), () -> sessionScreen.show(stage));
+        }
     }
 
-    private void detachGame() {
-        if (controller != null) {
-            controller.close();
-            controller = null;
+    private final class SessionScreenCreator extends ScreenCreator {
+        @Override
+        FxPage createPage(Stage stage) {
+            return new SessionEndedPage(() -> gameScreen.show(stage));
+        }
+    }
+
+    private void detachPage() {
+        if (page != null) {
+            page.close();
+            page = null;
         }
         flow.leaveGame();
     }
 
     private void close() {
-        detachGame();
+        detachPage();
         flow.close();
     }
 

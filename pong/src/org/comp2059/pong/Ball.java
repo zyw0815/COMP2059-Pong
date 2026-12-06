@@ -188,12 +188,17 @@ public class Ball {
 
         speedLimitCheck();
         double remaining = 1;
+        ContactQuery leftQuery = new PaddleContactQuery(left, playfield);
+        ContactQuery rightQuery = new PaddleContactQuery(right, playfield);
+        ContactQuery wallQuery = new WallContactQuery(playfield);
         for (int count = 0; count < MAX_CONTACTS_PER_TICK && remaining > BallContact.EPSILON; count++){
             ScoringLine lineAtStart = prepareScoringLine();
 
-            BallContact leftContact = paddleContact(left, remaining);
-            BallContact rightContact = paddleContact(right, remaining);
-            BallContact wall = wallContact(remaining);
+            ContactQuery.Motion motion = new ContactQuery.Motion(
+                    xCenter, yCenter, xSpeed, ySpeed, radius, remaining);
+            BallContact leftContact = leftQuery.find(motion);
+            BallContact rightContact = rightQuery.find(motion);
+            BallContact wall = wallQuery.find(motion);
             if (count == 0 && missedAtLine(lineAtStart, leftContact, rightContact)){
                 return lineAtStart;
             }
@@ -293,37 +298,6 @@ public class Ball {
         ySpeed = outwardY * scale;
     }
 
-    private BallContact paddleOverlap(Paddle paddle){
-        double centre = (playfield.left + (double) playfield.right) / 2;
-        int fieldDirection = paddle.getCenterX() <= centre ? 1 : -1;
-        return BallContact.paddleOverlap(xCenter, yCenter, radius, paddle, fieldDirection);
-    }
-
-    private BallContact paddleContact(Paddle paddle, double remaining){
-        BallContact overlap = paddleOverlap(paddle);
-        return overlap != null ? overlap
-                : BallContact.sweptPaddle(xCenter, yCenter, xSpeed, ySpeed, radius, paddle, remaining);
-    }
-
-    private BallContact wallContact(double remaining){
-        double top = playfield.top + (double) radius;
-        double bottom = playfield.bottom - (double) radius;
-        if (yCenter < top - BallContact.EPSILON){
-            return new BallContact(0, 0, 1, top - yCenter);
-        }
-        if (yCenter > bottom + BallContact.EPSILON){
-            return new BallContact(0, 0, -1, yCenter - bottom);
-        }
-        if (ySpeed != 0){
-            double plane = ySpeed < 0 ? top : bottom;
-            double time = (plane - yCenter) / ySpeed;
-            if (time >= -BallContact.EPSILON && time <= remaining){
-                return new BallContact(Math.max(0, time), 0, ySpeed < 0 ? 1 : -1, 0);
-            }
-        }
-        return null;
-    }
-
     private double timeToScoringLine(){
         if (xSpeed > 0){
             return (playfield.right - (double) radius - xCenter) / xSpeed;
@@ -391,7 +365,7 @@ public class Ball {
      * @return whether the drawn circle overlaps the paddle
      */
     public boolean collidesWithPaddle(Paddle p){
-        return paddleOverlap(p) != null;
+        return new PaddleContactQuery(p, playfield).overlap(xCenter, yCenter, radius) != null;
     }
     /**
      * Checks the top and bottom walls of this ball's playfield.
