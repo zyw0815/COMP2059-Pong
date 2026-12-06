@@ -437,6 +437,12 @@ Reported on 6 December 2026 by Zihui Zeng in the P09.1 issue, for the five-patte
 
 Together with the recorded macOS results, this completes TC-017.1–TC-017.5 as Pass. The existing case IDs, macOS observations and M04 history are retained. Zihui requested that these Windows results and case states be recorded before opening the task MR. This issue-level review is not formal approval of an MR, integration into develop or acceptance of M05.
 
+### P09.1 integration result
+
+6 December 2026. Zihui Zeng formally approved the P09.1 MR after reviewing the five pattern collaborations, notification order, input/page ownership, cleanup and the recorded Windows results. Following Yiwei Zhang's authorization, the task was merged into develop with its assessment branch retained.
+
+The post-merge develop pipeline passed all 155 tests, with zero failures, errors or skips and BUILD SUCCESS. All 33 production/test/Maven inputs match the approved task build, so the recorded desktop and static-analysis evidence retains its original dates, methods and scope. TC-017.1–TC-017.5 remain Pass. This records P09.1 integration only; the remaining M05 screens and features still require their own implementation and acceptance.
+
 ### P08.3 macOS review results
 
 4 December 2026, macOS 27.2.1 arm64, Oracle JDK 26.0.2.1, Maven 3.9.16 and JavaFX 26.0.2. All 21 source/test/Maven inputs match the accepted P07.5 build. Clean isolated Maven runs before and after the design record each passed **132/132** in nine classes, with zero failures/errors/skips and exit 0. Strict production Javadoc passed full doclint with warnings treated as errors. Compiled dependencies showed no model-to-controller/UI or generic-controller-to-JavaFX reference. The standalone 608-rule scan covered all 20 Java files with zero source findings; its JVM/reflection and work-directory diagnostics are tooling output, not a new native IDEA scan.
