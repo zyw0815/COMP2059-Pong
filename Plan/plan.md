@@ -207,7 +207,7 @@ The five additions are computer-opponent Pong, front-and-rear cooperation, power
 
 P09.1 targets existing behaviour only. Strategy must delegate real contact-query algorithms through a common contract; method extraction alone is not enough. Observer includes explicit registration, cancellation and notification. Factory Method requires concrete creators overriding a creation step; Template Method must have a meaningful common sequence with different page steps. Adapter makes the existing JavaFX-to-logical-control conversion explicit. Record actual evidence and trade-offs rather than claim implementation from these planned names. Significant design reasons belong in the relevant MR; academic references are checked against the final implementation in the README.
 
-The [planned M05 checks](test-plan.md#m05-pattern-refactoring-and-feature-checks) identify new contracts as not run. Existing TC IDs, actual results and retired-case history remain available as the regression baseline.
+Each task branch will add its concrete checks and actual results to the [test plan](test-plan.md). Existing TC IDs, actual results and retired-case history remain available as the regression baseline.
 
 ### Exit criteria
 
