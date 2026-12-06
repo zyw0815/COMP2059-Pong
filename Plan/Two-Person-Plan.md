@@ -287,7 +287,7 @@ P09.1 只重构既有 Pong 行为。12 月 6 日，按 Yiwei 在本聊天中“�
 
 **本机桌面证据。** 助手运行真实 Stage 的按钮、比分与生命周期探针、30 次页面替换，以及 JavaFX Robot 原生按键和跨窗口失焦／窗外松键检查；600 px/s、50 ms 上限和 1500 ms 等待由保留的受控时钟测试核对。另用临时 UI 驱动 agent 验证两次正式 Maven 启动，Leave／Exit 和标题栏关闭均 BUILD SUCCESS、退出 0。临时探针的首次标题栏检查误把关闭引发的失焦计时当成额外移动，修正为检查关闭后停止；原始失败与修正输出保留在临时验证目录，不当作游戏缺陷或新关闭异常。当前结果不是 Yiwei 的新一轮手感报告，也不是 Zihui 的 Windows 记录。
 
-**下一步。** 本机代码、测试和记录完成后推送任务分支，停在给 Zihui 发审阅／复测请求之前；Yiwei 明确要求发评论后才发布。请 Zihui 审查五种实际协作、旧断言及警告处置，并执行 Windows 的干净套件、Javadoc、同配置扫描、正式 Maven 启动、输入／焦点、比分／发球／Reset、Leave／New Game 和两种关闭。TC-017.1–.5 当前为 Blocked，待补 Windows 后再改状态。之后再开任务 MR、跑 CI 和取得正式批准；Issue 与分支先保留。
+**下一步。** GitHub 任务分支已推送，并按 Yiwei 授权通过 gh 发布独立审阅／Windows 复测请求，当前尚无 Zihui 回复。请 Zihui 审查五种实际协作、旧断言及警告处置，并执行 Windows 的干净套件、Javadoc、同配置扫描、正式 Maven 启动、输入／焦点、比分／发球／Reset、Leave／New Game 和两种关闭。TC-017.1–.5 当前为 Blocked，待补 Windows 后再改状态。之后再开任务 MR、跑 CI 和取得正式批准；Issue 与分支先保留。
 
 **评分证据。** 五种均来自课内，MVC 另列。会话隔离、职责拆分、碰撞方法提取等保留为 M04 的重构成果，不充当五种 OO 模式名称。电脑难度、道具、关卡、合作及 Boss 的新规则在各自新增 Issue 验收，不作为 P09.1 的行为保持证据。P16.1 核对实际参与者、协作、替代方案、代价、回归和可演示性；学术依据先记线索，最终 README 对照实现统一引用。正确使用五种模式和五项新增分别是目标，不预先承诺评分结果。
 
@@ -368,6 +368,26 @@ P06.1 从编译检查起步，P07.1 已切换为干净的无头 Maven 全套 JUn
 - GitLab 下次同步前重新比较两边 develop 的文件和历史，确认已有 M04 结果、独立验证及文案修正都被保留。按 Yiwei 明确同意的当笔范围修改学校本地文件，由 Yiwei 检查、提交和推送，不代操作后续任务。
 - GitLab develop 同步 M05 的 Plan/plan.md 时，使用 GitHub P09.1 最终确认的分工修正版；若任务尚未合入 GitHub develop，不能拿 develop 中的旧计划回填。逐段核对 M05 Planned work、P09.1 任务行及分工总结，并与线上 Milestone／Issue 一致：Yiwei 汇总五模式实现与证据，Zihui 独立审阅（重点输入／页面归属）并验证 Windows，不写成 Zihui 已完成这两部分实现。按实际作者及辅助方式保留贡献记录，学校已有结果不覆盖。
 - P09.1 的本机实现与双方验收分开；M05 尚未实现的功能及测试不写成 Pass 或完成；先确认具体规则，再展开自动化和桌面验收。完整学术引用仍在最终 README 汇总，设计取舍在实际 MR 记录，测试计划只记检查与结果。
+
+### P09.1 学校同步安排：独立回复前
+
+本安排于 12 月 6 日核对。学校 develop 已由 Yiwei 提交并推送 M05 的 Plan/plan.md，三处分工为最新版本；本地干净，仍未加入 P09.1 的测试记录和代码。原 21 项源码／测试／POM 输入与已验收 M04 一致。学校实际 Issue 为 P09.1 #28，GitHub 为 #67，不互换平台编号。
+
+**分支与权限。** 由 Yiwei 从最新学校 develop 创建 `yiwei-zhang/p09.1-apply-five-oo-patterns`。每次 Yiwei 明确开始哪一笔，助手只修改该笔本地文件，检查后由 Yiwei 提交、推送；本规划不授权一次执行全部七笔。普通学校操作仍通过本地文件和 Edge 核对，不使用学校网络 CLI／API。
+
+| 笔次与英文提交标题 | 对应本地文件及范围 | 核对方法 |
+| --- | --- | --- |
+| 1 · docs(test): define P09.1 checks and record the passing baseline | 只改 Plan/test-plan.md，展开 P09.1 流程、TC-017.1–.5 的输入／预期及修前基线。五条新用例先为 Planned / Not run。只清理时区后缀，不改历史日期／结果 | 核对原 21 项输入，按实际执行登记基线。已有 macOS 证据仅在相同输入且保留原日期／方法时复用，不写成新实测 |
+| 2 · refactor(physics): delegate contact queries to obstacle strategies | Ball、ContactQuery、WallContactQuery、PaddleContactQuery；不混入后续订阅或输入结构 | 使用已通过的 Strategy 阶段来源，旧 132 项全套应通过 |
+| 3 · refactor(score): publish complete score updates to explicit observers | GameSession、ScoreObserver、PongSessionController、PongView、FxPongController 的 Observer 阶段变化 | 使用 Observer 接入后的可运行快照，不能先复制依赖尚不存在 Adapter 的最终控制器；旧套件通过，核对初次／Reset／点后通知及取消 |
+| 4 · refactor(input): adapt JavaFX events to logical paddle actions | PaddleInput、FxInputAdapter、PongSessionController、FxPongController；合入最终的关闭顺序与公开契约修正 | 旧套件通过；先停会话再释放适配器，核对消费事件、焦点和清理 |
+| 5 · refactor(fx): create owned pages through factory and display template | FxPongApplication、FxPage、GamePage、SessionEndedPage | Factory Method 和 Template Method 共一笔真实页面变化，分别举证创建覆盖及固定显示顺序；旧套件与真实页面替换／关闭检查 |
+| 6 · test(pong): cover pattern boundaries and reuse shared fixtures | 新 ContactQueryTest、ScoreObserverTest、FxInputAdapterTest，更新 PongGameFlowTest；BallMovementTest 去除重复反射准备 | 测试代码独立提交，保留原 TC 和有效断言，使用最终已修正的空值前提／单元素集合；完整套件应为 155 项、12 类 |
+| 7 · docs(test): record P09.1 macOS verification and pending review | Plan/test-plan.md 记录实际类映射、本机结果、同配置扫描及保留建议；Plan/plan.md 只加任务分支进度，不改正确分工 | 逐项核对最终 33 个源码／测试／POM 输入与确认版相同；完整套件、Javadoc、扫描、页面／输入／退出及链接检查。TC-017 保持 Blocked，等待真实 Windows 结果和独立审阅 |
+
+**范围限制。** GitHub 先前提前写入 develop 的 TC-012.1–.14 不随 P09.1 同步；它们应在各功能任务分支展开，本次只加入 TC-017。不把 GitHub 的 test-plan 整份覆盖学校文件。测试计划保留 M04 全部实际／退役历史，Plan/plan.md 保留学校日期字段文案与本次已校正的分工。AGENTS.md、双人计划、Requirement、私有链接、临时探针和日志不进入学校提交；贡献和必要披露仍按真实作者与协作方式核对。
+
+**回复前的停止点。** 七笔完成并由 Yiwei 推送后，核对学校分支和全部 33 项构建输入；只在 Yiwei 要求时提供／发布学校复测评论。Windows 结果、Zihui 独立回复、审批及合并另行同步，不提前写 Pass、批准或 M05 完成。现有学校 CI 配置只覆盖目标为 develop/main 的 MR 和这两条分支 push，任务分支单独 push 不作为新 CI 已执行的依据；待开 MR 后核对真实流水线。
 
 ## 7 来源索引
 
