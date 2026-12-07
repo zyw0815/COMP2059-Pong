@@ -106,7 +106,8 @@ public final class PongSessionController implements PaddleInput, AutoCloseable {
      * at most 50 ms of catch-up and remains active during the serve delay.
      * Ball steps retain their 10 ms interval between UI pulses. A long
      * UI stall is coalesced after five steps to avoid an unbounded catch-up loop.
-     * After a point, the full serve delay starts at this observed pulse.
+     * After a point, the full three-second wait starts at this observed pulse;
+     * a held SCORE presentation must also finish before the ball can resume.
      */
     public void pulse() {
         if (!running || closed) return;

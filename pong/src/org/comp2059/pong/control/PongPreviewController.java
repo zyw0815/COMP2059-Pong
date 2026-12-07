@@ -55,6 +55,10 @@ public final class PongPreviewController implements AutoCloseable {
             } else {
                 return;
             }
+            leftDirection = 0;
+            rightDirection = 0;
+            horizontalDirection = 0;
+            lastBallX = game.snapshot().getBallX();
         }
         game.pulse();
         Snapshot state = game.snapshot();

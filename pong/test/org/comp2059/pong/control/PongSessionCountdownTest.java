@@ -123,6 +123,29 @@ class PongSessionCountdownTest {
         assertEquals(3, game.getServeCountdown());
     }
 
+    @Test
+    @DisplayName("TC-012.4.9 The isolated home demonstration continues after game/match completion")
+    void previewContinuesWithoutHumanResultActions() throws Exception {
+        try (PongPreviewController preview = new PongPreviewController(790, 419, now::get)) {
+            Field field = PongPreviewController.class.getDeclaredField("game");
+            field.setAccessible(true);
+            PongSessionController demo = (PongSessionController) field.get(preview);
+            field = PongSessionController.class.getDeclaredField("session");
+            field.setAccessible(true);
+            GameSession model = (GameSession) field.get(demo);
+            preview.start();
+            for (int gameNumber = 0; gameNumber < 2; gameNumber++) {
+                for (int point = 0; point < 11; point++) forceMiss(model, true);
+                assertFalse(demo.isRunning());
+                preview.pulse();
+                assertTrue(preview.isRunning());
+                assertEquals(0, preview.snapshot().getLeftScore());
+            }
+            assertEquals(0, preview.snapshot().getLeftGames(), "completed demo matches restart cleanly");
+            assertEquals(0, game.snapshot().getLeftScore(), "preview cannot change playable state");
+        }
+    }
+
     private long reachPoint() {
         game.start();
         game.press(GameSession.Control.LEFT_UP);
