@@ -32,21 +32,21 @@ final class PongView extends StackPane {
     final Button continueGame = new Button("New Game");
     final Button mainMenu = new Button("Exit to Main Menu");
     private final BorderPane content = new BorderPane();
-    private final GaussianBlur menuBlur = new GaussianBlur(12);
+    private final GaussianBlur backdropBlur = new GaussianBlur(12);
     private final Label openingNumber = MenuStyle.label("3", 72, MenuStyle.MENU_TEXT, true);
     private final Label pointTitle = MenuStyle.label("SCORE", 15, MenuStyle.MENU_MINT, true);
     private final Label pointNumbers = MenuStyle.label("", 32, MenuStyle.MENU_TEXT, true);
     private final Label pointCountdown = MenuStyle.label("", 13, MenuStyle.MENU_MUTED, false);
-    private final Label resultTitle = MenuStyle.label("", 16, MenuStyle.MENU_MINT, true);
-    private final Label resultWinner = MenuStyle.label("", 34, MenuStyle.MENU_TEXT, true);
-    private final Label resultScore = MenuStyle.label("", 20, MenuStyle.MENU_TEXT, false);
+    private final Label resultTitle = MenuStyle.label("", 36, MenuStyle.MENU_MINT, true);
+    private final Label resultWinner = MenuStyle.label("", 44, MenuStyle.MENU_TEXT, true);
+    private final Label resultScore = MenuStyle.label("", 26, MenuStyle.MENU_TEXT, false);
     private final Label go = MenuStyle.label("GO", 42, MenuStyle.MENU_MINT, true);
     private final Label openingRules = MenuStyle.label("", 15, MenuStyle.MENU_TEXT, false);
     private final VBox opening = new VBox(8, MenuStyle.label("GET READY", 16, MenuStyle.MENU_MUTED, true),
             openingNumber, openingRules);
     private final VBox point = new VBox(3, pointTitle, pointNumbers, pointCountdown);
-    private final VBox result = new VBox(14, resultTitle, resultWinner, resultScore,
-            new HBox(14, continueGame, mainMenu));
+    private final VBox result = new VBox(20, resultTitle, resultWinner, resultScore,
+            new HBox(18, continueGame, mainMenu));
     private final VBox menu = new VBox(18, MenuStyle.label("GAME MENU", 36, MenuStyle.MENU_TEXT, true),
             resume, newGame, home, MenuStyle.label("Esc  ·  Close menu", 15, MenuStyle.MENU_MUTED, false));
     private final LongSupplier clock;
@@ -62,9 +62,9 @@ final class PongView extends StackPane {
     PongView(LongSupplier clock) {
         this.clock = clock;
         content.setPadding(new Insets(24));
-        MenuStyle.gameButton(resume, true, 20);
-        MenuStyle.gameButton(newGame, false, 20);
-        MenuStyle.gameButton(home, false, 20);
+        MenuStyle.gameButton(resume, true);
+        MenuStyle.gameButton(newGame, false);
+        MenuStyle.gameButton(home, false);
         MenuStyle.gameButton(continueGame, true);
         MenuStyle.gameButton(mainMenu, false);
         menu.setAlignment(Pos.CENTER);
@@ -84,11 +84,15 @@ final class PongView extends StackPane {
                 + "-fx-border-color: #79d8bc; -fx-border-radius: 10; -fx-border-width: 1;");
         point.setMouseTransparent(true);
         result.setAlignment(Pos.CENTER);
+        result.setPadding(new Insets(32));
+        result.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
+        result.managedProperty().bind(result.visibleProperty());
+        for (Button action : new Button[] {continueGame, mainMenu}) action.setMinWidth(300);
         ((HBox) result.getChildren().get(3)).setAlignment(Pos.CENTER);
-        result.setStyle("-fx-background-color: rgba(13,18,25,0.94);");
+        result.setStyle("-fx-background-color: rgba(13,18,25,0.84);");
         go.setMouseTransparent(true);
         go.setTranslateY(-65);
-        StackPane court = new StackPane(canvas, opening, go, result, point);
+        StackPane court = new StackPane(canvas, opening, go, point);
         court.setClip(new Rectangle(FIELD_WIDTH, FIELD_HEIGHT));
         court.setMinSize(FIELD_WIDTH, FIELD_HEIGHT);
         court.setPrefSize(FIELD_WIDTH, FIELD_HEIGHT);
@@ -99,7 +103,7 @@ final class PongView extends StackPane {
         Label pauseHint = MenuStyle.label("Esc  ·  Pause", 12, MenuStyle.MENU_MUTED, false);
         BorderPane.setAlignment(pauseHint, Pos.CENTER_RIGHT);
         content.setBottom(pauseHint);
-        getChildren().addAll(content, menu);
+        getChildren().addAll(content, result, menu);
         clearPresentation();
     }
 
@@ -117,6 +121,7 @@ final class PongView extends StackPane {
         boolean completed = state.getGameWinner() != 0 && isScoreHidden();
         if (completed) showResult(state);
         else result.setVisible(false);
+        updateBackdrop();
     }
 
     void showRound(RoundResult completed) {
@@ -128,6 +133,7 @@ final class PongView extends StackPane {
         point.setOpacity(0);
         point.setTranslateY(-116);
         result.setVisible(false);
+        updateBackdrop();
     }
 
     private void updatePoint(long now, int seconds) {
@@ -166,6 +172,7 @@ final class PongView extends StackPane {
         go.setVisible(false);
         wasWaiting = false;
         goUntil = 0;
+        updateBackdrop();
     }
 
     boolean isMenuVisible() { return menu.isVisible(); }
@@ -175,8 +182,13 @@ final class PongView extends StackPane {
         if (visible) pausedAt = clock.getAsLong();
         else pausedNanos += Math.max(0, clock.getAsLong() - pausedAt);
         menu.setVisible(visible);
-        content.setEffect(visible ? menuBlur : null);
-        content.setMouseTransparent(visible);
+        updateBackdrop();
+    }
+
+    private void updateBackdrop() {
+        boolean obscured = menu.isVisible() || result.isVisible();
+        content.setEffect(obscured ? backdropBlur : null);
+        content.setMouseTransparent(obscured);
     }
 
     private long presentationNow() {
