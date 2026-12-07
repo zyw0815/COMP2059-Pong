@@ -294,12 +294,12 @@ public final class GameSession {
         if (miss == null) {
             return false;
         }
-        awardPoint(miss == Ball.ScoringLine.RIGHT);
-        return true;
+        return awardPoint(miss == Ball.ScoringLine.RIGHT);
     }
 
-    private void awardPoint(boolean leftPlayerScores) {
+    private boolean awardPoint(boolean leftPlayerScores) {
         RoundResult result = score.awardPoint(leftPlayerScores);
+        if (result == null) return false;
         resetBall();
         if (result.isGameComplete()) stop();
         notifyScores();
@@ -307,6 +307,7 @@ public final class GameSession {
         for (RoundObserver observer : new ArrayList<>(roundObservers)) {
             if (roundObservers.contains(observer)) observer.roundCompleted(result);
         }
+        return true;
     }
 
     Ball ball() {
