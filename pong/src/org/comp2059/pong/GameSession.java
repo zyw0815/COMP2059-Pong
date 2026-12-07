@@ -379,8 +379,7 @@ public final class GameSession {
      * @return an immutable snapshot that remains valid across future ticks and resets
      */
     public Snapshot snapshot() {
-        return new Snapshot(playfield, ball, paddles[0], paddles[1], score, options, effects.snapshot(),
-                options.hasPowerUps() ? items.snapshot() : null);
+        return new Snapshot(this);
     }
 
     /** Logical paddle controls that a controller can map to its input events. */
@@ -417,18 +416,21 @@ public final class GameSession {
         private final int matchWinner;
         private final RoundResult lastResult;
 
-        private Snapshot(PlayfieldBounds playfield, Ball ball, Paddle leftPaddle, Paddle rightPaddle,
-                         MatchScore score, PongOptions options, PowerUpEffects.Snapshot effects,
-                         PowerUpField.Item item) {
-            this.options = options;
+        private Snapshot(GameSession session) {
+            PlayfieldBounds playfield = session.playfield;
+            Ball ball = session.ball;
+            Paddle leftPaddle = session.paddles[0];
+            Paddle rightPaddle = session.paddles[1];
+            MatchScore score = session.score;
+            this.options = session.options;
             this.playfield = playfield;
             this.ballX = ball.centreX();
             this.ballY = ball.centreY();
             this.ballRadius = ball.getRadius();
             ballVelocityX = ball.velocityX();
             ballVelocityY = ball.velocityY();
-            this.effects = effects;
-            this.item = item;
+            this.effects = session.effects.snapshot();
+            this.item = session.options.hasPowerUps() ? session.items.snapshot() : null;
             this.leftPaddle = new PaddleState(leftPaddle);
             this.rightPaddle = new PaddleState(rightPaddle);
             this.leftScore = score.leftScore();

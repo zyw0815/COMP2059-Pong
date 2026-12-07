@@ -111,6 +111,13 @@ final class MenuStyle {
         choice.focusedProperty().addListener((property, before, focused) -> highlightChoice(choice));
     }
 
+    static void setupChoice(RadioButton choice) {
+        modeChoice(choice);
+        choice.setMinWidth(220);
+        choice.setPrefWidth(220);
+        choice.setMaxWidth(220);
+    }
+
     static void gameButton(Button button, boolean primary) {
         button.setMinHeight(56);
         Runnable update = () -> button.setStyle("-fx-font-family: 'Segoe UI'; -fx-font-size: 20px; "

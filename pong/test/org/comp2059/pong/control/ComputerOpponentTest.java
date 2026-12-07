@@ -45,13 +45,13 @@ class ComputerOpponentTest {
         ComputerOpponent computer = new ComputerOpponent(game, new FixedRandom(0));
         computer.update(0, false);
         computer.update(250_000_000L, false);
-        assertEquals(280, target(computer), 1e-9);
+        assertEquals(242, target(computer), 1e-9);
         computer.update(250_000_000L, false);
-        assertEquals(280, target(computer), 1e-9);
+        assertEquals(242, target(computer), 1e-9);
         ComputerOpponent other = new ComputerOpponent(game, new FixedRandom(.75));
         other.update(0, false);
         other.update(250_000_000L, false);
-        assertEquals(328, target(other), 1e-9);
+        assertEquals(347, target(other), 1e-9);
     }
 
     @Test

@@ -1,0 +1,61 @@
+package org.comp2059.pong.fx;
+
+import javafx.scene.canvas.Canvas;
+import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.paint.Color;
+import org.comp2059.pong.PowerUpEffects.Type;
+
+/** Compact code-drawn pickup symbols shared by the court and the settings legend. */
+final class PowerUpIcons {
+    private PowerUpIcons() { }
+
+    static Canvas icon(Type type, int size) {
+        Canvas canvas = new Canvas(size, size);
+        paint(canvas.getGraphicsContext2D(), type, size / 2.0, size / 2.0, size);
+        canvas.setAccessibleText(name(type));
+        canvas.setMouseTransparent(true);
+        return canvas;
+    }
+
+    static String name(Type type) {
+        switch (type) {
+            case GROW: return "Long paddle";
+            case SHRINK: return "Short paddle";
+            case FAST: return "Fast shot";
+            case SLOW: return "Slow shot";
+            default: throw new IllegalArgumentException("Unknown pickup");
+        }
+    }
+
+    static Color colour(Type type) {
+        return Color.web(type.getMultiplier() > 1 ? MenuStyle.MENU_MINT : MenuStyle.MENU_APRICOT);
+    }
+
+    static void paint(GraphicsContext graphics, Type type, double x, double y, double size) {
+        graphics.save();
+        graphics.translate(x - size / 2, y - size / 2);
+        graphics.scale(size / 24, size / 24);
+        graphics.setFill(Color.web(MenuStyle.PREVIEW_BACKGROUND));
+        graphics.fillRoundRect(.75, .75, 22.5, 22.5, 6, 6);
+        graphics.setStroke(colour(type));
+        graphics.setFill(colour(type));
+        graphics.setLineWidth(1.7);
+        graphics.strokeRoundRect(.75, .75, 22.5, 22.5, 6, 6);
+        if (type.isPaddle()) {
+            graphics.fillRoundRect(6, 5, 4, 14, 2, 2);
+            graphics.strokeLine(16, 5, 16, 19);
+            if (type == Type.GROW) {
+                graphics.strokePolyline(new double[] {13, 16, 19}, new double[] {8, 5, 8}, 3);
+                graphics.strokePolyline(new double[] {13, 16, 19}, new double[] {16, 19, 16}, 3);
+            } else {
+                graphics.strokePolyline(new double[] {13, 16, 19}, new double[] {5, 8, 5}, 3);
+                graphics.strokePolyline(new double[] {13, 16, 19}, new double[] {19, 16, 19}, 3);
+            }
+        } else {
+            graphics.fillOval(4, 9, 6, 6);
+            graphics.strokeLine(12, 12, 20, 12);
+            if (type == Type.FAST) graphics.strokeLine(16, 8, 16, 16);
+        }
+        graphics.restore();
+    }
+}

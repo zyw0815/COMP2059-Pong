@@ -17,6 +17,10 @@ import javafx.scene.shape.Rectangle;
 import org.comp2059.pong.GameSession;
 import org.comp2059.pong.PlayfieldBounds;
 import org.comp2059.pong.RoundResult;
+import org.comp2059.pong.PongOptions;
+import org.comp2059.pong.PowerUpEffects;
+import org.comp2059.pong.PowerUpEffects.Type;
+import org.comp2059.pong.PowerUpField;
 
 /** Draws immutable game data and owns the finite SCORE presentation, never scoring rules. */
 final class PongView extends StackPane {
@@ -32,6 +36,9 @@ final class PongView extends StackPane {
     final Button continueGame = new Button("New Game");
     final Button mainMenu = new Button("Exit to Main Menu");
     private final BorderPane content = new BorderPane();
+    private final Label leftEffects = MenuStyle.label("", 13, MenuStyle.MENU_MUTED, false);
+    private final Label rightEffects = MenuStyle.label("", 13, MenuStyle.MENU_MUTED, false);
+    private PongOptions options = PongOptions.DEFAULT;
     private final GaussianBlur backdropBlur = new GaussianBlur(12);
     private final Label openingNumber = MenuStyle.label("3", 72, MenuStyle.MENU_TEXT, true);
     private final Label pointTitle = MenuStyle.label("SCORE", 15, MenuStyle.MENU_MINT, true);
@@ -62,6 +69,14 @@ final class PongView extends StackPane {
     PongView(LongSupplier clock) {
         this.clock = clock;
         content.setPadding(new Insets(24));
+        leftEffects.setMinWidth(FIELD_WIDTH / 2.0);
+        rightEffects.setMinWidth(FIELD_WIDTH / 2.0);
+        rightEffects.setAlignment(Pos.CENTER_RIGHT);
+        HBox status = new HBox(leftEffects, rightEffects);
+        status.setMinHeight(24);
+        status.setMaxWidth(FIELD_WIDTH);
+        BorderPane.setAlignment(status, Pos.CENTER);
+        content.setTop(status);
         MenuStyle.gameButton(resume, true);
         MenuStyle.gameButton(newGame, false);
         MenuStyle.gameButton(home, false);
@@ -108,6 +123,10 @@ final class PongView extends StackPane {
     }
 
     void render(GameSession.Snapshot state, boolean running, boolean waiting, int seconds) {
+        options = state.getOptions();
+        leftEffects.setText(playerName(1) + effectText(state.getEffects(), 0));
+        String rightName = options.isComputer() ? "Computer / " + options.getDifficulty() : "Player 2";
+        rightEffects.setText(rightName + effectText(state.getEffects(), 1));
         drawCourt(state);
         resume.setDisable(!running || state.getGameWinner() != 0);
         long now = presentationNow();
@@ -127,7 +146,8 @@ final class PongView extends StackPane {
     void showRound(RoundResult completed) {
         activeResult = completed;
         resultStarted = presentationNow();
-        pointTitle.setText("SCORE  ·  Player " + completed.getScoringPlayer() + " scores");
+        String action = options.isComputer() && completed.getScoringPlayer() == 1 ? " score" : " scores";
+        pointTitle.setText("SCORE  ·  " + playerName(completed.getScoringPlayer()) + action);
         pointNumbers.setText(completed.getLeftScore() + " : " + completed.getRightScore());
         point.setVisible(true);
         point.setOpacity(0);
@@ -155,7 +175,8 @@ final class PongView extends StackPane {
     private void showResult(GameSession.Snapshot state) {
         boolean first = !result.isVisible();
         resultTitle.setText("GAME COMPLETE");
-        resultWinner.setText("Player " + state.getGameWinner() + " wins");
+        String action = options.isComputer() && state.getGameWinner() == 1 ? " win" : " wins";
+        resultWinner.setText(playerName(state.getGameWinner()) + action);
         resultScore.setText("Final score  " + state.getLeftScore() + " : " + state.getRightScore());
         result.setVisible(true);
         if (first && !menu.isVisible()) continueGame.requestFocus();
@@ -214,16 +235,52 @@ final class PongView extends StackPane {
         graphics.strokeRect(bounds.getLeft(), bounds.getTop(),
                 bounds.getRight() - (double) bounds.getLeft(), bounds.getBottom() - (double) bounds.getTop());
         graphics.setFill(Color.web(MenuStyle.MENU_MINT));
-        drawPaddle(graphics, state.getLeftPaddle());
+        drawPaddle(graphics, state.getLeftPaddle(), state.getEffects().getShotType(0));
         graphics.setFill(Color.web(MenuStyle.MENU_APRICOT));
-        drawPaddle(graphics, state.getRightPaddle());
+        drawPaddle(graphics, state.getRightPaddle(), state.getEffects().getShotType(1));
+        PowerUpField.Item item = state.getItem();
+        if (item != null) PowerUpIcons.paint(graphics, item.getType(), item.getX(), item.getY(),
+                PowerUpField.RADIUS * 2.0);
         int radius = state.getBallRadius();
         graphics.setFill(Color.web(MenuStyle.MENU_TEXT));
         graphics.fillOval(state.getBallX() - (double) radius, state.getBallY() - (double) radius,
                 radius * 2.0, radius * 2.0);
     }
 
-    private void drawPaddle(GraphicsContext graphics, GameSession.PaddleState paddle) {
+    private String playerName(int player) {
+        if (!options.isComputer()) return "Player " + player;
+        return player == 1 ? "You" : "Computer";
+    }
+
+    private static String effectText(PowerUpEffects.Snapshot effects, int player) {
+        String text = "";
+        Type size = effects.getSizeType(player);
+        Type shot = effects.getShotType(player);
+        if (size != null) text += "  |  " + PowerUpIcons.name(size) + " "
+                + seconds(effects.getSizeRemainingNanos(player)) + "s";
+        if (shot != null) text += "  |  " + PowerUpIcons.name(shot) + " "
+                + seconds(effects.getShotRemainingNanos(player)) + "s";
+        return text;
+    }
+
+    private static long seconds(long nanos) { return (nanos + 999_999_999L) / 1_000_000_000L; }
+
+    private void drawPaddle(GraphicsContext graphics, GameSession.PaddleState paddle, Type shot) {
+        if (shot != null) graphics.setFill(PowerUpIcons.colour(shot));
         graphics.fillRect(paddle.getX(), paddle.getY(), paddle.getWidth(), paddle.getHeight());
+        if (shot == null) return;
+        graphics.setStroke(Color.web(MenuStyle.MENU_TEXT));
+        graphics.setLineWidth(1.5);
+        graphics.strokeRect(paddle.getX() - 2.0, paddle.getY() - 2.0,
+                paddle.getWidth() + 4.0, paddle.getHeight() + 4.0);
+        double x = paddle.getX() + paddle.getWidth() / 2.0;
+        double y = paddle.getY() + paddle.getHeight() / 2.0;
+        if (shot == Type.FAST) {
+            graphics.strokePolyline(new double[] {x + 2, x - 2, x + 2, x - 2},
+                    new double[] {y - 10, y - 2, y + 2, y + 10}, 4);
+        } else {
+            graphics.strokeLine(x - 3, y - 4, x + 3, y - 4);
+            graphics.strokeLine(x - 3, y + 4, x + 3, y + 4);
+        }
     }
 }

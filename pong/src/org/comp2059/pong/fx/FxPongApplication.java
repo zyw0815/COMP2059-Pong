@@ -5,7 +5,7 @@ import javafx.stage.Stage;
 import org.comp2059.pong.control.PongNavigation;
 import org.comp2059.pong.control.PongNavigation.Page;
 
-/** Runs the two-player JavaFX flow with window-local sessions and explicit disposal. */
+/** Runs the local/computer JavaFX Pong flow with window-local sessions and explicit disposal. */
 public final class FxPongApplication extends Application {
     private final PongNavigation navigation = new PongNavigation(PongView.FIELD_WIDTH, PongView.FIELD_HEIGHT);
     private final ScreenCreator gameScreen = new GameScreenCreator();
@@ -74,9 +74,10 @@ public final class FxPongApplication extends Application {
         FxPage createPage(Stage stage) {
             Runnable start = destination == Page.MAIN
                     ? () -> modeScreen.show(stage) : () -> gameScreen.show(stage);
-            return new NavigationPage(destination, start,
+            return new NavigationPage(start,
                     () -> optionScreen.show(stage), () -> infoScreen.show(stage),
-                    () -> mainScreen.show(stage), stage::close);
+                    () -> mainScreen.show(stage), stage::close,
+                    navigation);
         }
     }
 
