@@ -83,6 +83,11 @@ final class PongArtwork {
             graphics.setFill(Color.web(MenuStyle.MENU_MINT, (i + 1) * 0.025));
             graphics.fillOval(point.getX() - 5, point.getY() - 5, 10, 10);
         }
+        paintActors(graphics, state);
+        graphics.restore();
+    }
+
+    static void paintActors(GraphicsContext graphics, GameSession.Snapshot state) {
         PowerUpIcons.paintPaddle(graphics, state, 0);
         PowerUpIcons.paintPaddle(graphics, state, 1);
         PowerUpField.Item item = state.getItem();
@@ -92,7 +97,6 @@ final class PongArtwork {
         graphics.setFill(Color.web(MenuStyle.MENU_TEXT));
         graphics.fillOval(state.getBallX() - (double) radius, state.getBallY() - (double) radius,
                 radius * 2.0, radius * 2.0);
-        graphics.restore();
     }
 
     private static Image createBackground() {

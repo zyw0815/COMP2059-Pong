@@ -20,7 +20,6 @@ import org.comp2059.pong.RoundResult;
 import org.comp2059.pong.PongOptions;
 import org.comp2059.pong.PowerUpEffects;
 import org.comp2059.pong.PowerUpEffects.Type;
-import org.comp2059.pong.PowerUpField;
 
 /** Draws immutable game data and owns the finite SCORE presentation, never scoring rules. */
 final class PongView extends StackPane {
@@ -234,15 +233,7 @@ final class PongView extends StackPane {
         graphics.setStroke(Color.web("#344456"));
         graphics.strokeRect(bounds.getLeft(), bounds.getTop(),
                 bounds.getRight() - (double) bounds.getLeft(), bounds.getBottom() - (double) bounds.getTop());
-        PowerUpIcons.paintPaddle(graphics, state, 0);
-        PowerUpIcons.paintPaddle(graphics, state, 1);
-        PowerUpField.Item item = state.getItem();
-        if (item != null) PowerUpIcons.paint(graphics, item.getType(), item.getX(), item.getY(),
-                PowerUpField.RADIUS * 2.0);
-        int radius = state.getBallRadius();
-        graphics.setFill(Color.web(MenuStyle.MENU_TEXT));
-        graphics.fillOval(state.getBallX() - (double) radius, state.getBallY() - (double) radius,
-                radius * 2.0, radius * 2.0);
+        PongArtwork.paintActors(graphics, state);
     }
 
     private String playerName(int player) {

@@ -14,7 +14,8 @@ import org.comp2059.pong.PowerUpField;
  */
 public final class PongPreviewController implements AutoCloseable {
     private static final long VARIANT_NANOS = 10_000_000_000L;
-    private final PongSessionController[] variants;
+    private final PongSessionController plain;
+    private final PongSessionController powered;
     private final LongSupplier clock;
     private final int centreY;
     private PongSessionController game;
@@ -38,12 +39,10 @@ public final class PongPreviewController implements AutoCloseable {
 
     PongPreviewController(int width, int height, LongSupplier clock) {
         this.clock = clock;
-        variants = new PongSessionController[] {
-            new PongSessionController(width, height, clock, 0),
-            new PongSessionController(width, height, clock, 0,
-                    new PongOptions(PongOptions.Mode.LOCAL, PongOptions.Difficulty.EASY, true))
-        };
-        game = variants[0];
+        plain = new PongSessionController(width, height, clock, 0);
+        powered = new PongSessionController(width, height, clock, 0,
+                new PongOptions(PongOptions.Mode.LOCAL, PongOptions.Difficulty.EASY, true));
+        game = plain;
         centreY = height / 2;
         resetSteering();
     }
@@ -94,7 +93,7 @@ public final class PongPreviewController implements AutoCloseable {
         if (intervals % 2 == 0) return;
         game.pause();
         active = 1 - active;
-        game = variants[active];
+        game = active == 0 ? plain : powered;
         game.resume();
         game.start();
         resetSteering();
@@ -147,7 +146,8 @@ public final class PongPreviewController implements AutoCloseable {
     public void close() {
         if (!closed) {
             closed = true;
-            for (PongSessionController variant : variants) variant.close();
+            plain.close();
+            powered.close();
         }
     }
 }

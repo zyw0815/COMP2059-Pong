@@ -101,7 +101,8 @@ class PongPreviewControllerTest {
         preview.start();
         now.set(10_000_000_000L);
         preview.pulse();
-        PongSessionController[] variants = (PongSessionController[]) read(preview, "variants");
+        PongSessionController[] variants = {(PongSessionController) read(preview, "plain"),
+                (PongSessionController) read(preview, "powered")};
         preview.close();
         preview.close();
         assertFalse(preview.isRunning());
