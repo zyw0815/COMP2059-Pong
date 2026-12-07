@@ -11,32 +11,55 @@ public final class RoundResult {
     private final boolean gameComplete;
     private final boolean matchComplete;
 
-    RoundResult(long roundNumber, int scoringPlayer, int leftScore, int rightScore,
-                int leftGames, int rightGames, boolean gameComplete, boolean matchComplete) {
+    RoundResult(long roundNumber, int scoringPlayer, MatchScore score) {
         this.roundNumber = roundNumber;
         this.scoringPlayer = scoringPlayer;
-        this.leftScore = leftScore;
-        this.rightScore = rightScore;
-        this.leftGames = leftGames;
-        this.rightGames = rightGames;
-        this.gameComplete = gameComplete;
-        this.matchComplete = matchComplete;
+        leftScore = score.leftScore();
+        rightScore = score.rightScore();
+        leftGames = score.leftGames();
+        rightGames = score.rightGames();
+        gameComplete = score.gameWinner() != 0;
+        matchComplete = score.matchWinner() != 0;
     }
 
-    /** @return one-based rally sequence within the owning match */
+    /**
+     * Returns one-based rally sequence within the owning match.
+     * @return one-based rally sequence within the owning match
+     */
     public long getRoundNumber() { return roundNumber; }
-    /** @return scoring player, 1 for left or 2 for right */
+    /**
+     * Returns scoring player, 1 for left or 2 for right.
+     * @return scoring player, 1 for left or 2 for right
+     */
     public int getScoringPlayer() { return scoringPlayer; }
-    /** @return left player's point score at completion */
+    /**
+     * Returns left player's point score at completion.
+     * @return left player's point score at completion
+     */
     public int getLeftScore() { return leftScore; }
-    /** @return right player's point score at completion */
+    /**
+     * Returns right player's point score at completion.
+     * @return right player's point score at completion
+     */
     public int getRightScore() { return rightScore; }
-    /** @return games won by the left player, including this completed game */
+    /**
+     * Returns games won by the left player, including this completed game.
+     * @return games won by the left player, including this completed game
+     */
     public int getLeftGames() { return leftGames; }
-    /** @return games won by the right player, including this completed game */
+    /**
+     * Returns games won by the right player, including this completed game.
+     * @return games won by the right player, including this completed game
+     */
     public int getRightGames() { return rightGames; }
-    /** @return whether this rally completed a game */
+    /**
+     * Returns whether this rally completed a game.
+     * @return whether this rally completed a game
+     */
     public boolean isGameComplete() { return gameComplete; }
-    /** @return whether this rally completed the match */
+    /**
+     * Returns whether this rally completed the match.
+     * @return whether this rally completed the match
+     */
     public boolean isMatchComplete() { return matchComplete; }
 }

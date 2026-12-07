@@ -33,8 +33,7 @@ final class MatchScore {
                 matchWinner = gameWinner;
             }
         }
-        lastResult = new RoundResult(++roundNumber, left ? 1 : 2, leftScore, rightScore,
-                leftGames, rightGames, gameWinner != 0, matchWinner != 0);
+        lastResult = new RoundResult(++roundNumber, left ? 1 : 2, this);
         return lastResult;
     }
 

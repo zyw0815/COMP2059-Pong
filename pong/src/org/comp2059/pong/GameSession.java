@@ -7,7 +7,7 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * Owns the ball, paddles, scores and held controls for one game.
+ * Owns the ball, paddles, point/game scores and held controls for one match.
  * The caller supplies the playfield size and drives ticks and held input
  * from one thread. A new session should be reset before starting play.
  */
@@ -61,7 +61,7 @@ public final class GameSession {
 
     /**
      * Centres the ball and paddles in a playfield laid out from the given
-     * dimensions, clears the score and disables input until {@link #start()}.
+     * dimensions, clears point and game scores and disables input until {@link #start()}.
      * The caller cancels any scheduled tick.
      *
      * @param width width of the available drawing area in pixels
@@ -346,7 +346,7 @@ public final class GameSession {
         RIGHT_DOWN
     }
 
-    /** Immutable positions, dimensions and scores captured at one instant. */
+    /** Immutable positions, dimensions, match scores and last rally captured at one instant. */
     public static final class Snapshot {
         private final PlayfieldBounds playfield;
         private final int ballX;
@@ -437,17 +437,35 @@ public final class GameSession {
             return rightScore;
         }
 
-        /** @return games won by the left player */
+        /**
+         * Returns games won by the left player.
+         * @return games won by the left player
+         */
         public int getLeftGames() { return leftGames; }
-        /** @return games won by the right player */
+        /**
+         * Returns games won by the right player.
+         * @return games won by the right player
+         */
         public int getRightGames() { return rightGames; }
-        /** @return the match's fixed odd game limit */
+        /**
+         * Returns the match's fixed odd game limit.
+         * @return the match's fixed odd game limit
+         */
         public int getBestOf() { return bestOf; }
-        /** @return game winner: 1 for left, 2 for right, or 0 while incomplete */
+        /**
+         * Returns game winner: 1 for left, 2 for right, or 0 while incomplete.
+         * @return game winner: 1 for left, 2 for right, or 0 while incomplete
+         */
         public int getGameWinner() { return gameWinner; }
-        /** @return match winner: 1 for left, 2 for right, or 0 while incomplete */
+        /**
+         * Returns match winner: 1 for left, 2 for right, or 0 while incomplete.
+         * @return match winner: 1 for left, 2 for right, or 0 while incomplete
+         */
         public int getMatchWinner() { return matchWinner; }
-        /** @return last immutable rally result, or null before play/after next game or Reset */
+        /**
+         * Returns last immutable rally result, or null before play/after next game or Reset.
+         * @return last immutable rally result, or null before play/after next game or Reset
+         */
         public RoundResult getLastResult() { return lastResult; }
     }
 
