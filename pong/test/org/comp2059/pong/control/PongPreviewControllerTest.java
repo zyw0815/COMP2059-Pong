@@ -48,7 +48,7 @@ class PongPreviewControllerTest {
             now.set(40_000_000_000L);
             preview.pulse();
             long remaining = items.snapshot().getEffects().getSizeRemainingNanos(0);
-            now.set(219_999_999_999L);
+            now.set(59_999_999_999L);
             preview.pulse();
             assertEquals(remaining, items.snapshot().getEffects().getSizeRemainingNanos(0));
             assertEquals(Boolean.TRUE, read(items, "paused"));

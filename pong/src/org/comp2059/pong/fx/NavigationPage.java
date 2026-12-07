@@ -47,7 +47,7 @@ final class NavigationPage extends FxPage {
         if (page == Page.MAIN) {
             preview = new ClassicPongPreview();
             sidebar = MenuStyle.sidebar("Pong", "Solo or two players \u00b7 One keyboard",
-                    new VBox(20, button("Start", start, true), button("Option", options, false),
+                    new VBox(6, button("Start", start, true), button("Option", options, false),
                             button("Info", info, false), button("Exit", exit, false)));
             content = preview.view();
         } else if (page == Page.MODE) {
@@ -90,8 +90,9 @@ final class NavigationPage extends FxPage {
         play = button("Play Classic Pong", start, true);
         modeDescription = body("");
         refreshMode(selected);
-        return MenuStyle.sidebar("Game Mode", "Classic Pong", local, computer,
-                modeDescription, new VBox(6, play, button("Back", home, false)));
+        return MenuStyle.sidebar("Game Mode", "Classic Pong",
+                new VBox(20, new VBox(6, local, computer), modeDescription,
+                        new VBox(6, play, button("Back", home, false))));
     }
 
     private void refreshMode(PongOptions selected) {
@@ -111,7 +112,9 @@ final class NavigationPage extends FxPage {
         VBox items = MenuStyle.section(text("Optional power-ups", 21),
                 body("Catch items with your paddle. Each point clears all items and effects."),
                 body("Long / short paddle: x1.5 / x0.5 for 6 active seconds."),
-                body("Fast / slow: charge the next hit for up to 6 active seconds. Normal acceleration, then x1.5 / x0.5."),
+                body("Fast / slow: charge your next hit for up to 6 active seconds; normal acceleration, then x1.5 / x0.5."),
+                body("Fast flight can reach 1170 px/s. The opponent's return removes its boost; walls do not."),
+                body("Blue icons are buffs. Yellow icons are debuffs."),
                 body("Exit to Main Menu returns home. MAIN Exit closes."));
         rules.setSpacing(10);
         items.setSpacing(10);

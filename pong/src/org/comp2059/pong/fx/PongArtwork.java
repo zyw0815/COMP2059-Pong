@@ -11,6 +11,7 @@ import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.VBox;
+import javafx.scene.layout.Region;
 import javafx.scene.paint.Color;
 import org.comp2059.pong.GameSession;
 import org.comp2059.pong.PowerUpField;
@@ -47,16 +48,13 @@ final class PongArtwork {
         return image;
     }
 
-    static VBox staticPreview() {
+    static Region staticPreview() {
         ImageView illustration = image();
         illustration.setPreserveRatio(true);
         VBox content = new VBox(18, MenuStyle.label(ClassicPongPreview.MODE_NAME, 28,
                 MenuStyle.MENU_TEXT, false), illustration);
-        illustration.fitWidthProperty().bind(content.widthProperty());
-        content.setMinWidth(0);
-        content.setMaxWidth(Double.MAX_VALUE);
         content.setMouseTransparent(true);
-        return content;
+        return MenuStyle.centeredPreview(content);
     }
 
     static ImageView paddleImage(String colour) {

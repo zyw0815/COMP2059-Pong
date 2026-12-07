@@ -6,8 +6,6 @@ import javafx.animation.AnimationTimer;
 import javafx.geometry.Point2D;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.control.Label;
-import javafx.scene.Group;
-import javafx.geometry.Pos;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
@@ -18,6 +16,7 @@ import org.comp2059.pong.control.PongPreviewController;
 final class ClassicPongPreview extends VBox implements MenuPreview {
     static final String MODE_NAME = "Classic Pong";
     private final PongPreviewController game;
+    private final Region viewport;
     private final Label title = MenuStyle.label(MODE_NAME, 28, MenuStyle.MENU_TEXT, false);
     private final Canvas actors = new Canvas(PongArtwork.WIDTH, PongArtwork.HEIGHT);
     private final List<Point2D> trail = new ArrayList<>();
@@ -41,27 +40,16 @@ final class ClassicPongPreview extends VBox implements MenuPreview {
         StackPane court = new StackPane(PongArtwork.background(), actors);
         court.setMinSize(PongArtwork.WIDTH, PongArtwork.HEIGHT);
         court.setMaxSize(PongArtwork.WIDTH, PongArtwork.HEIGHT);
-        Group scaled = new Group(court);
-        StackPane frame = new StackPane(scaled);
-        frame.setAlignment(Pos.TOP_LEFT);
-        frame.setMinSize(0, 0);
-        frame.prefHeightProperty().bind(widthProperty().multiply(
-                PongArtwork.HEIGHT / (double) PongArtwork.WIDTH));
-        scaled.scaleXProperty().bind(widthProperty().divide(PongArtwork.WIDTH));
-        scaled.scaleYProperty().bind(scaled.scaleXProperty());
-        // Scale around the top-left so both variants keep exactly the same layout baseline.
-        scaled.translateXProperty().bind(widthProperty().subtract(PongArtwork.WIDTH).divide(2));
-        scaled.translateYProperty().bind(frame.prefHeightProperty().subtract(PongArtwork.HEIGHT).divide(2));
-        getChildren().addAll(title, frame);
-        setMinWidth(0);
-        setMaxWidth(Double.MAX_VALUE);
+        getChildren().addAll(title, court);
+        setMinWidth(PongArtwork.WIDTH);
         setMouseTransparent(true);
+        viewport = MenuStyle.centeredPreview(this);
         render();
     }
 
     @Override
     public Region view() {
-        return this;
+        return viewport;
     }
 
     @Override

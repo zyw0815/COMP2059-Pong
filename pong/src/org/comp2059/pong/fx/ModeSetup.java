@@ -32,7 +32,7 @@ final class ModeSetup extends VBox {
     ModeSetup(PongOptions options, Consumer<PongOptions> changed) {
         this.options = options;
         this.changed = changed;
-        setSpacing(18);
+        setSpacing(32);
         setMinWidth(0);
         setMaxWidth(Double.MAX_VALUE);
         ToggleGroup difficulty = new ToggleGroup();
@@ -56,7 +56,7 @@ final class ModeSetup extends VBox {
             legend.getColumnConstraints().add(width);
         }
         legend.setHgap(18);
-        legend.setVgap(20);
+        legend.setVgap(12);
         Type[] types = Type.values();
         for (int i = 0; i < types.length; i++) {
             Type type = types[i];
@@ -66,9 +66,10 @@ final class ModeSetup extends VBox {
             entry.setMinWidth(210);
             legend.add(entry, i % 2, i / 2);
         }
-        Label note = text("Catch with your paddle. Effects / unused charges: 6s.\n"
-                + "Fast / slow applies on your next hit, after acceleration.\n"
-                + "A point clears everything; pause freezes timers.", 14);
+        Label note = text("Size effects / unused shots: 6 active seconds.\n"
+                + "Speed items charge your next hit, not the moving ball.\n"
+                + "Fast: up to 1170px/s, ending on the opponent's return.\n"
+                + "A point clears effects; pause freezes their timers.", 14);
         VBox computer = MenuStyle.section(text("Computer difficulty", 18), difficulties, explanation);
         VBox powerUps = MenuStyle.section(items, legend, note);
         getChildren().addAll(MenuStyle.label("Match setup", 28, MenuStyle.MENU_TEXT, false),
