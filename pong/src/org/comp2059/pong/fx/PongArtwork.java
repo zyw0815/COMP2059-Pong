@@ -48,10 +48,13 @@ final class PongArtwork {
     }
 
     static VBox staticPreview() {
-        VBox content = new VBox(12, MenuStyle.label(ClassicPongPreview.MODE_NAME, 18,
-                MenuStyle.MENU_TEXT, false), image());
-        content.setMinWidth(WIDTH);
-        content.setMaxWidth(WIDTH);
+        ImageView illustration = image();
+        illustration.setPreserveRatio(true);
+        VBox content = new VBox(18, MenuStyle.label(ClassicPongPreview.MODE_NAME, 28,
+                MenuStyle.MENU_TEXT, false), illustration);
+        illustration.fitWidthProperty().bind(content.widthProperty());
+        content.setMinWidth(0);
+        content.setMaxWidth(Double.MAX_VALUE);
         content.setMouseTransparent(true);
         return content;
     }

@@ -17,9 +17,8 @@ import org.comp2059.pong.control.PongPreviewController;
 /** Renders an isolated automatic classic game; one home page owns its lifetime. */
 final class ClassicPongPreview extends VBox implements MenuPreview {
     static final String MODE_NAME = "Classic Pong";
-    private final PongPreviewController game =
-            new PongPreviewController(PongView.FIELD_WIDTH, PongView.FIELD_HEIGHT);
-    private final Label title = MenuStyle.label(MODE_NAME, 26, MenuStyle.MENU_TEXT, false);
+    private final PongPreviewController game;
+    private final Label title = MenuStyle.label(MODE_NAME, 28, MenuStyle.MENU_TEXT, false);
     private final Canvas actors = new Canvas(PongArtwork.WIDTH, PongArtwork.HEIGHT);
     private final List<Point2D> trail = new ArrayList<>();
     private final AnimationTimer animation = new AnimationTimer() {
@@ -33,7 +32,12 @@ final class ClassicPongPreview extends VBox implements MenuPreview {
     private boolean closed;
 
     ClassicPongPreview() {
-        super(28);
+        this(new PongPreviewController(PongView.FIELD_WIDTH, PongView.FIELD_HEIGHT));
+    }
+
+    ClassicPongPreview(PongPreviewController game) {
+        super(18);
+        this.game = game;
         StackPane court = new StackPane(PongArtwork.background(), actors);
         court.setMinSize(PongArtwork.WIDTH, PongArtwork.HEIGHT);
         court.setMaxSize(PongArtwork.WIDTH, PongArtwork.HEIGHT);

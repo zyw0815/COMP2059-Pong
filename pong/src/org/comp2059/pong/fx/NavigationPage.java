@@ -47,7 +47,7 @@ final class NavigationPage extends FxPage {
         if (page == Page.MAIN) {
             preview = new ClassicPongPreview();
             sidebar = MenuStyle.sidebar("Pong", "Solo or two players \u00b7 One keyboard",
-                    new VBox(6, button("Start", start, true), button("Option", options, false),
+                    new VBox(14, button("Start", start, true), button("Option", options, false),
                             button("Info", info, false), button("Exit", exit, false)));
             content = preview.view();
         } else if (page == Page.MODE) {
@@ -59,11 +59,13 @@ final class NavigationPage extends FxPage {
             controls.addAll(2, setup.controls());
             content = setup;
         } else if (page == Page.OPTION) {
-            sidebar = MenuStyle.sidebar("Option", "Settings",
-                    body("No settings are available yet."), button("Back", home, false));
+            sidebar = MenuStyle.sidebar("Option", "Settings", button("Back", home, false),
+                    body("No settings are available yet."));
             content = PongArtwork.staticPreview();
         } else if (page == Page.INFO) {
-            sidebar = MenuStyle.sidebar("Info", "Controls and rules", button("Back", home, false));
+            sidebar = MenuStyle.sidebar("Info", "Controls and rules", button("Back", home, false),
+                    new VBox(24, player("Player 1", "Q", "A", MenuStyle.MENU_MINT),
+                            player("Player 2", "\u2191", "\u2193", MenuStyle.MENU_APRICOT)));
             content = instructions();
         } else {
             throw new IllegalArgumentException("Not a navigation page: " + page);
@@ -100,24 +102,20 @@ final class NavigationPage extends FxPage {
     }
 
     private static VBox instructions() {
-        HBox players = new HBox(36,
-                player("Player 1", "Q", "A", MenuStyle.MENU_MINT),
-                player("Player 2", "\u2191", "\u2193", MenuStyle.MENU_APRICOT));
-        VBox rules = new VBox(5, text("How to play", 22),
-                body("Solo: Q/A vs computer; local: Q/A vs ↑/↓."),
-                body("Choose players, difficulty and power-ups before Play."),
-                body("One game: first to 11, win by two; no deuce cap."),
-                body("Opening: 3s locked. After a point: 3s, paddles active."),
-                body("Esc pauses. New Game resets and restarts the countdown."),
-                body("Catch items with your paddle. All clear after a point."),
-                body("Long/short paddle: x1.25/x0.75 for 6 active seconds."),
-                body("Fast/slow: charge the next hit for up to 6 active seconds."),
-                body("Charged hit: normal acceleration, then x1.25/x0.75."),
-                body("Exit to Main Menu returns home; MAIN Exit closes."));
-        VBox content = new VBox(18, text("Controls", 24), players, rules);
-        content.setMinWidth(500);
-        content.setPrefWidth(500);
-        content.setMaxWidth(500);
+        VBox rules = MenuStyle.section(text("Classic Pong", 21),
+                body("Solo: Q/A vs computer. Local: Q/A vs ↑/↓."),
+                body("One game to 11; win by two, with no deuce cap."),
+                body("Play / New Game: 3s countdown; ball and paddles locked."),
+                body("After a point: 3s SCORE wait; paddles remain active."),
+                body("Esc pauses. New Game clears and restarts the game."));
+        VBox items = MenuStyle.section(text("Optional power-ups", 21),
+                body("Catch items with your paddle. Each point clears all items and effects."),
+                body("Long / short paddle: x1.5 / x0.5 for 6 active seconds."),
+                body("Fast / slow: charge the next hit for up to 6 active seconds. Normal acceleration, then x1.5 / x0.5."),
+                body("Exit to Main Menu returns home. MAIN Exit closes."));
+        VBox content = new VBox(18, text("How to play", 28), rules, items);
+        content.setMinWidth(0);
+        content.setMaxWidth(Double.MAX_VALUE);
         return content;
     }
 
@@ -144,8 +142,9 @@ final class NavigationPage extends FxPage {
     }
 
     private static Label body(String text) {
-        Label label = MenuStyle.label(text, 16, MenuStyle.MENU_MUTED, false);
+        Label label = MenuStyle.label(text, 17, MenuStyle.MENU_MUTED, false);
         label.setWrapText(true);
+        label.setMaxWidth(Double.MAX_VALUE);
         return label;
     }
 

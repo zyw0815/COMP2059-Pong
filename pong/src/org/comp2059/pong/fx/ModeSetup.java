@@ -10,6 +10,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.RadioButton;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import org.comp2059.pong.PongOptions;
@@ -31,9 +32,9 @@ final class ModeSetup extends VBox {
     ModeSetup(PongOptions options, Consumer<PongOptions> changed) {
         this.options = options;
         this.changed = changed;
-        setSpacing(14);
-        setMinWidth(500);
-        setMaxWidth(500);
+        setSpacing(18);
+        setMinWidth(0);
+        setMaxWidth(Double.MAX_VALUE);
         ToggleGroup difficulty = new ToggleGroup();
         easy.setToggleGroup(difficulty);
         hard.setToggleGroup(difficulty);
@@ -43,28 +44,35 @@ final class ModeSetup extends VBox {
         hard.setSelected(options.getDifficulty() == Difficulty.HARD);
         items.setSelected(options.hasPowerUps());
         items.setMinHeight(42);
-        items.setStyle("-fx-font-family: 'Segoe UI'; -fx-font-size: 20px; -fx-text-fill: "
+        items.setStyle("-fx-font-family: 'Segoe UI'; -fx-font-size: 22px; -fx-text-fill: "
                 + MenuStyle.MENU_TEXT + "; -fx-focus-color: " + MenuStyle.MENU_MINT
                 + "; -fx-faint-focus-color: transparent; -fx-cursor: hand;");
         easy.setOnAction(event -> update());
         hard.setOnAction(event -> update());
         items.setOnAction(event -> update());
+        for (int column = 0; column < 2; column++) {
+            ColumnConstraints width = new ColumnConstraints();
+            width.setPercentWidth(50);
+            legend.getColumnConstraints().add(width);
+        }
         legend.setHgap(18);
-        legend.setVgap(16);
+        legend.setVgap(20);
         Type[] types = Type.values();
         for (int i = 0; i < types.length; i++) {
             Type type = types[i];
             HBox entry = new HBox(10, PowerUpIcons.icon(type),
-                    text(PowerUpIcons.name(type) + "  x" + type.getMultiplier(), 15));
+                    text(PowerUpIcons.name(type) + "  x" + type.getMultiplier(), 16));
             entry.setAlignment(Pos.CENTER_LEFT);
-            entry.setMinWidth(230);
+            entry.setMinWidth(210);
             legend.add(entry, i % 2, i / 2);
         }
-        Label note = text("Catch with your paddle. Size/unused charge lasts 6s.\n"
-                + "A speed charge affects your next hit, then is consumed.\n"
-                + "A point clears items/effects; pause freezes their timers.", 15);
-        getChildren().addAll(MenuStyle.label("Match setup", 24, MenuStyle.MENU_TEXT, false),
-                text("Computer difficulty", 16), difficulties, explanation, items, legend, note);
+        Label note = text("Catch with your paddle. Effects / unused charges: 6s.\n"
+                + "Fast / slow applies on your next hit, after acceleration.\n"
+                + "A point clears everything; pause freezes timers.", 14);
+        VBox computer = MenuStyle.section(text("Computer difficulty", 18), difficulties, explanation);
+        VBox powerUps = MenuStyle.section(items, legend, note);
+        getChildren().addAll(MenuStyle.label("Match setup", 28, MenuStyle.MENU_TEXT, false),
+                computer, powerUps);
         refresh();
     }
 
@@ -98,7 +106,7 @@ final class ModeSetup extends VBox {
     private static Label text(String text, int size) {
         Label label = MenuStyle.label(text, size, MenuStyle.MENU_MUTED, false);
         label.setWrapText(true);
-        label.setMaxWidth(490);
+        label.setMaxWidth(Double.MAX_VALUE);
         return label;
     }
 }
