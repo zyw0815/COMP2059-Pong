@@ -59,7 +59,7 @@ public final class FxPongApplication extends Application {
 
         @Override
         FxPage createPage(Stage stage) {
-            return new GamePage(navigation.game(), () -> sessionScreen.show(stage));
+            return new GamePage(navigation.game(), () -> sessionScreen.show(stage), () -> mainScreen.show(stage));
         }
     }
 
