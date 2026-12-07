@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicLong;
 import org.comp2059.pong.GameSession;
 import org.comp2059.pong.RoundResult;
+import org.comp2059.pong.RoundObserver;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -144,6 +145,20 @@ class PongSessionCountdownTest {
             assertEquals(0, preview.snapshot().getLeftGames(), "completed demo matches restart cleanly");
             assertEquals(0, game.snapshot().getLeftScore(), "preview cannot change playable state");
         }
+    }
+
+    @Test
+    @DisplayName("TC-012.4.5 Controller subscriptions are unique and can be detached")
+    void controllerPublishesOnlyToCurrentSubscribers() throws Exception {
+        List<RoundResult> results = new ArrayList<>();
+        RoundObserver observer = results::add;
+        assertTrue(game.addRoundObserver(observer));
+        assertFalse(game.addRoundObserver(observer));
+        forceMiss(model(), true);
+        assertEquals(1, results.size());
+        game.removeRoundObserver(observer);
+        forceMiss(model(), false);
+        assertEquals(1, results.size());
     }
 
     private long reachPoint() {

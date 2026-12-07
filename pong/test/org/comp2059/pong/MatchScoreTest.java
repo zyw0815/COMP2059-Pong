@@ -10,9 +10,9 @@ class MatchScoreTest {
     void completesOnlyAtElevenWithTwoPointLead() {
         MatchScore score = new MatchScore(3);
         for (int i = 0; i < 10; i++) {
-            assertFalse(score.awardPoint(true).isGameComplete());
+            assertFalse(point(score, true).isGameComplete());
         }
-        RoundResult result = score.awardPoint(true);
+        RoundResult result = point(score, true);
         assertAll(() -> assertTrue(result.isGameComplete()),
                 () -> assertFalse(result.isMatchComplete()),
                 () -> assertEquals(11, result.getLeftScore()),
@@ -36,11 +36,11 @@ class MatchScoreTest {
     void deuceContinuesUntilTwoPointLead() {
         MatchScore score = new MatchScore(3);
         for (int i = 0; i < 40; i++) {
-            assertFalse(score.awardPoint(true).isGameComplete());
-            assertFalse(score.awardPoint(false).isGameComplete());
+            assertFalse(point(score, true).isGameComplete());
+            assertFalse(point(score, false).isGameComplete());
         }
-        assertFalse(score.awardPoint(true).isGameComplete());
-        RoundResult result = score.awardPoint(true);
+        assertFalse(point(score, true).isGameComplete());
+        RoundResult result = point(score, true);
         assertTrue(result.isGameComplete());
         assertEquals(42, result.getLeftScore());
         assertEquals(40, result.getRightScore());
@@ -124,11 +124,11 @@ class MatchScoreTest {
     @DisplayName("TC-012.4.5 Completed results are immutable and numbered once per rally")
     void publishesOneResultPerRallyIncludingTerminalPoint() {
         MatchScore score = new MatchScore(3);
-        RoundResult first = score.awardPoint(false);
+        RoundResult first = point(score, false);
         assertEquals(1, first.getRoundNumber());
         assertEquals(2, first.getScoringPlayer());
         RoundResult last = null;
-        for (int i = 0; i < 11; i++) last = score.awardPoint(true);
+        for (int i = 0; i < 11; i++) last = point(score, true);
         assertNotNull(last);
         assertEquals(12, last.getRoundNumber());
         assertTrue(last.isGameComplete());
@@ -141,8 +141,14 @@ class MatchScoreTest {
 
     private static RoundResult win(MatchScore score, boolean left) {
         RoundResult result = null;
-        for (int i = 0; i < 11; i++) result = score.awardPoint(left);
+        for (int i = 0; i < 11; i++) result = point(score, left);
         assertNotNull(result);
-        return result;
+        return java.util.Objects.requireNonNull(result);
+    }
+
+    private static RoundResult point(MatchScore score, boolean left) {
+        RoundResult result = score.awardPoint(left);
+        assertNotNull(result, "an active rally must produce one result");
+        return java.util.Objects.requireNonNull(result);
     }
 }
