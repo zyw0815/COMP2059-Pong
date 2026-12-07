@@ -46,10 +46,12 @@ class PongGameFlowTest {
                 pulse(old, clock, time);
             }
             old.clearHeldControls();
-            for (long time = 360; time <= 5000 && !old.isWaitingForServe(); time += 10) {
+            for (long time = 360; time <= 7000 && old.snapshot().getLeftScore() + old.snapshot().getRightScore() == 0; time += 10) {
                 pulse(old, clock, time);
             }
             assertTrue(old.isWaitingForServe(), "the old session must have a pending serve");
+            assertEquals(1, old.snapshot().getLeftScore() + old.snapshot().getRightScore(),
+                    "this is a post-point wait, not the opening countdown");
             old.press(Control.LEFT_DOWN);
             flow.leaveGame();
             GameSession.Snapshot stopped = old.snapshot();

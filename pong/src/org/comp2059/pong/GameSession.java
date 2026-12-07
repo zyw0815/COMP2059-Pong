@@ -16,7 +16,7 @@ public final class GameSession {
     public static final int TICK_MILLIS = 10;
 
     /** Time before the next ball tick after a point, in milliseconds. */
-    public static final int SERVE_DELAY_MILLIS = 1_500;
+    public static final int SERVE_DELAY_MILLIS = 3_000;
 
     /** Accepted continuous paddle speed, in pixels per second. */
     public static final int PADDLE_PIXELS_PER_SECOND = 600;

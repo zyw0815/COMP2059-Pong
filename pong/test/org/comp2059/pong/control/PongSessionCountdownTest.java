@@ -1,0 +1,158 @@
+package org.comp2059.pong.control;
+
+import java.lang.reflect.Field;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicLong;
+import org.comp2059.pong.GameSession;
+import org.comp2059.pong.RoundResult;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+
+class PongSessionCountdownTest {
+    private final AtomicLong now = new AtomicLong();
+    private final PongSessionController game = new PongSessionController(790, 419, now::get);
+
+    @AfterEach void close() { game.close(); }
+
+    @Test
+    @DisplayName("TC-012.4.6 Opening ball waits the complete three seconds")
+    void openingWaitAndRepeatedStart() {
+        game.start();
+        assertTrue(game.isWaitingForServe());
+        assertEquals(3, game.getServeCountdown());
+        at(2999);
+        assertCentre();
+        assertEquals(1, game.getServeCountdown());
+        game.start();
+        at(3000);
+        assertFalse(game.isWaitingForServe());
+        assertNotEquals(395, game.snapshot().getBallX());
+    }
+
+    @Test
+    @DisplayName("TC-012.4.7 SCORE and the post-point deadline share three seconds")
+    void pointWaitUsesOneInterval() {
+        long point = reachPoint();
+        at(point + 2999);
+        assertCentre();
+        assertTrue(game.isWaitingForServe());
+        at(point + 3000);
+        assertFalse(game.isWaitingForServe());
+        assertNotEquals(395, game.snapshot().getBallX());
+    }
+
+    @Test
+    @DisplayName("TC-012.4.8 Delayed SCORE withdrawal holds the ball beyond its deadline")
+    void presentationMustWithdrawBeforeServe() {
+        long[] token = {-1};
+        game.addRoundObserver(result -> token[0] = game.holdServeForPresentation());
+        long point = reachPoint();
+        assertFalse(game.completeServePresentation(token[0]));
+        at(point + 5000);
+        assertCentre();
+        assertEquals(0, game.getServeCountdown());
+        assertTrue(game.isWaitingForServe());
+        assertFalse(game.completeServePresentation(token[0] - 1));
+        assertTrue(game.completeServePresentation(token[0]));
+        game.pulse();
+        assertFalse(game.isWaitingForServe());
+        assertTrue(Math.abs(game.snapshot().getBallX() - 395) <= 6,
+                "a delayed serve must not catch up five ticks in one frame");
+    }
+
+    @Test
+    @DisplayName("TC-012.4.9 Reset invalidates old presentation tokens")
+    void resetCancelsOldPresentation() {
+        game.start();
+        long oldToken = game.holdServeForPresentation();
+        game.reset();
+        at(6000);
+        assertCentre();
+        assertFalse(game.isRunning());
+        game.start();
+        long token = game.holdServeForPresentation();
+        at(9000);
+        assertFalse(game.completeServePresentation(oldToken));
+        assertCentre();
+        assertTrue(game.completeServePresentation(token));
+        game.pulse();
+        assertNotEquals(395, game.snapshot().getBallX());
+    }
+
+    @Test
+    @DisplayName("TC-012.4.9 Closing detaches result observers and ignores stale acknowledgements")
+    void closeIsFinal() throws Exception {
+        List<RoundResult> results = new ArrayList<>();
+        game.addRoundObserver(results::add);
+        game.start();
+        long token = game.holdServeForPresentation();
+        GameSession model = model();
+        game.close();
+        at(10000);
+        assertFalse(game.completeServePresentation(token));
+        assertCentre();
+        assertFalse(game.isWaitingForServe());
+        forceMiss(model, true);
+        assertTrue(results.isEmpty());
+        assertThrows(IllegalStateException.class, () -> game.addRoundObserver(results::add));
+    }
+
+    @Test
+    @DisplayName("TC-012.4.4 Completed games wait for Next Game, final matches require Reset")
+    void nextGameAndRematchHaveFreshOpeningWaits() throws Exception {
+        GameSession model = model();
+        game.start();
+        for (int i = 0; i < 11; i++) forceMiss(model, true);
+        assertFalse(game.isRunning());
+        assertEquals(1, game.snapshot().getLeftGames());
+        game.start();
+        assertFalse(game.isRunning(), "Start cannot restart a finished game");
+        assertTrue(game.nextGame());
+        assertEquals(0, game.snapshot().getLeftScore());
+        assertEquals(1, game.snapshot().getLeftGames());
+        assertTrue(game.isWaitingForServe());
+        for (int i = 0; i < 11; i++) forceMiss(model, true);
+        assertEquals(1, game.snapshot().getMatchWinner());
+        assertFalse(game.nextGame());
+        game.reset();
+        game.start();
+        assertEquals(0, game.snapshot().getLeftGames());
+        assertEquals(3, game.getServeCountdown());
+    }
+
+    private long reachPoint() {
+        game.start();
+        game.press(GameSession.Control.LEFT_UP);
+        game.press(GameSession.Control.RIGHT_UP);
+        for (long millis = 10; millis <= 10000; millis += 10) {
+            at(millis);
+            if (millis == 350) game.clearHeldControls();
+            if (game.snapshot().getLeftScore() + game.snapshot().getRightScore() == 1) return millis;
+        }
+        throw new AssertionError("The serve must miss paddles positioned at the top");
+    }
+
+    private GameSession model() throws Exception {
+        Field field = PongSessionController.class.getDeclaredField("session");
+        field.setAccessible(true);
+        return (GameSession) field.get(game);
+    }
+
+    private static void forceMiss(GameSession model, boolean left) throws Exception {
+        Field field = GameSession.class.getDeclaredField("ball");
+        field.setAccessible(true);
+        org.comp2059.pong.Ball ball = (org.comp2059.pong.Ball) field.get(model);
+        ball.setLocation(left ? 782 : 8, 70);
+        ball.setSpeed(left ? 6 : -6, 0);
+        assertTrue(model.advanceTick());
+    }
+
+    private void at(long millis) { now.set(millis * 1_000_000); game.pulse(); }
+    private void assertCentre() {
+        assertEquals(395, game.snapshot().getBallX());
+        assertEquals(209, game.snapshot().getBallY());
+    }
+}

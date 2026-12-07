@@ -53,31 +53,31 @@ class PongSessionControllerTest {
     @DisplayName("TC-016.2 Ball ticks and continuous held input keep their separate timing")
     void respectsBallAndInputDeadlines() {
         game.start();
-        at(9);
+        at(2999);
         assertBallAtCentre();
-        at(10);
+        at(3000);
         assertEquals(6, Math.abs(game.snapshot().getBallX() - 395));
         assertEquals(6, Math.abs(game.snapshot().getBallY() - 209));
         assertTrue(game.press(Control.LEFT_DOWN));
         assertEquals(154, game.snapshot().getLeftPaddle().getY());
         for (long time = 20; time <= 110; time += 10) {
-            at(time);
+            at(time + 2990);
         }
         assertFalse(game.press(Control.LEFT_DOWN), "OS repeat is ignored");
         assertEquals(214, game.snapshot().getLeftPaddle().getY());
-        at(120);
+        at(3110);
         assertEquals(220, game.snapshot().getLeftPaddle().getY());
         game.release(Control.LEFT_DOWN);
         assertTrue(game.press(Control.LEFT_UP));
-        at(130);
+        at(3120);
         assertEquals(214, game.snapshot().getLeftPaddle().getY());
         game.clearHeldControls();
-        at(600);
+        at(3590);
         assertEquals(214, game.snapshot().getLeftPaddle().getY(), "focus cleanup stops movement away from a boundary");
     }
 
     @Test
-    @DisplayName("TC-016.3 Paddles repeat while the replacement waits the full 1500 ms")
+    @DisplayName("TC-016.3 Paddles repeat while the replacement waits the full 3000 ms")
     void keepsInputActiveDuringTheFullServeWait() {
         long pointTime = reachFirstPoint();
         assertTrue(game.isWaitingForServe());
@@ -87,10 +87,10 @@ class PongSessionControllerTest {
         at(pointTime + 250);
         assertTrue(game.snapshot().getLeftPaddle().getY() > afterPress);
         assertBallAtCentre();
-        at(pointTime + 1499);
+        at(pointTime + GameSession.SERVE_DELAY_MILLIS - 1);
         assertBallAtCentre();
         assertTrue(game.isWaitingForServe());
-        at(pointTime + 1500);
+        at(pointTime + GameSession.SERVE_DELAY_MILLIS);
         assertFalse(game.isWaitingForServe());
         assertEquals(6, Math.abs(game.snapshot().getBallX() - 395));
         assertEquals(6, Math.abs(game.snapshot().getBallY() - 209));
@@ -110,6 +110,8 @@ class PongSessionControllerTest {
         assertFalse(game.press(Control.LEFT_DOWN));
         game.start();
         at(pointTime + 2010);
+        assertBallAtCentre();
+        at(pointTime + 5000);
         assertEquals(6, Math.abs(game.snapshot().getBallX() - 395));
         game.press(Control.RIGHT_DOWN);
         game.close();
@@ -131,12 +133,12 @@ class PongSessionControllerTest {
         long point = reachFirstPoint();
         GameSession.Snapshot waiting = game.snapshot();
         game.start();
-        at(point + 1499);
+        at(point + GameSession.SERVE_DELAY_MILLIS - 1);
         assertTrue(game.isWaitingForServe());
         assertBallAtCentre();
         assertEquals(waiting.getLeftScore(), game.snapshot().getLeftScore());
         assertEquals(waiting.getRightScore(), game.snapshot().getRightScore());
-        at(point + 1500);
+        at(point + GameSession.SERVE_DELAY_MILLIS);
         assertFalse(game.isWaitingForServe());
         assertEquals(1, totalScore());
     }
@@ -153,10 +155,10 @@ class PongSessionControllerTest {
         long nextPoint = reachFirstPoint();
         assertTrue(nextPoint > point + 2000);
         assertEquals(1, totalScore());
-        at(nextPoint + 1499);
+        at(nextPoint + GameSession.SERVE_DELAY_MILLIS - 1);
         assertBallAtCentre();
         assertTrue(game.isWaitingForServe());
-        at(nextPoint + 1500);
+        at(nextPoint + GameSession.SERVE_DELAY_MILLIS);
         assertFalse(game.isWaitingForServe());
     }
 

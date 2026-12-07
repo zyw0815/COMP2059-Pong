@@ -3,6 +3,8 @@ package org.comp2059.pong.control;
 import java.util.function.LongSupplier;
 import org.comp2059.pong.GameSession;
 import org.comp2059.pong.ScoreObserver;
+import org.comp2059.pong.RoundObserver;
+import org.comp2059.pong.RoundResult;
 
 /**
  * Drives one session from a UI pulse using a monotonic nanosecond clock.
@@ -21,26 +23,34 @@ public final class PongSessionController implements PaddleInput, AutoCloseable {
     private boolean waitingForServe;
     private long nextBallTick;
     private long lastInputTime;
+    private final int openingDelayMillis;
+    private long serveGeneration;
+    private boolean presentationComplete = true;
 
     PongSessionController(int width, int height, LongSupplier clock) {
+        this(width, height, clock, GameSession.SERVE_DELAY_MILLIS);
+    }
+
+    PongSessionController(int width, int height, LongSupplier clock, int openingDelayMillis) {
+        this.openingDelayMillis = openingDelayMillis;
         this.width = width;
         this.height = height;
         this.clock = clock;
         session.reset(width, height);
+        session.addRoundObserver(this::onRound);
     }
 
     /**
-     * Starts a reset session, clearing stale input before scheduling ticks.
+     * Starts a reset session, clearing stale input before a three-second opening wait.
      * @throws IllegalStateException if this controller has been closed
      */
     public void start() {
         requireOpen();
-        if (!running) {
+        if (!running && session.snapshot().getGameWinner() == 0) {
             session.start();
             running = true;
-            waitingForServe = false;
             lastInputTime = clock.getAsLong();
-            nextBallTick = lastInputTime + millis(GameSession.TICK_MILLIS);
+            beginServeWait(lastInputTime, openingDelayMillis);
         }
     }
 
@@ -50,8 +60,7 @@ public final class PongSessionController implements PaddleInput, AutoCloseable {
      */
     public void reset() {
         requireOpen();
-        running = false;
-        waitingForServe = false;
+        cancelTiming();
         session.reset(width, height);
     }
 
@@ -100,25 +109,113 @@ public final class PongSessionController implements PaddleInput, AutoCloseable {
      * After a point, the full serve delay starts at this observed pulse.
      */
     public void pulse() {
-        if (!running || closed) {
-            return;
-        }
+        if (!running || closed) return;
         long now = clock.getAsLong();
         advanceInput(now);
+        if (waitingForServe) {
+            if (now - nextBallTick < 0 || !presentationComplete) return;
+            waitingForServe = false;
+            // A delayed render must not accumulate a burst of overdue serve ticks.
+            nextBallTick = now;
+        }
         int ticks = 0;
         while (now - nextBallTick >= 0 && ticks < MAX_CATCH_UP_TICKS) {
-            waitingForServe = false;
-            if (session.advanceTick()) {
-                waitingForServe = true;
-                nextBallTick = now + millis(GameSession.SERVE_DELAY_MILLIS);
-                return;
-            }
+            if (session.advanceTick()) return;
             nextBallTick += millis(GameSession.TICK_MILLIS);
             ticks++;
         }
-        if (now - nextBallTick >= 0) {
-            nextBallTick = now + millis(GameSession.TICK_MILLIS);
+        if (now - nextBallTick >= 0) nextBallTick = now + millis(GameSession.TICK_MILLIS);
+    }
+
+    private void onRound(RoundResult result) {
+        if (result.isGameComplete()) {
+            cancelTiming();
+            session.stop();
+        } else {
+            beginServeWait(clock.getAsLong(), GameSession.SERVE_DELAY_MILLIS);
         }
+    }
+
+    private void beginServeWait(long now, int delayMillis) {
+        serveGeneration++;
+        presentationComplete = true;
+        waitingForServe = true;
+        nextBallTick = now + millis(delayMillis);
+    }
+
+    private void cancelTiming() {
+        running = false;
+        waitingForServe = false;
+        presentationComplete = true;
+        serveGeneration++;
+    }
+
+    /**
+     * Continues a non-final completed game with clean points and a new countdown.
+     * @return whether the next game was started
+     * @throws IllegalStateException if closed
+     */
+    public boolean nextGame() {
+        requireOpen();
+        if (!session.nextGame()) return false;
+        cancelTiming();
+        start();
+        return true;
+    }
+
+    /**
+     * Holds the current serve until its SCORE presentation is completely withdrawn.
+     * Call during the completed-rally notification, on the owning UI thread.
+     * @return generation token to acknowledge, or -1 when no serve is pending
+     */
+    public long holdServeForPresentation() {
+        if (closed || !waitingForServe) return -1;
+        presentationComplete = false;
+        return serveGeneration;
+    }
+
+    /**
+     * Releases the current presentation only after its deadline and full withdrawal.
+     * A token from Reset, a previous serve or a retired page cannot release a new serve.
+     * @param generation token returned by holdServeForPresentation
+     * @return whether this acknowledgement belongs to the current elapsed wait
+     */
+    public boolean completeServePresentation(long generation) {
+        if (closed || !waitingForServe || generation != serveGeneration
+                || clock.getAsLong() - nextBallTick < 0) return false;
+        presentationComplete = true;
+        return true;
+    }
+
+    /**
+     * Reports the countdown using the same monotonic deadline as ball advancement.
+     * @return seconds remaining rounded up, or zero once elapsed/not waiting
+     */
+    public int getServeCountdown() {
+        if (!waitingForServe || closed) return 0;
+        long remaining = Math.max(0, nextBallTick - clock.getAsLong());
+        return (int) ((remaining + 999_999_999L) / 1_000_000_000L);
+    }
+
+    /**
+     * Subscribes to completed rallies, without emitting a registration result.
+     * Internal timing is updated before external callbacks run.
+     * @param observer non-null completed-rally consumer on the owning thread
+     * @return whether this registration was new
+     * @throws IllegalStateException if closed
+     * @throws NullPointerException if observer is null
+     */
+    public boolean addRoundObserver(RoundObserver observer) {
+        requireOpen();
+        return session.addRoundObserver(observer);
+    }
+
+    /**
+     * Removes one completed-rally observer, including after closure.
+     * @param observer consumer to detach
+     */
+    public void removeRoundObserver(RoundObserver observer) {
+        session.removeRoundObserver(observer);
     }
 
     private void advanceInput(long now) {
@@ -166,7 +263,7 @@ public final class PongSessionController implements PaddleInput, AutoCloseable {
     }
 
     /**
-     * Reports whether a point has deferred the replacement ball's next tick.
+     * Reports whether an opening or post-point countdown/presentation defers ball ticks.
      * @return whether the replacement ball is waiting for its next serve
      */
     public boolean isWaitingForServe() {
@@ -176,11 +273,11 @@ public final class PongSessionController implements PaddleInput, AutoCloseable {
     /** Disables further advancement and releases input; safe to call repeatedly. */
     @Override
     public void close() {
-        running = false;
-        waitingForServe = false;
+        cancelTiming();
         closed = true;
         session.stop();
         session.clearScoreObservers();
+        session.clearRoundObservers();
     }
 
     private void requireOpen() {
