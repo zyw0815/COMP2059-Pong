@@ -12,6 +12,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
+import javafx.scene.shape.Rectangle;
 import org.comp2059.pong.GameSession;
 import org.comp2059.pong.PlayfieldBounds;
 import org.comp2059.pong.RoundResult;
@@ -39,8 +40,9 @@ final class PongView extends BorderPane {
     private final Label resultWinner = MenuStyle.label("", 34, MenuStyle.MENU_TEXT, true);
     private final Label resultScore = MenuStyle.label("", 20, MenuStyle.MENU_TEXT, false);
     private final Label go = MenuStyle.label("GO", 42, MenuStyle.MENU_MINT, true);
+    private final Label openingRules = MenuStyle.label("", 15, MenuStyle.MENU_TEXT, false);
     private final VBox opening = new VBox(8, MenuStyle.label("GET READY", 16, MenuStyle.MENU_MUTED, true),
-            openingNumber, MenuStyle.label("First to 11, win by 2  ·  Best of 3", 15, MenuStyle.MENU_TEXT, false));
+            openingNumber, openingRules);
     private final VBox point = new VBox(3, pointTitle, pointNumbers, pointCountdown);
     private final VBox result = new VBox(14, resultTitle, resultWinner, resultScore,
             new HBox(14, continueGame, mainMenu));
@@ -80,6 +82,7 @@ final class PongView extends BorderPane {
         go.setMouseTransparent(true);
         go.setTranslateY(-65);
         StackPane court = new StackPane(canvas, opening, go, result, point);
+        court.setClip(new Rectangle(FIELD_WIDTH, FIELD_HEIGHT));
         court.setMinSize(FIELD_WIDTH, FIELD_HEIGHT);
         court.setPrefSize(FIELD_WIDTH, FIELD_HEIGHT);
         court.setMaxSize(FIELD_WIDTH, FIELD_HEIGHT);
@@ -106,14 +109,13 @@ final class PongView extends BorderPane {
         wasWaiting = waiting;
         opening.setVisible(running && waiting && state.getLastResult() == null);
         openingNumber.setText(seconds > 0 ? Integer.toString(seconds) : "GO");
+        openingRules.setText("First to 11, win by 2  ·  Best of " + state.getBestOf());
         updatePoint(now, seconds);
         go.setVisible(running && !waiting && now < goUntil);
         boolean completed = state.getGameWinner() != 0 && isScoreHidden();
         if (completed) showResult(state);
         else result.setVisible(false);
-        status.setText(state.getGameWinner() != 0 ? "Game complete - choose how to continue"
-                : !running ? "Ready - press Start Game"
-                : waiting ? "Next serve in " + seconds + " - paddles remain active" : "Playing");
+        status.setText(statusText(state, running, waiting, seconds));
     }
 
     void showRound(RoundResult completed) {
@@ -138,8 +140,9 @@ final class PongView extends BorderPane {
                 (SCORE_NANOS - elapsed) / (double) EXIT_NANOS));
         point.setOpacity(progress);
         point.setTranslateY(-116 * (1 - progress));
-        pointCountdown.setText(activeResult.isGameComplete() ? "Game complete"
-                : seconds > 0 ? "Next serve in " + seconds : "GO");
+        if (activeResult.isGameComplete()) pointCountdown.setText("Game complete");
+        else if (seconds > 0) pointCountdown.setText("Next serve in " + seconds);
+        else pointCountdown.setText("GO");
     }
 
     private void showResult(GameSession.Snapshot state) {
@@ -169,6 +172,13 @@ final class PongView extends BorderPane {
 
     void showScores(int left, int right) {
         scores.setText("P1  " + left + " : " + right + "  P2");
+    }
+
+    private static String statusText(GameSession.Snapshot state, boolean running, boolean waiting, int seconds) {
+        if (state.getGameWinner() != 0) return "Game complete - choose how to continue";
+        if (!running) return "Ready - press Start Game";
+        if (waiting) return "Next serve in " + seconds + " - paddles remain active";
+        return "Playing";
     }
 
     private void drawCourt(GameSession.Snapshot state) {
