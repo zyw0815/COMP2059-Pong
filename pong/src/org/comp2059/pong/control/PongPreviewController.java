@@ -29,7 +29,7 @@ public final class PongPreviewController implements AutoCloseable {
     }
 
     PongPreviewController(int width, int height, LongSupplier clock) {
-        game = new PongSessionController(width, height, clock);
+        game = new PongSessionController(width, height, clock, 0);
         centreY = height / 2;
         lastBallX = game.snapshot().getBallX();
     }
@@ -45,7 +45,21 @@ public final class PongPreviewController implements AutoCloseable {
 
     /** Advances the real model under its existing input, tick and catch-up limits. */
     public void pulse() {
-        if (closed || !game.isRunning()) return;
+        if (closed) return;
+        if (!game.isRunning()) {
+            if (game.snapshot().getMatchWinner() != 0) {
+                game.reset();
+                game.start();
+            } else if (game.snapshot().getGameWinner() != 0) {
+                game.nextGame();
+            } else {
+                return;
+            }
+            leftDirection = 0;
+            rightDirection = 0;
+            horizontalDirection = 0;
+            lastBallX = game.snapshot().getBallX();
+        }
         game.pulse();
         Snapshot state = game.snapshot();
         int delta = state.getBallX() - lastBallX;

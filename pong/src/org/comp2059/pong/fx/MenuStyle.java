@@ -112,8 +112,8 @@ final class MenuStyle {
     }
 
     static void gameButton(Button button, boolean primary) {
-        button.setMinHeight(44);
-        Runnable update = () -> button.setStyle("-fx-font-family: 'Segoe UI'; -fx-font-size: 14px; "
+        button.setMinHeight(56);
+        Runnable update = () -> button.setStyle("-fx-font-family: 'Segoe UI'; -fx-font-size: 20px; "
                 + "-fx-padding: 8 14; -fx-background-radius: 3; -fx-border-radius: 3; "
                 + "-fx-cursor: hand; -fx-text-fill: " + (primary ? MENU_MINT : MENU_TEXT)
                 + "; -fx-background-color: " + buttonBackground(button, FOCUS_BACKGROUND, PREVIEW_BACKGROUND)

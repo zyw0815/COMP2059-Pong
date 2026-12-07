@@ -26,9 +26,10 @@ class PongSessionControllerTest {
         GameSession.Snapshot saved = game.snapshot();
         try (PongSessionController second = new PongSessionController(400, 200, nanos::get)) {
             game.start();
+            at(3000);
             assertTrue(game.press(Control.LEFT_DOWN));
             assertTrue(game.press(Control.RIGHT_UP));
-            at(10);
+            at(3010);
             assertAll(
                     () -> assertEquals(160, game.snapshot().getLeftPaddle().getY()),
                     () -> assertEquals(148, game.snapshot().getRightPaddle().getY()),
@@ -53,31 +54,31 @@ class PongSessionControllerTest {
     @DisplayName("TC-016.2 Ball ticks and continuous held input keep their separate timing")
     void respectsBallAndInputDeadlines() {
         game.start();
-        at(9);
+        at(2999);
         assertBallAtCentre();
-        at(10);
-        assertEquals(6, Math.abs(game.snapshot().getBallX() - 395));
-        assertEquals(6, Math.abs(game.snapshot().getBallY() - 209));
+        at(3000);
+        assertEquals(3, Math.abs(game.snapshot().getBallX() - 395));
+        assertEquals(3, Math.abs(game.snapshot().getBallY() - 209));
         assertTrue(game.press(Control.LEFT_DOWN));
         assertEquals(154, game.snapshot().getLeftPaddle().getY());
         for (long time = 20; time <= 110; time += 10) {
-            at(time);
+            at(time + 2990);
         }
         assertFalse(game.press(Control.LEFT_DOWN), "OS repeat is ignored");
         assertEquals(214, game.snapshot().getLeftPaddle().getY());
-        at(120);
+        at(3110);
         assertEquals(220, game.snapshot().getLeftPaddle().getY());
         game.release(Control.LEFT_DOWN);
         assertTrue(game.press(Control.LEFT_UP));
-        at(130);
+        at(3120);
         assertEquals(214, game.snapshot().getLeftPaddle().getY());
         game.clearHeldControls();
-        at(600);
+        at(3590);
         assertEquals(214, game.snapshot().getLeftPaddle().getY(), "focus cleanup stops movement away from a boundary");
     }
 
     @Test
-    @DisplayName("TC-016.3 Paddles repeat while the replacement waits the full 1500 ms")
+    @DisplayName("TC-016.3 Paddles repeat while the replacement waits the full 3000 ms")
     void keepsInputActiveDuringTheFullServeWait() {
         long pointTime = reachFirstPoint();
         assertTrue(game.isWaitingForServe());
@@ -87,13 +88,13 @@ class PongSessionControllerTest {
         at(pointTime + 250);
         assertTrue(game.snapshot().getLeftPaddle().getY() > afterPress);
         assertBallAtCentre();
-        at(pointTime + 1499);
+        at(pointTime + GameSession.SERVE_DELAY_MILLIS - 1);
         assertBallAtCentre();
         assertTrue(game.isWaitingForServe());
-        at(pointTime + 1500);
+        at(pointTime + GameSession.SERVE_DELAY_MILLIS);
         assertFalse(game.isWaitingForServe());
-        assertEquals(6, Math.abs(game.snapshot().getBallX() - 395));
-        assertEquals(6, Math.abs(game.snapshot().getBallY() - 209));
+        assertEquals(3, Math.abs(game.snapshot().getBallX() - 395));
+        assertEquals(3, Math.abs(game.snapshot().getBallY() - 209));
         assertEquals(1, totalScore());
     }
 
@@ -110,7 +111,9 @@ class PongSessionControllerTest {
         assertFalse(game.press(Control.LEFT_DOWN));
         game.start();
         at(pointTime + 2010);
-        assertEquals(6, Math.abs(game.snapshot().getBallX() - 395));
+        assertBallAtCentre();
+        at(pointTime + 5000);
+        assertEquals(3, Math.abs(game.snapshot().getBallX() - 395));
         game.press(Control.RIGHT_DOWN);
         game.close();
         GameSession.Snapshot stopped = game.snapshot();
@@ -131,12 +134,12 @@ class PongSessionControllerTest {
         long point = reachFirstPoint();
         GameSession.Snapshot waiting = game.snapshot();
         game.start();
-        at(point + 1499);
+        at(point + GameSession.SERVE_DELAY_MILLIS - 1);
         assertTrue(game.isWaitingForServe());
         assertBallAtCentre();
         assertEquals(waiting.getLeftScore(), game.snapshot().getLeftScore());
         assertEquals(waiting.getRightScore(), game.snapshot().getRightScore());
-        at(point + 1500);
+        at(point + GameSession.SERVE_DELAY_MILLIS);
         assertFalse(game.isWaitingForServe());
         assertEquals(1, totalScore());
     }
@@ -153,10 +156,10 @@ class PongSessionControllerTest {
         long nextPoint = reachFirstPoint();
         assertTrue(nextPoint > point + 2000);
         assertEquals(1, totalScore());
-        at(nextPoint + 1499);
+        at(nextPoint + GameSession.SERVE_DELAY_MILLIS - 1);
         assertBallAtCentre();
         assertTrue(game.isWaitingForServe());
-        at(nextPoint + 1500);
+        at(nextPoint + GameSession.SERVE_DELAY_MILLIS);
         assertFalse(game.isWaitingForServe());
     }
 
@@ -166,14 +169,16 @@ class PongSessionControllerTest {
         try (PongSessionController second = new PongSessionController(400, 200, nanos::get)) {
             game.start();
             second.start();
+            at(3000);
+            second.pulse();
             game.press(Control.LEFT_DOWN);
             second.press(control);
-            at(10);
+            at(3010);
             second.pulse();
             second.close();
             GameSession.Snapshot stopped = second.snapshot();
             GameSession.Snapshot running = game.snapshot();
-            at(20);
+            at(3020);
             second.pulse();
             assertTrue(game.isRunning());
             assertEquals(running.getLeftPaddle().getY() + 6, game.snapshot().getLeftPaddle().getY());
@@ -190,14 +195,15 @@ class PongSessionControllerTest {
     private long reachFirstPoint() {
         long start = nanos.get() / 1_000_000L;
         game.start();
+        at(start + 3000);
         game.press(Control.LEFT_UP);
         game.press(Control.RIGHT_UP);
-        for (long time = 10; time <= 350; time += 10) {
+        for (long time = 3010; time <= 3350; time += 10) {
             at(start + time);
         }
         game.release(Control.LEFT_UP);
         game.release(Control.RIGHT_UP);
-        for (long time = 360; time <= 5000; time += 10) {
+        for (long time = 3360; time <= 8000; time += 10) {
             at(start + time);
             if (totalScore() == 1) {
                 return start + time;

@@ -98,8 +98,8 @@ class GameSessionTest {
         Point2D.Double speed = velocity(replacement);
         assertAll(
                 () -> assertEquals(6, replacement.getRadius(), "serve radius"),
-                () -> assertEquals(6.0, Math.abs(speed.x), "horizontal speed"),
-                () -> assertEquals(6.0, Math.abs(speed.y), "vertical speed")
+                () -> assertEquals(3.0, Math.abs(speed.x), "horizontal speed"),
+                () -> assertEquals(3.0, Math.abs(speed.y), "vertical speed")
         );
     }
 
@@ -182,13 +182,13 @@ class GameSessionTest {
     }
 
     @Test
-    @DisplayName("TC-005.1 First session serve advances six pixels on both axes")
-    void firstServeMovesSixPixelsOnBothAxes() {
+    @DisplayName("TC-005.1 First session serve advances the three-pixel candidate on both axes")
+    void firstServeMovesThreePixelsOnBothAxes() {
         Point before = game.ball().getLocation();
         assertFalse(game.advanceTick());
         Point after = game.ball().getLocation();
-        assertEquals(6, Math.abs(after.x - before.x));
-        assertEquals(6, Math.abs(after.y - before.y));
+        assertEquals(3, Math.abs(after.x - before.x));
+        assertEquals(3, Math.abs(after.y - before.y));
     }
 
     @Test

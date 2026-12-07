@@ -13,8 +13,9 @@ import org.junit.jupiter.params.provider.CsvSource;
 import static org.junit.jupiter.api.Assertions.*;
 
 class PongSessionControllerMovementTest {
+    // Isolate movement timing; the dedicated countdown suite covers the opening lock.
     private final AtomicLong clock = new AtomicLong();
-    private final PongSessionController game = new PongSessionController(790, 419, clock::get);
+    private final PongSessionController game = new PongSessionController(790, 419, clock::get, 0);
 
     @AfterEach
     void close() {
@@ -40,7 +41,7 @@ class PongSessionControllerMovementTest {
     void matchesDistanceAcrossPulseIntervals() {
         for (long interval : new long[]{5, 7, 10, 13, 20, 40}) {
             AtomicLong now = new AtomicLong();
-            try (PongSessionController other = new PongSessionController(790, 419, now::get)) {
+            try (PongSessionController other = new PongSessionController(790, 419, now::get, 0)) {
                 other.start();
                 other.press(Control.LEFT_DOWN);
                 long time = 0;

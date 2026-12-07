@@ -7,7 +7,7 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * Owns the ball, paddles, scores and held controls for one game.
+ * Owns the ball, paddles, point/game scores and held controls for one match.
  * The caller supplies the playfield size and drives ticks and held input
  * from one thread. A new session should be reset before starting play.
  */
@@ -16,7 +16,7 @@ public final class GameSession {
     public static final int TICK_MILLIS = 10;
 
     /** Time before the next ball tick after a point, in milliseconds. */
-    public static final int SERVE_DELAY_MILLIS = 1_500;
+    public static final int SERVE_DELAY_MILLIS = 3_000;
 
     /** Accepted continuous paddle speed, in pixels per second. */
     public static final int PADDLE_PIXELS_PER_SECOND = 600;
@@ -29,27 +29,39 @@ public final class GameSession {
     private static final int PLAYFIELD_INSET = 3;
     private static final int PADDLE_EDGE_GAP = 2;
     private static final int DEFAULT_BALL_RADIUS = 6;
-    private static final int INITIAL_SERVE_AXIS_SPEED = 6;
+    // Candidate feel values: approximately 424 px/s initially, +30 per paddle hit, cap 780.
+    private static final int INITIAL_SERVE_AXIS_SPEED = 3;
+    private static final double RALLY_SPEED_INCREMENT = 0.3;
+    private static final double RALLY_SPEED_CAP = 7.8;
 
     private final Paddle[] paddles = {new Paddle(), new Paddle()};
     private final EnumSet<Control> held = EnumSet.noneOf(Control.class);
     private final Set<ScoreObserver> scoreObservers = new LinkedHashSet<>();
+    private final Set<RoundObserver> roundObservers = new LinkedHashSet<>();
     private PlayfieldBounds playfield = PlayfieldBounds.UNINITIALIZED;
     private Ball ball = new Ball();
-    private int leftScore;
-    private int rightScore;
+    private final MatchScore score;
     private boolean inputEnabled;
     private long leftPaddleRemainder;
     private long rightPaddleRemainder;
 
-    /** Creates a session in its pre-layout state, with input disabled. */
+    /** Creates a single-game match in its pre-layout state, with input disabled. */
     public GameSession() {
-        // Field initializers provide the deliberately unlaid-out, stopped state.
+        this(1);
+    }
+
+    /**
+     * Creates a stopped session with a match format fixed for its lifetime.
+     * @param bestOf positive odd number of games; one ends the match at the first game win
+     * @throws IllegalArgumentException if the format is not positive and odd
+     */
+    public GameSession(int bestOf) {
+        score = new MatchScore(bestOf);
     }
 
     /**
      * Centres the ball and paddles in a playfield laid out from the given
-     * dimensions, clears the score and disables input until {@link #start()}.
+     * dimensions, clears point and game scores and disables input until {@link #start()}.
      * The caller cancels any scheduled tick.
      *
      * @param width width of the available drawing area in pixels
@@ -60,13 +72,29 @@ public final class GameSession {
         playfield = new PlayfieldBounds(
                 PLAYFIELD_INSET, width - PLAYFIELD_INSET,
                 PLAYFIELD_INSET, height - PLAYFIELD_INSET);
-        leftScore = 0;
-        rightScore = 0;
+        score.reset();
+        resetPositions();
+        notifyScores();
+    }
+
+    /**
+     * Prepares the next game after a game win, retaining games already won.
+     * The caller cancels old timing and explicitly starts the new countdown.
+     * @return whether a non-final completed game was advanced
+     */
+    public boolean nextGame() {
+        if (!score.nextGame()) return false;
+        stop();
+        resetPositions();
+        notifyScores();
+        return true;
+    }
+
+    private void resetPositions() {
         int top = playfield.top + (playfield.bottom - playfield.top - Paddle.DEFAULT_HEIGHT) / 2;
         paddles[0] = createPaddle(playfield.left + PADDLE_EDGE_GAP, top);
         paddles[1] = createPaddle(playfield.right - PADDLE_EDGE_GAP - Paddle.DEFAULT_WIDTH, top);
         resetBall();
-        notifyScores();
     }
 
     /**
@@ -80,7 +108,7 @@ public final class GameSession {
         if (!scoreObservers.add(Objects.requireNonNull(observer, "observer"))) {
             return false;
         }
-        observer.scoresChanged(leftScore, rightScore);
+        observer.scoresChanged(score.leftScore(), score.rightScore());
         return true;
     }
 
@@ -97,11 +125,34 @@ public final class GameSession {
         scoreObservers.clear();
     }
 
+    /**
+     * Registers a completed-rally observer once, without an initial notification.
+     * @param observer non-null consumer on the owning thread
+     * @return whether this registration was new
+     * @throws NullPointerException if observer is null
+     */
+    public boolean addRoundObserver(RoundObserver observer) {
+        return roundObservers.add(Objects.requireNonNull(observer, "observer"));
+    }
+
+    /**
+     * Removes a completed-rally consumer; repeated removal is safe.
+     * @param observer consumer to detach
+     */
+    public void removeRoundObserver(RoundObserver observer) {
+        roundObservers.remove(observer);
+    }
+
+    /** Releases completed-rally consumers when this session is retired. */
+    public void clearRoundObservers() {
+        roundObservers.clear();
+    }
+
     private void notifyScores() {
         // Preserve subscription order while allowing cancellation in a callback.
         for (ScoreObserver observer : new ArrayList<>(scoreObservers)) {
             if (scoreObservers.contains(observer)) {
-                observer.scoresChanged(leftScore, rightScore);
+                observer.scoresChanged(score.leftScore(), score.rightScore());
             }
         }
     }
@@ -115,6 +166,7 @@ public final class GameSession {
     private void resetBall() {
         ball = new Ball(playfield, DEFAULT_BALL_RADIUS, INITIAL_SERVE_AXIS_SPEED, INITIAL_SERVE_AXIS_SPEED);
         ball.randomizeStartDirection();
+        ball.configureRallySpeed(RALLY_SPEED_INCREMENT, RALLY_SPEED_CAP);
     }
 
     /**
@@ -122,6 +174,7 @@ public final class GameSession {
      * delivering ball ticks to advance play.
      */
     public void start() {
+        if (score.gameWinner() != 0) return;
         clearHeldControls();
         inputEnabled = true;
         for (Paddle paddle : paddles) {
@@ -236,22 +289,25 @@ public final class GameSession {
      * @return whether the tick awarded a point
      */
     public boolean advanceTick() {
+        if (score.gameWinner() != 0) return false;
         Ball.ScoringLine miss = ball.advanceTick(paddles[0], paddles[1]);
         if (miss == null) {
             return false;
         }
-        awardPoint(miss == Ball.ScoringLine.RIGHT);
-        return true;
+        return awardPoint(miss == Ball.ScoringLine.RIGHT);
     }
 
-    private void awardPoint(boolean leftPlayerScores) {
-        if (leftPlayerScores) {
-            leftScore++;
-        } else {
-            rightScore++;
-        }
+    private boolean awardPoint(boolean leftPlayerScores) {
+        RoundResult result = score.awardPoint(leftPlayerScores);
+        if (result == null) return false;
         resetBall();
+        if (result.isGameComplete()) stop();
         notifyScores();
+        // A reset or registration is state publication, never a completed rally.
+        for (RoundObserver observer : new ArrayList<>(roundObservers)) {
+            if (roundObservers.contains(observer)) observer.roundCompleted(result);
+        }
+        return true;
     }
 
     Ball ball() {
@@ -263,11 +319,11 @@ public final class GameSession {
     }
 
     int leftScore() {
-        return leftScore;
+        return score.leftScore();
     }
 
     int rightScore() {
-        return rightScore;
+        return score.rightScore();
     }
 
     /**
@@ -276,7 +332,7 @@ public final class GameSession {
      * @return an immutable snapshot that remains valid across future ticks and resets
      */
     public Snapshot snapshot() {
-        return new Snapshot(playfield, ball, paddles[0], paddles[1], leftScore, rightScore);
+        return new Snapshot(playfield, ball, paddles[0], paddles[1], score);
     }
 
     /** Logical paddle controls that a controller can map to its input events. */
@@ -291,7 +347,7 @@ public final class GameSession {
         RIGHT_DOWN
     }
 
-    /** Immutable positions, dimensions and scores captured at one instant. */
+    /** Immutable positions, dimensions, match scores and last rally captured at one instant. */
     public static final class Snapshot {
         private final PlayfieldBounds playfield;
         private final int ballX;
@@ -301,17 +357,29 @@ public final class GameSession {
         private final PaddleState rightPaddle;
         private final int leftScore;
         private final int rightScore;
+        private final int leftGames;
+        private final int rightGames;
+        private final int bestOf;
+        private final int gameWinner;
+        private final int matchWinner;
+        private final RoundResult lastResult;
 
         private Snapshot(PlayfieldBounds playfield, Ball ball, Paddle leftPaddle, Paddle rightPaddle,
-                         int leftScore, int rightScore) {
+                         MatchScore score) {
             this.playfield = playfield;
             this.ballX = ball.centreX();
             this.ballY = ball.centreY();
             this.ballRadius = ball.getRadius();
             this.leftPaddle = new PaddleState(leftPaddle);
             this.rightPaddle = new PaddleState(rightPaddle);
-            this.leftScore = leftScore;
-            this.rightScore = rightScore;
+            this.leftScore = score.leftScore();
+            this.rightScore = score.rightScore();
+            leftGames = score.leftGames();
+            rightGames = score.rightGames();
+            bestOf = score.bestOf();
+            gameWinner = score.gameWinner();
+            matchWinner = score.matchWinner();
+            lastResult = score.lastResult();
         }
 
         /** Returns the walls and scoring lines in drawing coordinates.
@@ -369,6 +437,37 @@ public final class GameSession {
         public int getRightScore() {
             return rightScore;
         }
+
+        /**
+         * Returns games won by the left player.
+         * @return games won by the left player
+         */
+        public int getLeftGames() { return leftGames; }
+        /**
+         * Returns games won by the right player.
+         * @return games won by the right player
+         */
+        public int getRightGames() { return rightGames; }
+        /**
+         * Returns the match's fixed odd game limit.
+         * @return the match's fixed odd game limit
+         */
+        public int getBestOf() { return bestOf; }
+        /**
+         * Returns game winner: 1 for left, 2 for right, or 0 while incomplete.
+         * @return game winner: 1 for left, 2 for right, or 0 while incomplete
+         */
+        public int getGameWinner() { return gameWinner; }
+        /**
+         * Returns match winner: 1 for left, 2 for right, or 0 while incomplete.
+         * @return match winner: 1 for left, 2 for right, or 0 while incomplete
+         */
+        public int getMatchWinner() { return matchWinner; }
+        /**
+         * Returns last immutable rally result, or null before play/after next game or Reset.
+         * @return last immutable rally result, or null before play/after next game or Reset
+         */
+        public RoundResult getLastResult() { return lastResult; }
     }
 
     /** Immutable drawing bounds of a paddle, in pixels from the top left. */
