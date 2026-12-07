@@ -60,7 +60,9 @@ final class ModeSetup extends VBox {
             entry.setMinWidth(230);
             legend.add(entry, i % 2, i / 2);
         }
-        Label note = text("Catch with your paddle. Effects last 6s.\nSpeed items charge your next hit; a point clears all effects.", 15);
+        Label note = text("Catch with your paddle. Size/unused charge lasts 6s.\n"
+                + "A speed charge affects your next hit, then is consumed.\n"
+                + "A point clears items/effects; pause freezes their timers.", 15);
         getChildren().addAll(MenuStyle.label("Match setup", 24, MenuStyle.MENU_TEXT, false),
                 text("Computer difficulty", 16), difficulties, explanation, items, legend, note);
         refresh();
