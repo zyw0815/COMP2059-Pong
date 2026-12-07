@@ -41,6 +41,7 @@ public final class GameSession {
     private PlayfieldBounds playfield = PlayfieldBounds.UNINITIALIZED;
     private Ball ball = new Ball();
     private final MatchScore score;
+    private final PongOptions options;
     private boolean inputEnabled;
     private long leftPaddleRemainder;
     private long rightPaddleRemainder;
@@ -56,7 +57,21 @@ public final class GameSession {
      * @throws IllegalArgumentException if the format is not positive and odd
      */
     public GameSession(int bestOf) {
+        this(bestOf, PongOptions.DEFAULT);
+    }
+
+    /**
+     * Creates a single-game session with a setup fixed for its lifetime.
+     * @param options non-null selected match setup
+     * @throws NullPointerException if options is null
+     */
+    public GameSession(PongOptions options) {
+        this(1, options);
+    }
+
+    private GameSession(int bestOf, PongOptions options) {
         score = new MatchScore(bestOf);
+        this.options = Objects.requireNonNull(options, "options");
     }
 
     /**
@@ -332,7 +347,7 @@ public final class GameSession {
      * @return an immutable snapshot that remains valid across future ticks and resets
      */
     public Snapshot snapshot() {
-        return new Snapshot(playfield, ball, paddles[0], paddles[1], score);
+        return new Snapshot(playfield, ball, paddles[0], paddles[1], score, options);
     }
 
     /** Logical paddle controls that a controller can map to its input events. */
@@ -350,6 +365,7 @@ public final class GameSession {
     /** Immutable positions, dimensions, match scores and last rally captured at one instant. */
     public static final class Snapshot {
         private final PlayfieldBounds playfield;
+        private final PongOptions options;
         private final int ballX;
         private final int ballY;
         private final int ballRadius;
@@ -365,7 +381,8 @@ public final class GameSession {
         private final RoundResult lastResult;
 
         private Snapshot(PlayfieldBounds playfield, Ball ball, Paddle leftPaddle, Paddle rightPaddle,
-                         MatchScore score) {
+                         MatchScore score, PongOptions options) {
+            this.options = options;
             this.playfield = playfield;
             this.ballX = ball.centreX();
             this.ballY = ball.centreY();
@@ -381,6 +398,11 @@ public final class GameSession {
             matchWinner = score.matchWinner();
             lastResult = score.lastResult();
         }
+
+        /** Returns the immutable setup captured for this session.
+         * @return match setup, unchanged by later menu selections
+         */
+        public PongOptions getOptions() { return options; }
 
         /** Returns the walls and scoring lines in drawing coordinates.
          * @return the walls and scoring lines in drawing coordinates

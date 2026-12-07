@@ -2,6 +2,7 @@ package org.comp2059.pong.control;
 
 import java.util.function.LongSupplier;
 import org.comp2059.pong.GameSession;
+import org.comp2059.pong.PongOptions;
 import org.comp2059.pong.ScoreObserver;
 import org.comp2059.pong.RoundObserver;
 import org.comp2059.pong.RoundResult;
@@ -14,7 +15,7 @@ import org.comp2059.pong.RoundResult;
 public final class PongSessionController implements PaddleInput, AutoCloseable {
     private static final int MAX_CATCH_UP_TICKS = 5;
     private static final long NANOS_PER_MILLI = 1_000_000L;
-    private final GameSession session = new GameSession();
+    private final GameSession session;
     private final LongSupplier clock;
     private final int width;
     private final int height;
@@ -35,6 +36,12 @@ public final class PongSessionController implements PaddleInput, AutoCloseable {
     }
 
     PongSessionController(int width, int height, LongSupplier clock, int openingDelayMillis) {
+        this(width, height, clock, openingDelayMillis, PongOptions.DEFAULT);
+    }
+
+    PongSessionController(int width, int height, LongSupplier clock, int openingDelayMillis,
+                          PongOptions options) {
+        session = new GameSession(options);
         this.openingDelayMillis = openingDelayMillis;
         this.width = width;
         this.height = height;
