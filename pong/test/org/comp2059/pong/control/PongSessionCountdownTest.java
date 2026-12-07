@@ -106,22 +106,27 @@ class PongSessionCountdownTest {
     void singleGameMatchRequiresFreshRestart() throws Exception {
         GameSession model = model();
         assertEquals(1, game.snapshot().getBestOf(), "classic Pong is one game per match");
-        game.start();
-        for (int i = 0; i < 11; i++) forceMiss(model, true);
-        assertFalse(game.isRunning());
-        assertEquals(1, game.snapshot().getGameWinner());
-        assertEquals(1, game.snapshot().getMatchWinner());
-        assertEquals(1, game.snapshot().getLeftGames());
-        game.start();
-        assertFalse(game.isRunning(), "Start cannot restart a finished match");
-        assertFalse(game.nextGame(), "single-game matches have no next game");
-        game.reset();
-        game.start();
-        assertEquals(0, game.snapshot().getLeftScore());
-        assertEquals(0, game.snapshot().getLeftGames());
-        assertEquals(0, game.snapshot().getMatchWinner());
-        assertEquals(1, game.snapshot().getBestOf());
-        assertEquals(3, game.getServeCountdown());
+        for (int winner = 1; winner <= 2; winner++) {
+            game.start();
+            for (int i = 0; i < 11; i++) forceMiss(model, winner == 1);
+            assertFalse(game.isRunning());
+            assertEquals(winner, game.snapshot().getGameWinner());
+            assertEquals(winner, game.snapshot().getMatchWinner());
+            assertEquals(winner == 1 ? 1 : 0, game.snapshot().getLeftGames());
+            assertEquals(winner == 2 ? 1 : 0, game.snapshot().getRightGames());
+            game.start();
+            assertFalse(game.isRunning(), "Start cannot restart a finished match");
+            assertFalse(game.nextGame(), "single-game matches have no next game");
+            game.reset();
+            game.start();
+            assertEquals(0, game.snapshot().getLeftScore());
+            assertEquals(0, game.snapshot().getRightScore());
+            assertEquals(0, game.snapshot().getLeftGames());
+            assertEquals(0, game.snapshot().getRightGames());
+            assertEquals(0, game.snapshot().getMatchWinner());
+            assertEquals(1, game.snapshot().getBestOf());
+            assertEquals(3, game.getServeCountdown());
+        }
     }
 
     @Test
