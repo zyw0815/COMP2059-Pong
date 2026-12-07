@@ -74,12 +74,12 @@ final class NavigationPage extends FxPage {
                 player("Player 1", "Q", "A", MenuStyle.MENU_MINT),
                 player("Player 2", "\u2191", "\u2193", MenuStyle.MENU_APRICOT));
         VBox rules = new VBox(10, text("How to play", 22),
-                body("Score a point when your opponent misses the ball."),
-                body("First to 11 points with a two-point lead wins a game; first to two games wins the match."),
-                body("Opening and next-serve countdowns last three seconds. Paddles remain active."),
-                body("Reset clears the score and stops play."),
-                body("Choose Start, select Classic Pong and press Play Classic Pong to begin."),
-                body("Press Esc to open or close the game menu. Reset stops the match; choose Start Game in the menu to restart."));
+                body("Missed ball: one point to your opponent."),
+                body("Win a game at 11 points with a two-point lead."),
+                body("Best of three: win two games to win the match."),
+                body("Serves wait three seconds; paddles can still move."),
+                body("Esc opens or closes the pause menu."),
+                body("Reset clears the match. Choose Start Game to play again."));
         VBox content = new VBox(24, text("Controls", 24), players, rules);
         content.setMinWidth(500);
         content.setPrefWidth(500);
