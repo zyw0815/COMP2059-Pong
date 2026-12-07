@@ -20,6 +20,8 @@ public final class PongSessionController implements PaddleInput, AutoCloseable {
     private final int height;
     private boolean running;
     private boolean closed;
+    private boolean paused;
+    private long pausedAt;
     private boolean waitingForServe;
     private long nextBallTick;
     private long lastInputTime;
@@ -73,7 +75,7 @@ public final class PongSessionController implements PaddleInput, AutoCloseable {
      */
     @Override
     public boolean press(GameSession.Control control) {
-        if (!running || closed) {
+        if (!running || closed || paused) {
             return false;
         }
         advanceInput(clock.getAsLong());
@@ -86,7 +88,7 @@ public final class PongSessionController implements PaddleInput, AutoCloseable {
      */
     @Override
     public void release(GameSession.Control control) {
-        if (running && !closed) {
+        if (running && !closed && !paused) {
             advanceInput(clock.getAsLong());
         }
         session.release(control);
@@ -95,7 +97,7 @@ public final class PongSessionController implements PaddleInput, AutoCloseable {
     /** Accounts for elapsed input, then clears held directions and fractional travel on focus loss. */
     @Override
     public void clearHeldControls() {
-        if (running && !closed) {
+        if (running && !closed && !paused) {
             advanceInput(clock.getAsLong());
         }
         session.clearHeldControls();
@@ -110,7 +112,7 @@ public final class PongSessionController implements PaddleInput, AutoCloseable {
      * a held SCORE presentation must also finish before the ball can resume.
      */
     public void pulse() {
-        if (!running || closed) return;
+        if (!running || closed || paused) return;
         long now = clock.getAsLong();
         advanceInput(now);
         if (waitingForServe) {
@@ -126,6 +128,35 @@ public final class PongSessionController implements PaddleInput, AutoCloseable {
             ticks++;
         }
         if (now - nextBallTick >= 0) nextBallTick = now + millis(GameSession.TICK_MILLIS);
+    }
+
+    /**
+     * Freezes movement and the remaining serve wait while the game menu is open.
+     * Held input is cleared, including on repeated calls.
+     * @throws IllegalStateException if closed
+     */
+    public void pause() {
+        requireOpen();
+        if (!paused) {
+            pausedAt = clock.getAsLong();
+            if (running) advanceInput(pausedAt);
+            paused = true;
+        }
+        session.clearHeldControls();
+    }
+
+    /**
+     * Resumes from a menu without consuming paused time or replaying held input.
+     * @throws IllegalStateException if closed
+     */
+    public void resume() {
+        requireOpen();
+        if (!paused) return;
+        long now = clock.getAsLong();
+        if (running) nextBallTick += Math.max(0, now - pausedAt);
+        lastInputTime = now;
+        paused = false;
+        session.clearHeldControls();
     }
 
     private void onRound(RoundResult result) {
@@ -146,6 +177,7 @@ public final class PongSessionController implements PaddleInput, AutoCloseable {
 
     private void cancelTiming() {
         running = false;
+        paused = false;
         waitingForServe = false;
         presentationComplete = true;
         serveGeneration++;
@@ -182,7 +214,7 @@ public final class PongSessionController implements PaddleInput, AutoCloseable {
      * @return whether this acknowledgement belongs to the current elapsed wait
      */
     public boolean completeServePresentation(long generation) {
-        if (closed || !waitingForServe || generation != serveGeneration
+        if (closed || paused || !waitingForServe || generation != serveGeneration
                 || clock.getAsLong() - nextBallTick < 0) return false;
         presentationComplete = true;
         return true;
@@ -194,7 +226,7 @@ public final class PongSessionController implements PaddleInput, AutoCloseable {
      */
     public int getServeCountdown() {
         if (!waitingForServe || closed) return 0;
-        long remaining = Math.max(0, nextBallTick - clock.getAsLong());
+        long remaining = Math.max(0, nextBallTick - (paused ? pausedAt : clock.getAsLong()));
         return (int) ((remaining + 999_999_999L) / 1_000_000_000L);
     }
 

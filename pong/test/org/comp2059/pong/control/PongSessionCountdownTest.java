@@ -161,6 +161,87 @@ class PongSessionCountdownTest {
         assertEquals(1, results.size());
     }
 
+    @Test
+    @DisplayName("TC-012.4.13 Menu pause preserves the remaining opening countdown")
+    void menuPauseFreezesOpeningDeadline() {
+        game.start();
+        at(1000);
+        game.pause();
+        game.pause();
+        at(11000);
+        assertCentre();
+        assertEquals(2, game.getServeCountdown());
+        assertFalse(game.press(GameSession.Control.LEFT_DOWN));
+        game.resume();
+        at(12999);
+        assertCentre();
+        at(13000);
+        assertFalse(game.isWaitingForServe());
+        assertNotEquals(395, game.snapshot().getBallX());
+    }
+
+    @Test
+    @DisplayName("TC-012.4.13 Pausing active play clears input and prevents catch-up")
+    void menuPauseStopsBallAndDiscardsHeldInput() {
+        game.start();
+        at(3000);
+        game.press(GameSession.Control.LEFT_DOWN);
+        at(3010);
+        game.pause();
+        int ballX = game.snapshot().getBallX();
+        int paddleY = game.snapshot().getLeftPaddle().getY();
+        at(20000);
+        assertEquals(ballX, game.snapshot().getBallX());
+        assertEquals(paddleY, game.snapshot().getLeftPaddle().getY());
+        game.resume();
+        game.resume();
+        game.pulse();
+        assertEquals(ballX, game.snapshot().getBallX(), "paused time must not become overdue ticks");
+        at(20010);
+        assertEquals(paddleY, game.snapshot().getLeftPaddle().getY(), "resume requires a new press");
+        assertNotEquals(ballX, game.snapshot().getBallX());
+    }
+
+    @Test
+    @DisplayName("TC-012.4.13 SCORE pause keeps both its deadline and presentation gate")
+    void menuPausePreservesPointWait() {
+        long[] token = {-1};
+        game.addRoundObserver(result -> token[0] = game.holdServeForPresentation());
+        long point = reachPoint();
+        at(point + 1000);
+        game.pause();
+        at(point + 11000);
+        assertEquals(2, game.getServeCountdown());
+        assertFalse(game.completeServePresentation(token[0]));
+        game.resume();
+        at(point + 12999);
+        assertFalse(game.completeServePresentation(token[0]));
+        assertCentre();
+        at(point + 13000);
+        assertCentre();
+        assertTrue(game.completeServePresentation(token[0]));
+        game.pulse();
+        assertFalse(game.isWaitingForServe());
+    }
+
+    @Test
+    @DisplayName("TC-012.4.13 Reset and close cancel paused-session timing")
+    void resetAndCloseCancelMenuPause() {
+        game.start();
+        game.pause();
+        at(10000);
+        game.reset();
+        game.start();
+        at(12999);
+        assertCentre();
+        at(13000);
+        assertNotEquals(395, game.snapshot().getBallX());
+        game.pause();
+        game.close();
+        assertThrows(IllegalStateException.class, game::resume);
+        assertThrows(IllegalStateException.class, game::pause);
+    }
+
     private long reachPoint() {
         game.start();
         game.press(GameSession.Control.LEFT_UP);

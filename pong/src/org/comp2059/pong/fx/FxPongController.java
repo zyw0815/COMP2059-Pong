@@ -5,8 +5,8 @@ import javafx.event.EventHandler;
 import javafx.beans.value.ChangeListener;
 import javafx.scene.Scene;
 import javafx.scene.input.KeyEvent;
+import javafx.scene.input.KeyCode;
 import javafx.stage.Stage;
-import org.comp2059.pong.ScoreObserver;
 import org.comp2059.pong.RoundObserver;
 import org.comp2059.pong.control.PongSessionController;
 
@@ -16,7 +16,6 @@ final class FxPongController implements AutoCloseable {
     private final PongView view;
     private final Scene scene;
     private final Stage stage;
-    private final ScoreObserver scores;
     private final FxInputAdapter input;
     private final RoundObserver rounds;
     private final EventHandler<KeyEvent> keys;
@@ -24,22 +23,31 @@ final class FxPongController implements AutoCloseable {
     private final ChangeListener<Boolean> focus;
     private final AnimationTimer animation;
     private boolean closed;
+    private boolean escapeHeld;
 
     FxPongController(PongSessionController game, PongView view, Scene scene, Stage stage) {
         this.game = game;
         input = new FxInputAdapter(game, this::render);
         keys = event -> {
-            if (!view.isResultVisible()) input.handle(event);
+            if (event.getCode() == KeyCode.ESCAPE) {
+                if (event.getEventType() == KeyEvent.KEY_RELEASED) escapeHeld = false;
+                else if (!escapeHeld) {
+                    escapeHeld = true;
+                    toggleMenu();
+                }
+                event.consume();
+            } else if (!view.isMenuVisible() && !view.isResultVisible()) input.handle(event);
         };
         rounds = result -> {
             view.showRound(result);
             servePresentation = game.holdServeForPresentation();
         };
         game.addRoundObserver(rounds);
-        focus = (property, before, focused) -> input.focusChanged(Boolean.TRUE.equals(focused));
+        focus = (property, before, focused) -> {
+            input.focusChanged(Boolean.TRUE.equals(focused));
+            if (!Boolean.TRUE.equals(focused)) escapeHeld = false;
+        };
         this.view = view;
-        scores = view::showScores;
-        game.addScoreObserver(scores);
         this.scene = scene;
         this.stage = stage;
         animation = new AnimationTimer() {
@@ -53,14 +61,18 @@ final class FxPongController implements AutoCloseable {
         scene.addEventFilter(KeyEvent.KEY_PRESSED, keys);
         scene.addEventFilter(KeyEvent.KEY_RELEASED, keys);
         stage.focusedProperty().addListener(focus);
-        view.start.setOnAction(event -> start());
+        view.start.setOnAction(event -> {
+            closeMenu();
+            if (!game.isRunning()) start();
+        });
         view.reset.setOnAction(event -> {
             animation.stop();
             game.reset();
+            if (view.isMenuVisible()) game.pause();
             servePresentation = -1;
             view.clearPresentation();
             render();
-            view.canvas.requestFocus();
+            view.start.requestFocus();
         });
         view.continueGame.setOnAction(event -> {
             view.clearPresentation();
@@ -84,6 +96,25 @@ final class FxPongController implements AutoCloseable {
         animation.start();
         render();
         view.canvas.requestFocus();
+    }
+
+    private void toggleMenu() {
+        if (view.isMenuVisible()) closeMenu();
+        else {
+            game.pause();
+            view.setMenuVisible(true);
+            render();
+            if (view.start.isDisabled()) view.reset.requestFocus();
+            else view.start.requestFocus();
+        }
+    }
+
+    private void closeMenu() {
+        view.setMenuVisible(false);
+        game.resume();
+        render();
+        if (view.isResultVisible()) view.continueGame.requestFocus();
+        else view.canvas.requestFocus();
     }
 
     private void render() {
@@ -110,7 +141,6 @@ final class FxPongController implements AutoCloseable {
             view.mainMenu.setOnAction(null);
             view.clearPresentation();
             game.removeRoundObserver(rounds);
-            game.removeScoreObserver(scores);
             game.close();
             input.close();
         }

@@ -30,8 +30,6 @@ final class PongView extends BorderPane {
     final Button leave = new Button("Leave Game");
     final Button continueGame = new Button("Next Game");
     final Button mainMenu = new Button("Main Menu");
-    private final Label scores = MenuStyle.label("", 17, MenuStyle.MENU_TEXT, false);
-    private final Label status = MenuStyle.label("", 13, MenuStyle.MENU_MUTED, false);
     private final Label openingNumber = MenuStyle.label("3", 72, MenuStyle.MENU_TEXT, true);
     private final Label pointTitle = MenuStyle.label("SCORE", 15, MenuStyle.MENU_MINT, true);
     private final Label pointNumbers = MenuStyle.label("", 32, MenuStyle.MENU_TEXT, true);
@@ -46,7 +44,11 @@ final class PongView extends BorderPane {
     private final VBox point = new VBox(3, pointTitle, pointNumbers, pointCountdown);
     private final VBox result = new VBox(14, resultTitle, resultWinner, resultScore,
             new HBox(14, continueGame, mainMenu));
+    private final VBox menu = new VBox(18, MenuStyle.label("GAME MENU", 28, MenuStyle.MENU_TEXT, true),
+            start, reset, leave, MenuStyle.label("Esc  ·  Close menu", 13, MenuStyle.MENU_MUTED, false));
     private final LongSupplier clock;
+    private long pausedAt;
+    private long pausedNanos;
     private RoundResult activeResult;
     private long resultStarted;
     private long goUntil;
@@ -62,10 +64,10 @@ final class PongView extends BorderPane {
         MenuStyle.gameButton(leave, false);
         MenuStyle.gameButton(continueGame, true);
         MenuStyle.gameButton(mainMenu, false);
-        HBox controls = new HBox(14, start, reset, leave, scores);
-        controls.setAlignment(Pos.CENTER_LEFT);
-        BorderPane.setMargin(controls, new Insets(0, 0, 10, 0));
-        setTop(controls);
+        menu.setAlignment(Pos.CENTER);
+        menu.setStyle("-fx-background-color: rgba(13,18,25,0.96);");
+        menu.setVisible(false);
+        for (Button action : new Button[] {start, reset, leave}) action.setMinWidth(210);
         canvas.setFocusTraversable(true);
         opening.setAlignment(Pos.CENTER);
         opening.setStyle("-fx-background-color: rgba(13,18,25,0.78);");
@@ -81,7 +83,7 @@ final class PongView extends BorderPane {
         result.setStyle("-fx-background-color: rgba(13,18,25,0.94);");
         go.setMouseTransparent(true);
         go.setTranslateY(-65);
-        StackPane court = new StackPane(canvas, opening, go, result, point);
+        StackPane court = new StackPane(canvas, opening, go, result, point, menu);
         court.setClip(new Rectangle(FIELD_WIDTH, FIELD_HEIGHT));
         court.setMinSize(FIELD_WIDTH, FIELD_HEIGHT);
         court.setPrefSize(FIELD_WIDTH, FIELD_HEIGHT);
@@ -89,22 +91,16 @@ final class PongView extends BorderPane {
         StackPane.setAlignment(point, Pos.TOP_CENTER);
         StackPane.setMargin(point, new Insets(16, 0, 0, 0));
         setCenter(court);
-        Label instructions = MenuStyle.label("Q / A: left paddle     Up / Down: right paddle", 12,
-                MenuStyle.MENU_MUTED, false);
-        VBox footer = new VBox(5, status, instructions);
-        BorderPane.setMargin(footer, new Insets(10, 0, 0, 0));
-        setBottom(footer);
         clearPresentation();
     }
 
     void render(GameSession.Snapshot state, boolean running, boolean waiting, int seconds) {
         drawCourt(state);
-        scores.setText("P1  " + state.getLeftScore() + " : " + state.getRightScore()
-                + "  P2     Games " + state.getLeftGames() + " : " + state.getRightGames());
-        start.setDisable(running || state.getGameWinner() != 0);
+        start.setText(running ? "Resume" : "Start Game");
+        start.setDisable(state.getGameWinner() != 0);
         reset.setDisable(!running && state.getLeftScore() + state.getRightScore()
                 + state.getLeftGames() + state.getRightGames() == 0);
-        long now = clock.getAsLong();
+        long now = presentationNow();
         if (wasWaiting && !waiting && running) goUntil = now + 250_000_000L;
         wasWaiting = waiting;
         opening.setVisible(running && waiting && state.getLastResult() == null);
@@ -115,12 +111,11 @@ final class PongView extends BorderPane {
         boolean completed = state.getGameWinner() != 0 && isScoreHidden();
         if (completed) showResult(state);
         else result.setVisible(false);
-        status.setText(statusText(state, running, waiting, seconds));
     }
 
     void showRound(RoundResult completed) {
         activeResult = completed;
-        resultStarted = clock.getAsLong();
+        resultStarted = presentationNow();
         pointTitle.setText("SCORE  ·  Player " + completed.getScoringPlayer() + " scores");
         pointNumbers.setText(completed.getLeftScore() + " : " + completed.getRightScore());
         point.setVisible(true);
@@ -154,7 +149,7 @@ final class PongView extends BorderPane {
                 + "     Games  " + state.getLeftGames() + " : " + state.getRightGames());
         continueGame.setText(matchComplete ? "Play Again" : "Next Game");
         result.setVisible(true);
-        if (first) continueGame.requestFocus();
+        if (first && !menu.isVisible()) continueGame.requestFocus();
     }
 
     boolean isScoreHidden() { return !point.isVisible(); }
@@ -170,15 +165,17 @@ final class PongView extends BorderPane {
         goUntil = 0;
     }
 
-    void showScores(int left, int right) {
-        scores.setText("P1  " + left + " : " + right + "  P2");
+    boolean isMenuVisible() { return menu.isVisible(); }
+
+    void setMenuVisible(boolean visible) {
+        if (visible == menu.isVisible()) return;
+        if (visible) pausedAt = clock.getAsLong();
+        else pausedNanos += Math.max(0, clock.getAsLong() - pausedAt);
+        menu.setVisible(visible);
     }
 
-    private static String statusText(GameSession.Snapshot state, boolean running, boolean waiting, int seconds) {
-        if (state.getGameWinner() != 0) return "Game complete - choose how to continue";
-        if (!running) return "Ready - press Start Game";
-        if (waiting) return "Next serve in " + seconds + " - paddles remain active";
-        return "Playing";
+    private long presentationNow() {
+        return (menu.isVisible() ? pausedAt : clock.getAsLong()) - pausedNanos;
     }
 
     private void drawCourt(GameSession.Snapshot state) {

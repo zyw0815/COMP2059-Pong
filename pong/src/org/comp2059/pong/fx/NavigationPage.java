@@ -79,7 +79,7 @@ final class NavigationPage extends FxPage {
                 body("Opening and next-serve countdowns last three seconds. Paddles remain active."),
                 body("Reset clears the score and stops play."),
                 body("Choose Start, select Classic Pong and press Play Classic Pong to begin."),
-                body("After Reset, press Start Game to resume play."));
+                body("Press Esc to open or close the game menu. Reset stops the match; choose Start Game in the menu to restart."));
         VBox content = new VBox(24, text("Controls", 24), players, rules);
         content.setMinWidth(500);
         content.setPrefWidth(500);
