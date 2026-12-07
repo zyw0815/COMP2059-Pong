@@ -54,7 +54,7 @@ final class ModeSetup extends VBox {
         Type[] types = Type.values();
         for (int i = 0; i < types.length; i++) {
             Type type = types[i];
-            HBox entry = new HBox(10, PowerUpIcons.icon(type, 28),
+            HBox entry = new HBox(10, PowerUpIcons.icon(type),
                     text(PowerUpIcons.name(type) + "  x" + type.getMultiplier(), 15));
             entry.setAlignment(Pos.CENTER_LEFT);
             entry.setMinWidth(230);

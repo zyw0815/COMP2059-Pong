@@ -40,7 +40,9 @@ public final class PowerUpEffects {
     private final long[] shotTime = new long[2];
 
     /** Creates an empty effect state on the owning game thread. */
-    public PowerUpEffects() { }
+    public PowerUpEffects() {
+        // Channels start empty; the owning model supplies active-play time explicitly.
+    }
 
     /**
      * Activates or replaces one category for the collecting player; same-type catches refresh time.
@@ -109,7 +111,7 @@ public final class PowerUpEffects {
         Arrays.fill(shotTime, 0);
     }
 
-    /** Returns immutable presentation data independent from future catches and expiry.
+    /** Returns immutable presentation data independent of future catches and expiry.
      * @return captured effect types and remaining active time
      */
     public Snapshot snapshot() { return new Snapshot(this); }

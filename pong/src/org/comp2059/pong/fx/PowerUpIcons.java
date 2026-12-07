@@ -9,7 +9,8 @@ import org.comp2059.pong.PowerUpEffects.Type;
 final class PowerUpIcons {
     private PowerUpIcons() { }
 
-    static Canvas icon(Type type, int size) {
+    static Canvas icon(Type type) {
+        int size = 28;
         Canvas canvas = new Canvas(size, size);
         paint(canvas.getGraphicsContext2D(), type, size / 2.0, size / 2.0, size);
         canvas.setAccessibleText(name(type));

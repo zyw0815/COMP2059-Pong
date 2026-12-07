@@ -96,7 +96,7 @@ final class NavigationPage extends FxPage {
         if (play == null) return;
         play.setText(selected.isComputer() ? "Play vs Computer" : "Play Classic Pong");
         modeDescription.setText(selected.isComputer() ? "Q / A  |  You play on the left."
-                : "Q / A  and  \u2191 / \u2193  |  One keyboard.");
+                : "Q / A  and  ↑ / ↓  |  One keyboard.");
     }
 
     private static VBox instructions() {
@@ -104,7 +104,7 @@ final class NavigationPage extends FxPage {
                 player("Player 1", "Q", "A", MenuStyle.MENU_MINT),
                 player("Player 2", "\u2191", "\u2193", MenuStyle.MENU_APRICOT));
         VBox rules = new VBox(5, text("How to play", 22),
-                body("Solo: Q/A vs computer; local: Q/A vs \u2191/\u2193."),
+                body("Solo: Q/A vs computer; local: Q/A vs ↑/↓."),
                 body("Choose players, difficulty and power-ups before Play."),
                 body("One game: first to 11, win by two; no deuce cap."),
                 body("Opening: 3s locked. After a point: 3s, paddles active."),

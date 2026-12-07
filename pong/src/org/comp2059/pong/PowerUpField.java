@@ -4,7 +4,7 @@ import java.util.Objects;
 import java.util.Random;
 import org.comp2059.pong.PowerUpEffects.Type;
 
-/** Advances at most one compact pickup from the centre line during active ball ticks. */
+/** Advances at most one compact pickup from the center line during active ball ticks. */
 public final class PowerUpField {
     /** Half-width/height of a pickup's visible and collectible bounds, in pixels. */
     public static final int RADIUS = 12;
@@ -21,8 +21,8 @@ public final class PowerUpField {
         clear();
     }
 
-    void advance(long elapsed, PlayfieldBounds bounds, Paddle left, Paddle right,
-                 PowerUpEffects effects) {
+    void advanceTick(PlayfieldBounds bounds, Paddle left, Paddle right, PowerUpEffects effects) {
+        long elapsed = GameSession.TICK_MILLIS * 1_000_000L;
         untilSpawn = Math.max(0, untilSpawn - elapsed);
         if (bounds.right - bounds.left <= 2 * RADIUS || bounds.bottom - bounds.top <= 2 * RADIUS) return;
         if (type == null) {
@@ -46,7 +46,7 @@ public final class PowerUpField {
         type = Type.values()[random.nextInt(Type.values().length)];
         side = random.nextBoolean() ? 1 : 0;
         x = bounds.left + (bounds.right - (double) bounds.left) / 2;
-        y = bounds.top + RADIUS + random.nextInt(bounds.bottom - bounds.top - 2 * RADIUS + 1);
+        y = (double) bounds.top + RADIUS + random.nextInt(bounds.bottom - bounds.top - 2 * RADIUS + 1);
         untilSpawn = nextDelay();
     }
 
@@ -57,37 +57,30 @@ public final class PowerUpField {
 
     private long nextDelay() { return 5_000_000_000L + random.nextInt(3001) * 1_000_000L; }
 
-    Item snapshot() { return type == null ? null : new Item(type, x, y, side); }
+    Item snapshot() { return type == null ? null : new Item(type, x, y); }
 
-    /** Immutable position/type of a live pickup; never exposes the field's random or timer state. */
+    /** Immutable drawing data for a live pickup; never exposes the field's random or timer state. */
     public static final class Item {
         private final Type type;
         private final double x;
         private final double y;
-        private final int side;
-
-        private Item(Type type, double x, double y, int side) {
+        private Item(Type type, double x, double y) {
             this.type = type;
             this.x = x;
             this.y = y;
-            this.side = side;
         }
 
         /** Returns the pickup effect.
          * @return one of the four confirmed types
          */
         public Type getType() { return type; }
-        /** Returns its horizontal centre.
+        /** Returns its horizontal center.
          * @return drawing coordinate in pixels
          */
         public double getX() { return x; }
-        /** Returns its vertical centre.
+        /** Returns its vertical center.
          * @return drawing coordinate in pixels
          */
         public double getY() { return y; }
-        /** Returns its destination side.
-         * @return zero for left, one for right
-         */
-        public int getSide() { return side; }
     }
 }

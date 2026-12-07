@@ -321,7 +321,7 @@ public final class GameSession {
         if (score.gameWinner() != 0) return false;
         if (options.hasPowerUps()) {
             effects.advance(TICK_MILLIS * 1_000_000L);
-            items.advance(TICK_MILLIS * 1_000_000L, playfield, paddles[0], paddles[1], effects);
+            items.advanceTick(playfield, paddles[0], paddles[1], effects);
             updatePaddleSizes();
         }
         Ball.ScoringLine miss = ball.advanceTick(paddles[0], paddles[1], effects::takeShotMultiplier);
@@ -417,13 +417,13 @@ public final class GameSession {
         private final RoundResult lastResult;
 
         private Snapshot(GameSession session) {
-            PlayfieldBounds playfield = session.playfield;
+            PlayfieldBounds bounds = session.playfield;
             Ball ball = session.ball;
-            Paddle leftPaddle = session.paddles[0];
-            Paddle rightPaddle = session.paddles[1];
+            Paddle leftModel = session.paddles[0];
+            Paddle rightModel = session.paddles[1];
             MatchScore score = session.score;
             this.options = session.options;
-            this.playfield = playfield;
+            this.playfield = bounds;
             this.ballX = ball.centreX();
             this.ballY = ball.centreY();
             this.ballRadius = ball.getRadius();
@@ -431,8 +431,8 @@ public final class GameSession {
             ballVelocityY = ball.velocityY();
             this.effects = session.effects.snapshot();
             this.item = session.options.hasPowerUps() ? session.items.snapshot() : null;
-            this.leftPaddle = new PaddleState(leftPaddle);
-            this.rightPaddle = new PaddleState(rightPaddle);
+            this.leftPaddle = new PaddleState(leftModel);
+            this.rightPaddle = new PaddleState(rightModel);
             this.leftScore = score.leftScore();
             this.rightScore = score.rightScore();
             leftGames = score.leftGames();

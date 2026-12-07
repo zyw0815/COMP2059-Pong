@@ -65,7 +65,7 @@ class PongOptionsTest {
     void rejectsMissingConfigurationWithoutRetiringCurrentGame() {
         assertThrows(NullPointerException.class, () -> new PongOptions(null, Difficulty.EASY, false));
         assertThrows(NullPointerException.class, () -> new PongOptions(Mode.LOCAL, null, false));
-        assertThrows(NullPointerException.class, () -> new GameSession((PongOptions) null));
+        assertThrows(NullPointerException.class, () -> new GameSession(null));
         try (PongGameFlow flow = new PongGameFlow(790, 419)) {
             PongSessionController old = flow.openGame();
             assertThrows(NullPointerException.class, () -> flow.openGame(null));

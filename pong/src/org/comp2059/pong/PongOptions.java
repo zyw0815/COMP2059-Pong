@@ -10,7 +10,7 @@ public final class PongOptions {
         /** A human on the left against the computer on the right. */ COMPUTER
     }
 
-    /** The two selectable computer behaviours; irrelevant to local player input. */
+    /** The two selectable computer behaviors; irrelevant to local player input. */
     public enum Difficulty {
         /** Slower reactions and movement with direct tracking. */ EASY(280, 330),
         /** Faster reactions and movement with reflected-trajectory prediction. */ HARD(250, 450);

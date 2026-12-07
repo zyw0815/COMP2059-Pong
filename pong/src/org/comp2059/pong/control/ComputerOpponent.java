@@ -54,7 +54,7 @@ final class ComputerOpponent {
         PlayfieldBounds bounds = state.getPlayfield();
         if (observed.waiting || state.getBallVelocityX() <= 0) {
             incoming = false;
-            return (bounds.getTop() + bounds.getBottom()) / 2.0;
+            return (bounds.getTop() + (double) bounds.getBottom()) / 2;
         }
         if (!incoming) {
             incoming = true;
@@ -67,10 +67,10 @@ final class ComputerOpponent {
 
     private double predict(GameSession.Snapshot state) {
         PlayfieldBounds bounds = state.getPlayfield();
-        double top = bounds.getTop() + state.getBallRadius();
+        double top = (double) bounds.getTop() + state.getBallRadius();
         double span = bounds.getBottom() - state.getBallRadius() - top;
         if (span <= 0) return top;
-        double distance = state.getRightPaddle().getX() - state.getBallRadius() - state.getBallX();
+        double distance = (double) state.getRightPaddle().getX() - state.getBallRadius() - state.getBallX();
         double flight = Math.max(0, distance / state.getBallVelocityX());
         double phase = (state.getBallY() + state.getBallVelocityY() * flight - top) % (2 * span);
         if (phase < 0) phase += 2 * span;
@@ -88,7 +88,7 @@ final class ComputerOpponent {
         nextObservation = 0;
         incoming = false;
         PlayfieldBounds bounds = session.snapshot().getPlayfield();
-        target = (bounds.getTop() + bounds.getBottom()) / 2.0;
+        target = (bounds.getTop() + (double) bounds.getBottom()) / 2;
     }
 
     private static final class Observation {

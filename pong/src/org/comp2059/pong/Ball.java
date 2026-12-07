@@ -208,10 +208,9 @@ public class Ball {
      *
      * @param left the left paddle
      * @param right the right paddle
-     * @return the line of a miss to score now, or null if no point is due
      */
-    ScoringLine advanceTick(Paddle left, Paddle right){
-        return advanceTick(left, right, player -> 1);
+    void advanceTick(Paddle left, Paddle right){
+        advanceTick(left, right, player -> 1);
     }
 
     ScoringLine advanceTick(Paddle left, Paddle right, IntToDoubleFunction shotMultiplier){
@@ -294,15 +293,7 @@ public class Ball {
         boolean savedLeft = hitLeft && reflect(left);
         boolean savedRight = hitRight && reflect(right);
         boolean saved = savedLeft || savedRight;
-        if (hitWall){
-            reflect(wall);
-            if (hitLeft && approaching(left)){
-                redirectBetweenContacts(wall, left);
-            }
-            if (hitRight && approaching(right)){
-                redirectBetweenContacts(wall, right);
-            }
-        }
+        if (hitWall) reflectWallContact(wall, left, right, hitLeft, hitRight);
         if (saved) {
             accelerateAfterPaddle();
             double scale = shotMultiplier.applyAsDouble(savedLeft ? 0 : 1);
@@ -324,6 +315,13 @@ public class Ball {
             remaining = separateWithinTick(right, remaining);
         }
         return remaining;
+    }
+
+    private void reflectWallContact(BallContact wall, BallContact left, BallContact right,
+                                    boolean hitLeft, boolean hitRight) {
+        reflect(wall);
+        if (hitLeft && approaching(left)) redirectBetweenContacts(wall, left);
+        if (hitRight && approaching(right)) redirectBetweenContacts(wall, right);
     }
 
     private void redirectBetweenContacts(BallContact wall, BallContact paddle){
