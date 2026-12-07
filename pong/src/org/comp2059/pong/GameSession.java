@@ -45,14 +45,14 @@ public final class GameSession {
     private long leftPaddleRemainder;
     private long rightPaddleRemainder;
 
-    /** Creates a session in its pre-layout state, with input disabled. */
+    /** Creates a single-game match in its pre-layout state, with input disabled. */
     public GameSession() {
-        this(3);
+        this(1);
     }
 
     /**
      * Creates a stopped session with a match format fixed for its lifetime.
-     * @param bestOf positive odd number of games; three gives first to two wins
+     * @param bestOf positive odd number of games; one ends the match at the first game win
      * @throws IllegalArgumentException if the format is not positive and odd
      */
     public GameSession(int bestOf) {
