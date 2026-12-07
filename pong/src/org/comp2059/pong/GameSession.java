@@ -210,8 +210,9 @@ public final class GameSession {
     }
 
     /**
-     * Clears held controls and disables input while preserving the ball and
-     * scores. The caller stops its callbacks and detaches its listeners on close.
+     * Clears controls, items, size effects, shot charges and any in-flight fast
+     * boost, preserving ball position and scores. The caller stops callbacks
+     * and detaches its listeners on close.
      */
     public void stop() {
         clearPowerUps();
@@ -313,7 +314,10 @@ public final class GameSession {
      * Advances one ball tick. On a point the score changes immediately and
      * the replacement ball is centred for the next serve. The caller waits
      * {@link #SERVE_DELAY_MILLIS} before delivering the next tick after a point
-     * and uses {@link #TICK_MILLIS} between ordinary ticks.
+     * and uses {@link #TICK_MILLIS} between ordinary ticks. A fast charge permits
+     * up to 1.5 times the normal speed ceiling until the opponent returns it.
+     * That return restores ordinary speed before its normal rebound acceleration.
+     * A point clears effects and creates a normal-speed serve.
      *
      * @return whether the tick awarded a point
      */
