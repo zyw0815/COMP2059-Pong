@@ -180,6 +180,35 @@ class GameSessionPowerUpTest {
         @Override public boolean nextBoolean() { return false; }
     }
 
+    @Test
+    @DisplayName("TC-012.7.3 Repeated shrink and restoration cannot accumulate pixel drift")
+    void restoresTheCentreWithoutRepeatedRoundingDrift() throws Exception {
+        game.ball().setSpeed(0, 0);
+        int original = game.snapshot().getLeftPaddle().getY();
+        for (int i = 0; i < 6; i++) {
+            effects().activate(0, Type.SHRINK);
+            game.advanceTick();
+            assertEquals(83, game.snapshot().getLeftPaddle().getHeight());
+            effects().advance(PowerUpEffects.DURATION_NANOS);
+            game.advanceTick();
+            assertEquals(original, game.snapshot().getLeftPaddle().getY(), "restoration must not creep down");
+        }
+    }
+
+    @Test
+    void retainsLegalMovementWhileRestoringTheLogicalCentre() throws Exception {
+        game.ball().setSpeed(0, 0);
+        game.start();
+        effects().activate(0, Type.SHRINK);
+        game.advanceTick();
+        game.hold(GameSession.Control.LEFT_DOWN);
+        game.advanceHeldControls(50_000_000L);
+        effects().advance(PowerUpEffects.DURATION_NANOS);
+        game.advanceTick();
+        assertEquals(184, game.snapshot().getLeftPaddle().getY());
+        assertEquals(110, game.snapshot().getLeftPaddle().getHeight());
+    }
+
     private PowerUpEffects effects() throws Exception {
         Field field = GameSession.class.getDeclaredField("effects");
         field.setAccessible(true);
