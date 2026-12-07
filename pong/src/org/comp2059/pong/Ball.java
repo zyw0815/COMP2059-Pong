@@ -15,6 +15,8 @@ public class Ball {
     private double ySpeed;
     private double rallySpeedIncrement;
     private double rallySpeedCap;
+    private double fastShotMultiplier = 1;
+    private int fastShotOwner = -1;
     private final int radius;
     private final PlayfieldBounds playfield;
     private ScoringLine pendingMiss;
@@ -150,8 +152,32 @@ public class Ball {
 
     private void accelerateAfterPaddle() {
         if (rallySpeedCap > 0) {
-            setMagnitude(Math.min(rallySpeedCap, Math.hypot(xSpeed, ySpeed) + rallySpeedIncrement));
+            double ordinarySpeed = Math.hypot(xSpeed, ySpeed) / fastShotMultiplier;
+            setMagnitude(Math.min(rallySpeedCap, ordinarySpeed + rallySpeedIncrement) * fastShotMultiplier);
         }
+    }
+
+    /** Removes only the in-flight fast boost, retaining its underlying ordinary speed. */
+    void clearFastShot() {
+        if (fastShotOwner < 0) return;
+        setMagnitude(Math.hypot(xSpeed, ySpeed) / fastShotMultiplier);
+        fastShotMultiplier = 1;
+        fastShotOwner = -1;
+    }
+
+    private void applyPaddleSpeed(int player, double scale) {
+        if (fastShotOwner >= 0 && fastShotOwner != player) clearFastShot();
+        accelerateAfterPaddle();
+        if (scale > 1) {
+            double ordinarySpeed = Math.hypot(xSpeed, ySpeed) / fastShotMultiplier;
+            fastShotMultiplier = Math.min(1.5, scale);
+            fastShotOwner = player;
+            setMagnitude(ordinarySpeed * fastShotMultiplier);
+        } else if (scale < 1) {
+            clearFastShot();
+            setMagnitude(Math.hypot(xSpeed, ySpeed) * scale);
+        }
+        speedLimitCheck();
     }
 
     private void capLegacyServeSpeed(){
@@ -182,13 +208,14 @@ public class Ball {
         capLegacyServeSpeed();
     }
     /**
-     * Applies the live-rally magnitude cap without rotating the velocity.
+     * Applies the live-rally magnitude cap, extended only during a fast flight, without rotation.
      * Unconfigured controlled balls retain the independent six-pixel component
      * bound used by the low-level movement and geometry checks.
      */
     private void speedLimitCheck(){
         if (rallySpeedCap > 0) {
-            if (Math.hypot(xSpeed, ySpeed) > rallySpeedCap) setMagnitude(rallySpeedCap);
+            double cap = rallySpeedCap * fastShotMultiplier;
+            if (Math.hypot(xSpeed, ySpeed) > cap) setMagnitude(cap);
             return;
         }
         if (xSpeed > AXIS_LIMIT){
@@ -295,10 +322,8 @@ public class Ball {
         boolean saved = savedLeft || savedRight;
         if (hitWall) reflectWallContact(wall, left, right, hitLeft, hitRight);
         if (saved) {
-            accelerateAfterPaddle();
-            double scale = shotMultiplier.applyAsDouble(savedLeft ? 0 : 1);
-            setMagnitude(Math.hypot(xSpeed, ySpeed) * scale);
-            speedLimitCheck();
+            int player = savedLeft ? 0 : 1;
+            applyPaddleSpeed(player, shotMultiplier.applyAsDouble(player));
         }
         if (saved && collidesWithBoundaryVertical() && !movingOutAcrossScoringLine()){
             paddleSavedBallAtLine = true;

@@ -352,6 +352,7 @@ public final class GameSession {
     }
 
     private void clearPowerUps() {
+        ball.clearFastShot();
         effects.clear();
         items.clear();
         updatePaddleSizes();
