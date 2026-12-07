@@ -136,6 +136,50 @@ class GameSessionPowerUpTest {
         assertNull(local.snapshot().getItem());
     }
 
+    @Test
+    void aDifferentPaddleCannotConsumeTheOwnersCharge() throws Exception {
+        effects().activate(0, Type.FAST);
+        game.ball().setLocation(768, 209);
+        game.ball().setSpeed(3, 0);
+        game.advanceTick();
+        assertEquals(-3.3, game.snapshot().getBallVelocityX(), 1e-9);
+        assertEquals(Type.FAST, game.snapshot().getEffects().getShotType(0));
+    }
+
+    @Test
+    void expiryBeforeAContactPreventsALateChargedHit() throws Exception {
+        game.ball().setSpeed(0, 0);
+        effects().activate(0, Type.FAST);
+        for (int i = 0; i < 599; i++) game.advanceTick();
+        assertEquals(Type.FAST, game.snapshot().getEffects().getShotType(0));
+        game.ball().setLocation(22, 209);
+        game.ball().setSpeed(-3, 0);
+        game.advanceTick();
+        assertEquals(3.3, game.snapshot().getBallVelocityX(), 1e-9);
+        assertNull(game.snapshot().getEffects().getShotType(0));
+    }
+
+    @Test
+    void aMissedPickupLeavesTheFieldWithoutActivatingAnEffect() {
+        GameSession seeded = new GameSession(new PongOptions(PongOptions.Mode.LOCAL,
+                PongOptions.Difficulty.EASY, true), new MissRandom());
+        seeded.reset(790, 419);
+        seeded.ball().setSpeed(0, 0);
+        for (int i = 0; i < 500; i++) seeded.advanceTick();
+        assertNotNull(seeded.snapshot().getItem());
+        assertEquals(15, seeded.snapshot().getItem().getY());
+        for (int i = 0; i < 350; i++) seeded.advanceTick();
+        assertNull(seeded.snapshot().getItem());
+        assertNull(seeded.snapshot().getEffects().getSizeType(0));
+        assertNull(seeded.snapshot().getEffects().getSizeType(1));
+    }
+
+    private static final class MissRandom extends Random {
+        private static final long serialVersionUID = 1L;
+        @Override public int nextInt(int bound) { return 0; }
+        @Override public boolean nextBoolean() { return false; }
+    }
+
     private PowerUpEffects effects() throws Exception {
         Field field = GameSession.class.getDeclaredField("effects");
         field.setAccessible(true);
