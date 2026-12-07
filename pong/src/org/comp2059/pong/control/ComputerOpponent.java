@@ -12,7 +12,7 @@ import org.comp2059.pong.PlayfieldBounds;
 final class ComputerOpponent {
     private static final long OBSERVATION_INTERVAL = 10_000_000L;
     private static final double NORMAL_AIM_ERROR_PIXELS = 45;
-    private static final double MISTAKE_PROBABILITY = .30;
+    private static final double MISTAKE_PROBABILITY = .10;
     private final GameSession session;
     private final Difficulty difficulty;
     private final Random random;
