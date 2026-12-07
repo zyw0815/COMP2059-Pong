@@ -5,6 +5,9 @@ import java.util.List;
 import javafx.animation.AnimationTimer;
 import javafx.geometry.Point2D;
 import javafx.scene.canvas.Canvas;
+import javafx.scene.control.Label;
+import javafx.scene.Group;
+import javafx.geometry.Pos;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
@@ -16,6 +19,7 @@ final class ClassicPongPreview extends VBox implements MenuPreview {
     static final String MODE_NAME = "Classic Pong";
     private final PongPreviewController game =
             new PongPreviewController(PongView.FIELD_WIDTH, PongView.FIELD_HEIGHT);
+    private final Label title = MenuStyle.label(MODE_NAME, 26, MenuStyle.MENU_TEXT, false);
     private final Canvas actors = new Canvas(PongArtwork.WIDTH, PongArtwork.HEIGHT);
     private final List<Point2D> trail = new ArrayList<>();
     private final AnimationTimer animation = new AnimationTimer() {
@@ -29,16 +33,25 @@ final class ClassicPongPreview extends VBox implements MenuPreview {
     private boolean closed;
 
     ClassicPongPreview() {
-        super(12);
+        super(28);
         StackPane court = new StackPane(PongArtwork.background(), actors);
         court.setMinSize(PongArtwork.WIDTH, PongArtwork.HEIGHT);
         court.setMaxSize(PongArtwork.WIDTH, PongArtwork.HEIGHT);
-        getChildren().addAll(MenuStyle.label(modeName() + " \u00b7 Live Demo", 18,
-                MenuStyle.MENU_TEXT, false), court);
-        setMinWidth(PongArtwork.WIDTH);
-        setMaxWidth(PongArtwork.WIDTH);
+        Group scaled = new Group(court);
+        StackPane frame = new StackPane(scaled);
+        frame.setAlignment(Pos.TOP_LEFT);
+        frame.setMinSize(0, 0);
+        frame.prefHeightProperty().bind(widthProperty().multiply(
+                PongArtwork.HEIGHT / (double) PongArtwork.WIDTH));
+        scaled.scaleXProperty().bind(widthProperty().divide(PongArtwork.WIDTH));
+        scaled.scaleYProperty().bind(scaled.scaleXProperty());
+        // Scale around the top-left so both variants keep exactly the same layout baseline.
+        scaled.translateXProperty().bind(widthProperty().subtract(PongArtwork.WIDTH).divide(2));
+        scaled.translateYProperty().bind(frame.prefHeightProperty().subtract(PongArtwork.HEIGHT).divide(2));
+        getChildren().addAll(title, frame);
+        setMinWidth(0);
+        setMaxWidth(Double.MAX_VALUE);
         setMouseTransparent(true);
-        actors.setAccessibleText("Live classic Pong demonstration with two automatic paddles");
         render();
     }
 
@@ -49,7 +62,7 @@ final class ClassicPongPreview extends VBox implements MenuPreview {
 
     @Override
     public String modeName() {
-        return MODE_NAME;
+        return game.snapshot().getOptions().hasPowerUps() ? MODE_NAME + " (Power-ups)" : MODE_NAME;
     }
 
     @Override
@@ -61,6 +74,11 @@ final class ClassicPongPreview extends VBox implements MenuPreview {
 
     private void render() {
         Snapshot state = game.snapshot();
+        title.setText(modeName());
+        actors.setAccessibleText(modeName() + " automatic demonstration");
+        if (previous != null && previous.getOptions().hasPowerUps() != state.getOptions().hasPowerUps()) {
+            trail.clear();
+        }
         if (previous != null) {
             if (previous.getLeftScore() != state.getLeftScore()
                     || previous.getRightScore() != state.getRightScore()) trail.clear();
