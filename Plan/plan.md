@@ -209,7 +209,7 @@ P09.1 targets existing behaviour only. Strategy must delegate real contact-query
 
 #### P09.4 rules and delivery agreed on 7 December
 
-These are planned behaviour changes, not completed implementation or test results. In classic Pong, a **round/rally** runs from a serve to a miss and awards one point to the opponent of the missed side. A **game** ends at 11 or more points with a lead of at least two; 10:10 continues until that lead is reached, without a score cap. A **match** defaults to best of three games: the first player to win two games wins the match. These scoring rules do not impose table-tennis service or side-changing rules on Pong.
+These are agreed behaviour changes; implementation checks and pending acceptance are recorded in the [test plan](test-plan.md#p094-macos-implementation-checks). In classic Pong, a **round/rally** runs from a serve to a miss and awards one point to the opponent of the missed side. A **game** ends at 11 or more points with a lead of at least two; 10:10 continues until that lead is reached, without a score cap. A **match** defaults to best of three games: the first player to win two games wins the match. These scoring rules do not impose table-tennis service or side-changing rules on Pong.
 
 | Area | Agreed behaviour |
 | --- | --- |
