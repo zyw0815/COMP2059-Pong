@@ -43,12 +43,93 @@ class GameSessionPowerUpTest {
     }
 
     @Test
-    void keepsTheAcceptedMagnitudeCap() throws Exception {
+    @DisplayName("TC-012.7.3 One fast flight can reach 1.5 times the ordinary 780 px/s ceiling")
+    void limitsTheChargedFlightToOneAndAHalfTimesTheOrdinaryCap() throws Exception {
         effects().activate(0, Type.FAST);
         game.ball().setLocation(22, 209);
-        game.ball().setSpeed(-7, 0);
+        game.ball().setSpeed(-12, 0);
+        game.advanceTick();
+        assertEquals(11.7, game.snapshot().getBallVelocityX(), 1e-9);
+        game.advanceTick();
+        assertEquals(11.7, game.snapshot().getBallVelocityX(), 1e-9, "later ticks keep the flight boost");
+    }
+
+    @Test
+    @DisplayName("TC-012.7.3 The opponent return removes fast boost before ordinary rebound acceleration")
+    void restoresOrdinarySpeedOnTheOpponentsReturn() throws Exception {
+        fastLeftHit(3);
+        assertEquals(4.95, game.snapshot().getBallVelocityX(), 1e-9);
+        game.ball().setLocation(768, 209);
+        game.advanceTick();
+        assertEquals(-3.6, game.snapshot().getBallVelocityX(), 1e-9);
+    }
+
+    @Test
+    @DisplayName("TC-012.7.3 A fast flight keeps its overspeed through wall bounces")
+    void preservesFastFlightThroughWallContact() throws Exception {
+        effects().activate(0, Type.FAST);
+        game.ball().setLocation(22, 209);
+        game.ball().setSpeed(-6, -6);
+        game.advanceTick();
+        assertEquals(11.7, Math.hypot(game.snapshot().getBallVelocityX(),
+                game.snapshot().getBallVelocityY()), 1e-9);
+        game.ball().setLocation(395, 10);
+        game.advanceTick();
+        assertTrue(game.snapshot().getBallVelocityY() > 0);
+        assertEquals(11.7, Math.hypot(game.snapshot().getBallVelocityX(),
+                game.snapshot().getBallVelocityY()), 1e-9);
+    }
+
+    @Test
+    void opposingFastChargesReplaceInsteadOfCompoundingTheFlightBoost() throws Exception {
+        effects().activate(1, Type.FAST);
+        fastLeftHit(3);
+        game.ball().setLocation(768, 209);
+        game.advanceTick();
+        assertEquals(-5.4, game.snapshot().getBallVelocityX(), 1e-9);
+        game.ball().setLocation(22, 209);
+        game.advanceTick();
+        assertEquals(3.9, game.snapshot().getBallVelocityX(), 1e-9);
+    }
+
+    @Test
+    void anOpposingSlowChargeAppliesAfterRestoringOrdinarySpeed() throws Exception {
+        effects().activate(1, Type.SLOW);
+        fastLeftHit(3);
+        game.ball().setLocation(768, 209);
+        game.advanceTick();
+        assertEquals(-1.8, game.snapshot().getBallVelocityX(), 1e-9);
+    }
+
+    @Test
+    void clearsTheFastFlightAtAPoint() throws Exception {
+        fastLeftHit(12);
+        game.ball().setLocation(782, 70);
+        assertTrue(game.advanceTick());
+        assertEquals(3, Math.abs(game.snapshot().getBallVelocityX()));
+        game.ball().setLocation(22, 209);
+        game.ball().setSpeed(-12, 0);
         game.advanceTick();
         assertEquals(7.8, game.snapshot().getBallVelocityX(), 1e-9);
+    }
+
+    @Test
+    void clearsTheFastFlightOnStopAndReset() throws Exception {
+        fastLeftHit(3);
+        game.stop();
+        assertEquals(3.3, game.snapshot().getBallVelocityX(), 1e-9);
+        game.reset(790, 419);
+        game.ball().setLocation(22, 209);
+        game.ball().setSpeed(-12, 0);
+        game.advanceTick();
+        assertEquals(7.8, game.snapshot().getBallVelocityX(), 1e-9);
+    }
+
+    private void fastLeftHit(int incomingSpeed) throws Exception {
+        effects().activate(0, Type.FAST);
+        game.ball().setLocation(22, 209);
+        game.ball().setSpeed(-incomingSpeed, 0);
+        game.advanceTick();
     }
 
     @Test
