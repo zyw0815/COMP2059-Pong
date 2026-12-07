@@ -4,6 +4,7 @@ import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
 import org.comp2059.pong.PowerUpEffects.Type;
+import org.comp2059.pong.GameSession;
 
 /** Compact code-drawn pickup symbols shared by the court and the settings legend. */
 final class PowerUpIcons {
@@ -29,7 +30,43 @@ final class PowerUpIcons {
     }
 
     static Color colour(Type type) {
-        return Color.web(type.getMultiplier() > 1 ? MenuStyle.MENU_MINT : MenuStyle.MENU_APRICOT);
+        switch (type) {
+            case GROW: return Color.web("#83b7ff");
+            case SHRINK: return Color.web("#ce9dff");
+            case FAST: return Color.web("#f5e66d");
+            case SLOW: return Color.web("#f48bb7");
+            default: throw new IllegalArgumentException("Unknown pickup");
+        }
+    }
+
+    static void paintPaddle(GraphicsContext graphics, GameSession.Snapshot state, int side) {
+        GameSession.PaddleState paddle = side == 0 ? state.getLeftPaddle() : state.getRightPaddle();
+        Type size = state.getEffects().getSizeType(side);
+        Type shot = state.getEffects().getShotType(side);
+        Color base = Color.web(side == 0 ? MenuStyle.MENU_MINT : MenuStyle.MENU_APRICOT);
+        graphics.setFill(shot == null ? base : colour(shot));
+        graphics.fillRoundRect(paddle.getX(), paddle.getY(), paddle.getWidth(), paddle.getHeight(), 4, 4);
+        if (size != null) {
+            graphics.setStroke(colour(size));
+            graphics.setLineWidth(2);
+            graphics.strokeRect(paddle.getX() - 4.0, paddle.getY() - 2.0,
+                    paddle.getWidth() + 8.0, paddle.getHeight() + 4.0);
+        }
+        if (shot == null) return;
+        graphics.setStroke(Color.web(MenuStyle.MENU_TEXT));
+        graphics.setLineWidth(1.5);
+        graphics.strokeRect(paddle.getX() - 2.0, paddle.getY() - 2.0,
+                paddle.getWidth() + 4.0, paddle.getHeight() + 4.0);
+        graphics.setStroke(Color.web(MenuStyle.MENU_BACKGROUND));
+        double x = paddle.getX() + paddle.getWidth() / 2.0;
+        double y = paddle.getY() + paddle.getHeight() / 2.0;
+        if (shot == Type.FAST) {
+            graphics.strokePolyline(new double[] {x + 2, x - 2, x + 2, x - 2},
+                    new double[] {y - 10, y - 2, y + 2, y + 10}, 4);
+        } else {
+            graphics.strokeLine(x - 3, y - 4, x + 3, y - 4);
+            graphics.strokeLine(x - 3, y + 4, x + 3, y + 4);
+        }
     }
 
     static void paint(GraphicsContext graphics, Type type, double x, double y, double size) {

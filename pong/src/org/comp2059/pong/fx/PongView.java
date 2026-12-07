@@ -234,10 +234,8 @@ final class PongView extends StackPane {
         graphics.setStroke(Color.web("#344456"));
         graphics.strokeRect(bounds.getLeft(), bounds.getTop(),
                 bounds.getRight() - (double) bounds.getLeft(), bounds.getBottom() - (double) bounds.getTop());
-        graphics.setFill(Color.web(MenuStyle.MENU_MINT));
-        drawPaddle(graphics, state.getLeftPaddle(), state.getEffects().getShotType(0));
-        graphics.setFill(Color.web(MenuStyle.MENU_APRICOT));
-        drawPaddle(graphics, state.getRightPaddle(), state.getEffects().getShotType(1));
+        PowerUpIcons.paintPaddle(graphics, state, 0);
+        PowerUpIcons.paintPaddle(graphics, state, 1);
         PowerUpField.Item item = state.getItem();
         if (item != null) PowerUpIcons.paint(graphics, item.getType(), item.getX(), item.getY(),
                 PowerUpField.RADIUS * 2.0);
@@ -265,22 +263,4 @@ final class PongView extends StackPane {
 
     private static long seconds(long nanos) { return (nanos + 999_999_999L) / 1_000_000_000L; }
 
-    private void drawPaddle(GraphicsContext graphics, GameSession.PaddleState paddle, Type shot) {
-        if (shot != null) graphics.setFill(PowerUpIcons.colour(shot));
-        graphics.fillRect(paddle.getX(), paddle.getY(), paddle.getWidth(), paddle.getHeight());
-        if (shot == null) return;
-        graphics.setStroke(Color.web(MenuStyle.MENU_TEXT));
-        graphics.setLineWidth(1.5);
-        graphics.strokeRect(paddle.getX() - 2.0, paddle.getY() - 2.0,
-                paddle.getWidth() + 4.0, paddle.getHeight() + 4.0);
-        double x = paddle.getX() + paddle.getWidth() / 2.0;
-        double y = paddle.getY() + paddle.getHeight() / 2.0;
-        if (shot == Type.FAST) {
-            graphics.strokePolyline(new double[] {x + 2, x - 2, x + 2, x - 2},
-                    new double[] {y - 10, y - 2, y + 2, y + 10}, 4);
-        } else {
-            graphics.strokeLine(x - 3, y - 4, x + 3, y - 4);
-            graphics.strokeLine(x - 3, y + 4, x + 3, y + 4);
-        }
-    }
 }
