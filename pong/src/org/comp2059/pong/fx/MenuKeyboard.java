@@ -63,8 +63,11 @@ final class MenuKeyboard implements AutoCloseable {
     private void move(int direction) {
         int index = controls.indexOf(scene.getFocusOwner());
         for (int attempt = 0; attempt < controls.size(); attempt++) {
-            index = index < 0 ? (direction < 0 ? controls.size() - 1 : 0)
-                    : Math.floorMod(index + direction, controls.size());
+            if (index < 0) {
+                index = direction < 0 ? controls.size() - 1 : 0;
+            } else {
+                index = Math.floorMod(index + direction, controls.size());
+            }
             ButtonBase candidate = controls.get(index);
             if (candidate.isVisible() && !candidate.isDisabled() && candidate.isFocusTraversable()) {
                 candidate.requestFocus();

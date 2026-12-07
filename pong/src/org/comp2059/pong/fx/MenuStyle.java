@@ -19,6 +19,8 @@ final class MenuStyle {
     static final String MENU_MUTED = "#a4adb9";
     static final String MENU_MINT = "#79d8bc";
     static final String MENU_APRICOT = "#f0b77b";
+    private static final String FOCUS_BACKGROUND = "#24303e";
+    private static final String TRANSPARENT = "transparent";
 
     private MenuStyle() { }
 
@@ -78,15 +80,25 @@ final class MenuStyle {
 
     private static void highlight(Button button, boolean primary) {
         boolean active = button.isHover() || button.isFocused();
-        String background = button.isPressed() ? "#2d3c4d"
-                : button.isFocused() ? "#24303e" : button.isHover() ? PREVIEW_BACKGROUND : "transparent";
-        String foreground = primary ? MENU_MINT : active ? MENU_TEXT : MENU_MUTED;
+        String background = buttonBackground(button, PREVIEW_BACKGROUND, TRANSPARENT);
+        String secondaryForeground = active ? MENU_TEXT : MENU_MUTED;
+        String foreground = primary ? MENU_MINT : secondaryForeground;
         button.setStyle("-fx-font-family: 'Segoe UI'; -fx-background-color: " + background
                 + "; -fx-text-fill: " + foreground + "; -fx-font-size: "
                 + (primary ? 24 : 22) + "px; -fx-font-weight: normal; -fx-underline: false; "
                 + "-fx-background-radius: 4; -fx-padding: 8 16; -fx-border-radius: 4; "
                 + "-fx-border-width: 1; -fx-border-color: "
-                + (button.isFocused() ? MENU_MINT : "transparent") + "; -fx-cursor: hand;");
+                + (button.isFocused() ? MENU_MINT : TRANSPARENT) + "; -fx-cursor: hand;");
+    }
+
+    private static String buttonBackground(Button button, String hover, String resting) {
+        if (button.isPressed()) {
+            return "#2d3c4d";
+        }
+        if (button.isFocused()) {
+            return FOCUS_BACKGROUND;
+        }
+        return button.isHover() ? hover : resting;
     }
 
     static void modeChoice(RadioButton choice) {
@@ -104,8 +116,7 @@ final class MenuStyle {
         Runnable update = () -> button.setStyle("-fx-font-family: 'Segoe UI'; -fx-font-size: 14px; "
                 + "-fx-padding: 8 14; -fx-background-radius: 3; -fx-border-radius: 3; "
                 + "-fx-cursor: hand; -fx-text-fill: " + (primary ? MENU_MINT : MENU_TEXT)
-                + "; -fx-background-color: " + (button.isPressed() ? "#2d3c4d"
-                        : button.isHover() || button.isFocused() ? "#24303e" : PREVIEW_BACKGROUND)
+                + "; -fx-background-color: " + buttonBackground(button, FOCUS_BACKGROUND, PREVIEW_BACKGROUND)
                 + "; -fx-border-color: " + (button.isFocused() ? MENU_MINT : "#344456") + ";");
         button.hoverProperty().addListener((property, before, hover) -> update.run());
         button.focusedProperty().addListener((property, before, focused) -> update.run());
@@ -120,6 +131,6 @@ final class MenuStyle {
                 + "; -fx-base: " + MENU_BACKGROUND + "; -fx-focus-color: " + MENU_MINT
                 + "; -fx-faint-focus-color: transparent; -fx-cursor: hand; "
                 + "-fx-padding: 8 16; -fx-background-radius: 4; -fx-background-color: "
-                + (active ? "#24303e" : "transparent") + ";");
+                + (active ? FOCUS_BACKGROUND : TRANSPARENT) + ";");
     }
 }

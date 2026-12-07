@@ -83,7 +83,8 @@ final class PongArtwork {
         paddle(graphics, state.getRightPaddle(), MenuStyle.MENU_APRICOT);
         int radius = state.getBallRadius();
         graphics.setFill(Color.web(MenuStyle.MENU_TEXT));
-        graphics.fillOval(state.getBallX() - radius, state.getBallY() - radius, radius * 2, radius * 2);
+        graphics.fillOval(state.getBallX() - (double) radius, state.getBallY() - (double) radius,
+                radius * 2.0, radius * 2.0);
         graphics.restore();
     }
 
@@ -94,15 +95,15 @@ final class PongArtwork {
         graphics.fillRect(0, 0, WIDTH, HEIGHT);
         graphics.setStroke(Color.web("#405268", 0.16));
         graphics.setLineWidth(0.5);
-        for (int x = 24; x <= WIDTH - 24; x += 32) graphics.strokeLine(x, 20, x, HEIGHT - 20);
-        for (int y = 20; y <= HEIGHT - 20; y += 32) graphics.strokeLine(24, y, WIDTH - 24, y);
+        for (int x = 24; x <= WIDTH - 24; x += 32) graphics.strokeLine(x, 20, x, HEIGHT - 20.0);
+        for (int y = 20; y <= HEIGHT - 20; y += 32) graphics.strokeLine(24, y, WIDTH - 24.0, y);
         graphics.setStroke(Color.web("#6c8095", 0.42));
         graphics.setLineWidth(1);
         graphics.setLineDashes(6, 9);
-        graphics.strokeLine(WIDTH / 2.0, 20, WIDTH / 2.0, HEIGHT - 20);
+        graphics.strokeLine(WIDTH / 2.0, 20, WIDTH / 2.0, HEIGHT - 20.0);
         graphics.setLineDashes();
         graphics.setStroke(Color.web("#344456"));
-        graphics.strokeRect(0.5, 0.5, WIDTH - 1, HEIGHT - 1);
+        graphics.strokeRect(0.5, 0.5, WIDTH - 1.0, HEIGHT - 1.0);
         return snapshot(canvas);
     }
 
