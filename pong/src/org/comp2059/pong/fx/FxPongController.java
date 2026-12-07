@@ -1,5 +1,6 @@
 package org.comp2059.pong.fx;
 
+import java.util.Arrays;
 import javafx.animation.AnimationTimer;
 import javafx.event.EventHandler;
 import javafx.beans.value.ChangeListener;
@@ -24,6 +25,8 @@ final class FxPongController implements AutoCloseable {
     private final AnimationTimer animation;
     private boolean closed;
     private boolean escapeHeld;
+    private MenuKeyboard overlayKeys;
+    private int overlayMode;
 
     FxPongController(PongSessionController game, PongView view, Scene scene, Stage stage) {
         this.game = game;
@@ -121,10 +124,28 @@ final class FxPongController implements AutoCloseable {
 
     private void render() {
         view.render(game.snapshot(), game.isRunning(), game.isWaitingForServe(), game.getServeCountdown());
+        refreshOverlayKeys();
         if (servePresentation >= 0 && view.isScoreHidden()
                 && game.completeServePresentation(servePresentation)) {
             servePresentation = -1;
         }
+    }
+
+    private void refreshOverlayKeys() {
+        int mode = 0;
+        if (view.isMenuVisible()) mode = 1;
+        else if (view.isResultVisible()) mode = 2;
+        if (mode == overlayMode) return;
+        if (overlayKeys != null) overlayKeys.close();
+        overlayMode = mode;
+        if (mode == 1) {
+            overlayKeys = new MenuKeyboard(scene,
+                    Arrays.asList(view.start, view.reset, view.newGame, view.home, view.exit),
+                    view.start.isDisabled() ? view.reset : view.start, null);
+        } else if (mode == 2) {
+            overlayKeys = new MenuKeyboard(scene,
+                    Arrays.asList(view.continueGame, view.mainMenu), view.continueGame, null);
+        } else overlayKeys = null;
     }
 
     /** Stops the pulse and removes this controller's handlers before disposal. */
@@ -133,6 +154,7 @@ final class FxPongController implements AutoCloseable {
         if (!closed) {
             closed = true;
             animation.stop();
+            if (overlayKeys != null) overlayKeys.close();
             scene.removeEventFilter(KeyEvent.KEY_PRESSED, keys);
             scene.removeEventFilter(KeyEvent.KEY_RELEASED, keys);
             stage.focusedProperty().removeListener(focus);
