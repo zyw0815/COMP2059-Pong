@@ -33,7 +33,7 @@ final class MenuStyle {
 
     static void layout(BorderPane root, VBox sidebar, Region content, boolean back) {
         root.setPrefSize(FxPage.WIDTH, FxPage.HEIGHT);
-        root.setPadding(new Insets(40, 48, 24, 48));
+        root.setPadding(new Insets(64, 48, 24, 48));
         HBox columns = new HBox(40, sidebar, content);
         columns.setAlignment(Pos.TOP_LEFT);
         HBox.setHgrow(content, Priority.ALWAYS);
@@ -55,7 +55,7 @@ final class MenuStyle {
         intro.setWrapText(true);
         VBox heading = new VBox(10, label(title, 52, MENU_TEXT, false), intro);
         heading.setMinHeight(104);
-        VBox sidebar = new VBox(24, heading, new VBox(18, content));
+        VBox sidebar = new VBox(32, heading, new VBox(18, content));
         sidebar.setMinWidth(320);
         sidebar.setPrefWidth(320);
         sidebar.setMaxWidth(320);
@@ -81,8 +81,8 @@ final class MenuStyle {
     static void navigationButton(Button button, boolean primary) {
         button.setGraphic(null);
         button.setAlignment(Pos.CENTER_LEFT);
-        button.setMinSize(0, 64);
-        button.setPrefSize(320, 64);
+        button.setMinSize(0, 72);
+        button.setPrefSize(320, 72);
         button.setMaxWidth(Double.MAX_VALUE);
         button.setPickOnBounds(true);
         highlight(button, primary);
@@ -115,8 +115,8 @@ final class MenuStyle {
     }
 
     static void modeChoice(RadioButton choice) {
-        choice.setMinSize(0, 54);
-        choice.setPrefSize(320, 54);
+        choice.setMinSize(0, 62);
+        choice.setPrefSize(320, 62);
         choice.setMaxWidth(Double.MAX_VALUE);
         choice.setAlignment(Pos.CENTER_LEFT);
         choice.setPickOnBounds(true);

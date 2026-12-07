@@ -47,7 +47,7 @@ final class NavigationPage extends FxPage {
         if (page == Page.MAIN) {
             preview = new ClassicPongPreview();
             sidebar = MenuStyle.sidebar("Pong", "Solo or two players \u00b7 One keyboard",
-                    new VBox(14, button("Start", start, true), button("Option", options, false),
+                    new VBox(20, button("Start", start, true), button("Option", options, false),
                             button("Info", info, false), button("Exit", exit, false)));
             content = preview.view();
         } else if (page == Page.MODE) {
@@ -113,6 +113,8 @@ final class NavigationPage extends FxPage {
                 body("Long / short paddle: x1.5 / x0.5 for 6 active seconds."),
                 body("Fast / slow: charge the next hit for up to 6 active seconds. Normal acceleration, then x1.5 / x0.5."),
                 body("Exit to Main Menu returns home. MAIN Exit closes."));
+        rules.setSpacing(10);
+        items.setSpacing(10);
         VBox content = new VBox(18, text("How to play", 28), rules, items);
         content.setMinWidth(0);
         content.setMaxWidth(Double.MAX_VALUE);
