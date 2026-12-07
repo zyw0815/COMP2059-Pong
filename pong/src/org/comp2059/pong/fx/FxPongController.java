@@ -55,35 +55,11 @@ final class FxPongController implements AutoCloseable {
         scene.addEventFilter(KeyEvent.KEY_PRESSED, keys);
         scene.addEventFilter(KeyEvent.KEY_RELEASED, keys);
         stage.focusedProperty().addListener(focus);
-        view.start.setOnAction(event -> {
-            closeMenu();
-            if (!game.isRunning()) start();
-        });
-        view.reset.setOnAction(event -> {
-            animation.stop();
-            game.reset();
-            if (view.isMenuVisible()) game.pause();
-            servePresentation = -1;
-            view.clearPresentation();
-            render();
-            view.start.requestFocus();
-        });
-        view.continueGame.setOnAction(event -> {
-            view.clearPresentation();
-            servePresentation = -1;
-            if (game.snapshot().getMatchWinner() != 0) {
-                game.reset();
-                start();
-            } else if (game.nextGame()) {
-                animation.start();
-                render();
-                view.canvas.requestFocus();
-            }
-        });
+        view.resume.setOnAction(event -> closeMenu());
         render();
     }
 
-    /** Starts the visible fresh game or resumes it after Reset on the UI thread. */
+    /** Starts the visible fresh game on the UI thread. */
     void start() {
         if (closed) throw new IllegalStateException("The game page is closed");
         game.start();
@@ -109,8 +85,8 @@ final class FxPongController implements AutoCloseable {
             game.pause();
             view.setMenuVisible(true);
             render();
-            if (view.start.isDisabled()) view.reset.requestFocus();
-            else view.start.requestFocus();
+            if (view.resume.isDisabled()) view.newGame.requestFocus();
+            else view.resume.requestFocus();
         }
     }
 
@@ -140,8 +116,8 @@ final class FxPongController implements AutoCloseable {
         overlayMode = mode;
         if (mode == 1) {
             overlayKeys = new MenuKeyboard(scene,
-                    Arrays.asList(view.start, view.reset, view.newGame, view.home, view.exit),
-                    view.start.isDisabled() ? view.reset : view.start, null);
+                    Arrays.asList(view.resume, view.newGame, view.home),
+                    view.resume.isDisabled() ? view.newGame : view.resume, null);
         } else if (mode == 2) {
             overlayKeys = new MenuKeyboard(scene,
                     Arrays.asList(view.continueGame, view.mainMenu), view.continueGame, null);
@@ -158,11 +134,9 @@ final class FxPongController implements AutoCloseable {
             scene.removeEventFilter(KeyEvent.KEY_PRESSED, keys);
             scene.removeEventFilter(KeyEvent.KEY_RELEASED, keys);
             stage.focusedProperty().removeListener(focus);
-            view.start.setOnAction(null);
-            view.reset.setOnAction(null);
+            view.resume.setOnAction(null);
             view.newGame.setOnAction(null);
             view.home.setOnAction(null);
-            view.exit.setOnAction(null);
             view.continueGame.setOnAction(null);
             view.mainMenu.setOnAction(null);
             view.clearPresentation();

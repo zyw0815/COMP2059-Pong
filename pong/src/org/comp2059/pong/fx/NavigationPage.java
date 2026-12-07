@@ -76,10 +76,11 @@ final class NavigationPage extends FxPage {
         VBox rules = new VBox(10, text("How to play", 22),
                 body("Missed ball: one point to your opponent."),
                 body("Win a game at 11 points with a two-point lead."),
-                body("Best of three: win two games to win the match."),
+                body("One game decides the winner; 10:10 continues until a two-point lead."),
                 body("Serves wait three seconds; paddles can still move."),
                 body("Esc opens or closes the pause menu."),
-                body("Reset clears the match. Choose Start Game to play again."));
+                body("New Game clears scores and restarts the countdown."),
+                body("Exit to Main Menu returns home; Exit on MAIN closes the app."));
         VBox content = new VBox(24, text("Controls", 24), players, rules);
         content.setMinWidth(500);
         content.setPrefWidth(500);

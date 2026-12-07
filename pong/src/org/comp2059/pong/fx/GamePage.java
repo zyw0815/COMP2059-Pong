@@ -29,7 +29,7 @@ final class GamePage extends FxPage {
         controller = new FxPongController(game, view, scene, stage);
         view.newGame.setOnAction(event -> newGame.run());
         view.home.setOnAction(event -> home.run());
-        view.exit.setOnAction(event -> stage.close());
+        view.continueGame.setOnAction(event -> newGame.run());
         view.mainMenu.setOnAction(event -> home.run());
         controller.start();
     }
