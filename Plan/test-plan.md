@@ -443,6 +443,18 @@ After the initial Windows confirmation, Zihui repeated the complete requested ph
 
 Yiwei's supplemental 7 December macOS confirmation completes the previously pending physical controls, first-window appearance and both formal closure routes. TC-012.1, TC-012.1.4 and TC-012.1.14 therefore move from Blocked to Pass; all 11 P09.2 rows are now Pass. The earlier Windows pre-presentation capture is retained without treating it as proof of a currently visible startup defect. Preview disposal is supported by ownership review, and the exact palette measurement remains a Windows drawing result. The macOS Exit input-method diagnostic is retained alongside its successful process exit; it is not a reported JUnit failure or failed gameplay observation. No additional runtime or test-code change was made to obtain this documentation update. Formal MR review, approval, merge and M05 acceptance are separate platform events and are not claimed by these case results.
 
+#### Sonar maintenance verification, 7 December 2026
+
+The P09.2 maintenance revision changes only MenuKeyboard, MenuStyle and PongArtwork: explicit condition branches replace nested ternaries, two repeated style values are named constants, and drawing arithmetic explicitly uses double precision. Colours, layout, interaction precedence, coordinates and gameplay rules are retained. P09.4 behaviour is outside this change.
+
+On Windows 11 x64 with Eclipse Temurin 26.0.2.1, Maven 3.9.16 and JavaFX 26.0.2, the baseline full Maven suite passed all 155 invocations. The installed Sonar Java 8.46.0.59609 analyzer reproduced 16 maintainability findings: five S3358, two S1192 and nine S2184. The follow-up full scan covered all 26 production and 14 test/helper Java files with the same 608 default rules and unchanged default parameters, including cognitive-complexity threshold 15. It reported zero findings and zero failed-analysis files. No rule was disabled, threshold raised, suppression added or source/test file excluded. This was a standalone execution of the installed analyzer, not a new native IDEA inspection. The scanner retained a JDK reflective-final-field tooling warning; it is separate from source findings.
+
+The post-fix clean Maven suite again passed 155/155, with zero failures, errors or skips and BUILD SUCCESS. Strict Javadoc for all 26 production files passed with full doclint and warnings treated as errors. Test code, README, Maven and CI configuration were unchanged.
+
+Automated JavaFX checks passed for initial focus outside the menu controls, navigation in both directions, hidden/disabled control skipping, wrapping, Shift-Tab, Enter, Esc and cleanup. The real window also passed MAIN, Game Mode, OPTION, INFO and leave-game navigation, direct Play, Reset/restart, New Game, Main Menu re-entry, Exit and programmatic window closure. Eight deterministic page/artwork images were byte-identical before and after the maintenance change, as were the style strings for 32 primary/secondary menu/game-button state combinations. These are automated rendering and interaction checks, not a new physical keyboard/mouse run or a new startup-flash measurement.
+
+Earlier physical and macOS results retain their original dates and scope. Independent re-review of this maintenance revision remains pending; the earlier acceptance results do not claim its approval or merge.
+
 ### P09.1 pre-refactoring baseline
 
 6 December 2026, automated Maven execution in Yiwei Zhang's macOS workspace, before any P09.1 production or test-code changes. An isolated copy of the tracked Maven inputs was used so the clean run did not replace the active workspace's build output. All 21 source, test and Maven inputs matched the accepted M04 gameplay build.
