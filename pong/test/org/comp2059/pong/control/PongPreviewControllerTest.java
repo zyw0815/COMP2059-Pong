@@ -16,18 +16,18 @@ class PongPreviewControllerTest {
     private final AtomicLong now = new AtomicLong();
 
     @Test
-    @DisplayName("TC-012.8.2 The home preview changes actual variants at ten-second boundaries")
+    @DisplayName("TC-012.8.2 The home preview changes actual variants at twenty-second boundaries")
     void rotatesAtTheExactDeadline() {
         try (PongPreviewController preview = new PongPreviewController(790, 419, now::get)) {
             preview.start();
-            now.set(9_999_999_999L);
+            now.set(19_999_999_999L);
             preview.pulse();
             assertFalse(preview.snapshot().getOptions().hasPowerUps());
             preview.start();
             now.incrementAndGet();
             preview.pulse();
             assertTrue(preview.snapshot().getOptions().hasPowerUps(), "a repeated start does not postpone rotation");
-            now.set(20_000_000_000L);
+            now.set(40_000_000_000L);
             preview.pulse();
             assertFalse(preview.snapshot().getOptions().hasPowerUps());
             assertTrue(preview.isRunning());
@@ -39,16 +39,16 @@ class PongPreviewControllerTest {
     void preservesPausedVariantState() throws Exception {
         try (PongPreviewController preview = new PongPreviewController(790, 419, now::get)) {
             preview.start();
-            now.set(10_000_000_000L);
+            now.set(20_000_000_000L);
             preview.pulse();
             PongSessionController items = (PongSessionController) read(preview, "game");
             PowerUpEffects effects = (PowerUpEffects) read(read(items, "session"), "effects");
-            for (int i = 0; i < 999; i++) tick(preview);
+            for (int i = 0; i < 1999; i++) tick(preview);
             effects.activate(0, Type.GROW);
-            now.set(20_000_000_000L);
+            now.set(40_000_000_000L);
             preview.pulse();
             long remaining = items.snapshot().getEffects().getSizeRemainingNanos(0);
-            now.set(29_999_999_999L);
+            now.set(219_999_999_999L);
             preview.pulse();
             assertEquals(remaining, items.snapshot().getEffects().getSizeRemainingNanos(0));
             assertEquals(Boolean.TRUE, read(items, "paused"));
@@ -66,7 +66,7 @@ class PongPreviewControllerTest {
     void usesTheCompletePickupAndReboundRules() throws Exception {
         try (PongPreviewController preview = new PongPreviewController(790, 419, now::get)) {
             preview.start();
-            now.set(10_000_000_000L);
+            now.set(20_000_000_000L);
             preview.pulse();
             PongSessionController active = (PongSessionController) read(preview, "game");
             GameSession model = (GameSession) read(active, "session");
@@ -99,7 +99,7 @@ class PongPreviewControllerTest {
     void closesBothOwnedGames() throws Exception {
         PongPreviewController preview = new PongPreviewController(790, 419, now::get);
         preview.start();
-        now.set(10_000_000_000L);
+        now.set(20_000_000_000L);
         preview.pulse();
         PongSessionController[] variants = {(PongSessionController) read(preview, "plain"),
                 (PongSessionController) read(preview, "powered")};

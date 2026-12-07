@@ -8,12 +8,12 @@ import org.comp2059.pong.PongOptions;
 import org.comp2059.pong.PowerUpField;
 
 /**
- * Alternates isolated real classic and item games every ten visible seconds.
+ * Alternates isolated real classic and item games every twenty visible seconds.
  * Hidden games are paused, never share playable state or persist results, and
  * resume their own pickups/effects. All operations use the caller's thread.
  */
 public final class PongPreviewController implements AutoCloseable {
-    private static final long VARIANT_NANOS = 10_000_000_000L;
+    private static final long VARIANT_NANOS = 20_000_000_000L;
     private final PongSessionController plain;
     private final PongSessionController powered;
     private final LongSupplier clock;
@@ -59,7 +59,7 @@ public final class PongPreviewController implements AutoCloseable {
         game.start();
     }
 
-    /** Advances the visible real game and rotates variants at ten-second boundaries. */
+    /** Advances the visible real game and rotates variants at twenty-second boundaries. */
     public void pulse() {
         if (closed || !started) return;
         rotate(clock.getAsLong());
