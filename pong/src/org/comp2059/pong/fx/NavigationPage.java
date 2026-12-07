@@ -46,7 +46,7 @@ final class NavigationPage extends FxPage {
         Region content;
         if (page == Page.MAIN) {
             preview = new ClassicPongPreview();
-            sidebar = MenuStyle.sidebar("Pong", "Two players \u00b7 One keyboard",
+            sidebar = MenuStyle.sidebar("Pong", "Solo or two players \u00b7 One keyboard",
                     new VBox(6, button("Start", start, true), button("Option", options, false),
                             button("Info", info, false), button("Exit", exit, false)));
             content = preview.view();
