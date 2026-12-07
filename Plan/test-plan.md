@@ -449,7 +449,15 @@ The installed Sonar Java analyzer 8.46.0.59609/core 12.4.0.88193 scanned all **4
 - **Closure:** MAIN Exit and title-bar closure each returned BUILD SUCCESS and exit **0**.
 - **Independent review:** Zihui found no blocking issues and asked for these results to be recorded before opening the MR. The shared setup text now says **3000 ms**, matching the current controller/model constant; dated 1500 ms observations for earlier builds remain intact.
 - **macOS confirmation completed, 8 December:** Yiwei confirmed that his review of the revised macOS build also covered satisfactory ball feel, both players' controls and no sticky input after switching windows and releasing a key outside the game. His presentation acceptance from 7 December and the recorded macOS automated checks remain applicable to the same implementation.
-- **Status:** TC-012.4 and TC-012.4.1–TC-012.4.13 are **Pass** on the combined macOS and Windows evidence. Independent review found no blocking code issue. Task MR approval and integration remain separate steps.
+- **Status:** TC-012.4 and TC-012.4.1–TC-012.4.13 are **Pass** on the combined macOS and Windows evidence. Independent review found no blocking code issue. The subsequent develop integration is recorded below.
+
+#### P09.4 integration result
+
+**8 December 2026.** Yiwei Zhang merged P09.4 into develop after the recorded cross-platform acceptance and Zihui Zeng's independent Issue review. The assessment branch is retained and the task Issue is closed with all six acceptance items completed.
+
+The MR pipeline and the post-merge develop pipeline each passed the clean headless Maven suite: **190 tests**, zero failures, errors or skips, BUILD SUCCESS. All **47 Java source/test and Maven inputs** in develop match the accepted task implementation. The earlier macOS and Windows desktop, Javadoc and scan results retain their actual dates, methods and scope; no new physical test is inferred from the merge. TC-012.4 and all thirteen subcases remain Pass.
+
+This completes P09.4 only. The remaining M05 tasks and phase acceptance are separate.
 
 ### P09.2 navigation and presentation checks
 
