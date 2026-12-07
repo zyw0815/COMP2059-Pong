@@ -131,7 +131,7 @@ GitHub [M05](https://github.com/zyw0815/COMP2059-Pong/milestone/6) 和下列 11 
 | [P09.1] Apply five taught OO patterns to the existing Pong flow · [#67](https://github.com/zyw0815/COMP2059-Pong/issues/67) | 12/6 | 已验收 M04 | 五种模式从现有碰撞、比分、按键和页面流程中提取，详见[模式证据](#m05-五模式重构依据)。不改变球路、计分、默认值、600 px/s、50 ms 恢复上限、1500 ms 发球等待和生命周期；逐步跑回归及 TC-017.1–TC-017.5 | Yiwei 领单并汇总本次实现与证据；Zihui 独立审查五种模式，重点核对输入／页面归属，并完成 Windows 验证 | chore, test |
 | [P09.2] Build the required home screen and mode navigation · [#68](https://github.com/zyw0815/COMP2059-Pong/issues/68) | 12/7 | P09.1 | MAIN 有图片与 START/OPTION/INFO，START 可进入游戏，保留本地双人 Pong，只展示已实现模式。验返回、重进、替换和关闭 | Zihui / Yiwei | enhancement, test |
 | [P09.3] Add background options and accurate game instructions · [#69](https://github.com/zyw0815/COMP2059-Pong/issues/69) | 12/7–12/8 | P09.2 | 至少八种背景色在约定范围生效，选择、默认值与画面一致。INFO 对照实际键位、模式、道具与结束条件更新 | Zihui / Yiwei | enhancement, test |
-| [P09.4] Define round completion and display the required score popup · [#70](https://github.com/zyw0815/COMP2059-Pong/issues/70) | 12/7 | P09.2 | 每球一次 SCORE、11 分净胜两分、默认三局两胜；开局／漏接后再发球均为 3 秒倒计时、局／场结束与继续、球速手感；验 Reset、重开、失焦、离场、关窗和旧回调 | Yiwei 完整负责规则、倒计时、SCORE／结束界面、球速、测试及 macOS；Zihui 独立审阅／Windows 验证 | enhancement, test |
+| [P09.4] Define round completion and display the required score popup · [#70](https://github.com/zyw0815/COMP2059-Pong/issues/70) | 12/7 | P09.2 | 每球一次 SCORE、11 分净胜两分、单局定胜负；开局／漏接后再发球均为 3 秒倒计时、结束／New Game、球速手感；暂停菜单只留 Resume／New Game／Exit to Main Menu，整窗模糊覆盖含底部提示；验重开、失焦、返回主页、关窗和旧回调 | Yiwei 完整负责规则、倒计时、SCORE／结束界面、球速、测试及 macOS；Zihui 独立审阅／Windows 验证 | enhancement, test |
 | [P10.1] Add single-player classic Pong with selectable computer difficulty · [#71](https://github.com/zyw0815/COMP2059-Pong/issues/71) | 12/7–12/8 | P09.2、P09.4 的导航／规则约定 | 人与电脑打经典 Pong。先做两档难度，以反应或移动差异提供可验证体验，参数开工前确认。含难度选择、合法控制与边界、重开、切换和原双人回归；P14.1 后组合道具 | Yiwei 负责电脑控制及测试，Zihui 接选择／反馈；交叉复核 | enhancement, test |
 | [P11.1] Add front-and-rear local cooperative paddles · [#72](https://github.com/zyw0815/COMP2059-Pong/issues/72) | 12/8 | P12.1 的单人关卡基础 | 同侧一前一后独立操作，后拍能救前拍漏球；约定站位、键位、同时接触优先级和共享分数／生命。在打砖块完成合作接入，Boss 复用同一契约 | Yiwei 负责合作规则与输入，Zihui 接控件／反馈；交叉复核 | enhancement, test |
 | [P12.1] Add fixed-layout Breakout challenge levels · [#73](https://github.com/zyw0815/COMP2059-Pong/issues/73) | 12/7–12/8 | P09.2、P09.4 的导航／规则约定 | 初期两至三个固定布局，不做编辑器。约定砖块得分、生命、清关、失败、重试及状态继承。单人完整可玩，P11.1 接合作 | Zihui 负责关卡规则、测试、入口与结果反馈 / Yiwei 复核共享碰撞、过关与合作接口 | enhancement, test |
@@ -148,15 +148,16 @@ GitHub [M05](https://github.com/zyw0815/COMP2059-Pong/milestone/6) 和下列 11 
 
 #### P09.4 已确认规则与分工 · 12 月 7 日
 
-以下为已确认的开发范围，不是实现或测试完成记录。课程仅写每个 round 后弹出 SCORE；团队在经典 Pong 中把 round 定义为一次发球至漏接结束的对打，与 11 分的一局和三局两胜的一场分开。
+以下为已确认的开发范围，不是实现或测试完成记录。课程仅写每个 round 后弹出 SCORE；团队在经典 Pong 中把 round 定义为一次发球至漏接结束的对打，与 11 分净胜两分的一局分开；本次一局即决定整场胜负。
 
-- **得分／局／场：** 每次漏接给对方一分；单局至少 11 分且领先两分才结束，10:10 后继续，不设封顶分；默认三局两胜，先赢两局结束整场。这里只采用乒乓球的计分／胜负规则，不顺带引入其发球轮换或交换场地。
-- **开局倒计时：** Play、New Game、再来一场及下一局进入球台后，球台范围全屏半透明遮罩显示 3、2、1、GO；倒计时共 3 秒，结束前球不推进。
+- **得分／局／场：** 每次漏接给对方一分；单局至少 11 分且领先两分才结束，10:10 后继续，不设封顶分；单局定胜负，该局胜者就是整场胜者。这里只采用乒乓球的计分／胜负规则，不顺带引入其发球轮换或交换场地。
+- **开局倒计时：** Play 或 New Game 进入球台后，球台范围全屏半透明遮罩显示 3、2、1、GO；倒计时共 3 秒，结束前球不推进。
 - **每球 SCORE：** 每次对打结束，上方临时弹出得分方和本局累计比分，包含赢下局／场的最后一分；它不是常驻比分，也不是只在局末弹出的结果页。普通得分后与下一次发球倒计时共用 3 秒（3、2、1、GO），SCORE 弹出、停留、完整收回都安排在这 3 秒内，替代原 1.5 秒等待，不另叠加等待，不用点确认。必须同时满足倒计时结束、SCORE 已完全收回才发球；若动画卡顿，延后发球，不能在面板尚未收回时提前发球。
-- **局／场结束：** 停止游戏，展示胜者、局末比分与已赢局数。未结束整场时选 Next Game／Main Menu；整场结束选 Play Again／Main Menu。下一局清点分、保留局数；再来一场两者都清，开始前重新完整倒计时。
-- **赛制配置：** 本次默认三局两胜，作为新一场创建时固定的配置值；以后设置页可选五局三胜／七局四胜，只影响新一场，本次不做设置控件。
+- **局／场结束：** 一局结束即停止游戏，展示胜者和最终点分，只提供 New Game／Exit to Main Menu。New Game 释放旧会话、清空所有分数／局数和输入、复位球拍与球，重新完整倒计时；经典 Pong 没有 Next Game。
+- **赛制配置：** 经典 Pong 固定使用单局。模型保留显式配置较长奇数局赛制的能力供以后设置使用，配置只影响新一场；本次不做设置控件。
+- **暂停菜单：** Esc 打开／关闭，只留 Resume、New Game、Exit to Main Menu；移除单独 Reset／Start Game／应用 Exit，主页 Exit 与标题栏关闭保留。New Game 合并清分、复位与重开能力。菜单覆盖完整游戏内容区，球台和右下 Esc 提示一起模糊、压暗；标题／按钮／提示一同放大，暂停期间不消耗倒计时或 SCORE 时间。
 - **球速手感：** 发球更慢，每次有效击中球拍小幅提速，到总球速上限后保持；撞墙不加速，修正角落反射后逐轴截断造成的意外减速。每次新发球恢复初始球速。初始速度、增量及上限数值等试打后确认；球速与计分／结算分成独立提交，不改已接受的球拍 600 px/s 和 50 ms 输入恢复上限。
-- **分工／验证：** Yiwei 完整负责规则、倒计时、SCORE 与结束界面、球速、测试和 macOS 验证；Zihui 独立审阅并完成受影响 Windows 检查。选定核心 TDD 为对打／局／场结束条件与单次完成通知；界面和手感按实际开发后验证。倒计时、SCORE 和结束状态均检查 Reset、失焦、离场、关窗及旧回调取消。具体 TC-012.4 输入在任务分支展开，当前不改共享测试计划或既有实测结果。
+- **分工／验证：** Yiwei 完整负责规则、倒计时、SCORE 与结束界面、球速、测试和 macOS 验证；Zihui 独立审阅并完成受影响 Windows 检查。选定核心 TDD 为对打／局／场结束条件与单次完成通知；界面和手感按实际开发后验证。倒计时、SCORE 和结束状态均检查 New Game、失焦、返回主页、关窗及旧回调取消。TC-012.4 在任务分支记录实际输入和结果，历史实测保留。
 
 ### M06 · 跨平台验证与演示
 
@@ -456,7 +457,7 @@ P06.1 从编译检查起步，P07.1 已切换为干净的无头 Maven 全套 JUn
 | --- | --- | --- |
 | TC-012.1 | P09.2 | 首页图片、导航、返回和重新进入 |
 | TC-012.2–.3 | P09.3 | 八种背景色、准确的模式说明 |
-| TC-012.4 | P09.4 | 每球单次 SCORE、11 分净胜两分、三局两胜、开局／漏接后 3 秒倒计时及 SCORE 完整收回后再发球、继续／重开、球速及生命周期 |
+| TC-012.4 | P09.4 | 每球单次 SCORE、11 分净胜两分且单局定胜负、开局／漏接后 3 秒倒计时及 SCORE 完整收回后再发球、三项整窗暂停菜单／New Game、球速及生命周期 |
 | TC-012.5 | P10.1 | 两档电脑难度与本地双人切换 |
 | TC-012.6 | P11.1 | 同侧前后双拍、救球与共享结果 |
 | TC-012.7 | P14.1 | 道具激活、超时恢复、Reset 和退出 |
