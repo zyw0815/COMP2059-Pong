@@ -28,16 +28,7 @@ final class FxPongController implements AutoCloseable {
     FxPongController(PongSessionController game, PongView view, Scene scene, Stage stage) {
         this.game = game;
         input = new FxInputAdapter(game, this::render);
-        keys = event -> {
-            if (event.getCode() == KeyCode.ESCAPE) {
-                if (event.getEventType() == KeyEvent.KEY_RELEASED) escapeHeld = false;
-                else if (!escapeHeld) {
-                    escapeHeld = true;
-                    toggleMenu();
-                }
-                event.consume();
-            } else if (!view.isMenuVisible() && !view.isResultVisible()) input.handle(event);
-        };
+        keys = this::handleKey;
         rounds = result -> {
             view.showRound(result);
             servePresentation = game.holdServeForPresentation();
@@ -96,6 +87,17 @@ final class FxPongController implements AutoCloseable {
         animation.start();
         render();
         view.canvas.requestFocus();
+    }
+
+    private void handleKey(KeyEvent event) {
+        if (event.getCode() == KeyCode.ESCAPE) {
+            if (event.getEventType() == KeyEvent.KEY_RELEASED) escapeHeld = false;
+            else if (!escapeHeld) {
+                escapeHeld = true;
+                toggleMenu();
+            }
+            event.consume();
+        } else if (!view.isMenuVisible() && !view.isResultVisible()) input.handle(event);
     }
 
     private void toggleMenu() {
