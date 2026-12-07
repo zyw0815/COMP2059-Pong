@@ -119,6 +119,32 @@ Follow Start, select Classic Pong and choose Play Classic Pong. Check immediate 
 
 Use visual/window checks for layout, palette and switching. Record initial startup separately from later page transitions: a dark Scene and a stable switch recording do not prove that the first native-window frame is dark. Run the retained full Maven suite and strict production Javadoc. The P09.2 implementation-first work added no JUnit tests; the retained suite has 155 invocations.
 
+### P10.1 computer and power-up verification procedure
+
+Retain the accepted P09.4 rules, opening lock, three-second waits, SCORE gate, pause, New Game and return/closure contracts. Verify local two-player and computer-opponent Pong, with two actual difficulty behaviours and optional four-effect items. Concrete effect parameters are confirmed before their core implementation. Use controlled time/random inputs for activation, expiry, catches and cleanup; use real JavaFX checks for configuration, compact recognisable icons, feedback and existing visual conventions.
+
+Only effect activation, expiry and restoration use test-first development. Keep its genuine compilation/assertion failures distinct, implement the smallest passing rule, then refactor and regress. Computer behaviour and UI use implementation-first checks. Record both development-computer results before desktop acceptance; do not infer physical feel from injected events.
+
+**8 December 2026, Yiwei Zhang, macOS baseline before P10.1:** Oracle JDK 26.0.2.1, IntelliJ bundled Maven 3.9.16 and JavaFX 26.0.2. A clean isolated copy passed all 190 JUnit invocations with zero failures, errors or skips. The existing controlled JavaFX P09.4 driver passed 237 assertions and closed with exit 0; its current opening/menu/result/INFO screenshots were inspected as the presentation baseline. These checks precede P10.1 changes and do not execute its planned cases.
+
+| ID | Task | Type | Scenario / Inputs | Expected Result | Status | Test Class | Method Under Test | Actual Result |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| TC-012.5 | P10.1 | Integration | Select local play or either computer difficulty before Play. | The selected immutable configuration creates the matching fresh game; ordinary local play remains supported. | Planned | — | — | Not run. |
+| TC-012.5.1 | P10.1 | JUnit | Compare defaults and distinct configurations across fresh sessions. | Local two-player/item-off defaults remain intact; later selection cannot mutate an existing game. | Planned | — | — | Not run. |
+| TC-012.5.2 | P10.1 | JUnit | Feed controlled trajectories/time to both computer difficulties. | Reaction, target choice and bounded movement differ observably; the computer uses the right-side logical controls. | Planned | — | — | Not run. |
+| TC-012.5.3 | P10.1 | Integration | Use both control sets, opening/point waits, pause and focus loss in computer and local play. | Human input cannot drive the computer; human speed/recovery, opening lock and lifecycle contracts remain intact. | Planned | — | — | Not run. |
+| TC-012.5.4 | P10.1 | Integration | Restart and replace games with different options and retire the old controllers. | New Game retains the chosen configuration with fresh state; retired control and subscriptions cannot affect another game. | Planned | — | — | Not run. |
+| TC-012.7 | P10.1 | Core TDD and integration | Catch each temporary effect, advance controlled time and end/restart play. | Four distinct effects activate, expire and restore their defaults without stacking drift or stale state. | Planned | — | — | Not run. |
+| TC-012.7.1 | P10.1 | Core TDD | Activate larger/smaller paddle and faster/slower ball effects on their targets. | Each changes only the intended paddle or shared ball and records a finite active duration. | Planned | — | — | Not run. |
+| TC-012.7.2 | P10.1 | Core TDD | Advance to just before/at expiry; catch repeated and opposite effects. | Expiry is exact; confirmed refresh/replacement rules do not compound scale or disturb the other target. | Planned | — | — | Not run. |
+| TC-012.7.3 | P10.1 | JUnit integration | Resize near boundaries and change speed across rebounds and expiry. | Geometry stays legal; normal rally speed is preserved independently from the temporary multiplier. | Planned | — | — | Not run. |
+| TC-012.7.4 | P10.1 | Core TDD and integration | Pause, score, New Game, leave and close with active effects/items. | Confirmed clock/lifetime rules hold; restart and disposal restore state and cancel stale work. | Planned | — | — | Not run. |
+| TC-012.7.5 | P10.1 | JUnit integration | Control spawn time, side/type and item paths, including a hit, miss and repeated collision. | Bounded items spawn on the centre line, move towards a side and apply exactly once on a valid catch. | Planned | — | — | Not run. |
+| TC-012.8 | P10.1 | Desktop integration | Play local, Easy and Hard with items on/off. | All six combinations preserve scoring/input/cleanup and use the selected settings. | Planned | — | — | Not run. |
+| TC-012.8.1 | P10.1 | Manual integration | Compare actual human/computer play, catches and temporary effects. | Both difficulties are distinguishable and playable; icons and effects are understandable without obstructing the ball. | Planned | — | — | Not run. |
+| TC-012.8.2 | P10.1 | JavaFX and visual | Exercise setup, keyboard/mouse navigation, INFO, game and overlays at the normal window size. | Existing typography, palette, alignment and focus conventions remain coherent; labels fit and switching stays stable. | Planned | — | — | Not run. |
+| TC-012.8.3 | P10.1 | Desktop lifecycle | Leave during effects/waits, open another mode, then close through MAIN Exit and the title bar separately. | Replacement is clean and both formal Maven launches exit normally; record actual exit codes when captured. | Planned | — | — | Not run. |
+
 ### Collision test setup
 
 - For TC-006, coordinates refer to the ball centre and velocities are in pixels per move. Use a fresh radius-`6` ball for each case. Unless a row specifies otherwise, use field bounds `left = 3`, `right = 787`, `top = 3` and `bottom = 416`. Use a `10 × 110` left paddle at `(5, 150)` and a `10 × 110` right paddle at `(775, 150)` for the in-bounds collision checks.
