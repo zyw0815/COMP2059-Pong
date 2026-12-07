@@ -77,7 +77,8 @@ final class NavigationPage extends FxPage {
                 body("Missed ball: one point to your opponent."),
                 body("Win a game at 11 points with a two-point lead."),
                 body("One game decides the winner; 10:10 continues until a two-point lead."),
-                body("Serves wait three seconds; paddles can still move."),
+                body("Opening: three seconds with ball and paddles locked."),
+                body("After a point: three seconds; paddles can move."),
                 body("Esc opens or closes the pause menu."),
                 body("New Game clears scores and restarts the countdown."),
                 body("Exit to Main Menu returns home; Exit on MAIN closes the app."));

@@ -34,6 +34,37 @@ class PongSessionCountdownTest {
     }
 
     @Test
+    @DisplayName("TC-012.4.6/11 Opening locks paddles and ignores early controls")
+    void openingLocksPaddlesUntilFreshInput() {
+        game.start();
+        for (GameSession.Control control : GameSession.Control.values()) {
+            assertFalse(game.press(control));
+        }
+        at(2999);
+        assertCentre();
+        assertEquals(154, game.snapshot().getLeftPaddle().getY());
+        assertEquals(154, game.snapshot().getRightPaddle().getY());
+        at(3000);
+        assertFalse(game.isWaitingForServe());
+        at(3010);
+        assertEquals(154, game.snapshot().getLeftPaddle().getY(), "early input cannot carry into play");
+        assertEquals(154, game.snapshot().getRightPaddle().getY());
+        assertTrue(game.press(GameSession.Control.LEFT_DOWN));
+        assertTrue(game.press(GameSession.Control.RIGHT_UP));
+        at(3020);
+        assertEquals(160, game.snapshot().getLeftPaddle().getY());
+        assertEquals(148, game.snapshot().getRightPaddle().getY());
+        game.reset();
+        game.start();
+        assertFalse(game.press(GameSession.Control.LEFT_DOWN));
+        at(6019);
+        assertCentre();
+        assertEquals(154, game.snapshot().getLeftPaddle().getY());
+        at(6020);
+        assertTrue(game.press(GameSession.Control.LEFT_DOWN));
+    }
+
+    @Test
     @DisplayName("TC-012.4.7 SCORE and the post-point deadline share three seconds")
     void pointWaitUsesOneInterval() {
         long point = reachPoint();
@@ -249,11 +280,12 @@ class PongSessionCountdownTest {
 
     private long reachPoint() {
         game.start();
+        at(3000);
         game.press(GameSession.Control.LEFT_UP);
         game.press(GameSession.Control.RIGHT_UP);
-        for (long millis = 10; millis <= 10000; millis += 10) {
+        for (long millis = 3010; millis <= 10000; millis += 10) {
             at(millis);
-            if (millis == 350) game.clearHeldControls();
+            if (millis == 3350) game.clearHeldControls();
             if (game.snapshot().getLeftScore() + game.snapshot().getRightScore() == 1) return millis;
         }
         throw new AssertionError("The serve must miss paddles positioned at the top");

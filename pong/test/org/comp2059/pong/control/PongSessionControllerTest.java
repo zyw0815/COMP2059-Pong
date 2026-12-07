@@ -26,9 +26,10 @@ class PongSessionControllerTest {
         GameSession.Snapshot saved = game.snapshot();
         try (PongSessionController second = new PongSessionController(400, 200, nanos::get)) {
             game.start();
+            at(3000);
             assertTrue(game.press(Control.LEFT_DOWN));
             assertTrue(game.press(Control.RIGHT_UP));
-            at(10);
+            at(3010);
             assertAll(
                     () -> assertEquals(160, game.snapshot().getLeftPaddle().getY()),
                     () -> assertEquals(148, game.snapshot().getRightPaddle().getY()),
@@ -168,14 +169,16 @@ class PongSessionControllerTest {
         try (PongSessionController second = new PongSessionController(400, 200, nanos::get)) {
             game.start();
             second.start();
+            at(3000);
+            second.pulse();
             game.press(Control.LEFT_DOWN);
             second.press(control);
-            at(10);
+            at(3010);
             second.pulse();
             second.close();
             GameSession.Snapshot stopped = second.snapshot();
             GameSession.Snapshot running = game.snapshot();
-            at(20);
+            at(3020);
             second.pulse();
             assertTrue(game.isRunning());
             assertEquals(running.getLeftPaddle().getY() + 6, game.snapshot().getLeftPaddle().getY());
@@ -192,14 +195,15 @@ class PongSessionControllerTest {
     private long reachFirstPoint() {
         long start = nanos.get() / 1_000_000L;
         game.start();
+        at(start + 3000);
         game.press(Control.LEFT_UP);
         game.press(Control.RIGHT_UP);
-        for (long time = 10; time <= 350; time += 10) {
+        for (long time = 3010; time <= 3350; time += 10) {
             at(start + time);
         }
         game.release(Control.LEFT_UP);
         game.release(Control.RIGHT_UP);
-        for (long time = 360; time <= 5000; time += 10) {
+        for (long time = 3360; time <= 8000; time += 10) {
             at(start + time);
             if (totalScore() == 1) {
                 return start + time;

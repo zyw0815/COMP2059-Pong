@@ -23,6 +23,7 @@ public final class PongSessionController implements PaddleInput, AutoCloseable {
     private boolean paused;
     private long pausedAt;
     private boolean waitingForServe;
+    private boolean openingWait;
     private long nextBallTick;
     private long lastInputTime;
     private final int openingDelayMillis;
@@ -43,7 +44,8 @@ public final class PongSessionController implements PaddleInput, AutoCloseable {
     }
 
     /**
-     * Starts a reset session, clearing stale input before a three-second opening wait.
+     * Starts a reset session, clearing stale input before a three-second opening
+     * wait that locks ball and paddles.
      * @throws IllegalStateException if this controller has been closed
      */
     public void start() {
@@ -53,6 +55,7 @@ public final class PongSessionController implements PaddleInput, AutoCloseable {
             running = true;
             lastInputTime = clock.getAsLong();
             beginServeWait(lastInputTime, openingDelayMillis);
+            openingWait = openingDelayMillis > 0;
         }
     }
 
@@ -69,13 +72,14 @@ public final class PongSessionController implements PaddleInput, AutoCloseable {
     /**
      * Records a new held direction without an immediate movement step or repeat
      * delay. Accounts for elapsed movement before changing the held state.
-     * Repeated OS press events do not add movement.
+     * Repeated OS press events do not add movement. Opening-countdown presses
+     * are ignored rather than queued for the first active tick.
      * @param control the player's logical direction
      * @return whether the session accepted a fresh press
      */
     @Override
     public boolean press(GameSession.Control control) {
-        if (!running || closed || paused) {
+        if (!running || closed || paused || openingWait) {
             return false;
         }
         advanceInput(clock.getAsLong());
@@ -105,7 +109,8 @@ public final class PongSessionController implements PaddleInput, AutoCloseable {
 
     /**
      * Advances due model work. Continuous input uses elapsed nanoseconds with
-     * at most 50 ms of catch-up and remains active during the serve delay.
+     * at most 50 ms of catch-up. Ball and paddles stay still during the opening
+     * countdown; input remains active during an ordinary post-point serve delay.
      * Ball steps retain their 10 ms interval between UI pulses. A long
      * UI stall is coalesced after five steps to avoid an unbounded catch-up loop.
      * After a point, the full three-second wait starts at this observed pulse;
@@ -118,6 +123,7 @@ public final class PongSessionController implements PaddleInput, AutoCloseable {
         if (waitingForServe) {
             if (now - nextBallTick < 0 || !presentationComplete) return;
             waitingForServe = false;
+            openingWait = false;
             // A delayed render must not accumulate a burst of overdue serve ticks.
             nextBallTick = now;
         }
@@ -172,6 +178,7 @@ public final class PongSessionController implements PaddleInput, AutoCloseable {
         serveGeneration++;
         presentationComplete = true;
         waitingForServe = true;
+        openingWait = false;
         nextBallTick = now + millis(delayMillis);
     }
 
@@ -179,6 +186,7 @@ public final class PongSessionController implements PaddleInput, AutoCloseable {
         running = false;
         paused = false;
         waitingForServe = false;
+        openingWait = false;
         presentationComplete = true;
         serveGeneration++;
     }
@@ -255,7 +263,7 @@ public final class PongSessionController implements PaddleInput, AutoCloseable {
         long elapsed = Math.max(0, Math.min(now - lastInputTime,
                 GameSession.MAX_PADDLE_ADVANCE_NANOS));
         lastInputTime = now;
-        session.advanceHeldControls(elapsed);
+        if (!openingWait) session.advanceHeldControls(elapsed);
     }
 
     /**
@@ -288,7 +296,7 @@ public final class PongSessionController implements PaddleInput, AutoCloseable {
     }
 
     /**
-     * Reports whether model advancement is enabled, including during a serve wait.
+     * Reports whether this session is active, including a pending serve.
      * @return whether this controller currently advances the game
      */
     public boolean isRunning() {

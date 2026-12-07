@@ -41,8 +41,8 @@ final class PongView extends StackPane {
     private final Label resultWinner = MenuStyle.label("", 44, MenuStyle.MENU_TEXT, true);
     private final Label resultScore = MenuStyle.label("", 26, MenuStyle.MENU_TEXT, false);
     private final Label go = MenuStyle.label("GO", 42, MenuStyle.MENU_MINT, true);
-    private final Label openingRules = MenuStyle.label("", 15, MenuStyle.MENU_TEXT, false);
-    private final VBox opening = new VBox(8, MenuStyle.label("GET READY", 16, MenuStyle.MENU_MUTED, true),
+    private final Label openingRules = MenuStyle.label("", 20, MenuStyle.MENU_TEXT, false);
+    private final VBox opening = new VBox(8, MenuStyle.label("GET READY", 32, MenuStyle.MENU_MUTED, true),
             openingNumber, openingRules);
     private final VBox point = new VBox(3, pointTitle, pointNumbers, pointCountdown);
     private final VBox result = new VBox(20, resultTitle, resultWinner, resultScore,
