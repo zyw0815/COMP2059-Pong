@@ -56,8 +56,8 @@ class PongSessionControllerTest {
         at(2999);
         assertBallAtCentre();
         at(3000);
-        assertEquals(6, Math.abs(game.snapshot().getBallX() - 395));
-        assertEquals(6, Math.abs(game.snapshot().getBallY() - 209));
+        assertEquals(3, Math.abs(game.snapshot().getBallX() - 395));
+        assertEquals(3, Math.abs(game.snapshot().getBallY() - 209));
         assertTrue(game.press(Control.LEFT_DOWN));
         assertEquals(154, game.snapshot().getLeftPaddle().getY());
         for (long time = 20; time <= 110; time += 10) {
@@ -92,8 +92,8 @@ class PongSessionControllerTest {
         assertTrue(game.isWaitingForServe());
         at(pointTime + GameSession.SERVE_DELAY_MILLIS);
         assertFalse(game.isWaitingForServe());
-        assertEquals(6, Math.abs(game.snapshot().getBallX() - 395));
-        assertEquals(6, Math.abs(game.snapshot().getBallY() - 209));
+        assertEquals(3, Math.abs(game.snapshot().getBallX() - 395));
+        assertEquals(3, Math.abs(game.snapshot().getBallY() - 209));
         assertEquals(1, totalScore());
     }
 
@@ -112,7 +112,7 @@ class PongSessionControllerTest {
         at(pointTime + 2010);
         assertBallAtCentre();
         at(pointTime + 5000);
-        assertEquals(6, Math.abs(game.snapshot().getBallX() - 395));
+        assertEquals(3, Math.abs(game.snapshot().getBallX() - 395));
         game.press(Control.RIGHT_DOWN);
         game.close();
         GameSession.Snapshot stopped = game.snapshot();

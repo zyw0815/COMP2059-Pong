@@ -12,6 +12,8 @@ public class Ball {
     private double yCenter;
     private double xSpeed;
     private double ySpeed;
+    private double rallySpeedIncrement;
+    private double rallySpeedCap;
     private final int radius;
     private final PlayfieldBounds playfield;
     private ScoringLine pendingMiss;
@@ -107,7 +109,7 @@ public class Ball {
         return radius;
     }
     /**
-     * Sets velocity components; movement applies the per-axis limit.
+     * Sets velocity components; movement applies this ball's configured speed limit.
      * @param x horizontal pixels per tick
      * @param y vertical pixels per tick
      */
@@ -126,6 +128,27 @@ public class Ball {
         pendingMiss = null;
         paddleSavedBallAtLine = false;
     }
+    /** Configures live-rally acceleration and a magnitude cap, in pixels per tick. */
+    void configureRallySpeed(double increment, double cap) {
+        rallySpeedIncrement = increment;
+        rallySpeedCap = cap;
+        speedLimitCheck();
+    }
+
+    private void setMagnitude(double magnitude) {
+        double speed = Math.hypot(xSpeed, ySpeed);
+        if (speed > BallContact.EPSILON) {
+            xSpeed *= magnitude / speed;
+            ySpeed *= magnitude / speed;
+        }
+    }
+
+    private void accelerateAfterPaddle() {
+        if (rallySpeedCap > 0) {
+            setMagnitude(Math.min(rallySpeedCap, Math.hypot(xSpeed, ySpeed) + rallySpeedIncrement));
+        }
+    }
+
     private void capLegacyServeSpeed(){
         // Preserve the old positive-only cap; the removed random additions were always zero.
         int max = 10;
@@ -154,11 +177,15 @@ public class Ball {
         capLegacyServeSpeed();
     }
     /**
-     * Clamps each velocity component to the range {@code [-6, 6]} without
-     * moving the ball. Signs and components already within the limit,
-     * including zero, are preserved.
+     * Applies the live-rally magnitude cap without rotating the velocity.
+     * Unconfigured controlled balls retain the independent six-pixel component
+     * bound used by the low-level movement and geometry checks.
      */
     private void speedLimitCheck(){
+        if (rallySpeedCap > 0) {
+            if (Math.hypot(xSpeed, ySpeed) > rallySpeedCap) setMagnitude(rallySpeedCap);
+            return;
+        }
         if (xSpeed > AXIS_LIMIT){
             xSpeed = AXIS_LIMIT;
         } else if (xSpeed < -AXIS_LIMIT){
@@ -266,6 +293,7 @@ public class Ball {
                 redirectBetweenContacts(wall, right);
             }
         }
+        if (saved) accelerateAfterPaddle();
         if (saved && collidesWithBoundaryVertical() && !movingOutAcrossScoringLine()){
             paddleSavedBallAtLine = true;
         }

@@ -29,7 +29,10 @@ public final class GameSession {
     private static final int PLAYFIELD_INSET = 3;
     private static final int PADDLE_EDGE_GAP = 2;
     private static final int DEFAULT_BALL_RADIUS = 6;
-    private static final int INITIAL_SERVE_AXIS_SPEED = 6;
+    // Candidate feel values: approximately 424 px/s initially, +30 per paddle hit, cap 780.
+    private static final int INITIAL_SERVE_AXIS_SPEED = 3;
+    private static final double RALLY_SPEED_INCREMENT = 0.3;
+    private static final double RALLY_SPEED_CAP = 7.8;
 
     private final Paddle[] paddles = {new Paddle(), new Paddle()};
     private final EnumSet<Control> held = EnumSet.noneOf(Control.class);
@@ -163,6 +166,7 @@ public final class GameSession {
     private void resetBall() {
         ball = new Ball(playfield, DEFAULT_BALL_RADIUS, INITIAL_SERVE_AXIS_SPEED, INITIAL_SERVE_AXIS_SPEED);
         ball.randomizeStartDirection();
+        ball.configureRallySpeed(RALLY_SPEED_INCREMENT, RALLY_SPEED_CAP);
     }
 
     /**
