@@ -47,7 +47,7 @@ class MatchScoreTest {
     }
 
     @Test
-    @DisplayName("TC-012.4.3 Best of three ends at two game wins, not after one")
+    @DisplayName("TC-012.4.3 Configured best of three ends at two game wins")
     void winsMatchTwoNil() {
         MatchScore score = new MatchScore(3);
         win(score, true);
@@ -61,7 +61,7 @@ class MatchScoreTest {
     }
 
     @Test
-    @DisplayName("TC-012.4.3 A deciding third game completes a two-one match")
+    @DisplayName("TC-012.4.3 A configured three-game format can reach its deciding game")
     void winsMatchTwoOne() {
         MatchScore score = new MatchScore(3);
         win(score, true);
@@ -77,7 +77,7 @@ class MatchScoreTest {
     @Test
     @DisplayName("TC-012.4.3 Configured odd match lengths retain their own winning target")
     void configurationIsFixedPerMatch() {
-        for (int format : new int[] {3, 5, 7}) {
+        for (int format : new int[] {1, 3, 5, 7}) {
             MatchScore score = new MatchScore(format);
             int target = format / 2 + 1;
             for (int game = 1; game <= target; game++) {

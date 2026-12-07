@@ -102,25 +102,25 @@ class PongSessionCountdownTest {
     }
 
     @Test
-    @DisplayName("TC-012.4.4 Completed games wait for Next Game, final matches require Reset")
-    void nextGameAndRematchHaveFreshOpeningWaits() throws Exception {
+    @DisplayName("TC-012.4.3/4 A default match ends after one game and restarts cleanly")
+    void singleGameMatchRequiresFreshRestart() throws Exception {
         GameSession model = model();
+        assertEquals(1, game.snapshot().getBestOf(), "classic Pong is one game per match");
         game.start();
         for (int i = 0; i < 11; i++) forceMiss(model, true);
         assertFalse(game.isRunning());
+        assertEquals(1, game.snapshot().getGameWinner());
+        assertEquals(1, game.snapshot().getMatchWinner());
         assertEquals(1, game.snapshot().getLeftGames());
         game.start();
-        assertFalse(game.isRunning(), "Start cannot restart a finished game");
-        assertTrue(game.nextGame());
-        assertEquals(0, game.snapshot().getLeftScore());
-        assertEquals(1, game.snapshot().getLeftGames());
-        assertTrue(game.isWaitingForServe());
-        for (int i = 0; i < 11; i++) forceMiss(model, true);
-        assertEquals(1, game.snapshot().getMatchWinner());
-        assertFalse(game.nextGame());
+        assertFalse(game.isRunning(), "Start cannot restart a finished match");
+        assertFalse(game.nextGame(), "single-game matches have no next game");
         game.reset();
         game.start();
+        assertEquals(0, game.snapshot().getLeftScore());
         assertEquals(0, game.snapshot().getLeftGames());
+        assertEquals(0, game.snapshot().getMatchWinner());
+        assertEquals(1, game.snapshot().getBestOf());
         assertEquals(3, game.getServeCountdown());
     }
 
