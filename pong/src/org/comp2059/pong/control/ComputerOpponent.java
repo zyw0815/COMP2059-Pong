@@ -11,7 +11,8 @@ import org.comp2059.pong.PlayfieldBounds;
 /** Delays ball observations before selecting a bounded right-paddle target, on the game thread. */
 final class ComputerOpponent {
     private static final long OBSERVATION_INTERVAL = 10_000_000L;
-    private static final double AIM_ERROR_PIXELS = 70;
+    private static final double NORMAL_AIM_ERROR_PIXELS = 45;
+    private static final double MISTAKE_PROBABILITY = .30;
     private final GameSession session;
     private final Difficulty difficulty;
     private final Random random;
@@ -59,10 +60,19 @@ final class ComputerOpponent {
         if (!incoming) {
             incoming = true;
             // Stable for this incoming flight: imperfect anticipation without per-frame jitter.
-            aimError = (random.nextDouble() * 2 - 1) * AIM_ERROR_PIXELS;
+            aimError = difficulty == Difficulty.HARD ? chooseAimError() : 0;
         }
         if (difficulty == Difficulty.EASY) return state.getBallY();
         return predict(state) + aimError;
+    }
+
+    private double chooseAimError() {
+        double direction = random.nextDouble() * 2 - 1;
+        if (random.nextDouble() < MISTAKE_PROBABILITY) {
+            // A visible misjudgement, sampled once per incoming flight, not every frame.
+            return Math.copySign(90 + random.nextDouble() * 40, direction);
+        }
+        return direction * NORMAL_AIM_ERROR_PIXELS;
     }
 
     private double predict(GameSession.Snapshot state) {
