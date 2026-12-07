@@ -136,7 +136,9 @@ final class FxPongController implements AutoCloseable {
             stage.focusedProperty().removeListener(focus);
             view.start.setOnAction(null);
             view.reset.setOnAction(null);
-            view.leave.setOnAction(null);
+            view.newGame.setOnAction(null);
+            view.home.setOnAction(null);
+            view.exit.setOnAction(null);
             view.continueGame.setOnAction(null);
             view.mainMenu.setOnAction(null);
             view.clearPresentation();

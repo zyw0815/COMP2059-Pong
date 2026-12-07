@@ -27,7 +27,9 @@ final class PongView extends BorderPane {
     final Canvas canvas = new Canvas(FIELD_WIDTH, FIELD_HEIGHT);
     final Button start = new Button("Start Game");
     final Button reset = new Button("Reset");
-    final Button leave = new Button("Leave Game");
+    final Button newGame = new Button("New Game");
+    final Button home = new Button("Main Menu");
+    final Button exit = new Button("Exit");
     final Button continueGame = new Button("Next Game");
     final Button mainMenu = new Button("Main Menu");
     private final Label openingNumber = MenuStyle.label("3", 72, MenuStyle.MENU_TEXT, true);
@@ -44,8 +46,8 @@ final class PongView extends BorderPane {
     private final VBox point = new VBox(3, pointTitle, pointNumbers, pointCountdown);
     private final VBox result = new VBox(14, resultTitle, resultWinner, resultScore,
             new HBox(14, continueGame, mainMenu));
-    private final VBox menu = new VBox(18, MenuStyle.label("GAME MENU", 28, MenuStyle.MENU_TEXT, true),
-            start, reset, leave, MenuStyle.label("Esc  ·  Close menu", 13, MenuStyle.MENU_MUTED, false));
+    private final VBox menu = new VBox(14, MenuStyle.label("GAME MENU", 28, MenuStyle.MENU_TEXT, true),
+            start, reset, newGame, home, exit, MenuStyle.label("Esc  ·  Close menu", 13, MenuStyle.MENU_MUTED, false));
     private final LongSupplier clock;
     private long pausedAt;
     private long pausedNanos;
@@ -61,13 +63,15 @@ final class PongView extends BorderPane {
         setPadding(new Insets(24));
         MenuStyle.gameButton(start, true);
         MenuStyle.gameButton(reset, false);
-        MenuStyle.gameButton(leave, false);
+        MenuStyle.gameButton(newGame, false);
+        MenuStyle.gameButton(home, false);
+        MenuStyle.gameButton(exit, false);
         MenuStyle.gameButton(continueGame, true);
         MenuStyle.gameButton(mainMenu, false);
         menu.setAlignment(Pos.CENTER);
         menu.setStyle("-fx-background-color: rgba(13,18,25,0.96);");
         menu.setVisible(false);
-        for (Button action : new Button[] {start, reset, leave}) action.setMinWidth(210);
+        for (Button action : new Button[] {start, reset, newGame, home, exit}) action.setMinWidth(210);
         canvas.setFocusTraversable(true);
         opening.setAlignment(Pos.CENTER);
         opening.setStyle("-fx-background-color: rgba(13,18,25,0.78);");
@@ -91,6 +95,9 @@ final class PongView extends BorderPane {
         StackPane.setAlignment(point, Pos.TOP_CENTER);
         StackPane.setMargin(point, new Insets(16, 0, 0, 0));
         setCenter(court);
+        Label pauseHint = MenuStyle.label("Esc  ·  Pause", 12, MenuStyle.MENU_MUTED, false);
+        BorderPane.setAlignment(pauseHint, Pos.CENTER_RIGHT);
+        setBottom(pauseHint);
         clearPresentation();
     }
 

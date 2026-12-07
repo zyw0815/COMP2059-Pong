@@ -8,26 +8,28 @@ import org.comp2059.pong.control.PongSessionController;
 final class GamePage extends FxPage {
     private final PongView view;
     private final PongSessionController game;
-    private final Runnable leave;
+    private final Runnable newGame;
     private final Runnable home;
     private FxPongController controller;
 
-    GamePage(PongSessionController game, Runnable leave, Runnable home) {
-        this(new PongView(), game, leave, home);
+    GamePage(PongSessionController game, Runnable newGame, Runnable home) {
+        this(new PongView(), game, newGame, home);
     }
 
-    private GamePage(PongView view, PongSessionController game, Runnable leave, Runnable home) {
+    private GamePage(PongView view, PongSessionController game, Runnable newGame, Runnable home) {
         super(view);
         this.view = view;
         this.game = game;
-        this.leave = leave;
+        this.newGame = newGame;
         this.home = home;
     }
 
     @Override
     void bind(Scene scene, Stage stage) {
         controller = new FxPongController(game, view, scene, stage);
-        view.leave.setOnAction(event -> leave.run());
+        view.newGame.setOnAction(event -> newGame.run());
+        view.home.setOnAction(event -> home.run());
+        view.exit.setOnAction(event -> stage.close());
         view.mainMenu.setOnAction(event -> home.run());
         controller.start();
     }

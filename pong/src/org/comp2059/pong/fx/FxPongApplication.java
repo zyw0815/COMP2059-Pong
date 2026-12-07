@@ -9,7 +9,6 @@ import org.comp2059.pong.control.PongNavigation.Page;
 public final class FxPongApplication extends Application {
     private final PongNavigation navigation = new PongNavigation(PongView.FIELD_WIDTH, PongView.FIELD_HEIGHT);
     private final ScreenCreator gameScreen = new GameScreenCreator();
-    private final ScreenCreator sessionScreen = new SessionScreenCreator();
     private final ScreenCreator mainScreen = new NavigationScreenCreator(Page.MAIN);
     private final ScreenCreator modeScreen = new NavigationScreenCreator(Page.MODE);
     private final ScreenCreator optionScreen = new NavigationScreenCreator(Page.OPTION);
@@ -59,18 +58,7 @@ public final class FxPongApplication extends Application {
 
         @Override
         FxPage createPage(Stage stage) {
-            return new GamePage(navigation.game(), () -> sessionScreen.show(stage), () -> mainScreen.show(stage));
-        }
-    }
-
-    private final class SessionScreenCreator extends ScreenCreator {
-        SessionScreenCreator() {
-            super(Page.ENDED);
-        }
-
-        @Override
-        FxPage createPage(Stage stage) {
-            return new SessionEndedPage(() -> gameScreen.show(stage), () -> mainScreen.show(stage));
+            return new GamePage(navigation.game(), () -> gameScreen.show(stage), () -> mainScreen.show(stage));
         }
     }
 
