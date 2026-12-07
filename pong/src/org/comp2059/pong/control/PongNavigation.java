@@ -11,7 +11,7 @@ public final class PongNavigation implements AutoCloseable {
         /** Implemented modes available before choosing Play. */ MODE,
         /** Presentation settings, separate from game selection. */ OPTION,
         /** Instructions for the implemented game. */ INFO,
-        /** A fresh classic local two-player game. */ GAME
+        /** A fresh classic Pong game with its captured player configuration. */ GAME
     }
 
     private final PongGameFlow flow;

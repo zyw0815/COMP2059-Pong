@@ -253,20 +253,21 @@ public final class GameSession {
         }
         if (inputEnabled) {
             leftPaddleRemainder = advancePaddle(paddles[0], Control.LEFT_UP,
-                    Control.LEFT_DOWN, leftPaddleRemainder, elapsedNanos);
+                    Control.LEFT_DOWN, leftPaddleRemainder, elapsedNanos, PADDLE_PIXELS_PER_SECOND);
             rightPaddleRemainder = advancePaddle(paddles[1], Control.RIGHT_UP,
-                    Control.RIGHT_DOWN, rightPaddleRemainder, elapsedNanos);
+                    Control.RIGHT_DOWN, rightPaddleRemainder, elapsedNanos,
+                    options.isComputer() ? options.getDifficulty().getPaddleSpeed() : PADDLE_PIXELS_PER_SECOND);
         }
     }
 
     private long advancePaddle(Paddle paddle, Control up, Control down,
-                              long remainder, long elapsedNanos) {
+                              long remainder, long elapsedNanos, int speed) {
         int direction = (isHeld(down) ? 1 : 0) - (isHeld(up) ? 1 : 0);
         if (direction == 0) {
             return 0;
         }
         // Integer pixel-nanoseconds avoid losing travel when pulse intervals differ.
-        long travel = remainder + direction * elapsedNanos * PADDLE_PIXELS_PER_SECOND;
+        long travel = remainder + direction * elapsedNanos * speed;
         int distance = (int) (travel / NANOS_PER_SECOND);
         int before = paddle.getY();
         paddle.move(distance);

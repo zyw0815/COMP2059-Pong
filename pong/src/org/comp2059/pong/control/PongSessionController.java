@@ -1,6 +1,7 @@
 package org.comp2059.pong.control;
 
 import java.util.function.LongSupplier;
+import java.util.Random;
 import org.comp2059.pong.GameSession;
 import org.comp2059.pong.PongOptions;
 import org.comp2059.pong.ScoreObserver;
@@ -16,6 +17,7 @@ public final class PongSessionController implements PaddleInput, AutoCloseable {
     private static final int MAX_CATCH_UP_TICKS = 5;
     private static final long NANOS_PER_MILLI = 1_000_000L;
     private final GameSession session;
+    private final ComputerOpponent computer;
     private final LongSupplier clock;
     private final int width;
     private final int height;
@@ -47,6 +49,7 @@ public final class PongSessionController implements PaddleInput, AutoCloseable {
         this.height = height;
         this.clock = clock;
         session.reset(width, height);
+        computer = options.isComputer() ? new ComputerOpponent(session, new Random()) : null;
         session.addRoundObserver(this::onRound);
     }
 
@@ -86,7 +89,7 @@ public final class PongSessionController implements PaddleInput, AutoCloseable {
      */
     @Override
     public boolean press(GameSession.Control control) {
-        if (!running || closed || paused || openingWait) {
+        if (!running || closed || paused || openingWait || computerOwns(control)) {
             return false;
         }
         advanceInput(clock.getAsLong());
@@ -99,6 +102,7 @@ public final class PongSessionController implements PaddleInput, AutoCloseable {
      */
     @Override
     public void release(GameSession.Control control) {
+        if (computerOwns(control)) return;
         if (running && !closed && !paused) {
             advanceInput(clock.getAsLong());
         }
@@ -169,10 +173,12 @@ public final class PongSessionController implements PaddleInput, AutoCloseable {
         if (running) nextBallTick += Math.max(0, now - pausedAt);
         lastInputTime = now;
         paused = false;
+        if (computer != null) computer.reset();
         session.clearHeldControls();
     }
 
     private void onRound(RoundResult result) {
+        if (computer != null) computer.reset();
         if (result.isGameComplete()) {
             cancelTiming();
             session.stop();
@@ -190,6 +196,7 @@ public final class PongSessionController implements PaddleInput, AutoCloseable {
     }
 
     private void cancelTiming() {
+        if (computer != null) computer.reset();
         running = false;
         paused = false;
         waitingForServe = false;
@@ -270,7 +277,15 @@ public final class PongSessionController implements PaddleInput, AutoCloseable {
         long elapsed = Math.max(0, Math.min(now - lastInputTime,
                 GameSession.MAX_PADDLE_ADVANCE_NANOS));
         lastInputTime = now;
-        if (!openingWait) session.advanceHeldControls(elapsed);
+        if (!openingWait) {
+            if (computer != null) computer.update(elapsed, waitingForServe);
+            session.advanceHeldControls(elapsed);
+        }
+    }
+
+    private boolean computerOwns(GameSession.Control control) {
+        return computer != null && (control == GameSession.Control.RIGHT_UP
+                || control == GameSession.Control.RIGHT_DOWN);
     }
 
     /**
