@@ -10,10 +10,10 @@ public final class PowerUpEffects {
 
     /** Four visually distinct pickups; speed types charge a paddle, never change a ball on pickup. */
     public enum Type {
-        /** Temporarily lengthens the collecting paddle. */ GROW(1.25, true),
-        /** Temporarily shortens the collecting paddle. */ SHRINK(.75, true),
-        /** Accelerates the collecting paddle's next valid rebound. */ FAST(1.25, false),
-        /** Slows the collecting paddle's next valid rebound. */ SLOW(.75, false);
+        /** Temporarily lengthens the collecting paddle. */ GROW(1.5, true),
+        /** Temporarily shortens the collecting paddle. */ SHRINK(.5, true),
+        /** Accelerates the collecting paddle's next valid rebound. */ FAST(1.5, false),
+        /** Slows the collecting paddle's next valid rebound. */ SLOW(.5, false);
 
         private final double multiplier;
         private final boolean paddle;
@@ -24,7 +24,7 @@ public final class PowerUpEffects {
         }
 
         /** Returns the confirmed size or one-shot speed multiplier.
-         * @return 1.25 or 0.75
+         * @return 1.5 or 0.5
          */
         public double getMultiplier() { return multiplier; }
 
