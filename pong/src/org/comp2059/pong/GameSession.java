@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.Objects;
 import java.util.Set;
+import java.util.Random;
 
 /**
  * Owns the ball, paddles, point/game scores and held controls for one match.
@@ -42,6 +43,8 @@ public final class GameSession {
     private Ball ball = new Ball();
     private final MatchScore score;
     private final PongOptions options;
+    private final PowerUpEffects effects = new PowerUpEffects();
+    private final PowerUpField items;
     private boolean inputEnabled;
     private long leftPaddleRemainder;
     private long rightPaddleRemainder;
@@ -69,7 +72,16 @@ public final class GameSession {
         this(1, options);
     }
 
+    GameSession(PongOptions options, Random random) {
+        this(1, options, random);
+    }
+
     private GameSession(int bestOf, PongOptions options) {
+        this(bestOf, options, new Random());
+    }
+
+    private GameSession(int bestOf, PongOptions options, Random random) {
+        items = new PowerUpField(random);
         score = new MatchScore(bestOf);
         this.options = Objects.requireNonNull(options, "options");
     }
@@ -202,6 +214,7 @@ public final class GameSession {
      * scores. The caller stops its callbacks and detaches its listeners on close.
      */
     public void stop() {
+        clearPowerUps();
         clearHeldControls();
         inputEnabled = false;
         for (Paddle paddle : paddles) {
@@ -305,7 +318,12 @@ public final class GameSession {
      */
     public boolean advanceTick() {
         if (score.gameWinner() != 0) return false;
-        Ball.ScoringLine miss = ball.advanceTick(paddles[0], paddles[1]);
+        if (options.hasPowerUps()) {
+            effects.advance(TICK_MILLIS * 1_000_000L);
+            items.advance(TICK_MILLIS * 1_000_000L, playfield, paddles[0], paddles[1], effects);
+            updatePaddleSizes();
+        }
+        Ball.ScoringLine miss = ball.advanceTick(paddles[0], paddles[1], effects::takeShotMultiplier);
         if (miss == null) {
             return false;
         }
@@ -315,6 +333,7 @@ public final class GameSession {
     private boolean awardPoint(boolean leftPlayerScores) {
         RoundResult result = score.awardPoint(leftPlayerScores);
         if (result == null) return false;
+        clearPowerUps();
         resetBall();
         if (result.isGameComplete()) stop();
         notifyScores();
@@ -323,6 +342,18 @@ public final class GameSession {
             if (roundObservers.contains(observer)) observer.roundCompleted(result);
         }
         return true;
+    }
+
+    private void updatePaddleSizes() {
+        for (int side = 0; side < paddles.length; side++) {
+            paddles[side].resize((int) Math.round(Paddle.DEFAULT_HEIGHT * effects.paddleMultiplier(side)));
+        }
+    }
+
+    private void clearPowerUps() {
+        effects.clear();
+        items.clear();
+        updatePaddleSizes();
     }
 
     Ball ball() {
@@ -347,7 +378,8 @@ public final class GameSession {
      * @return an immutable snapshot that remains valid across future ticks and resets
      */
     public Snapshot snapshot() {
-        return new Snapshot(playfield, ball, paddles[0], paddles[1], score, options);
+        return new Snapshot(playfield, ball, paddles[0], paddles[1], score, options, effects.snapshot(),
+                options.hasPowerUps() ? items.snapshot() : null);
     }
 
     /** Logical paddle controls that a controller can map to its input events. */
@@ -369,6 +401,10 @@ public final class GameSession {
         private final int ballX;
         private final int ballY;
         private final int ballRadius;
+        private final double ballVelocityX;
+        private final double ballVelocityY;
+        private final PowerUpEffects.Snapshot effects;
+        private final PowerUpField.Item item;
         private final PaddleState leftPaddle;
         private final PaddleState rightPaddle;
         private final int leftScore;
@@ -381,12 +417,17 @@ public final class GameSession {
         private final RoundResult lastResult;
 
         private Snapshot(PlayfieldBounds playfield, Ball ball, Paddle leftPaddle, Paddle rightPaddle,
-                         MatchScore score, PongOptions options) {
+                         MatchScore score, PongOptions options, PowerUpEffects.Snapshot effects,
+                         PowerUpField.Item item) {
             this.options = options;
             this.playfield = playfield;
             this.ballX = ball.centreX();
             this.ballY = ball.centreY();
             this.ballRadius = ball.getRadius();
+            ballVelocityX = ball.velocityX();
+            ballVelocityY = ball.velocityY();
+            this.effects = effects;
+            this.item = item;
             this.leftPaddle = new PaddleState(leftPaddle);
             this.rightPaddle = new PaddleState(rightPaddle);
             this.leftScore = score.leftScore();
@@ -403,6 +444,26 @@ public final class GameSession {
          * @return match setup, unchanged by later menu selections
          */
         public PongOptions getOptions() { return options; }
+
+        /** Returns captured effect/charge state.
+         * @return immutable effects, including remaining active time
+         */
+        public PowerUpEffects.Snapshot getEffects() { return effects; }
+
+        /** Returns the sole live item, when present.
+         * @return immutable item drawing data, or null
+         */
+        public PowerUpField.Item getItem() { return item; }
+
+        /** Returns horizontal ball velocity for delayed computer observation.
+         * @return pixels per ten-millisecond ball tick
+         */
+        public double getBallVelocityX() { return ballVelocityX; }
+
+        /** Returns vertical ball velocity for delayed computer observation.
+         * @return pixels per ten-millisecond ball tick
+         */
+        public double getBallVelocityY() { return ballVelocityY; }
 
         /** Returns the walls and scoring lines in drawing coordinates.
          * @return the walls and scoring lines in drawing coordinates

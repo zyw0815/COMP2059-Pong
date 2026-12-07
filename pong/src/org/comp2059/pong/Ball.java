@@ -1,6 +1,7 @@
 package org.comp2059.pong;
 
 import java.awt.Point;
+import java.util.function.IntToDoubleFunction;
 
 /** Owns the ball centre, velocity and contact state within one playfield. */
 public class Ball {
@@ -94,6 +95,10 @@ public class Ball {
     public Point getLocation(){
         return new Point(centreX(), centreY());
     }
+
+    double velocityX() { return xSpeed; }
+
+    double velocityY() { return ySpeed; }
 
     int centreX(){
         return (int) xCenter;
@@ -206,6 +211,10 @@ public class Ball {
      * @return the line of a miss to score now, or null if no point is due
      */
     ScoringLine advanceTick(Paddle left, Paddle right){
+        return advanceTick(left, right, player -> 1);
+    }
+
+    ScoringLine advanceTick(Paddle left, Paddle right, IntToDoubleFunction shotMultiplier){
         if (pendingMiss != null){
             return pendingMiss;
         }
@@ -243,7 +252,8 @@ public class Ball {
             }
 
             translate(contactTime);
-            remaining = resolveContactsAt(contactTime, remaining - contactTime, leftContact, rightContact, wall);
+            remaining = resolveContactsAt(contactTime, remaining - contactTime,
+                    leftContact, rightContact, wall, shotMultiplier);
             speedLimitCheck();
         }
         return null;
@@ -276,14 +286,14 @@ public class Ball {
     }
 
     private double resolveContactsAt(double time, double remaining,
-                                     BallContact left, BallContact right, BallContact wall){
+                                     BallContact left, BallContact right, BallContact wall,
+                                     IntToDoubleFunction shotMultiplier){
         boolean hitLeft = atTime(left, time);
         boolean hitRight = atTime(right, time);
         boolean hitWall = atTime(wall, time);
-        boolean saved = hitLeft && reflect(left);
-        if (hitRight){
-            saved |= reflect(right);
-        }
+        boolean savedLeft = hitLeft && reflect(left);
+        boolean savedRight = hitRight && reflect(right);
+        boolean saved = savedLeft || savedRight;
         if (hitWall){
             reflect(wall);
             if (hitLeft && approaching(left)){
@@ -293,7 +303,12 @@ public class Ball {
                 redirectBetweenContacts(wall, right);
             }
         }
-        if (saved) accelerateAfterPaddle();
+        if (saved) {
+            accelerateAfterPaddle();
+            double scale = shotMultiplier.applyAsDouble(savedLeft ? 0 : 1);
+            setMagnitude(Math.hypot(xSpeed, ySpeed) * scale);
+            speedLimitCheck();
+        }
         if (saved && collidesWithBoundaryVertical() && !movingOutAcrossScoringLine()){
             paddleSavedBallAtLine = true;
         }

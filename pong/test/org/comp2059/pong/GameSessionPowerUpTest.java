@@ -151,7 +151,7 @@ class GameSessionPowerUpTest {
 
     private static final class CentreRandom extends Random {
         private static final long serialVersionUID = 1L;
-        @Override public int nextInt(int bound) { return bound == 3001 || bound == 4 ? 0 : bound / 2; }
+        @Override public int nextInt(int bound) { return bound == 3001 || bound == 4 ? 0 : (bound - 1) / 2; }
         @Override public boolean nextBoolean() { return true; }
     }
 }

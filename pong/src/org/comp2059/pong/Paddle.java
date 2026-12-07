@@ -8,7 +8,7 @@ public class Paddle {
     static final int DEFAULT_HEIGHT = 110;
 
     private final int width;
-    private final int height;
+    private int height;
     private int x;
     private int y;
     private PlayfieldBounds playfield = PlayfieldBounds.UNINITIALIZED;
@@ -20,7 +20,7 @@ public class Paddle {
     }
 
     /**
-     * Creates a paddle with fixed dimensions at the specified location.
+     * Creates a paddle with original dimensions at the specified location.
      *
      * @param width width in pixels
      * @param height height in pixels
@@ -69,6 +69,14 @@ public class Paddle {
 
     int getHeight() {
         return height;
+    }
+
+    void resize(int nextHeight) {
+        if (nextHeight == height) return;
+        double centre = y + height / 2.0;
+        height = nextHeight;
+        int top = (int) Math.round(centre - nextHeight / 2.0);
+        y = Math.max(playfield.top, Math.min(top, Math.max(playfield.top, playfield.bottom - height)));
     }
 
     double getMinX() {
