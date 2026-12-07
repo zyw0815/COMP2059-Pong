@@ -27,10 +27,10 @@ class GameSessionPowerUpTest {
         game.ball().setLocation(22, 209);
         game.ball().setSpeed(-3, 0);
         game.advanceTick();
-        assertEquals(4.125, game.snapshot().getBallVelocityX(), 1e-9);
+        assertEquals(4.95, game.snapshot().getBallVelocityX(), 1e-9);
         assertNull(game.snapshot().getEffects().getShotType(0));
         game.advanceTick();
-        assertEquals(4.125, game.snapshot().getBallVelocityX(), 1e-9);
+        assertEquals(4.95, game.snapshot().getBallVelocityX(), 1e-9);
     }
 
     @Test
@@ -39,7 +39,7 @@ class GameSessionPowerUpTest {
         game.ball().setLocation(22, 209);
         game.ball().setSpeed(-3, 0);
         game.advanceTick();
-        assertEquals(2.475, game.snapshot().getBallVelocityX(), 1e-9);
+        assertEquals(1.65, game.snapshot().getBallVelocityX(), 1e-9);
     }
 
     @Test
@@ -68,16 +68,16 @@ class GameSessionPowerUpTest {
         game.paddle(0).setLocation(5, 306);
         effects().activate(0, Type.GROW);
         for (int i = 0; i < 599; i++) game.advanceTick();
-        assertEquals(138, game.snapshot().getLeftPaddle().getHeight());
-        assertTrue(game.snapshot().getLeftPaddle().getY() + 138 <= 416);
+        assertEquals(165, game.snapshot().getLeftPaddle().getHeight());
+        assertTrue(game.snapshot().getLeftPaddle().getY() + 165 <= 416);
         game.advanceTick();
         assertEquals(110, game.snapshot().getLeftPaddle().getHeight());
         effects().activate(0, Type.SHRINK);
         game.advanceTick();
-        assertEquals(83, game.snapshot().getLeftPaddle().getHeight());
+        assertEquals(55, game.snapshot().getLeftPaddle().getHeight());
         effects().activate(0, Type.SHRINK);
         game.advanceTick();
-        assertEquals(83, game.snapshot().getLeftPaddle().getHeight());
+        assertEquals(55, game.snapshot().getLeftPaddle().getHeight());
     }
 
     @Test
@@ -105,7 +105,7 @@ class GameSessionPowerUpTest {
         assertNull(game.snapshot().getEffects().getShotType(1));
         game.reset(790, 419);
         assertNull(game.snapshot().getItem());
-        assertEquals(138, saved.getLeftPaddle().getHeight());
+        assertEquals(165, saved.getLeftPaddle().getHeight());
         assertEquals(Type.SLOW, saved.getEffects().getShotType(1));
     }
 
@@ -188,7 +188,7 @@ class GameSessionPowerUpTest {
         for (int i = 0; i < 6; i++) {
             effects().activate(0, Type.SHRINK);
             game.advanceTick();
-            assertEquals(83, game.snapshot().getLeftPaddle().getHeight());
+            assertEquals(55, game.snapshot().getLeftPaddle().getHeight());
             effects().advance(PowerUpEffects.DURATION_NANOS);
             game.advanceTick();
             assertEquals(original, game.snapshot().getLeftPaddle().getY(), "restoration must not creep down");

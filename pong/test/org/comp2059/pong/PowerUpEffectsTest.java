@@ -14,6 +14,8 @@ class PowerUpEffectsTest {
     @EnumSource(Type.class)
     @DisplayName("TC-012.7.1 Four pickups target the collector without immediately changing ball speed")
     void activatesOnlyTheSelectedChannel(Type type) {
+        double expected = type == Type.GROW || type == Type.FAST ? 1.5 : .5;
+        assertEquals(expected, type.getMultiplier(), "confirmed stronger pickup scale");
         effects.activate(0, type);
         assertEquals(1, effects.paddleMultiplier(1));
         assertNull(effects.snapshot().getShotType(1));
@@ -45,7 +47,7 @@ class PowerUpEffectsTest {
     void expiresSizeAtTheExactDeadline() {
         effects.activate(0, Type.GROW);
         effects.advance(5_999_999_999L);
-        assertEquals(1.25, effects.paddleMultiplier(0));
+        assertEquals(1.5, effects.paddleMultiplier(0));
         assertEquals(1, effects.snapshot().getSizeRemainingNanos(0));
         effects.advance(1);
         assertEquals(1, effects.paddleMultiplier(0));
@@ -69,7 +71,7 @@ class PowerUpEffectsTest {
         effects.advance(5_000_000_000L);
         effects.activate(0, Type.GROW);
         effects.advance(5_000_000_000L);
-        assertEquals(1.25, effects.paddleMultiplier(0));
+        assertEquals(1.5, effects.paddleMultiplier(0));
         effects.advance(1_000_000_000L);
         assertEquals(1, effects.paddleMultiplier(0));
     }
@@ -82,9 +84,9 @@ class PowerUpEffectsTest {
         effects.activate(1, Type.GROW);
         effects.activate(0, Type.SHRINK);
         effects.activate(0, Type.SLOW);
-        assertEquals(.75, effects.paddleMultiplier(0));
-        assertEquals(1.25, effects.paddleMultiplier(1));
-        assertEquals(.75, effects.takeShotMultiplier(0));
+        assertEquals(.5, effects.paddleMultiplier(0));
+        assertEquals(1.5, effects.paddleMultiplier(1));
+        assertEquals(.5, effects.takeShotMultiplier(0));
     }
 
     @Test
@@ -125,6 +127,6 @@ class PowerUpEffectsTest {
         assertThrows(IndexOutOfBoundsException.class, () -> effects.takeShotMultiplier(-1));
         assertThrows(NullPointerException.class, () -> effects.activate(0, null));
         effects.advance(0);
-        assertEquals(1.25, effects.paddleMultiplier(0));
+        assertEquals(1.5, effects.paddleMultiplier(0));
     }
 }
