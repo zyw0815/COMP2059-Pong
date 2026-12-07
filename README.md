@@ -12,9 +12,9 @@ The [test plan](Plan/test-plan.md) gives the build and launch steps and records 
 
 ## Playing
 
-Choose **Start**, then **Two players** or **Vs Computer**. Computer difficulty and optional power-ups are selected before Play; New Game keeps that setup. Q/A moves the left paddle; Up/Down moves the right paddle in local play. Easy uses delayed tracking; Hard uses delayed, imperfect prediction. Esc pauses and opens Resume, New Game and Exit to Main Menu.
+Choose **Start**, then **Two players** or **Vs Computer**. Computer difficulty and optional power-ups are selected before Play; New Game keeps that setup. Q/A moves the left paddle; Up/Down moves the right paddle in local play. Easy uses delayed tracking at 400 px/s; Hard uses delayed, imperfect prediction at 450 px/s. Esc pauses and opens Resume, New Game and Exit to Main Menu.
 
-A game ends at 11 points with a two-point lead. Play opens with a three-second countdown; each point shows SCORE before the next serve. Optional centre-line items travel towards paddles: long/short changes paddle length for six active seconds, while fast/slow arms the next hit within six active seconds. Speed changes only on that hit. A point clears all items and effects. INFO explains the rules and controls.
+A game ends at 11 points with a two-point lead. Play opens with a three-second countdown; each point shows SCORE before the next serve. Optional centre-line items travel towards paddles: long/short changes paddle length by x1.5/x0.5 for six active seconds, while fast/slow arms the next hit with the same multipliers within six active seconds. Speed changes only on that hit. A point clears all items and effects. INFO explains the rules and controls. The home preview alternates ordinary Pong and power-up Pong every ten seconds, using independent automatic games.
 
 ## Team
 
