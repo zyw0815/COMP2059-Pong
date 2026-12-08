@@ -17,7 +17,7 @@ class PongOptionsTest {
         game.reset(790, 419);
         assertAll(() -> assertEquals(Mode.LOCAL, game.snapshot().getOptions().getMode()),
                 () -> assertFalse(game.snapshot().getOptions().hasPowerUps()),
-                () -> assertEquals(1, game.snapshot().getBestOf()),
+                () -> assertEquals(0, game.snapshot().getGameWinner()),
                 () -> assertEquals(395, game.snapshot().getBallX()),
                 () -> assertEquals(110, game.snapshot().getRightPaddle().getHeight()));
     }

@@ -136,32 +136,36 @@ class PongSessionCountdownTest {
     @DisplayName("TC-012.4.3/4 A default match ends after one game and restarts cleanly")
     void singleGameMatchRequiresFreshRestart() throws Exception {
         GameSession model = model();
-        assertEquals(1, game.snapshot().getBestOf(), "classic Pong is one game per match");
+        assertEquals(0, game.snapshot().getGameWinner());
+        assertNull(game.snapshot().getLastResult());
         for (int winner = 1; winner <= 2; winner++) {
             game.start();
             for (int i = 0; i < 11; i++) forceMiss(model, winner == 1);
+            GameSession.Snapshot completed = game.snapshot();
+            RoundResult result = completed.getLastResult();
+            assertNotNull(result);
             assertFalse(game.isRunning());
-            assertEquals(winner, game.snapshot().getGameWinner());
-            assertEquals(winner, game.snapshot().getMatchWinner());
-            assertEquals(winner == 1 ? 1 : 0, game.snapshot().getLeftGames());
-            assertEquals(winner == 2 ? 1 : 0, game.snapshot().getRightGames());
+            assertEquals(winner, completed.getGameWinner());
+            assertEquals(winner == 1 ? 11 : 0, completed.getLeftScore());
+            assertEquals(winner == 2 ? 11 : 0, completed.getRightScore());
+            assertTrue(result.isGameComplete());
+            assertEquals(11, result.getRoundNumber());
             game.start();
-            assertFalse(game.isRunning(), "Start cannot restart a finished match");
-            assertFalse(game.nextGame(), "single-game matches have no next game");
+            assertFalse(game.isRunning(), "Start cannot restart a finished game");
             game.reset();
             game.start();
             assertEquals(0, game.snapshot().getLeftScore());
             assertEquals(0, game.snapshot().getRightScore());
-            assertEquals(0, game.snapshot().getLeftGames());
-            assertEquals(0, game.snapshot().getRightGames());
-            assertEquals(0, game.snapshot().getMatchWinner());
-            assertEquals(1, game.snapshot().getBestOf());
+            assertEquals(0, game.snapshot().getGameWinner());
+            assertNull(game.snapshot().getLastResult());
+            assertEquals(winner, completed.getGameWinner(), "captured completion stays immutable");
+            assertTrue(result.isGameComplete());
             assertEquals(3, game.getServeCountdown());
         }
     }
 
     @Test
-    @DisplayName("TC-012.4.9 The isolated home demonstration continues after game/match completion")
+    @DisplayName("TC-012.4.9 The isolated home demonstration restarts after single-game completion")
     void previewContinuesWithoutHumanResultActions() throws Exception {
         try (PongPreviewController preview = new PongPreviewController(790, 419, now::get)) {
             Field field = PongPreviewController.class.getDeclaredField("game");
@@ -178,7 +182,9 @@ class PongSessionCountdownTest {
                 assertTrue(preview.isRunning());
                 assertEquals(0, preview.snapshot().getLeftScore());
             }
-            assertEquals(0, preview.snapshot().getLeftGames(), "completed demo matches restart cleanly");
+            assertEquals(0, preview.snapshot().getRightScore());
+            assertEquals(0, preview.snapshot().getGameWinner(), "completed demo games restart cleanly");
+            assertNull(preview.snapshot().getLastResult());
             assertEquals(0, game.snapshot().getLeftScore(), "preview cannot change playable state");
         }
     }
