@@ -4,6 +4,8 @@
 
 [阶段与进度](#1-阶段与进度) · [Issue 清单](#2-按阶段拆分-issue) · [源码发现](#3-原版源码与缺陷证据) · [课件与重构](#4-课件与重构依据) · [测试与交付](#5-测试和交付证据) · [分工与交接](#6-分工与交接)
 
+**P11.1 进展（12 月 9 日）：** 三阶段 Boss、同侧双拍、四种道具及两层模式菜单已在任务分支实现。Windows 完整 Maven 303 项通过，原预览计时测试的固定场景重复 200 次通过，严格 Javadoc 51 个生产文件及原 608 条规则 Sonar 78 个 Java 文件检查通过。Zihui 确认本轮手测正常；MAIN Exit 和标题栏关闭的两次正式 Maven 启动均 BUILD SUCCESS、退出码 0。测试计划按实际范围区分实体结果和控制器推进。Yiwei 的独立 macOS 复核及原生 IDEA 检查仍待完成；共享改动已按视觉反馈、模型规则、界面接入、测试稳定性与验证记录分为五笔本地提交，尚未推送，不能进入下一项。
+
 ## 1 阶段与进度
 
 **当前进度（12 月 8 日）：GitHub P09.1、P09.2、P09.4、P10.1 已完成。** P10.1 经 Zihui 正式批准后按 Yiwei 授权合入 develop，五项验收已完成，Issue 已关闭，合并后全套 CI 通过；评估分支及真实 TDD 提交保留。两台 Maven 套件各 262 项，P10.1 的 16 条 TC 及受影响的 TC-012.4.3–TC-012.4.4 均为 Pass。下一项为 P11.1（Zihui，单人／合作闯关与 Boss），再到 P12.1（Yiwei，CSV 榜单／历史、八色设置与 M05 验收）；按顺序验收合并后才开始下一项。M05 截止仍为 12 月 10 日，尚未整体验收。学校 P09.4 合并及计划补记已由 Yiwei 报告完成；M05 重新规划和 P10.1 尚未同步，下一轮先按授权核对学校实际状态。
@@ -140,7 +142,7 @@ GitHub [M05](https://github.com/zyw0815/COMP2059-Pong/milestone/6) 截止延至 
 
 **P10.1 已验收交接（12 月 8 日）。** [MR 审批与合并](https://github.com/zyw0815/COMP2059-Pong/pull/81)、[已完成的 Issue](https://github.com/zyw0815/COMP2059-Pong/issues/71) 和[共享验证记录](test-plan.md#p101-single-game-windows-follow-up)已核对。两档均为 110 ms／600 px/s；Easy 延迟跟球，只有 Hard 的 10% 来球使用稳定的 90–130 px 预判偏差。四种道具为 1.5／0.5 倍，板长与未使用的下次击球蓄力持续六秒有效时间；快慢球在真正击球后生效，到对方回击时解除，加速上限 1170 px/s。每次得分、新局及清理均还原状态。菜单与真实独立演示已接受，演示每二十秒切换；蓝色增益、黄色减益，只有球速蓄力描边高亮。单局模型接口和有效断言已保留，多局接口与四项过时测试退役；完整套件 262 项。原实体手测沿用真实日期，接口清理后的 Windows 复测为自动化，不写成又做一次手测。Pong 的道具飞行期不自动套用到砖块／Boss，P11.1 实施前另定其持续与伤害规则。现有快照提供模式、难度、道具开关、比分和单局胜者；结果唯一标识和 CSV 写入仍由 P12.1 完成。
 
-**P11.1 开工前确认。** 关卡站位／键位、生命与计分、重试及状态继承；快速球最多贯穿两块砖，慢速球反弹但不伤砖，限时到期后恢复正常通关能力；Boss 伤害体现速度效果。Boss 外观、攻击及具体血量／伤害尚未确定，不能写成已设计或已实现。先单人基础，再道具、前后合作和 Boss；不扩成经典 Pong 四人对战，不做关卡编辑器或多阶段 Boss 系统。
+**P11.1 confirmed design, 8 December.** Zihui confirmed one visible Boss across three phases instead of the earlier level-then-Boss candidate: a 24-brick shield, a moving 22-brick formation with telegraphed hazards, and a moving exposed core with faster attacks. Solo uses left Q/A with a right-side Boss. The clarified cooperative layout has two left-side vertical paddles: Q/A is the leftmost rear paddle (x=30), and Up/Down is the forward paddle (x=80). Shields and Boss stay on the right. Lives and points are shared; the left edge is the miss line and the right edge is a wall. Attacks alternate paddle targets while travelling left, and both paddles can collect drops. Initial core health is 20; normal/fast/slow damage is 1/2/1. Size effects, unused charges and consumed flight effects each use six active seconds; fast pierces at most two bricks per paddle hit and slow still breaks shield bricks and damages the core at reduced speed. Phase changes preserve score/lives and clear transient effects; life loss clears effects and re-serves; Retry resets the encounter. Concrete parameters and obtainable core-phase drops are in the shared P11.1 contract. Implementation, Windows automation and the reported physical checklist are complete as of 9 December. Both formal Windows closure routes returned BUILD SUCCESS and exit code 0. Independent macOS verification, native IDEA inspection and review remain pending. No classic four-player Pong, level editor or persistence is included.
 
 **P12.1 数据与设置。** 本地 UTF-8 CSV 保存结果唯一标识、姓名、日期、模式、规则／难度、单人／合作、道具开关、胜负、得分／关卡及适用用时；所有支持模式进历史，可比配置才排名，经典双人可只进历史。确认排行资格与并列规则，验空／损坏／不可写／重启及数据保护。真实玩家数据不进 Git。八色和准确 INFO 必做，音效、额外动效与小幅界面优化只在必做完成后安排。
 
