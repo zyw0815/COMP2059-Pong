@@ -68,7 +68,7 @@ final class ModeSetup extends VBox {
         }
         Label note = text("Size effects / unused shots: 6 active seconds.\n"
                 + "Speed items charge your next hit, not the moving ball.\n"
-                + "Fast: up to 1170px/s, ending on the opponent's return.\n"
+                + "Both speeds end on the opponent's return. Fast: up to 1170px/s.\n"
                 + "A point clears effects; pause freezes their timers.", 14);
         VBox computer = MenuStyle.section(text("Computer difficulty", 18), difficulties, explanation);
         VBox powerUps = MenuStyle.section(items, legend, note);

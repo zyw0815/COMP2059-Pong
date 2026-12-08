@@ -113,7 +113,7 @@ final class NavigationPage extends FxPage {
                 body("Catch items with your paddle. Each point clears all items and effects."),
                 body("Long / short paddle: x1.5 / x0.5 for 6 active seconds."),
                 body("Fast / slow: charge your next hit for up to 6 active seconds; normal acceleration, then x1.5 / x0.5."),
-                body("Fast flight can reach 1170 px/s. The opponent's return removes its boost; walls do not."),
+                body("Fast / slow lasts until the opponent returns it; walls keep the effect. Fast can reach 1170 px/s."),
                 body("Blue icons are buffs. Yellow icons are debuffs."),
                 body("Exit to Main Menu returns home. MAIN Exit closes."));
         rules.setSpacing(10);
