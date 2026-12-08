@@ -21,6 +21,8 @@ class ComputerOpponentTest {
     @EnumSource(Difficulty.class)
     @DisplayName("TC-012.5.2 A delayed observation cannot influence movement before its deadline")
     void delaysTheFirstDecision(Difficulty difficulty) throws Exception {
+        assertEquals(180, difficulty.getReactionMillis());
+        assertEquals(520, difficulty.getPaddleSpeed());
         GameSession game = model(difficulty);
         ball(game).setLocation(395, 80);
         ball(game).setSpeed(3, -3);
@@ -32,7 +34,7 @@ class ComputerOpponentTest {
         computer.update(1, false);
         game.advanceHeldControls(50_000_000L);
         int y = game.snapshot().getRightPaddle().getY();
-        if (difficulty == Difficulty.EASY) assertEquals(129, y, "delayed tracking follows the upper ball");
+        if (difficulty == Difficulty.EASY) assertEquals(128, y, "delayed tracking follows the upper ball");
         else assertEquals(180, y, "delayed prediction anticipates a lower reflected intercept");
         assertEquals(154, game.snapshot().getLeftPaddle().getY());
     }
@@ -76,7 +78,7 @@ class ComputerOpponentTest {
             assertEquals(chosen, target(computer), 1e-9, "the aim does not jitter during a flight");
         }
         assertTrue(mistakes >= 25 && mistakes <= 55, "seeded sample reflects the 10% mistake setting");
-        assertEquals(500, Difficulty.EASY.getPaddleSpeed());
+        assertEquals(520, Difficulty.EASY.getPaddleSpeed());
         assertEquals(520, Difficulty.HARD.getPaddleSpeed());
     }
 
@@ -89,7 +91,7 @@ class ComputerOpponentTest {
         for (double sample : new double[] {0, .75}) {
             ComputerOpponent computer = new ComputerOpponent(game, new FixedRandom(sample));
             computer.update(0, false);
-            computer.update(200_000_000L, false);
+            computer.update(180_000_000L, false);
             assertEquals(80, target(computer), 1e-9);
         }
     }

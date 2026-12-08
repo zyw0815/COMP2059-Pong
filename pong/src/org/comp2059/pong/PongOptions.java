@@ -12,26 +12,22 @@ public final class PongOptions {
 
     /** The two selectable computer behaviors; irrelevant to local player input. */
     public enum Difficulty {
-        /** Slower reactions and movement with direct tracking. */ EASY(200, 500),
-        /** Faster reactions and movement with reflected-trajectory prediction. */ HARD(180, 520);
+        /** Direct tracking of delayed ball observations. */ EASY,
+        /** Reflected-trajectory prediction with occasional target errors. */ HARD;
 
-        private final int reactionMillis;
-        private final int paddleSpeed;
-
-        Difficulty(int reactionMillis, int paddleSpeed) {
-            this.reactionMillis = reactionMillis;
-            this.paddleSpeed = paddleSpeed;
-        }
+        // Both levels share these bounds; target selection distinguishes their behavior.
+        private static final int REACTION_MILLIS = 180;
+        private static final int PADDLE_SPEED = 520;
 
         /** Returns the delay before a ball observation can influence a decision.
          * @return delay in active milliseconds
          */
-        public int getReactionMillis() { return reactionMillis; }
+        public int getReactionMillis() { return REACTION_MILLIS; }
 
         /** Returns the computer paddle movement limit.
          * @return pixels per second
          */
-        public int getPaddleSpeed() { return paddleSpeed; }
+        public int getPaddleSpeed() { return PADDLE_SPEED; }
     }
 
     /** Accepted local two-player defaults, without temporary items. */

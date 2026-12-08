@@ -24,7 +24,7 @@ final class ModeSetup extends VBox {
     private final RadioButton hard = new RadioButton("Hard");
     private final CheckBox items = new CheckBox("Use power-ups");
     private final HBox difficulties = new HBox(12, easy, hard);
-    private final Label explanation = text("", 15);
+    private final Label explanation = text("Select Vs Computer to choose a difficulty.", 15);
     private final GridPane legend = new GridPane();
     private final Consumer<PongOptions> changed;
     private PongOptions options;
@@ -94,13 +94,8 @@ final class ModeSetup extends VBox {
 
     private void refresh() {
         difficulties.setDisable(!options.isComputer());
-        if (!options.isComputer()) explanation.setText("Select Vs Computer to choose a difficulty.");
-        else {
-            Difficulty selected = options.getDifficulty();
-            String behaviour = selected == Difficulty.EASY ? "Relaxed tracking" : "Imperfect anticipation";
-            explanation.setText(behaviour + "  |  " + selected.getReactionMillis() + "ms reaction  |  "
-                    + selected.getPaddleSpeed() + "px/s");
-        }
+        // Keep its layout space so switching players or difficulty does not move the item settings.
+        explanation.setVisible(!options.isComputer());
         legend.setOpacity(items.isSelected() ? 1 : .45);
     }
 
