@@ -21,6 +21,7 @@ public class Ball {
     private final PlayfieldBounds playfield;
     private ScoringLine pendingMiss;
     private boolean paddleSavedBallAtLine;
+    private final ImpactHistory impacts = new ImpactHistory();
 
     enum ScoringLine {
         LEFT, RIGHT
@@ -417,10 +418,13 @@ public class Ball {
         if (normalSpeed >= -BallContact.EPSILON){
             return false;
         }
+        impacts.addContact(xCenter - contact.normalX * radius, yCenter - contact.normalY * radius);
         xSpeed -= 2 * normalSpeed * contact.normalX;
         ySpeed -= 2 * normalSpeed * contact.normalY;
         return true;
     }
+
+    java.util.List<ImpactHistory.Impact> impactSnapshot() { return impacts.snapshot(); }
     /**
      * Checks whether the drawn circle overlaps a paddle.
      *

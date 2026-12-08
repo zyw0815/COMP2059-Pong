@@ -56,6 +56,7 @@ final class PongView extends StackPane {
     private final VBox menu = new VBox(18, MenuStyle.label("GAME MENU", 36, MenuStyle.MENU_TEXT, true),
             resume, newGame, home, MenuStyle.label("Esc  ·  Close menu", 15, MenuStyle.MENU_MUTED, false));
     private final LongSupplier clock;
+    private final CourtEffects courtEffects = new CourtEffects();
     private long pausedAt;
     private long pausedNanos;
     private RoundResult activeResult;
@@ -126,9 +127,11 @@ final class PongView extends StackPane {
         leftEffects.setText(playerName(1) + effectText(state.getEffects(), 0));
         String rightName = options.isComputer() ? "Computer / " + options.getDifficulty() : "Player 2";
         rightEffects.setText(rightName + effectText(state.getEffects(), 1));
+        long now = presentationNow();
+        if (waiting || !running || state.getGameWinner() != 0) courtEffects.clear();
+        else courtEffects.update(state.getBallX(), state.getBallY(), state.getImpacts(), now, !isMenuVisible());
         drawCourt(state);
         resume.setDisable(!running || state.getGameWinner() != 0);
-        long now = presentationNow();
         if (wasWaiting && !waiting && running) goUntil = now + 250_000_000L;
         wasWaiting = waiting;
         opening.setVisible(running && waiting && state.getLastResult() == null);
@@ -143,6 +146,7 @@ final class PongView extends StackPane {
     }
 
     void showRound(RoundResult completed) {
+        courtEffects.clear();
         activeResult = completed;
         resultStarted = presentationNow();
         String action = options.isComputer() && completed.getScoringPlayer() == 1 ? " score" : " scores";
@@ -185,6 +189,7 @@ final class PongView extends StackPane {
     boolean isResultVisible() { return result.isVisible(); }
 
     void clearPresentation() {
+        courtEffects.clear();
         activeResult = null;
         point.setVisible(false);
         result.setVisible(false);
@@ -233,7 +238,9 @@ final class PongView extends StackPane {
         graphics.setStroke(Color.web("#344456"));
         graphics.strokeRect(bounds.getLeft(), bounds.getTop(),
                 bounds.getRight() - (double) bounds.getLeft(), bounds.getBottom() - (double) bounds.getTop());
+        courtEffects.paintTrail(graphics, state.getBallRadius());
         PongArtwork.paintActors(graphics, state);
+        courtEffects.paintRipples(graphics);
     }
 
     private String playerName(int player) {

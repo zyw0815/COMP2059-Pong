@@ -76,13 +76,17 @@ final class PongArtwork {
         graphics.save();
         graphics.translate(24, TOP);
         graphics.scale(SCALE, SCALE);
+        paintTrail(graphics, trail, 5);
+        paintActors(graphics, state);
+        graphics.restore();
+    }
+
+    static void paintTrail(GraphicsContext graphics, List<Point2D> trail, double radius) {
         for (int i = 0; i < trail.size(); i++) {
             Point2D point = trail.get(i);
             graphics.setFill(Color.web(MenuStyle.MENU_MINT, (i + 1) * 0.025));
-            graphics.fillOval(point.getX() - 5, point.getY() - 5, 10, 10);
+            graphics.fillOval(point.getX() - radius, point.getY() - radius, radius * 2, radius * 2);
         }
-        paintActors(graphics, state);
-        graphics.restore();
     }
 
     static void paintActors(GraphicsContext graphics, GameSession.Snapshot state) {

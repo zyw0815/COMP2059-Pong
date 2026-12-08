@@ -6,6 +6,7 @@ import java.util.LinkedHashSet;
 import java.util.Objects;
 import java.util.Set;
 import java.util.Random;
+import java.util.List;
 
 /**
  * Owns the ball, paddles, point scores and held controls for one game.
@@ -388,6 +389,7 @@ public final class GameSession {
         private final int rightScore;
         private final int gameWinner;
         private final RoundResult lastResult;
+        private final List<ImpactHistory.Impact> impacts;
 
         private Snapshot(GameSession session) {
             PlayfieldBounds bounds = session.playfield;
@@ -410,7 +412,13 @@ public final class GameSession {
             this.rightScore = score.rightScore();
             gameWinner = score.gameWinner();
             lastResult = score.lastResult();
+            impacts = ball.impactSnapshot();
         }
+
+        /** Returns resolved ball contacts for presentation, with no mutable model access.
+         * @return up to 32 immutable surface contacts in occurrence order
+         */
+        public List<ImpactHistory.Impact> getImpacts() { return impacts; }
 
         /** Returns the immutable setup captured for this session.
          * @return match setup, unchanged by later menu selections
