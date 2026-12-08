@@ -15,8 +15,8 @@ public class Ball {
     private double ySpeed;
     private double rallySpeedIncrement;
     private double rallySpeedCap;
-    private double fastShotMultiplier = 1;
-    private int fastShotOwner = -1;
+    private double flightMultiplier = 1;
+    private int flightOwner = -1;
     private final int radius;
     private final PlayfieldBounds playfield;
     private ScoringLine pendingMiss;
@@ -152,30 +152,27 @@ public class Ball {
 
     private void accelerateAfterPaddle() {
         if (rallySpeedCap > 0) {
-            double ordinarySpeed = Math.hypot(xSpeed, ySpeed) / fastShotMultiplier;
-            setMagnitude(Math.min(rallySpeedCap, ordinarySpeed + rallySpeedIncrement) * fastShotMultiplier);
+            double ordinarySpeed = Math.hypot(xSpeed, ySpeed) / flightMultiplier;
+            setMagnitude(Math.min(rallySpeedCap, ordinarySpeed + rallySpeedIncrement) * flightMultiplier);
         }
     }
 
-    /** Removes only the in-flight fast boost, retaining its underlying ordinary speed. */
-    void clearFastShot() {
-        if (fastShotOwner < 0) return;
-        setMagnitude(Math.hypot(xSpeed, ySpeed) / fastShotMultiplier);
-        fastShotMultiplier = 1;
-        fastShotOwner = -1;
+    /** Removes in-flight speed scaling, retaining the underlying ordinary speed. */
+    void clearFlightEffect() {
+        if (flightOwner < 0) return;
+        setMagnitude(Math.hypot(xSpeed, ySpeed) / flightMultiplier);
+        flightMultiplier = 1;
+        flightOwner = -1;
     }
 
     private void applyPaddleSpeed(int player, double scale) {
-        if (fastShotOwner >= 0 && fastShotOwner != player) clearFastShot();
+        if (flightOwner >= 0 && flightOwner != player) clearFlightEffect();
         accelerateAfterPaddle();
-        if (scale > 1) {
-            double ordinarySpeed = Math.hypot(xSpeed, ySpeed) / fastShotMultiplier;
-            fastShotMultiplier = Math.min(1.5, scale);
-            fastShotOwner = player;
-            setMagnitude(ordinarySpeed * fastShotMultiplier);
-        } else if (scale < 1) {
-            clearFastShot();
-            setMagnitude(Math.hypot(xSpeed, ySpeed) * scale);
+        if (Math.abs(scale - 1) > BallContact.EPSILON) {
+            double ordinarySpeed = Math.hypot(xSpeed, ySpeed) / flightMultiplier;
+            flightMultiplier = Math.max(.5, Math.min(1.5, scale));
+            flightOwner = player;
+            setMagnitude(ordinarySpeed * flightMultiplier);
         }
         speedLimitCheck();
     }
@@ -208,13 +205,13 @@ public class Ball {
         capLegacyServeSpeed();
     }
     /**
-     * Applies the live-rally magnitude cap, extended only during a fast flight, without rotation.
+     * Applies the current flight magnitude cap without rotating its velocity.
      * Unconfigured controlled balls retain the independent six-pixel component
      * bound used by the low-level movement and geometry checks.
      */
     private void speedLimitCheck(){
         if (rallySpeedCap > 0) {
-            double cap = rallySpeedCap * fastShotMultiplier;
+            double cap = rallySpeedCap * flightMultiplier;
             if (Math.hypot(xSpeed, ySpeed) > cap) setMagnitude(cap);
             return;
         }
