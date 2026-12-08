@@ -3,15 +3,18 @@ package org.comp2059.pong.control;
 import java.util.Objects;
 import org.comp2059.pong.PongOptions;
 
-/** Owns page selection and the sole playable session on the UI thread. */
+/** Owns page selection and the classic Pong session; specialized pages own their additional sessions. */
 public final class PongNavigation implements AutoCloseable {
     /** Destinations currently supported by the application. */
     public enum Page {
         /** Home navigation without an active game. */ MAIN,
         /** Implemented modes available before choosing Play. */ MODE,
+        /** Classic player, difficulty and item setup without a playable session. */ CLASSIC_SETUP,
         /** Presentation settings, separate from game selection. */ OPTION,
         /** Instructions for the implemented game. */ INFO,
-        /** A fresh classic Pong game with its captured player configuration. */ GAME
+        /** A fresh classic Pong game with its captured player configuration. */ GAME,
+        /** Solo/cooperative setup for the additional Boss encounter. */ BREAKOUT_SETUP,
+        /** Breakout page whose controller is disposed by its page lifecycle. */ BREAKOUT_GAME
     }
 
     private final PongGameFlow flow;

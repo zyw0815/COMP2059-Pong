@@ -7,10 +7,6 @@ import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBase;
 import javafx.scene.control.Label;
-import javafx.scene.control.RadioButton;
-import javafx.scene.control.ToggleGroup;
-import org.comp2059.pong.PongOptions;
-import org.comp2059.pong.PongOptions.Mode;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
@@ -27,20 +23,35 @@ final class NavigationPage extends FxPage {
     private final Runnable back;
     private MenuKeyboard keyboard;
     private MenuPreview preview;
-    private ModeSetup setup;
-    private Button play;
-    private Label modeDescription;
 
-    NavigationPage(Runnable start, Runnable options, Runnable info,
-                   Runnable home, Runnable exit, PongNavigation navigation) {
-        this(new BorderPane(), start, options, info, home, exit, navigation);
+    static final class Actions {
+        final Runnable start;
+        final Runnable options;
+        final Runnable info;
+        final Runnable home;
+        final Runnable exit;
+
+        Actions(Runnable start, Runnable options, Runnable info, Runnable home, Runnable exit) {
+            this.start = start;
+            this.options = options;
+            this.info = info;
+            this.home = home;
+            this.exit = exit;
+        }
     }
 
-    private NavigationPage(BorderPane root, Runnable start, Runnable options,
-                           Runnable info, Runnable home, Runnable exit, PongNavigation navigation) {
+    NavigationPage(Actions actions, PongNavigation navigation) {
+        this(new BorderPane(), actions, navigation);
+    }
+
+    private NavigationPage(BorderPane root, Actions actions, PongNavigation navigation) {
         super(root);
+        Runnable start = actions.start;
+        Runnable options = actions.options;
+        Runnable info = actions.info;
+        Runnable home = actions.home;
+        Runnable exit = actions.exit;
         Page page = navigation.page();
-        PongOptions selected = navigation.options();
         back = page == Page.MAIN ? null : home;
         VBox sidebar;
         Region content;
@@ -50,14 +61,6 @@ final class NavigationPage extends FxPage {
                     new VBox(6, button("Start", start, true), button("Option", options, false),
                             button("Info", info, false), button("Exit", exit, false)));
             content = preview.view();
-        } else if (page == Page.MODE) {
-            setup = new ModeSetup(selected, value -> {
-                navigation.selectOptions(value);
-                refreshMode(value);
-            });
-            sidebar = modes(start, home, selected);
-            controls.addAll(2, setup.controls());
-            content = setup;
         } else if (page == Page.OPTION) {
             sidebar = MenuStyle.sidebar("Option", "Settings", button("Back", home, false),
                     body("No settings are available yet."));
@@ -71,35 +74,6 @@ final class NavigationPage extends FxPage {
             throw new IllegalArgumentException("Not a navigation page: " + page);
         }
         MenuStyle.layout(root, sidebar, content, back != null);
-    }
-
-    private VBox modes(Runnable start, Runnable home, PongOptions selected) {
-        RadioButton local = new RadioButton("Two players");
-        RadioButton computer = new RadioButton("Vs Computer");
-        ToggleGroup modes = new ToggleGroup();
-        local.setToggleGroup(modes);
-        computer.setToggleGroup(modes);
-        local.setSelected(!selected.isComputer());
-        computer.setSelected(selected.isComputer());
-        MenuStyle.modeChoice(local);
-        MenuStyle.modeChoice(computer);
-        controls.add(local);
-        controls.add(computer);
-        local.setOnAction(event -> setup.selectMode(Mode.LOCAL));
-        computer.setOnAction(event -> setup.selectMode(Mode.COMPUTER));
-        play = button("Play Classic Pong", start, true);
-        modeDescription = body("");
-        refreshMode(selected);
-        return MenuStyle.sidebar("Game Mode", "Classic Pong",
-                new VBox(20, new VBox(6, local, computer), modeDescription,
-                        new VBox(6, play, button("Back", home, false))));
-    }
-
-    private void refreshMode(PongOptions selected) {
-        if (play == null) return;
-        play.setText(selected.isComputer() ? "Play vs Computer" : "Play Classic Pong");
-        modeDescription.setText(selected.isComputer() ? "Q / A  |  You play on the left."
-                : "Q / A  and  ↑ / ↓  |  One keyboard.");
     }
 
     private static VBox instructions() {

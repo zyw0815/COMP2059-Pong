@@ -21,6 +21,10 @@ final class MenuStyle {
     static final String MENU_MUTED = "#a4adb9";
     static final String MENU_MINT = "#79d8bc";
     static final String MENU_APRICOT = "#f0b77b";
+    static final String SHIELD_BLUE = "#17375e";
+    static final String SHIELD_EDGE = "#3d75a5";
+    static final String BOSS_ARMOUR = "#455665";
+    static final String BOSS_LIGHT = "#a2b7c7";
     private static final String FOCUS_BACKGROUND = "#24303e";
     private static final String TRANSPARENT = "transparent";
 
