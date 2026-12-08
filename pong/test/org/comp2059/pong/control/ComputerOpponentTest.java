@@ -31,8 +31,8 @@ class ComputerOpponentTest {
         computer.update(1, false);
         game.advanceHeldControls(50_000_000L);
         int y = game.snapshot().getRightPaddle().getY();
-        if (difficulty == Difficulty.EASY) assertEquals(130, y, "delayed tracking follows the upper ball");
-        else assertEquals(179, y, "delayed prediction anticipates a lower reflected intercept");
+        if (difficulty == Difficulty.EASY) assertEquals(129, y, "delayed tracking follows the upper ball");
+        else assertEquals(180, y, "delayed prediction anticipates a lower reflected intercept");
         assertEquals(154, game.snapshot().getLeftPaddle().getY());
     }
 
@@ -44,14 +44,14 @@ class ComputerOpponentTest {
         ball(game).setSpeed(3, -3);
         ComputerOpponent computer = new ComputerOpponent(game, new FixedRandom(0));
         computer.update(0, false);
-        computer.update(240_000_000L, false);
+        computer.update(180_000_000L, false);
         assertEquals(222, target(computer), 1e-9);
-        computer.update(240_000_000L, false);
+        computer.update(180_000_000L, false);
         assertEquals(222, target(computer), 1e-9);
         ComputerOpponent other = new ComputerOpponent(game, new FixedRandom(.75));
         other.update(0, false);
-        other.update(240_000_000L, false);
-        assertEquals(334.5, target(other), 1e-9);
+        other.update(180_000_000L, false);
+        assertEquals(312, target(other), 1e-9);
     }
 
     @Test
@@ -65,18 +65,32 @@ class ComputerOpponentTest {
         for (int flight = 0; flight < 400; flight++) {
             computer.reset();
             computer.update(0, false);
-            computer.update(240_000_000L, false);
+            computer.update(180_000_000L, false);
             double error = Math.abs(target(computer) - 312);
             if (error >= 90) mistakes++;
-            else assertTrue(error <= 45, "ordinary prediction stays in its error range");
+            else assertEquals(0, error, 1e-9, "the other flights have no added error");
             assertTrue(error < 130, "even a mistaken target is bounded");
             double chosen = target(computer);
             computer.update(20_000_000L, false);
             assertEquals(chosen, target(computer), 1e-9, "the aim does not jitter during a flight");
         }
         assertTrue(mistakes >= 25 && mistakes <= 55, "seeded sample reflects the 10% mistake setting");
-        assertEquals(480, Difficulty.EASY.getPaddleSpeed());
-        assertEquals(500, Difficulty.HARD.getPaddleSpeed());
+        assertEquals(500, Difficulty.EASY.getPaddleSpeed());
+        assertEquals(520, Difficulty.HARD.getPaddleSpeed());
+    }
+
+    @Test
+    @DisplayName("TC-012.5.2 Easy remains plain delayed tracking without Hard's random errors")
+    void easyDoesNotUseHardMisjudgements() throws Exception {
+        GameSession game = model(Difficulty.EASY);
+        ball(game).setLocation(395, 80);
+        ball(game).setSpeed(3, -3);
+        for (double sample : new double[] {0, .75}) {
+            ComputerOpponent computer = new ComputerOpponent(game, new FixedRandom(sample));
+            computer.update(0, false);
+            computer.update(200_000_000L, false);
+            assertEquals(80, target(computer), 1e-9);
+        }
     }
 
     @Test
@@ -86,12 +100,12 @@ class ComputerOpponentTest {
         ball(game).setSpeed(3, -3);
         ComputerOpponent computer = new ComputerOpponent(game, new FixedRandom(.5));
         computer.update(0, false);
-        computer.update(240_000_000L, false);
+        computer.update(180_000_000L, false);
         assertEquals(312, target(computer), 1e-9);
         ball(game).setLocation(400, 350);
         ball(game).setSpeed(3, 3);
         computer.update(10_000_000L, false);
-        computer.update(239_999_999L, false);
+        computer.update(179_999_999L, false);
         assertEquals(312, target(computer), 1e-9);
         computer.update(1, false);
         assertEquals(101, target(computer), 1e-9);

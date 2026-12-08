@@ -12,8 +12,8 @@ public final class PongOptions {
 
     /** The two selectable computer behaviors; irrelevant to local player input. */
     public enum Difficulty {
-        /** Slower reactions and movement with direct tracking. */ EASY(260, 480),
-        /** Faster reactions and movement with reflected-trajectory prediction. */ HARD(240, 500);
+        /** Slower reactions and movement with direct tracking. */ EASY(200, 500),
+        /** Faster reactions and movement with reflected-trajectory prediction. */ HARD(180, 520);
 
         private final int reactionMillis;
         private final int paddleSpeed;

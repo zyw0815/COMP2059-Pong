@@ -11,7 +11,6 @@ import org.comp2059.pong.PlayfieldBounds;
 /** Delays ball observations before selecting a bounded right-paddle target, on the game thread. */
 final class ComputerOpponent {
     private static final long OBSERVATION_INTERVAL = 10_000_000L;
-    private static final double NORMAL_AIM_ERROR_PIXELS = 45;
     private static final double MISTAKE_PROBABILITY = .10;
     private final GameSession session;
     private final Difficulty difficulty;
@@ -72,7 +71,7 @@ final class ComputerOpponent {
             // A visible misjudgement, sampled once per incoming flight, not every frame.
             return Math.copySign(90 + random.nextDouble() * 40, direction);
         }
-        return direction * NORMAL_AIM_ERROR_PIXELS;
+        return 0;
     }
 
     private double predict(GameSession.Snapshot state) {
