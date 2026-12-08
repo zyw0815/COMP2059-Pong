@@ -125,6 +125,79 @@ class GameSessionPowerUpTest {
         assertEquals(7.8, game.snapshot().getBallVelocityX(), 1e-9);
     }
 
+    @Test
+    @DisplayName("TC-012.7.3 The opponent return removes a slow flight before ordinary acceleration")
+    void restoresOrdinarySpeedAfterASlowFlight() throws Exception {
+        slowLeftHit();
+        assertEquals(1.65, game.snapshot().getBallVelocityX(), 1e-9);
+        game.ball().setLocation(768, 209);
+        game.advanceTick();
+        assertEquals(-3.6, game.snapshot().getBallVelocityX(), 1e-9);
+    }
+
+    @Test
+    void preservesSlowFlightThroughWallsButNotTheOpponentReturn() throws Exception {
+        effects().activate(0, Type.SLOW);
+        game.ball().setLocation(22, 209);
+        game.ball().setSpeed(-6, -6);
+        game.advanceTick();
+        assertEquals(3.9, Math.hypot(game.snapshot().getBallVelocityX(),
+                game.snapshot().getBallVelocityY()), 1e-9);
+        game.ball().setLocation(395, 10);
+        game.advanceTick();
+        assertTrue(game.snapshot().getBallVelocityY() > 0);
+        assertEquals(3.9, Math.hypot(game.snapshot().getBallVelocityX(),
+                game.snapshot().getBallVelocityY()), 1e-9);
+        game.ball().setLocation(768, 209);
+        game.advanceTick();
+        assertEquals(7.8, Math.hypot(game.snapshot().getBallVelocityX(),
+                game.snapshot().getBallVelocityY()), 1e-9);
+    }
+
+    @Test
+    void opposingSlowChargesDoNotCompoundTheFlightMultiplier() throws Exception {
+        effects().activate(1, Type.SLOW);
+        slowLeftHit();
+        game.ball().setLocation(768, 209);
+        game.advanceTick();
+        assertEquals(-1.8, game.snapshot().getBallVelocityX(), 1e-9);
+        game.ball().setLocation(22, 209);
+        game.advanceTick();
+        assertEquals(3.9, game.snapshot().getBallVelocityX(), 1e-9);
+    }
+
+    @Test
+    void anOpposingFastChargeReplacesTheSlowFlight() throws Exception {
+        effects().activate(1, Type.FAST);
+        slowLeftHit();
+        game.ball().setLocation(768, 209);
+        game.advanceTick();
+        assertEquals(-5.4, game.snapshot().getBallVelocityX(), 1e-9);
+    }
+
+    @Test
+    void clearsSlowFlightOnStopResetAndPoint() throws Exception {
+        slowLeftHit();
+        game.stop();
+        assertEquals(3.3, game.snapshot().getBallVelocityX(), 1e-9);
+        game.reset(790, 419);
+        slowLeftHit();
+        game.ball().setLocation(782, 70);
+        assertTrue(game.advanceTick());
+        assertEquals(3, Math.abs(game.snapshot().getBallVelocityX()));
+        game.ball().setLocation(22, 209);
+        game.ball().setSpeed(-12, 0);
+        game.advanceTick();
+        assertEquals(7.8, game.snapshot().getBallVelocityX(), 1e-9);
+    }
+
+    private void slowLeftHit() throws Exception {
+        effects().activate(0, Type.SLOW);
+        game.ball().setLocation(22, 209);
+        game.ball().setSpeed(-3, 0);
+        game.advanceTick();
+    }
+
     private void fastLeftHit(int incomingSpeed) throws Exception {
         effects().activate(0, Type.FAST);
         game.ball().setLocation(22, 209);
