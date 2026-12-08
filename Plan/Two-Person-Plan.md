@@ -6,7 +6,7 @@
 
 ## 1 阶段与进度
 
-**当前进度（12 月 8 日）：GitHub P09.1、P09.2、P09.4 已完成；P09.4 已合入 develop，合并后 CI 190 项通过，TC-012.4 及 13 条子用例为 Pass。** 后续八项原任务合成三条串行 Issue：P10.1（Yiwei，电脑与四种道具）→ P11.1（Zihui，单人／合作闯关与 Boss）→ P12.1（Yiwei，CSV 榜单／历史、八色设置与 M05 验收）。M05 延至 12 月 10 日；上一项经独立复核、验收并合入 develop 后，才从最新 develop 开下一项分支。本次只更新计划与平台任务，不启动功能实现。学校 P09.4 分支已由 Yiwei 报告推送，GitLab 暂停，后续状态与文件在再次授权时核对。
+**当前进度（12 月 8 日）：GitHub P09.1、P09.2、P09.4、P10.1 已完成。** P10.1 经 Zihui 正式批准后按 Yiwei 授权合入 develop，五项验收已完成，Issue 已关闭，合并后全套 CI 通过；评估分支及真实 TDD 提交保留。两台 Maven 套件各 262 项，P10.1 的 16 条 TC 及受影响的 TC-012.4.3–TC-012.4.4 均为 Pass。下一项为 P11.1（Zihui，单人／合作闯关与 Boss），再到 P12.1（Yiwei，CSV 榜单／历史、八色设置与 M05 验收）；按顺序验收合并后才开始下一项。M05 截止仍为 12 月 10 日，尚未整体验收。学校 P09.4 合并及计划补记已由 Yiwei 报告完成；M05 重新规划和 P10.1 尚未同步，下一轮先按授权核对学校实际状态。
 
 **P09.1 历史交接（12 月 6 日）：P09.1 已经 Zihui 正式批准并按 Yiwei 授权合入 GitHub develop，合并后 CI 155 项通过，8 项验收已勾选、GitHub Issue 已关闭，评估分支保留；学校前 8 笔已由 Yiwei 提交推送，Zihui 正式批准后，Yiwei 于 12 月 6 日合入学校 develop；合并后 CI 155 项通过。第 9 笔集成记录本地已准备，等 Yiwei 检查、提交及推送。** M04 阶段 MR 已于 12 月 5 日合并，后续文案修正已同步到 GitHub 的 main 和 develop，两条分支的全套 CI 均通过 132 项。首个标签尚未创建。M05 的 P09.1–P09.4、P10.1–P16.1 已配置唯一负责人、阶段／类别标签、验收、依赖和正文日期。当时分工为 Yiwei 主责 6 项、Zihui 主责 5 项；打砖块关卡和 Boss 的规则、测试与界面整体交给 Zihui。该轮计划把已有代码重构、基础必做、高分项和五项新增分开；原 12 月 3–9 日及 6–9 日 Issue 排期已由下方 12 月 8 日串行计划替代。学校 GitLab 的文件修改继续按 Yiwei 逐笔授权，提交与推送由 Yiwei 操作；下次同步前重新核对学校实际状态。
 
@@ -31,7 +31,7 @@ macOS 的一次正常退出出现 InvokeLaterDispatcher 线程异常，后续同
 | M02 · Reproducible build and legacy tests | 11/11–11/21 | GitHub 已关闭，11 月 22 日合入 `main` | 两人在 macOS arm64 和 Windows x64 用同一 Maven 入口与 JDK 26 从干净检出运行 JUnit。已认可的旧版行为有回归，已确认缺陷有复现，英文测试计划开始维护 |
 | M03 · Confirmed legacy defect fixes | 11/22–11/27 | 11 月 28 日完成双机验收并合入两边的 `main` | 逐项修复已确认的旧版缺陷。每项都有修前复现、修后结果和回归。对待验证问题给出实测结论或继续跟踪的理由 |
 | M04 · Behaviour-preserving refactoring and JavaFX MVC | 11/29–12/03 | GitHub 阶段 MR 已于 12 月 5 日合入 main，后续 main/develop CI 均通过 | CI 执行全套 JUnit。不同尺寸的两局相互独立，模型可脱离界面测试。原双人 Pong 通过 JavaFX MVC 在两台电脑运行；连续输入、代码质量检查、设计和验证证据齐全 |
-| M05 · Pattern-based refactoring, game features and acceptance | 12/03–12/10 | P09.1、P09.2、P09.4 已完成；后续 P10.1 → P11.1 → P12.1 串行，主责依次 Yiwei → Zihui → Yiwei | 先在一个 Issue 完成已有 Pong 的五模式重构，再交付基础界面、高分榜／历史和五项新增，核对实际设计及测试后冻结范围 |
+| M05 · Pattern-based refactoring, game features and acceptance | 12/03–12/10 | P09.1、P09.2、P09.4、P10.1 已完成；下一项 P11.1（Zihui），之后 P12.1（Yiwei），继续串行 | 先在一个 Issue 完成已有 Pong 的五模式重构，再交付基础界面、高分榜／历史和五项新增，核对实际设计及测试后冻结范围 |
 | M06 · Cross-platform verification and demonstration | 12/11–12/12 | 计划 | 同一学校 GitLab 候选提交的 ZIP 在 macOS、Windows、实验室桌面完成解压、构建和实跑。两人审核基于该版本的演示 |
 | M07 · Final documentation and submission | 12/13–12/14 10:00 | 计划 | 类图 PDF、Javadocs、README、测试证据和视频与最终候选匹配，两人核对学校 GitLab 项目交付物 |
 
@@ -110,7 +110,7 @@ P07.5 已完成；原扫描配置、调用核对、删除依据、碰撞提取�
 
 ### M05 · 五模式重构、新功能开发与验收
 
-12 月 8 日在 P09.4 完成后重新安排剩余工作：减少 Issue 和交接，停止并行开发。P09.1 的五模式重构、P09.2 的首页导航和 P09.4 的规则／SCORE 已完成，保留原记录；后续仅三条活动 Issue。五项新增仍分别验收，不按 Issue 数量计数。
+12 月 8 日在 P09.4 完成后将剩余工作合为三条串行任务，减少 Issue 和交接。P09.1 的五模式重构、P09.2 的首页导航和 P09.4 的规则／SCORE 保留原记录；P10.1 的电脑和道具现已验收合并，剩余 P11.1、P12.1 依次接续。五项新增仍分别验收，不按 Issue 数量计数。
 
 #### 范围分组
 
@@ -123,22 +123,22 @@ P07.5 已完成；原扫描配置、调用核对、删除依据、碰撞提取�
 
 #### 已建 Issue 与分工
 
-GitHub [M05](https://github.com/zyw0815/COMP2059-Pong/milestone/6) 截止延至 12 月 10 日。平台 Issue 的 `#` 编号沿用，任务前缀重新连续编号；闭合的旧任务标为被替代，不登记为功能已完成。下表活动任务各有一名主责，另一人独立复核并在自己的电脑验证；主责完整负责规则、界面、测试和文档，不再把同一任务的 UI 交给另一人并行接入。
+GitHub [M05](https://github.com/zyw0815/COMP2059-Pong/milestone/6) 截止延至 12 月 10 日。平台 Issue 的 `#` 编号沿用，任务前缀重新连续编号；闭合的旧任务标为被替代，不登记为功能已完成。下表任务各有一名主责，另一人独立复核并在自己的电脑验证；主责完整负责规则、界面、测试和文档，不再把同一任务的 UI 交给另一人并行接入。
 
 | 英文 Issue 标题 | 状态／顺序 | 依赖 | 范围和验收 | 主责 / 复核 | 标签 |
 | --- | --- | --- | --- | --- | --- |
 | [P09.1] Apply five taught OO patterns to the existing Pong flow · [#67](https://github.com/zyw0815/COMP2059-Pong/issues/67) | 已完成 | 已验收 M04 | 五模式实现、独立验证和 TC-017.1–TC-017.5，见[模式证据](#m05-五模式重构依据) | Yiwei / Zihui | chore, test |
 | [P09.2] Build the required home screen and mode navigation · [#68](https://github.com/zyw0815/COMP2059-Pong/issues/68) | 已完成 | P09.1 | MAIN、游戏图片／Live Demo、START、OPTION／INFO 入口和干净切换 | Zihui / Yiwei | enhancement, test |
 | [P09.4] Define round completion and display the required score popup · [#70](https://github.com/zyw0815/COMP2059-Pong/issues/70) | 已完成 | P09.2 | 单局、11 分净胜两分、3 秒倒计时、开局锁球拍、每球 SCORE、整窗暂停／结果、New Game、已接受球速 | Yiwei / Zihui | enhancement, test |
-| [P10.1] Add computer-opponent Pong and four power-up effects · [#71](https://github.com/zyw0815/COMP2059-Pong/issues/71) | 第一项 | P09.4 已验收并合入 develop | 两档电脑难度；单人／本地双人可选道具；板变大／变小、球加速／减速；中线随机出现向左右移动；图标清楚且不挡球路；限时效果核心 TDD | Yiwei 完整实现及 macOS / Zihui 独立复核及 Windows | enhancement, test |
-| [P11.1] Add solo and cooperative Breakout progression with a boss encounter · [#73](https://github.com/zyw0815/COMP2059-Pong/issues/73) | 第二项 | P10.1 验收并合入 develop | 单人关卡 → 接道具 → 同侧前后合作 → 途中 Boss → 完整流程；两三个固定布局、一个独特 Boss，保留 Pong | Zihui 完整实现及 Windows / Yiwei 复核碰撞、伤害、合作及 macOS | enhancement, test |
+| [P10.1] Add computer-opponent Pong and four power-up effects · [#71](https://github.com/zyw0815/COMP2059-Pong/issues/71) | 已完成 | P09.4 已验收并合入 develop | 两档电脑难度；单人／本地双人可选道具；板变大／变小、球加速／减速；中线随机出现向左右移动；图标清楚且不挡球路；限时效果核心 TDD | Yiwei 完整实现及 macOS / Zihui 独立复核及 Windows | enhancement, test |
+| [P11.1] Add solo and cooperative Breakout progression with a boss encounter · [#73](https://github.com/zyw0815/COMP2059-Pong/issues/73) | 下一项，依赖已满足 | P10.1 已验收并合入 develop | 单人关卡 → 接道具 → 同侧前后合作 → 途中 Boss → 完整流程；两三个固定布局、一个独特 Boss，保留 Pong | Zihui 完整实现及 Windows / Yiwei 复核碰撞、伤害、合作及 macOS | enhancement, test |
 | [P12.1] Add local rankings, history and background settings and verify M05 · [#76](https://github.com/zyw0815/COMP2059-Pong/issues/76) | 第三项 | P11.1 验收并合入 develop | CSV 榜单／历史、八种实际生效的背景色、最终 INFO、所有玩法／模式／质量和双机验收；结果只存一次核心 TDD | Yiwei 完整实现并汇总 / Zihui 独立复核；两人各验本机 | enhancement, test, documentation |
 
 **旧 Issue 去向。** 原 P14.1（#75）并入 P10.1（#71）；原 P11.1（#72）和 P13.1（#74）并入重新编号的 P11.1（#73）；原 P09.3（#69）和 P16.1（#77）并入重新编号的 P12.1（#76）。承接 Issue 的旧 P12.1／P15.1 范围一起保留。五张旧单关闭为 Superseded／Not planned，原讨论与历史不删，不勾成已实现。
 
 **串行流程。** P09.4 → P10.1 → P11.1 → P12.1。每项从已合入上一项的最新 develop 开分支，任务内按责任分笔提交，完成后互审、双机检查并合回 develop。另一位只复核和验证当前任务，不提前实现下一项。P12.1 验收完成后才进入 M06，不能提前登记 M05 已完成。
 
-**P10.1 开工前确认。** 两档难度的具体参数；模式页 Play 前选择单／双人、难度与道具开关；四种效果的归属、幅度、时长、拾取与生成上限、重复规则。优先球拍接取、同类刷新时长、相反效果替换，不先叠加；这些细节在实施前确认。快慢球影响共用球，图标直接表达加／减速。先约定所有模式的完成结果字段，让后续 CSV 可接入；这里只定数据契约，不提前实现存储。
+**P10.1 已验收交接（12 月 8 日）。** [MR 审批与合并](https://github.com/zyw0815/COMP2059-Pong/pull/81)、[已完成的 Issue](https://github.com/zyw0815/COMP2059-Pong/issues/71) 和[共享验证记录](test-plan.md#p101-single-game-windows-follow-up)已核对。两档均为 110 ms／600 px/s；Easy 延迟跟球，只有 Hard 的 10% 来球使用稳定的 90–130 px 预判偏差。四种道具为 1.5／0.5 倍，板长与未使用的下次击球蓄力持续六秒有效时间；快慢球在真正击球后生效，到对方回击时解除，加速上限 1170 px/s。每次得分、新局及清理均还原状态。菜单与真实独立演示已接受，演示每二十秒切换；蓝色增益、黄色减益，只有球速蓄力描边高亮。单局模型接口和有效断言已保留，多局接口与四项过时测试退役；完整套件 262 项。原实体手测沿用真实日期，接口清理后的 Windows 复测为自动化，不写成又做一次手测。Pong 的道具飞行期不自动套用到砖块／Boss，P11.1 实施前另定其持续与伤害规则。现有快照提供模式、难度、道具开关、比分和单局胜者；结果唯一标识和 CSV 写入仍由 P12.1 完成。
 
 **P11.1 开工前确认。** 关卡站位／键位、生命与计分、重试及状态继承；快速球最多贯穿两块砖，慢速球反弹但不伤砖，限时到期后恢复正常通关能力；Boss 伤害体现速度效果。Boss 外观、攻击及具体血量／伤害尚未确定，不能写成已设计或已实现。先单人基础，再道具、前后合作和 Boss；不扩成经典 Pong 四人对战，不做关卡编辑器或多阶段 Boss 系统。
 
@@ -392,9 +392,9 @@ P06.1 从编译检查起步，P07.1 已切换为干净的无头 Maven 全套 JUn
 
 ### 当前交接与同步
 
-- **当前只安排 P10.1。** GitHub P09.4 已合入 develop，核心规则、双机验收和 190 项回归结果保留。后续 P10.1 → P11.1 → P12.1 依次验收合并；本轮只更新文档和 Issue，不自动开功能分支。
-- **本轮文档。** 共享的 `Plan/plan.md`、`Plan/test-plan.md` 和 README 用英文提交；本计划和 `AGENTS.md` 单独中文提交。测试计划只调整未来任务归属和 TDD 约定，保留既有用例、结果与日期；新功能具体用例在自己的任务分支展开。
-- **学校暂停。** Yiwei 已报告 P09.4 的 14 笔提交推送，学校后续测试评论／复核和 MR 由下一次授权处理。GitHub 已整理共同测试计划并登记原日期的 Zihui Windows 结果；最终学校验收文档需与对应 GitHub 共享版本逐字对齐。本轮不操作学校文件、Git 状态或线上内容。
+- **P10.1 已完成，下一项 P11.1。** GitHub P10.1 已正式批准、验收并合入 develop，Issue 已关闭；后续由 Zihui 从更新的 develop 开 P11.1 分支，Yiwei 复核。P12.1 等 P11.1 验收合并后再开始，M05 尚未完成。
+- **本轮文档。** P10.1 的集成完成和下一项依赖写入共享 `Plan/plan.md`，使用英文提交；本计划的进度、最终规则和交接单独中文提交。测试计划保留既有结果、执行日期及手测／自动化区分，不塞入 MR 合并或 Issue 关闭事件。
+- **学校待下次授权。** Yiwei 已报告学校 P09.4 MR 合并、Issue 关闭及计划补记推送完成；这属于交接来源，下一次仍需核对实际状态。M05 重新规划和 P10.1 尚未同步。本轮不操作学校仓库。Yiwei 已直接转交 Zihui 的清理版复测结果，后续 P10.1 学校同步无需补发或复现交接评论；只据真实结果维护两边共同文档。
 - **下次同步先核对。** 比较两边当前 develop／任务分支、全部共享文件和真实平台结果，再按 Yiwei 授权执行。共享路径、增删、模式、编码／换行与内容必须完全一致；不搬私有指南／双人计划／Requirement／GitHub CI，不把 GitHub 事件当作学校事件。平台编号分别核对，三条新任务的 GitLab 对应单另行安排。
 - **证据分工。** 各自记录真实作者、日期、环境、方法与结果；未执行项不写 Pass。候选参考与后续 README 事项在本计划维护，实际设计取舍放 MR，完整引用最终对照实现整理。
 
