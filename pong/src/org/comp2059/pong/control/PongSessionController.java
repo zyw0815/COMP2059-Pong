@@ -206,19 +206,6 @@ public final class PongSessionController implements PaddleInput, AutoCloseable {
     }
 
     /**
-     * Continues a non-final completed game with clean points and a new countdown.
-     * @return whether the next game was started
-     * @throws IllegalStateException if closed
-     */
-    public boolean nextGame() {
-        requireOpen();
-        if (!session.nextGame()) return false;
-        cancelTiming();
-        start();
-        return true;
-    }
-
-    /**
      * Holds the current serve until its SCORE presentation is completely withdrawn.
      * Call during the completed-rally notification, on the owning UI thread.
      * @return generation token to acknowledge, or -1 when no serve is pending

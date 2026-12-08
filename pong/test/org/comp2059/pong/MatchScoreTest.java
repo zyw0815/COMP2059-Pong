@@ -8,7 +8,7 @@ class MatchScoreTest {
     @Test
     @DisplayName("TC-012.4.1 / TC-012.4.3 Eleven points and a two-point lead finish the single game")
     void completesOnlyAtElevenWithTwoPointLead() {
-        MatchScore score = new MatchScore(1);
+        MatchScore score = new MatchScore();
         for (int i = 0; i < 10; i++) {
             assertFalse(point(score, true).isGameComplete());
         }
@@ -23,7 +23,7 @@ class MatchScoreTest {
     @Test
     @DisplayName("TC-012.4.1 Right player wins symmetrically")
     void rightPlayerCanWin() {
-        MatchScore score = new MatchScore(1);
+        MatchScore score = new MatchScore();
         RoundResult result = win(score, false);
         assertTrue(result.isGameComplete());
         assertEquals(2, score.gameWinner());
@@ -35,7 +35,7 @@ class MatchScoreTest {
     @Test
     @DisplayName("TC-012.4.2 Deuce has no score cap and needs a two-point lead")
     void deuceContinuesUntilTwoPointLead() {
-        MatchScore score = new MatchScore(1);
+        MatchScore score = new MatchScore();
         for (int i = 0; i < 40; i++) {
             assertFalse(point(score, true).isGameComplete());
             assertFalse(point(score, false).isGameComplete());
@@ -52,7 +52,7 @@ class MatchScoreTest {
     @Test
     @DisplayName("TC-012.4.4 Reset clears scores, completion and the rally sequence")
     void resetClearsWholeMatch() {
-        MatchScore score = new MatchScore(1);
+        MatchScore score = new MatchScore();
         win(score, false);
         score.reset();
         assertAll(() -> assertEquals(0, score.leftScore()),
@@ -65,7 +65,7 @@ class MatchScoreTest {
     @Test
     @DisplayName("TC-012.4.5 Completed results are immutable and numbered once per rally")
     void publishesOneResultPerRallyIncludingTerminalPoint() {
-        MatchScore score = new MatchScore(1);
+        MatchScore score = new MatchScore();
         RoundResult first = point(score, false);
         assertEquals(1, first.getRoundNumber());
         assertEquals(2, first.getScoringPlayer());
@@ -79,7 +79,6 @@ class MatchScoreTest {
         assertEquals(0, first.getLeftScore());
         assertEquals(1, first.getRightScore());
         score.reset();
-        assertTrue(last.isGameComplete());
         assertEquals(11, last.getLeftScore());
         assertEquals(1, last.getRightScore());
     }

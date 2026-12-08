@@ -8,7 +8,7 @@ import java.util.Set;
 import java.util.Random;
 
 /**
- * Owns the ball, paddles, point/game scores and held controls for one match.
+ * Owns the ball, paddles, point scores and held controls for one game.
  * The caller supplies the playfield size and drives ticks and held input
  * from one thread. A new session should be reset before starting play.
  */
@@ -50,18 +50,9 @@ public final class GameSession {
     private long leftPaddleRemainder;
     private long rightPaddleRemainder;
 
-    /** Creates a single-game match in its pre-layout state, with input disabled. */
+    /** Creates a single game in its pre-layout state, with input disabled. */
     public GameSession() {
-        this(1);
-    }
-
-    /**
-     * Creates a stopped session with a match format fixed for its lifetime.
-     * @param bestOf positive odd number of games; one ends the match at the first game win
-     * @throws IllegalArgumentException if the format is not positive and odd
-     */
-    public GameSession(int bestOf) {
-        this(bestOf, PongOptions.DEFAULT);
+        this(PongOptions.DEFAULT);
     }
 
     /**
@@ -70,26 +61,18 @@ public final class GameSession {
      * @throws NullPointerException if options is null
      */
     public GameSession(PongOptions options) {
-        this(1, options);
+        this(options, new Random());
     }
 
     GameSession(PongOptions options, Random random) {
-        this(1, options, random);
-    }
-
-    private GameSession(int bestOf, PongOptions options) {
-        this(bestOf, options, new Random());
-    }
-
-    private GameSession(int bestOf, PongOptions options, Random random) {
         items = new PowerUpField(random);
-        score = new MatchScore(bestOf);
+        score = new MatchScore();
         this.options = Objects.requireNonNull(options, "options");
     }
 
     /**
      * Centres the ball and paddles in a playfield laid out from the given
-     * dimensions, clears point and game scores and disables input until {@link #start()}.
+     * dimensions, clears points and completion and disables input until {@link #start()}.
      * The caller cancels any scheduled tick.
      *
      * @param width width of the available drawing area in pixels
@@ -103,19 +86,6 @@ public final class GameSession {
         score.reset();
         resetPositions();
         notifyScores();
-    }
-
-    /**
-     * Prepares the next game after a game win, retaining games already won.
-     * The caller cancels old timing and explicitly starts the new countdown.
-     * @return whether a non-final completed game was advanced
-     */
-    public boolean nextGame() {
-        if (!score.nextGame()) return false;
-        stop();
-        resetPositions();
-        notifyScores();
-        return true;
     }
 
     private void resetPositions() {
@@ -416,11 +386,7 @@ public final class GameSession {
         private final PaddleState rightPaddle;
         private final int leftScore;
         private final int rightScore;
-        private final int leftGames;
-        private final int rightGames;
-        private final int bestOf;
         private final int gameWinner;
-        private final int matchWinner;
         private final RoundResult lastResult;
 
         private Snapshot(GameSession session) {
@@ -442,11 +408,7 @@ public final class GameSession {
             this.rightPaddle = new PaddleState(rightModel);
             this.leftScore = score.leftScore();
             this.rightScore = score.rightScore();
-            leftGames = score.leftGames();
-            rightGames = score.rightGames();
-            bestOf = score.bestOf();
             gameWinner = score.gameWinner();
-            matchWinner = score.matchWinner();
             lastResult = score.lastResult();
         }
 
@@ -532,33 +494,13 @@ public final class GameSession {
         }
 
         /**
-         * Returns games won by the left player.
-         * @return games won by the left player
-         */
-        public int getLeftGames() { return leftGames; }
-        /**
-         * Returns games won by the right player.
-         * @return games won by the right player
-         */
-        public int getRightGames() { return rightGames; }
-        /**
-         * Returns the match's fixed odd game limit.
-         * @return the match's fixed odd game limit
-         */
-        public int getBestOf() { return bestOf; }
-        /**
          * Returns game winner: 1 for left, 2 for right, or 0 while incomplete.
          * @return game winner: 1 for left, 2 for right, or 0 while incomplete
          */
         public int getGameWinner() { return gameWinner; }
         /**
-         * Returns match winner: 1 for left, 2 for right, or 0 while incomplete.
-         * @return match winner: 1 for left, 2 for right, or 0 while incomplete
-         */
-        public int getMatchWinner() { return matchWinner; }
-        /**
-         * Returns last immutable rally result, or null before play/after next game or Reset.
-         * @return last immutable rally result, or null before play/after next game or Reset
+         * Returns last immutable rally result, or null before play or after Reset.
+         * @return last immutable rally result, or null before play or after Reset
          */
         public RoundResult getLastResult() { return lastResult; }
     }

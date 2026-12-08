@@ -64,11 +64,9 @@ public final class PongPreviewController implements AutoCloseable {
         if (closed || !started) return;
         rotate(clock.getAsLong());
         if (!game.isRunning()) {
-            if (game.snapshot().getMatchWinner() != 0) {
+            if (game.snapshot().getGameWinner() != 0) {
                 game.reset();
                 game.start();
-            } else if (game.snapshot().getGameWinner() != 0) {
-                game.nextGame();
             } else {
                 return;
             }

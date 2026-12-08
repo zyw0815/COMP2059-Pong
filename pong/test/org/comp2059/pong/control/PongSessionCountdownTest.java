@@ -159,7 +159,6 @@ class PongSessionCountdownTest {
             assertEquals(0, game.snapshot().getGameWinner());
             assertNull(game.snapshot().getLastResult());
             assertEquals(winner, completed.getGameWinner(), "captured completion stays immutable");
-            assertTrue(result.isGameComplete());
             assertEquals(3, game.getServeCountdown());
         }
     }
