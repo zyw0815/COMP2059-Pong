@@ -16,8 +16,8 @@ public final class PongOptions {
         /** Reflected-trajectory prediction with occasional target errors. */ HARD;
 
         // Both levels share these bounds; target selection distinguishes their behavior.
-        private static final int REACTION_MILLIS = 180;
-        private static final int PADDLE_SPEED = 520;
+        private static final int REACTION_MILLIS = 160;
+        private static final int PADDLE_SPEED = 600;
 
         /** Returns the delay before a ball observation can influence a decision.
          * @return delay in active milliseconds

@@ -21,8 +21,8 @@ class ComputerOpponentTest {
     @EnumSource(Difficulty.class)
     @DisplayName("TC-012.5.2 A delayed observation cannot influence movement before its deadline")
     void delaysTheFirstDecision(Difficulty difficulty) throws Exception {
-        assertEquals(180, difficulty.getReactionMillis());
-        assertEquals(520, difficulty.getPaddleSpeed());
+        assertEquals(160, difficulty.getReactionMillis());
+        assertEquals(600, difficulty.getPaddleSpeed());
         GameSession game = model(difficulty);
         ball(game).setLocation(395, 80);
         ball(game).setSpeed(3, -3);
@@ -34,8 +34,8 @@ class ComputerOpponentTest {
         computer.update(1, false);
         game.advanceHeldControls(50_000_000L);
         int y = game.snapshot().getRightPaddle().getY();
-        if (difficulty == Difficulty.EASY) assertEquals(128, y, "delayed tracking follows the upper ball");
-        else assertEquals(180, y, "delayed prediction anticipates a lower reflected intercept");
+        if (difficulty == Difficulty.EASY) assertEquals(124, y, "delayed tracking follows the upper ball");
+        else assertEquals(184, y, "delayed prediction anticipates a lower reflected intercept");
         assertEquals(154, game.snapshot().getLeftPaddle().getY());
     }
 
@@ -47,13 +47,13 @@ class ComputerOpponentTest {
         ball(game).setSpeed(3, -3);
         ComputerOpponent computer = new ComputerOpponent(game, new FixedRandom(0));
         computer.update(0, false);
-        computer.update(180_000_000L, false);
+        computer.update(160_000_000L, false);
         assertEquals(222, target(computer), 1e-9);
-        computer.update(180_000_000L, false);
+        computer.update(160_000_000L, false);
         assertEquals(222, target(computer), 1e-9);
         ComputerOpponent other = new ComputerOpponent(game, new FixedRandom(.75));
         other.update(0, false);
-        other.update(180_000_000L, false);
+        other.update(160_000_000L, false);
         assertEquals(312, target(other), 1e-9);
     }
 
@@ -68,7 +68,7 @@ class ComputerOpponentTest {
         for (int flight = 0; flight < 400; flight++) {
             computer.reset();
             computer.update(0, false);
-            computer.update(180_000_000L, false);
+            computer.update(160_000_000L, false);
             double error = Math.abs(target(computer) - 312);
             if (error >= 90) mistakes++;
             else assertEquals(0, error, 1e-9, "the other flights have no added error");
@@ -78,8 +78,8 @@ class ComputerOpponentTest {
             assertEquals(chosen, target(computer), 1e-9, "the aim does not jitter during a flight");
         }
         assertTrue(mistakes >= 25 && mistakes <= 55, "seeded sample reflects the 10% mistake setting");
-        assertEquals(520, Difficulty.EASY.getPaddleSpeed());
-        assertEquals(520, Difficulty.HARD.getPaddleSpeed());
+        assertEquals(600, Difficulty.EASY.getPaddleSpeed());
+        assertEquals(600, Difficulty.HARD.getPaddleSpeed());
     }
 
     @Test
@@ -91,7 +91,7 @@ class ComputerOpponentTest {
         for (double sample : new double[] {0, .75}) {
             ComputerOpponent computer = new ComputerOpponent(game, new FixedRandom(sample));
             computer.update(0, false);
-            computer.update(180_000_000L, false);
+            computer.update(160_000_000L, false);
             assertEquals(80, target(computer), 1e-9);
         }
     }
@@ -103,12 +103,12 @@ class ComputerOpponentTest {
         ball(game).setSpeed(3, -3);
         ComputerOpponent computer = new ComputerOpponent(game, new FixedRandom(.5));
         computer.update(0, false);
-        computer.update(180_000_000L, false);
+        computer.update(160_000_000L, false);
         assertEquals(312, target(computer), 1e-9);
         ball(game).setLocation(400, 350);
         ball(game).setSpeed(3, 3);
         computer.update(10_000_000L, false);
-        computer.update(179_999_999L, false);
+        computer.update(159_999_999L, false);
         assertEquals(312, target(computer), 1e-9);
         computer.update(1, false);
         assertEquals(101, target(computer), 1e-9);
@@ -197,7 +197,7 @@ class ComputerOpponentTest {
             set(items, "side", 1);
             ComputerOpponent computer = new ComputerOpponent(game, new FixedRandom(.5));
             computer.update(0, false);
-            computer.update(179_999_999L, false);
+            computer.update(159_999_999L, false);
             assertEquals(209.5, target(computer), "items cannot bypass the reaction delay");
             computer.update(1, false);
             if (type == PowerUpEffects.Type.GROW) assertEquals(300, target(computer));

@@ -100,7 +100,7 @@ class PickupSteeringTest {
         for (int i = 0; i < 3; i++) frame.game.advanceHeldControls(50_000_000L);
         frame.game.clearHeldControls();
         frame.item(Type.SLOW, 780, 209, 1);
-        assertEquals(131, frame.target(1, 209, 520, 0));
+        assertEquals(119, frame.target(1, 209, 520, 0));
         frame.item(Type.SLOW, 798, 209, 1);
         assertEquals(209, frame.target(1, 209, 520, 0));
     }
