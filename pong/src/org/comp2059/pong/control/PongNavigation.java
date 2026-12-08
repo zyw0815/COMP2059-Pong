@@ -1,6 +1,7 @@
 package org.comp2059.pong.control;
 
 import java.util.Objects;
+import org.comp2059.pong.PongOptions;
 
 /** Owns page selection and the sole playable session on the UI thread. */
 public final class PongNavigation implements AutoCloseable {
@@ -10,13 +11,14 @@ public final class PongNavigation implements AutoCloseable {
         /** Implemented modes available before choosing Play. */ MODE,
         /** Presentation settings, separate from game selection. */ OPTION,
         /** Instructions for the implemented game. */ INFO,
-        /** A fresh classic local two-player game. */ GAME
+        /** A fresh classic Pong game with its captured player configuration. */ GAME
     }
 
     private final PongGameFlow flow;
     private Page page = Page.MAIN;
     private PongSessionController game;
     private boolean closed;
+    private PongOptions options = PongOptions.DEFAULT;
 
     /**
      * Creates navigation at MAIN without starting a session.
@@ -29,7 +31,7 @@ public final class PongNavigation implements AutoCloseable {
 
     /**
      * Releases the old session before entering a destination. GAME always creates
-     * a fresh, stopped local two-player session; other pages own no game.
+     * a fresh, stopped session with the captured setup; other pages own no game.
      * @param destination non-null implemented destination
      * @throws IllegalStateException if navigation has been closed
      * @throws NullPointerException if destination is null
@@ -40,9 +42,25 @@ public final class PongNavigation implements AutoCloseable {
         }
         Objects.requireNonNull(destination, "destination");
         flow.leaveGame();
-        game = destination == Page.GAME ? flow.openGame() : null;
+        game = destination == Page.GAME ? flow.openGame(options) : null;
         page = destination;
     }
+
+    /**
+     * Selects the setup for future games without mutating an existing match.
+     * @param options non-null setup selected before Play
+     * @throws IllegalStateException if navigation is closed
+     * @throws NullPointerException if options is null
+     */
+    public void selectOptions(PongOptions options) {
+        if (closed) throw new IllegalStateException("Navigation is closed");
+        this.options = Objects.requireNonNull(options, "options");
+    }
+
+    /** Returns the setup retained across navigation and New Game.
+     * @return immutable selected setup
+     */
+    public PongOptions options() { return options; }
 
     /**
      * Returns the selected destination.

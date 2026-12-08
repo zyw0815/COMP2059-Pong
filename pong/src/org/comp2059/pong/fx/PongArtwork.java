@@ -11,8 +11,10 @@ import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.VBox;
+import javafx.scene.layout.Region;
 import javafx.scene.paint.Color;
 import org.comp2059.pong.GameSession;
+import org.comp2059.pong.PowerUpField;
 
 /** Caches bounded court artwork and paints real model positions inside it. */
 final class PongArtwork {
@@ -46,13 +48,13 @@ final class PongArtwork {
         return image;
     }
 
-    static VBox staticPreview() {
-        VBox content = new VBox(12, MenuStyle.label(ClassicPongPreview.MODE_NAME, 18,
-                MenuStyle.MENU_TEXT, false), image());
-        content.setMinWidth(WIDTH);
-        content.setMaxWidth(WIDTH);
+    static Region staticPreview() {
+        ImageView illustration = image();
+        illustration.setPreserveRatio(true);
+        VBox content = new VBox(18, MenuStyle.label(ClassicPongPreview.MODE_NAME, 28,
+                MenuStyle.MENU_TEXT, false), illustration);
         content.setMouseTransparent(true);
-        return content;
+        return MenuStyle.centeredPreview(content);
     }
 
     static ImageView paddleImage(String colour) {
@@ -79,13 +81,20 @@ final class PongArtwork {
             graphics.setFill(Color.web(MenuStyle.MENU_MINT, (i + 1) * 0.025));
             graphics.fillOval(point.getX() - 5, point.getY() - 5, 10, 10);
         }
-        paddle(graphics, state.getLeftPaddle(), MenuStyle.MENU_MINT);
-        paddle(graphics, state.getRightPaddle(), MenuStyle.MENU_APRICOT);
+        paintActors(graphics, state);
+        graphics.restore();
+    }
+
+    static void paintActors(GraphicsContext graphics, GameSession.Snapshot state) {
+        PowerUpIcons.paintPaddle(graphics, state, 0);
+        PowerUpIcons.paintPaddle(graphics, state, 1);
+        PowerUpField.Item item = state.getItem();
+        if (item != null) PowerUpIcons.paint(graphics, item.getType(), item.getX(), item.getY(),
+                PowerUpField.RADIUS * 2.0);
         int radius = state.getBallRadius();
         graphics.setFill(Color.web(MenuStyle.MENU_TEXT));
         graphics.fillOval(state.getBallX() - (double) radius, state.getBallY() - (double) radius,
                 radius * 2.0, radius * 2.0);
-        graphics.restore();
     }
 
     private static Image createBackground() {
@@ -105,11 +114,6 @@ final class PongArtwork {
         graphics.setStroke(Color.web("#344456"));
         graphics.strokeRect(0.5, 0.5, WIDTH - 1.0, HEIGHT - 1.0);
         return snapshot(canvas);
-    }
-
-    private static void paddle(GraphicsContext graphics, GameSession.PaddleState state, String colour) {
-        graphics.setFill(Color.web(colour));
-        graphics.fillRoundRect(state.getX(), state.getY(), state.getWidth(), state.getHeight(), 6, 6);
     }
 
     private static Image snapshot(Canvas canvas) {

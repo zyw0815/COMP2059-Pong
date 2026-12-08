@@ -1,26 +1,35 @@
 package org.comp2059.pong.control;
 
 import java.util.function.LongSupplier;
+import org.comp2059.pong.GameSession;
 import org.comp2059.pong.GameSession.Control;
 import org.comp2059.pong.GameSession.PaddleState;
 import org.comp2059.pong.GameSession.Snapshot;
+import org.comp2059.pong.PongOptions;
 
 /**
- * Owns a transient classic demonstration driven by automatic paddle controls.
- * It reuses the real session controller without accepting keyboard input, sharing
- * a playable session or persisting scores. All operations use the caller's thread.
+ * Alternates isolated real classic and item games every twenty visible seconds.
+ * Hidden games are paused, never share playable state or persist results, and
+ * resume their own pickups/effects. All operations use the caller's thread.
  */
 public final class PongPreviewController implements AutoCloseable {
-    private final PongSessionController game;
+    private static final long VARIANT_NANOS = 20_000_000_000L;
+    private final PongSessionController plain;
+    private final PongSessionController powered;
+    private final LongSupplier clock;
     private final int centreY;
+    private PongSessionController game;
+    private int active;
+    private long nextVariant;
     private int lastBallX;
     private int horizontalDirection;
     private int leftDirection;
     private int rightDirection;
+    private boolean started;
     private boolean closed;
 
     /**
-     * Creates a stopped demonstration with its own model and monotonic clock.
+     * Creates two stopped demonstrations with independent models and a monotonic clock.
      * @param width classic model playfield width in pixels
      * @param height classic model playfield height in pixels
      */
@@ -29,36 +38,39 @@ public final class PongPreviewController implements AutoCloseable {
     }
 
     PongPreviewController(int width, int height, LongSupplier clock) {
-        game = new PongSessionController(width, height, clock, 0);
+        this.clock = clock;
+        plain = new PongSessionController(width, height, clock, 0);
+        powered = new PongSessionController(width, height, clock, 0,
+                new PongOptions(PongOptions.Mode.LOCAL, PongOptions.Difficulty.EASY, true));
+        game = plain;
         centreY = height / 2;
-        lastBallX = game.snapshot().getBallX();
+        resetSteering();
     }
 
     /**
-     * Starts the demonstration once; repeated calls preserve its current state.
+     * Starts the demonstration once; repeated calls preserve its current state and switch deadline.
      * @throws IllegalStateException if this demonstration has been closed
      */
     public void start() {
         if (closed) throw new IllegalStateException("The preview is closed");
+        if (started) return;
+        started = true;
+        nextVariant = clock.getAsLong() + VARIANT_NANOS;
         game.start();
     }
 
-    /** Advances the real model under its existing input, tick and catch-up limits. */
+    /** Advances the visible real game and rotates variants at twenty-second boundaries. */
     public void pulse() {
-        if (closed) return;
+        if (closed || !started) return;
+        rotate(clock.getAsLong());
         if (!game.isRunning()) {
-            if (game.snapshot().getMatchWinner() != 0) {
+            if (game.snapshot().getGameWinner() != 0) {
                 game.reset();
                 game.start();
-            } else if (game.snapshot().getGameWinner() != 0) {
-                game.nextGame();
             } else {
                 return;
             }
-            leftDirection = 0;
-            rightDirection = 0;
-            horizontalDirection = 0;
-            lastBallX = game.snapshot().getBallX();
+            resetSteering();
         }
         game.pulse();
         Snapshot state = game.snapshot();
@@ -66,12 +78,31 @@ public final class PongPreviewController implements AutoCloseable {
         if (game.isWaitingForServe()) horizontalDirection = 0;
         else if (delta != 0) horizontalDirection = Integer.signum(delta);
         lastBallX = state.getBallX();
-        leftDirection = steer(state.getLeftPaddle(),
-                horizontalDirection < 0 ? state.getBallY() : centreY,
+        leftDirection = steer(state.getLeftPaddle(), target(state, 0),
                 leftDirection, Control.LEFT_UP, Control.LEFT_DOWN);
-        rightDirection = steer(state.getRightPaddle(),
-                horizontalDirection > 0 ? state.getBallY() : centreY,
+        rightDirection = steer(state.getRightPaddle(), target(state, 1),
                 rightDirection, Control.RIGHT_UP, Control.RIGHT_DOWN);
+    }
+
+    private void rotate(long now) {
+        if (now < nextVariant) return;
+        long intervals = (now - nextVariant) / VARIANT_NANOS + 1;
+        nextVariant += intervals * VARIANT_NANOS;
+        if (intervals % 2 == 0) return;
+        game.pause();
+        active = 1 - active;
+        game = active == 0 ? plain : powered;
+        game.resume();
+        game.start();
+        resetSteering();
+    }
+
+    private int target(Snapshot state, int side) {
+        PaddleState paddle = side == 0 ? state.getLeftPaddle() : state.getRightPaddle();
+        boolean incoming = side == 0 ? horizontalDirection < 0 : horizontalDirection > 0;
+        double ballTarget = incoming ? state.getBallY() : centreY;
+        return (int) Math.round(PickupSteering.target(state, paddle, side, ballTarget,
+                GameSession.PADDLE_PIXELS_PER_SECOND, 0));
     }
 
     private int steer(PaddleState paddle, int target, int previous, Control up, Control down) {
@@ -84,28 +115,32 @@ public final class PongPreviewController implements AutoCloseable {
         return direction;
     }
 
-    /**
-     * Returns immutable drawing data, including after disposal for inspection.
-     * @return a snapshot of this demonstration alone
-     */
-    public Snapshot snapshot() {
-        return game.snapshot();
+    private void resetSteering() {
+        leftDirection = 0;
+        rightDirection = 0;
+        horizontalDirection = 0;
+        lastBallX = game.snapshot().getBallX();
     }
 
     /**
-     * Reports whether this demonstration can advance.
+     * Returns immutable drawing data, including the current variant and its real pickup/effect state.
+     * @return a snapshot of the visible demonstration alone
+     */
+    public Snapshot snapshot() { return game.snapshot(); }
+
+    /**
+     * Reports whether the visible demonstration can advance.
      * @return true only while started and not closed
      */
-    public boolean isRunning() {
-        return !closed && game.isRunning();
-    }
+    public boolean isRunning() { return !closed && game.isRunning(); }
 
-    /** Stops the demonstration and clears held input; safe to call repeatedly. */
+    /** Stops both demonstrations and clears all held input and effects; safe to call repeatedly. */
     @Override
     public void close() {
         if (!closed) {
             closed = true;
-            game.close();
+            plain.close();
+            powered.close();
         }
     }
 }

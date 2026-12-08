@@ -9,6 +9,8 @@ import javafx.scene.control.RadioButton;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
 /** Shared palette, aligned menu containers and accessible interaction states. */
@@ -32,29 +34,47 @@ final class MenuStyle {
 
     static void layout(BorderPane root, VBox sidebar, Region content, boolean back) {
         root.setPrefSize(FxPage.WIDTH, FxPage.HEIGHT);
-        root.setPadding(new Insets(128, 72, 32, 76));
-        HBox columns = new HBox(56, sidebar, content);
+        root.setPadding(new Insets(64, 48, 24, 48));
+        HBox columns = new HBox(40, sidebar, content);
         columns.setAlignment(Pos.TOP_LEFT);
-        columns.setFillHeight(false);
-        columns.setMaxHeight(Region.USE_PREF_SIZE);
+        HBox.setHgrow(content, Priority.ALWAYS);
+        content.setMinWidth(0);
+        content.setMaxWidth(Double.MAX_VALUE);
+        columns.setFillHeight(true);
+        columns.setMaxHeight(Double.MAX_VALUE);
         BorderPane.setAlignment(columns, Pos.TOP_LEFT);
         root.setCenter(columns);
         String hint = "Tab / \u2191 \u2193  Navigate     Enter  Select";
         if (back) hint += "     Esc  Back";
-        Label keys = label(hint, 12, MENU_MUTED, false);
+        Label keys = label(hint, 14, MENU_MUTED, false);
         BorderPane.setMargin(keys, new Insets(20, 0, 0, 0));
         root.setBottom(keys);
     }
 
     static VBox sidebar(String title, String description, Node... content) {
-        Label intro = label(description, 16, MENU_MUTED, false);
+        Label intro = label(description, 17, MENU_MUTED, false);
         intro.setWrapText(true);
-        VBox heading = new VBox(8, label(title, 46, MENU_TEXT, false), intro);
-        VBox sidebar = new VBox(32, heading, new VBox(12, content));
-        sidebar.setMinWidth(300);
-        sidebar.setPrefWidth(300);
-        sidebar.setMaxWidth(300);
+        VBox heading = new VBox(10, label(title, 52, MENU_TEXT, false), intro);
+        heading.setMinHeight(104);
+        VBox sidebar = new VBox(32, heading, new VBox(8, content));
+        sidebar.setMinWidth(320);
+        sidebar.setPrefWidth(320);
+        sidebar.setMaxWidth(320);
+        sidebar.setMaxHeight(Region.USE_PREF_SIZE);
         return sidebar;
+    }
+
+    static VBox section(Node... content) {
+        return new VBox(10, content);
+    }
+
+    static Region centeredPreview(Region visual) {
+        visual.setPrefWidth(PongArtwork.WIDTH);
+        visual.setMaxWidth(PongArtwork.WIDTH);
+        visual.setMaxHeight(Region.USE_PREF_SIZE);
+        StackPane viewport = new StackPane(visual);
+        viewport.setMinSize(0, 0);
+        return viewport;
     }
 
     static Label label(String text, int size, String colour, boolean bold) {
@@ -68,9 +88,9 @@ final class MenuStyle {
     static void navigationButton(Button button, boolean primary) {
         button.setGraphic(null);
         button.setAlignment(Pos.CENTER_LEFT);
-        button.setMinSize(280, 48);
-        button.setPrefSize(280, 48);
-        button.setMaxWidth(280);
+        button.setMinSize(0, 54);
+        button.setPrefSize(320, 54);
+        button.setMaxWidth(Double.MAX_VALUE);
         button.setPickOnBounds(true);
         highlight(button, primary);
         button.hoverProperty().addListener((property, before, hover) -> highlight(button, primary));
@@ -85,8 +105,8 @@ final class MenuStyle {
         String foreground = primary ? MENU_MINT : secondaryForeground;
         button.setStyle("-fx-font-family: 'Segoe UI'; -fx-background-color: " + background
                 + "; -fx-text-fill: " + foreground + "; -fx-font-size: "
-                + (primary ? 24 : 22) + "px; -fx-font-weight: normal; -fx-underline: false; "
-                + "-fx-background-radius: 4; -fx-padding: 8 16; -fx-border-radius: 4; "
+                + (primary ? 30 : 28) + "px; -fx-font-weight: normal; -fx-underline: false; "
+                + "-fx-background-radius: 6; -fx-padding: 8 16; -fx-border-radius: 4; "
                 + "-fx-border-width: 1; -fx-border-color: "
                 + (button.isFocused() ? MENU_MINT : TRANSPARENT) + "; -fx-cursor: hand;");
     }
@@ -102,13 +122,22 @@ final class MenuStyle {
     }
 
     static void modeChoice(RadioButton choice) {
-        choice.setMinSize(280, 48);
-        choice.setPrefSize(280, 48);
+        choice.setMinSize(0, 52);
+        choice.setPrefSize(320, 52);
+        choice.setMaxWidth(Double.MAX_VALUE);
         choice.setAlignment(Pos.CENTER_LEFT);
         choice.setPickOnBounds(true);
         highlightChoice(choice);
         choice.hoverProperty().addListener((property, before, hover) -> highlightChoice(choice));
         choice.focusedProperty().addListener((property, before, focused) -> highlightChoice(choice));
+    }
+
+    static void setupChoice(RadioButton choice) {
+        modeChoice(choice);
+        choice.setPrefWidth(220);
+        choice.setPrefHeight(48);
+        choice.setMinHeight(48);
+        HBox.setHgrow(choice, Priority.ALWAYS);
     }
 
     static void gameButton(Button button, boolean primary) {
@@ -126,7 +155,7 @@ final class MenuStyle {
 
     private static void highlightChoice(RadioButton choice) {
         boolean active = choice.isHover() || choice.isFocused();
-        choice.setStyle("-fx-font-family: 'Segoe UI'; -fx-font-size: 22px; "
+        choice.setStyle("-fx-font-family: 'Segoe UI'; -fx-font-size: 24px; "
                 + "-fx-text-fill: " + MENU_TEXT + "; -fx-mark-color: " + MENU_MINT
                 + "; -fx-base: " + MENU_BACKGROUND + "; -fx-focus-color: " + MENU_MINT
                 + "; -fx-faint-focus-color: transparent; -fx-cursor: hand; "

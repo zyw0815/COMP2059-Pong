@@ -9,12 +9,15 @@ import javafx.scene.control.ButtonBase;
 import javafx.scene.control.Label;
 import javafx.scene.control.RadioButton;
 import javafx.scene.control.ToggleGroup;
+import org.comp2059.pong.PongOptions;
+import org.comp2059.pong.PongOptions.Mode;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import org.comp2059.pong.control.PongNavigation.Page;
+import org.comp2059.pong.control.PongNavigation;
 
 /** Navigation without a playable session, with aligned content and owned demo resources. */
 final class NavigationPage extends FxPage {
@@ -24,33 +27,45 @@ final class NavigationPage extends FxPage {
     private final Runnable back;
     private MenuKeyboard keyboard;
     private MenuPreview preview;
+    private ModeSetup setup;
+    private Button play;
+    private Label modeDescription;
 
-    NavigationPage(Page page, Runnable start, Runnable options, Runnable info,
-                   Runnable home, Runnable exit) {
-        this(new BorderPane(), page, start, options, info, home, exit);
+    NavigationPage(Runnable start, Runnable options, Runnable info,
+                   Runnable home, Runnable exit, PongNavigation navigation) {
+        this(new BorderPane(), start, options, info, home, exit, navigation);
     }
 
-    private NavigationPage(BorderPane root, Page page, Runnable start, Runnable options,
-                           Runnable info, Runnable home, Runnable exit) {
+    private NavigationPage(BorderPane root, Runnable start, Runnable options,
+                           Runnable info, Runnable home, Runnable exit, PongNavigation navigation) {
         super(root);
+        Page page = navigation.page();
+        PongOptions selected = navigation.options();
         back = page == Page.MAIN ? null : home;
         VBox sidebar;
         Region content;
         if (page == Page.MAIN) {
             preview = new ClassicPongPreview();
-            sidebar = MenuStyle.sidebar("Pong", "Two players \u00b7 One keyboard",
+            sidebar = MenuStyle.sidebar("Pong", "Solo or two players \u00b7 One keyboard",
                     new VBox(6, button("Start", start, true), button("Option", options, false),
                             button("Info", info, false), button("Exit", exit, false)));
             content = preview.view();
         } else if (page == Page.MODE) {
-            sidebar = modes(start, home);
-            content = PongArtwork.staticPreview();
+            setup = new ModeSetup(selected, value -> {
+                navigation.selectOptions(value);
+                refreshMode(value);
+            });
+            sidebar = modes(start, home, selected);
+            controls.addAll(2, setup.controls());
+            content = setup;
         } else if (page == Page.OPTION) {
-            sidebar = MenuStyle.sidebar("Option", "Settings",
-                    body("No settings are available yet."), button("Back", home, false));
+            sidebar = MenuStyle.sidebar("Option", "Settings", button("Back", home, false),
+                    body("No settings are available yet."));
             content = PongArtwork.staticPreview();
         } else if (page == Page.INFO) {
-            sidebar = MenuStyle.sidebar("Info", "Controls and rules", button("Back", home, false));
+            sidebar = MenuStyle.sidebar("Info", "Controls and rules", button("Back", home, false),
+                    new VBox(24, player("Player 1", "Q", "A", MenuStyle.MENU_MINT),
+                            player("Player 2", "\u2191", "\u2193", MenuStyle.MENU_APRICOT)));
             content = instructions();
         } else {
             throw new IllegalArgumentException("Not a navigation page: " + page);
@@ -58,34 +73,54 @@ final class NavigationPage extends FxPage {
         MenuStyle.layout(root, sidebar, content, back != null);
     }
 
-    private VBox modes(Runnable start, Runnable home) {
-        RadioButton classic = new RadioButton(ClassicPongPreview.MODE_NAME);
-        classic.setToggleGroup(new ToggleGroup());
-        classic.setSelected(true);
-        MenuStyle.modeChoice(classic);
-        controls.add(classic);
-        return MenuStyle.sidebar("Game Mode", "Choose a game mode", classic,
-                body("Two players on one keyboard."),
-                new VBox(6, button("Play Classic Pong", start, true), button("Back", home, false)));
+    private VBox modes(Runnable start, Runnable home, PongOptions selected) {
+        RadioButton local = new RadioButton("Two players");
+        RadioButton computer = new RadioButton("Vs Computer");
+        ToggleGroup modes = new ToggleGroup();
+        local.setToggleGroup(modes);
+        computer.setToggleGroup(modes);
+        local.setSelected(!selected.isComputer());
+        computer.setSelected(selected.isComputer());
+        MenuStyle.modeChoice(local);
+        MenuStyle.modeChoice(computer);
+        controls.add(local);
+        controls.add(computer);
+        local.setOnAction(event -> setup.selectMode(Mode.LOCAL));
+        computer.setOnAction(event -> setup.selectMode(Mode.COMPUTER));
+        play = button("Play Classic Pong", start, true);
+        modeDescription = body("");
+        refreshMode(selected);
+        return MenuStyle.sidebar("Game Mode", "Classic Pong",
+                new VBox(20, new VBox(6, local, computer), modeDescription,
+                        new VBox(6, play, button("Back", home, false))));
+    }
+
+    private void refreshMode(PongOptions selected) {
+        if (play == null) return;
+        play.setText(selected.isComputer() ? "Play vs Computer" : "Play Classic Pong");
+        modeDescription.setText(selected.isComputer() ? "Q / A  |  You play on the left."
+                : "Q / A  and  ↑ / ↓  |  One keyboard.");
     }
 
     private static VBox instructions() {
-        HBox players = new HBox(36,
-                player("Player 1", "Q", "A", MenuStyle.MENU_MINT),
-                player("Player 2", "\u2191", "\u2193", MenuStyle.MENU_APRICOT));
-        VBox rules = new VBox(10, text("How to play", 22),
-                body("Missed ball: one point to your opponent."),
-                body("Win a game at 11 points with a two-point lead."),
-                body("One game decides the winner; 10:10 continues until a two-point lead."),
-                body("Opening: three seconds with ball and paddles locked."),
-                body("After a point: three seconds; paddles can move."),
-                body("Esc opens or closes the pause menu."),
-                body("New Game clears scores and restarts the countdown."),
-                body("Exit to Main Menu returns home; Exit on MAIN closes the app."));
-        VBox content = new VBox(24, text("Controls", 24), players, rules);
-        content.setMinWidth(500);
-        content.setPrefWidth(500);
-        content.setMaxWidth(500);
+        VBox rules = MenuStyle.section(text("Classic Pong", 21),
+                body("Solo: Q/A vs computer. Local: Q/A vs ↑/↓."),
+                body("One game to 11; win by two, with no deuce cap."),
+                body("Play / New Game: 3s countdown; ball and paddles locked."),
+                body("After a point: 3s SCORE wait; paddles remain active."),
+                body("Esc pauses. New Game clears and restarts the game."));
+        VBox items = MenuStyle.section(text("Optional power-ups", 21),
+                body("Catch items with your paddle. Each point clears all items and effects."),
+                body("Long / short paddle: x1.5 / x0.5 for 6 active seconds."),
+                body("Fast / slow: charge your next hit for up to 6 active seconds; normal acceleration, then x1.5 / x0.5."),
+                body("Fast / slow lasts until the opponent returns it; walls keep the effect. Fast can reach 1170 px/s."),
+                body("Blue icons are buffs. Yellow icons are debuffs."),
+                body("Exit to Main Menu returns home. MAIN Exit closes."));
+        rules.setSpacing(10);
+        items.setSpacing(10);
+        VBox content = new VBox(18, text("How to play", 28), rules, items);
+        content.setMinWidth(0);
+        content.setMaxWidth(Double.MAX_VALUE);
         return content;
     }
 
@@ -112,8 +147,9 @@ final class NavigationPage extends FxPage {
     }
 
     private static Label body(String text) {
-        Label label = MenuStyle.label(text, 16, MenuStyle.MENU_MUTED, false);
+        Label label = MenuStyle.label(text, 17, MenuStyle.MENU_MUTED, false);
         label.setWrapText(true);
+        label.setMaxWidth(Double.MAX_VALUE);
         return label;
     }
 
@@ -140,7 +176,7 @@ final class NavigationPage extends FxPage {
     void release() {
         if (preview != null) preview.close();
         if (keyboard != null) keyboard.close();
-        for (Button button : buttons) button.setOnAction(null);
+        for (ButtonBase control : controls) control.setOnAction(null);
         controls.clear();
         actions.clear();
     }

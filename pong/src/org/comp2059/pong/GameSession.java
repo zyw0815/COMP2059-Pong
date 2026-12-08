@@ -5,9 +5,10 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.Objects;
 import java.util.Set;
+import java.util.Random;
 
 /**
- * Owns the ball, paddles, point/game scores and held controls for one match.
+ * Owns the ball, paddles, point scores and held controls for one game.
  * The caller supplies the playfield size and drives ticks and held input
  * from one thread. A new session should be reset before starting play.
  */
@@ -32,7 +33,8 @@ public final class GameSession {
     // Candidate feel values: approximately 424 px/s initially, +30 per paddle hit, cap 780.
     private static final int INITIAL_SERVE_AXIS_SPEED = 3;
     private static final double RALLY_SPEED_INCREMENT = 0.3;
-    private static final double RALLY_SPEED_CAP = 7.8;
+    /** Ordinary total ball-speed ceiling, in pixels per ball tick. */
+    public static final double RALLY_SPEED_CAP = 7.8;
 
     private final Paddle[] paddles = {new Paddle(), new Paddle()};
     private final EnumSet<Control> held = EnumSet.noneOf(Control.class);
@@ -41,27 +43,36 @@ public final class GameSession {
     private PlayfieldBounds playfield = PlayfieldBounds.UNINITIALIZED;
     private Ball ball = new Ball();
     private final MatchScore score;
+    private final PongOptions options;
+    private final PowerUpEffects effects = new PowerUpEffects();
+    private final PowerUpField items;
     private boolean inputEnabled;
     private long leftPaddleRemainder;
     private long rightPaddleRemainder;
 
-    /** Creates a single-game match in its pre-layout state, with input disabled. */
+    /** Creates a single game in its pre-layout state, with input disabled. */
     public GameSession() {
-        this(1);
+        this(PongOptions.DEFAULT);
     }
 
     /**
-     * Creates a stopped session with a match format fixed for its lifetime.
-     * @param bestOf positive odd number of games; one ends the match at the first game win
-     * @throws IllegalArgumentException if the format is not positive and odd
+     * Creates a single-game session with a setup fixed for its lifetime.
+     * @param options non-null selected match setup
+     * @throws NullPointerException if options is null
      */
-    public GameSession(int bestOf) {
-        score = new MatchScore(bestOf);
+    public GameSession(PongOptions options) {
+        this(options, new Random());
+    }
+
+    GameSession(PongOptions options, Random random) {
+        items = new PowerUpField(random);
+        score = new MatchScore();
+        this.options = Objects.requireNonNull(options, "options");
     }
 
     /**
      * Centres the ball and paddles in a playfield laid out from the given
-     * dimensions, clears point and game scores and disables input until {@link #start()}.
+     * dimensions, clears points and completion and disables input until {@link #start()}.
      * The caller cancels any scheduled tick.
      *
      * @param width width of the available drawing area in pixels
@@ -75,19 +86,6 @@ public final class GameSession {
         score.reset();
         resetPositions();
         notifyScores();
-    }
-
-    /**
-     * Prepares the next game after a game win, retaining games already won.
-     * The caller cancels old timing and explicitly starts the new countdown.
-     * @return whether a non-final completed game was advanced
-     */
-    public boolean nextGame() {
-        if (!score.nextGame()) return false;
-        stop();
-        resetPositions();
-        notifyScores();
-        return true;
     }
 
     private void resetPositions() {
@@ -183,10 +181,12 @@ public final class GameSession {
     }
 
     /**
-     * Clears held controls and disables input while preserving the ball and
-     * scores. The caller stops its callbacks and detaches its listeners on close.
+     * Clears controls, items, size effects, shot charges and any in-flight
+     * speed effect, preserving ball position and scores. The caller stops callbacks
+     * and detaches its listeners on close.
      */
     public void stop() {
+        clearPowerUps();
         clearHeldControls();
         inputEnabled = false;
         for (Paddle paddle : paddles) {
@@ -225,20 +225,21 @@ public final class GameSession {
         }
         if (inputEnabled) {
             leftPaddleRemainder = advancePaddle(paddles[0], Control.LEFT_UP,
-                    Control.LEFT_DOWN, leftPaddleRemainder, elapsedNanos);
+                    Control.LEFT_DOWN, leftPaddleRemainder, elapsedNanos, PADDLE_PIXELS_PER_SECOND);
             rightPaddleRemainder = advancePaddle(paddles[1], Control.RIGHT_UP,
-                    Control.RIGHT_DOWN, rightPaddleRemainder, elapsedNanos);
+                    Control.RIGHT_DOWN, rightPaddleRemainder, elapsedNanos,
+                    options.isComputer() ? options.getDifficulty().getPaddleSpeed() : PADDLE_PIXELS_PER_SECOND);
         }
     }
 
     private long advancePaddle(Paddle paddle, Control up, Control down,
-                              long remainder, long elapsedNanos) {
+                              long remainder, long elapsedNanos, int speed) {
         int direction = (isHeld(down) ? 1 : 0) - (isHeld(up) ? 1 : 0);
         if (direction == 0) {
             return 0;
         }
         // Integer pixel-nanoseconds avoid losing travel when pulse intervals differ.
-        long travel = remainder + direction * elapsedNanos * PADDLE_PIXELS_PER_SECOND;
+        long travel = remainder + direction * elapsedNanos * speed;
         int distance = (int) (travel / NANOS_PER_SECOND);
         int before = paddle.getY();
         paddle.move(distance);
@@ -284,13 +285,22 @@ public final class GameSession {
      * Advances one ball tick. On a point the score changes immediately and
      * the replacement ball is centred for the next serve. The caller waits
      * {@link #SERVE_DELAY_MILLIS} before delivering the next tick after a point
-     * and uses {@link #TICK_MILLIS} between ordinary ticks.
+     * and uses {@link #TICK_MILLIS} between ordinary ticks. A fast or slow charge
+     * scales one flight until the opponent returns it; that return restores ordinary
+     * speed before normal rebound acceleration. A fast flight permits up to 1.5
+     * times the normal speed ceiling.
+     * A point clears effects and creates a normal-speed serve.
      *
      * @return whether the tick awarded a point
      */
     public boolean advanceTick() {
         if (score.gameWinner() != 0) return false;
-        Ball.ScoringLine miss = ball.advanceTick(paddles[0], paddles[1]);
+        if (options.hasPowerUps()) {
+            effects.advance(TICK_MILLIS * 1_000_000L);
+            items.advanceTick(playfield, paddles[0], paddles[1], effects);
+            updatePaddleSizes();
+        }
+        Ball.ScoringLine miss = ball.advanceTick(paddles[0], paddles[1], effects::takeShotMultiplier);
         if (miss == null) {
             return false;
         }
@@ -300,6 +310,7 @@ public final class GameSession {
     private boolean awardPoint(boolean leftPlayerScores) {
         RoundResult result = score.awardPoint(leftPlayerScores);
         if (result == null) return false;
+        clearPowerUps();
         resetBall();
         if (result.isGameComplete()) stop();
         notifyScores();
@@ -308,6 +319,19 @@ public final class GameSession {
             if (roundObservers.contains(observer)) observer.roundCompleted(result);
         }
         return true;
+    }
+
+    private void updatePaddleSizes() {
+        for (int side = 0; side < paddles.length; side++) {
+            paddles[side].resize((int) Math.round(Paddle.DEFAULT_HEIGHT * effects.paddleMultiplier(side)));
+        }
+    }
+
+    private void clearPowerUps() {
+        ball.clearFlightEffect();
+        effects.clear();
+        items.clear();
+        updatePaddleSizes();
     }
 
     Ball ball() {
@@ -332,7 +356,7 @@ public final class GameSession {
      * @return an immutable snapshot that remains valid across future ticks and resets
      */
     public Snapshot snapshot() {
-        return new Snapshot(playfield, ball, paddles[0], paddles[1], score);
+        return new Snapshot(this);
     }
 
     /** Logical paddle controls that a controller can map to its input events. */
@@ -350,37 +374,68 @@ public final class GameSession {
     /** Immutable positions, dimensions, match scores and last rally captured at one instant. */
     public static final class Snapshot {
         private final PlayfieldBounds playfield;
+        private final PongOptions options;
         private final int ballX;
         private final int ballY;
         private final int ballRadius;
+        private final double ballVelocityX;
+        private final double ballVelocityY;
+        private final PowerUpEffects.Snapshot effects;
+        private final PowerUpField.Item item;
         private final PaddleState leftPaddle;
         private final PaddleState rightPaddle;
         private final int leftScore;
         private final int rightScore;
-        private final int leftGames;
-        private final int rightGames;
-        private final int bestOf;
         private final int gameWinner;
-        private final int matchWinner;
         private final RoundResult lastResult;
 
-        private Snapshot(PlayfieldBounds playfield, Ball ball, Paddle leftPaddle, Paddle rightPaddle,
-                         MatchScore score) {
-            this.playfield = playfield;
+        private Snapshot(GameSession session) {
+            PlayfieldBounds bounds = session.playfield;
+            Ball ball = session.ball;
+            Paddle leftModel = session.paddles[0];
+            Paddle rightModel = session.paddles[1];
+            MatchScore score = session.score;
+            this.options = session.options;
+            this.playfield = bounds;
             this.ballX = ball.centreX();
             this.ballY = ball.centreY();
             this.ballRadius = ball.getRadius();
-            this.leftPaddle = new PaddleState(leftPaddle);
-            this.rightPaddle = new PaddleState(rightPaddle);
+            ballVelocityX = ball.velocityX();
+            ballVelocityY = ball.velocityY();
+            this.effects = session.effects.snapshot();
+            this.item = session.options.hasPowerUps() ? session.items.snapshot() : null;
+            this.leftPaddle = new PaddleState(leftModel);
+            this.rightPaddle = new PaddleState(rightModel);
             this.leftScore = score.leftScore();
             this.rightScore = score.rightScore();
-            leftGames = score.leftGames();
-            rightGames = score.rightGames();
-            bestOf = score.bestOf();
             gameWinner = score.gameWinner();
-            matchWinner = score.matchWinner();
             lastResult = score.lastResult();
         }
+
+        /** Returns the immutable setup captured for this session.
+         * @return match setup, unchanged by later menu selections
+         */
+        public PongOptions getOptions() { return options; }
+
+        /** Returns captured effect/charge state.
+         * @return immutable effects, including remaining active time
+         */
+        public PowerUpEffects.Snapshot getEffects() { return effects; }
+
+        /** Returns the sole live item, when present.
+         * @return immutable item drawing data, or null
+         */
+        public PowerUpField.Item getItem() { return item; }
+
+        /** Returns horizontal ball velocity for delayed computer observation.
+         * @return pixels per ten-millisecond ball tick
+         */
+        public double getBallVelocityX() { return ballVelocityX; }
+
+        /** Returns vertical ball velocity for delayed computer observation.
+         * @return pixels per ten-millisecond ball tick
+         */
+        public double getBallVelocityY() { return ballVelocityY; }
 
         /** Returns the walls and scoring lines in drawing coordinates.
          * @return the walls and scoring lines in drawing coordinates
@@ -439,33 +494,13 @@ public final class GameSession {
         }
 
         /**
-         * Returns games won by the left player.
-         * @return games won by the left player
-         */
-        public int getLeftGames() { return leftGames; }
-        /**
-         * Returns games won by the right player.
-         * @return games won by the right player
-         */
-        public int getRightGames() { return rightGames; }
-        /**
-         * Returns the match's fixed odd game limit.
-         * @return the match's fixed odd game limit
-         */
-        public int getBestOf() { return bestOf; }
-        /**
          * Returns game winner: 1 for left, 2 for right, or 0 while incomplete.
          * @return game winner: 1 for left, 2 for right, or 0 while incomplete
          */
         public int getGameWinner() { return gameWinner; }
         /**
-         * Returns match winner: 1 for left, 2 for right, or 0 while incomplete.
-         * @return match winner: 1 for left, 2 for right, or 0 while incomplete
-         */
-        public int getMatchWinner() { return matchWinner; }
-        /**
-         * Returns last immutable rally result, or null before play/after next game or Reset.
-         * @return last immutable rally result, or null before play/after next game or Reset
+         * Returns last immutable rally result, or null before play or after Reset.
+         * @return last immutable rally result, or null before play or after Reset
          */
         public RoundResult getLastResult() { return lastResult; }
     }

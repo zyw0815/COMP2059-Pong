@@ -1,6 +1,7 @@
 package org.comp2059.pong;
 
 import java.awt.Point;
+import java.util.function.IntToDoubleFunction;
 
 /** Owns the ball centre, velocity and contact state within one playfield. */
 public class Ball {
@@ -14,6 +15,8 @@ public class Ball {
     private double ySpeed;
     private double rallySpeedIncrement;
     private double rallySpeedCap;
+    private double flightMultiplier = 1;
+    private int flightOwner = -1;
     private final int radius;
     private final PlayfieldBounds playfield;
     private ScoringLine pendingMiss;
@@ -95,6 +98,10 @@ public class Ball {
         return new Point(centreX(), centreY());
     }
 
+    double velocityX() { return xSpeed; }
+
+    double velocityY() { return ySpeed; }
+
     int centreX(){
         return (int) xCenter;
     }
@@ -145,8 +152,29 @@ public class Ball {
 
     private void accelerateAfterPaddle() {
         if (rallySpeedCap > 0) {
-            setMagnitude(Math.min(rallySpeedCap, Math.hypot(xSpeed, ySpeed) + rallySpeedIncrement));
+            double ordinarySpeed = Math.hypot(xSpeed, ySpeed) / flightMultiplier;
+            setMagnitude(Math.min(rallySpeedCap, ordinarySpeed + rallySpeedIncrement) * flightMultiplier);
         }
+    }
+
+    /** Removes in-flight speed scaling, retaining the underlying ordinary speed. */
+    void clearFlightEffect() {
+        if (flightOwner < 0) return;
+        setMagnitude(Math.hypot(xSpeed, ySpeed) / flightMultiplier);
+        flightMultiplier = 1;
+        flightOwner = -1;
+    }
+
+    private void applyPaddleSpeed(int player, double scale) {
+        if (flightOwner >= 0 && flightOwner != player) clearFlightEffect();
+        accelerateAfterPaddle();
+        if (Math.abs(scale - 1) > BallContact.EPSILON) {
+            double ordinarySpeed = Math.hypot(xSpeed, ySpeed) / flightMultiplier;
+            flightMultiplier = Math.max(.5, Math.min(1.5, scale));
+            flightOwner = player;
+            setMagnitude(ordinarySpeed * flightMultiplier);
+        }
+        speedLimitCheck();
     }
 
     private void capLegacyServeSpeed(){
@@ -177,13 +205,14 @@ public class Ball {
         capLegacyServeSpeed();
     }
     /**
-     * Applies the live-rally magnitude cap without rotating the velocity.
+     * Applies the current flight magnitude cap without rotating its velocity.
      * Unconfigured controlled balls retain the independent six-pixel component
      * bound used by the low-level movement and geometry checks.
      */
     private void speedLimitCheck(){
         if (rallySpeedCap > 0) {
-            if (Math.hypot(xSpeed, ySpeed) > rallySpeedCap) setMagnitude(rallySpeedCap);
+            double cap = rallySpeedCap * flightMultiplier;
+            if (Math.hypot(xSpeed, ySpeed) > cap) setMagnitude(cap);
             return;
         }
         if (xSpeed > AXIS_LIMIT){
@@ -203,9 +232,12 @@ public class Ball {
      *
      * @param left the left paddle
      * @param right the right paddle
-     * @return the line of a miss to score now, or null if no point is due
      */
-    ScoringLine advanceTick(Paddle left, Paddle right){
+    void advanceTick(Paddle left, Paddle right){
+        advanceTick(left, right, player -> 1);
+    }
+
+    ScoringLine advanceTick(Paddle left, Paddle right, IntToDoubleFunction shotMultiplier){
         if (pendingMiss != null){
             return pendingMiss;
         }
@@ -243,7 +275,8 @@ public class Ball {
             }
 
             translate(contactTime);
-            remaining = resolveContactsAt(contactTime, remaining - contactTime, leftContact, rightContact, wall);
+            remaining = resolveContactsAt(contactTime, remaining - contactTime,
+                    leftContact, rightContact, wall, shotMultiplier);
             speedLimitCheck();
         }
         return null;
@@ -276,24 +309,19 @@ public class Ball {
     }
 
     private double resolveContactsAt(double time, double remaining,
-                                     BallContact left, BallContact right, BallContact wall){
+                                     BallContact left, BallContact right, BallContact wall,
+                                     IntToDoubleFunction shotMultiplier){
         boolean hitLeft = atTime(left, time);
         boolean hitRight = atTime(right, time);
         boolean hitWall = atTime(wall, time);
-        boolean saved = hitLeft && reflect(left);
-        if (hitRight){
-            saved |= reflect(right);
+        boolean savedLeft = hitLeft && reflect(left);
+        boolean savedRight = hitRight && reflect(right);
+        boolean saved = savedLeft || savedRight;
+        if (hitWall) reflectWallContact(wall, left, right, hitLeft, hitRight);
+        if (saved) {
+            int player = savedLeft ? 0 : 1;
+            applyPaddleSpeed(player, shotMultiplier.applyAsDouble(player));
         }
-        if (hitWall){
-            reflect(wall);
-            if (hitLeft && approaching(left)){
-                redirectBetweenContacts(wall, left);
-            }
-            if (hitRight && approaching(right)){
-                redirectBetweenContacts(wall, right);
-            }
-        }
-        if (saved) accelerateAfterPaddle();
         if (saved && collidesWithBoundaryVertical() && !movingOutAcrossScoringLine()){
             paddleSavedBallAtLine = true;
         }
@@ -309,6 +337,13 @@ public class Ball {
             remaining = separateWithinTick(right, remaining);
         }
         return remaining;
+    }
+
+    private void reflectWallContact(BallContact wall, BallContact left, BallContact right,
+                                    boolean hitLeft, boolean hitRight) {
+        reflect(wall);
+        if (hitLeft && approaching(left)) redirectBetweenContacts(wall, left);
+        if (hitRight && approaching(right)) redirectBetweenContacts(wall, right);
     }
 
     private void redirectBetweenContacts(BallContact wall, BallContact paddle){
