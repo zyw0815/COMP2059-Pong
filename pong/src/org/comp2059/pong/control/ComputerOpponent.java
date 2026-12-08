@@ -41,7 +41,7 @@ final class ComputerOpponent {
         while (!observations.isEmpty() && observations.peekFirst().readyAt <= time) {
             observed = observations.removeFirst();
         }
-        if (observed != null) target = chooseTarget(observed);
+        if (observed != null) target = chooseTarget(observed, current.getRightPaddle());
         // Own-paddle feedback is current; ball position/direction only come from delayed observations.
         GameSession.PaddleState paddle = current.getRightPaddle();
         double delta = target - (paddle.getY() + paddle.getHeight() / 2.0);
@@ -49,20 +49,23 @@ final class ComputerOpponent {
         setControl(Control.RIGHT_DOWN, delta > 8);
     }
 
-    private double chooseTarget(Observation observed) {
+    private double chooseTarget(Observation observed, GameSession.PaddleState currentPaddle) {
         GameSession.Snapshot state = observed.state;
         PlayfieldBounds bounds = state.getPlayfield();
+        double ballTarget;
         if (observed.waiting || state.getBallVelocityX() <= 0) {
             incoming = false;
-            return (bounds.getTop() + (double) bounds.getBottom()) / 2;
+            ballTarget = (bounds.getTop() + (double) bounds.getBottom()) / 2;
+        } else {
+            if (!incoming) {
+                incoming = true;
+                // Hard's intentional error is sampled once, never jittered frame by frame.
+                aimError = difficulty == Difficulty.HARD ? chooseAimError() : 0;
+            }
+            ballTarget = difficulty == Difficulty.EASY ? state.getBallY() : predict(state) + aimError;
         }
-        if (!incoming) {
-            incoming = true;
-            // Stable for this incoming flight: imperfect anticipation without per-frame jitter.
-            aimError = difficulty == Difficulty.HARD ? chooseAimError() : 0;
-        }
-        if (difficulty == Difficulty.EASY) return state.getBallY();
-        return predict(state) + aimError;
+        return PickupSteering.target(state, currentPaddle, 1, ballTarget,
+                difficulty.getPaddleSpeed(), difficulty.getReactionMillis());
     }
 
     private double chooseAimError() {

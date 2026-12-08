@@ -33,7 +33,8 @@ public final class GameSession {
     // Candidate feel values: approximately 424 px/s initially, +30 per paddle hit, cap 780.
     private static final int INITIAL_SERVE_AXIS_SPEED = 3;
     private static final double RALLY_SPEED_INCREMENT = 0.3;
-    private static final double RALLY_SPEED_CAP = 7.8;
+    /** Ordinary total ball-speed ceiling, in pixels per ball tick. */
+    public static final double RALLY_SPEED_CAP = 7.8;
 
     private final Paddle[] paddles = {new Paddle(), new Paddle()};
     private final EnumSet<Control> held = EnumSet.noneOf(Control.class);

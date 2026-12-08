@@ -9,6 +9,7 @@ import org.comp2059.pong.GameSession.Control;
 import org.comp2059.pong.PongOptions;
 import org.comp2059.pong.PongOptions.Difficulty;
 import org.comp2059.pong.PowerUpEffects;
+import org.comp2059.pong.PowerUpField;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -175,6 +176,37 @@ class ComputerOpponentTest {
             assertNull(controller.snapshot().getEffects().getShotType(1));
             assertFalse(controller.press(Control.LEFT_DOWN));
         }
+    }
+
+    @Test
+    @DisplayName("TC-012.5.5 Delayed item observations use buff pursuit and safe debuff avoidance")
+    void delaysPickupDecisionsAndDistinguishesTheirEffects() throws Exception {
+        for (PowerUpEffects.Type type : new PowerUpEffects.Type[] {
+                PowerUpEffects.Type.GROW, PowerUpEffects.Type.SHRINK}) {
+            GameSession game = new GameSession(new PongOptions(PongOptions.Mode.COMPUTER, Difficulty.HARD, true));
+            game.reset(790, 419);
+            game.start();
+            ball(game).setLocation(700, 209);
+            ball(game).setSpeed(-3, 0);
+            Object items = field(game, "items");
+            set(items, "type", type);
+            set(items, "x", 650.0);
+            set(items, "y", type == PowerUpEffects.Type.GROW ? 300.0 : 209.0);
+            set(items, "side", 1);
+            ComputerOpponent computer = new ComputerOpponent(game, new FixedRandom(.5));
+            computer.update(0, false);
+            computer.update(179_999_999L, false);
+            assertEquals(209.5, target(computer), "items cannot bypass the reaction delay");
+            computer.update(1, false);
+            if (type == PowerUpEffects.Type.GROW) assertEquals(300, target(computer));
+            else assertTrue(Math.abs(target(computer) - 209) >= 79);
+        }
+    }
+
+    private static void set(Object owner, String name, Object value) throws Exception {
+        Field field = PowerUpField.class.getDeclaredField(name);
+        field.setAccessible(true);
+        field.set(owner, value);
     }
 
     private static GameSession model(Difficulty difficulty) {

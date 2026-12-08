@@ -95,6 +95,32 @@ class PongPreviewControllerTest {
     }
 
     @Test
+    @DisplayName("TC-012.5.5 The preview waits for a debuff to clear instead of moving back into it")
+    void avoidsAnActualMovingDebuff() throws Exception {
+        try (PongPreviewController preview = new PongPreviewController(790, 419, now::get)) {
+            preview.start();
+            now.set(20_000_000_000L);
+            preview.pulse();
+            GameSession model = (GameSession) read(read(preview, "game"), "session");
+            ((Ball) read(model, "ball")).setSpeed(0, 0);
+            Object items = read(model, "items");
+            set(items, "type", Type.SLOW);
+            set(items, "x", 650.0);
+            set(items, "y", 209.0);
+            set(items, "side", 1);
+            for (int i = 0; i < 150; i++) tick(preview);
+            assertNull(preview.snapshot().getItem(), "the item crossed the whole paddle lane");
+            assertNull(preview.snapshot().getEffects().getShotType(1), "the preview did not collect it");
+        }
+    }
+
+    private static void set(Object owner, String name, Object value) throws Exception {
+        Field field = PowerUpField.class.getDeclaredField(name);
+        field.setAccessible(true);
+        field.set(owner, value);
+    }
+
+    @Test
     @DisplayName("TC-012.8.3 Closing a home page retires both variants and all their effects")
     void closesBothOwnedGames() throws Exception {
         PongPreviewController preview = new PongPreviewController(790, 419, now::get);

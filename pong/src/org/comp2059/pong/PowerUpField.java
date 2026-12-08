@@ -8,7 +8,8 @@ import org.comp2059.pong.PowerUpEffects.Type;
 public final class PowerUpField {
     /** Half-width/height of a pickup's visible and collectible bounds, in pixels. */
     public static final int RADIUS = 12;
-    private static final double PIXELS_PER_SECOND = 120;
+    /** Horizontal pickup travel speed, in playfield pixels per second. */
+    public static final int PIXELS_PER_SECOND = 120;
     private final Random random;
     private long untilSpawn;
     private Type type;

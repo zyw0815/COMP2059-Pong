@@ -1,11 +1,11 @@
 package org.comp2059.pong.control;
 
 import java.util.function.LongSupplier;
+import org.comp2059.pong.GameSession;
 import org.comp2059.pong.GameSession.Control;
 import org.comp2059.pong.GameSession.PaddleState;
 import org.comp2059.pong.GameSession.Snapshot;
 import org.comp2059.pong.PongOptions;
-import org.comp2059.pong.PowerUpField;
 
 /**
  * Alternates isolated real classic and item games every twenty visible seconds.
@@ -102,14 +102,9 @@ public final class PongPreviewController implements AutoCloseable {
     private int target(Snapshot state, int side) {
         PaddleState paddle = side == 0 ? state.getLeftPaddle() : state.getRightPaddle();
         boolean incoming = side == 0 ? horizontalDirection < 0 : horizontalDirection > 0;
-        PowerUpField.Item item = state.getItem();
-        double centre = (state.getPlayfield().getLeft() + (double) state.getPlayfield().getRight()) / 2;
-        boolean collecting = item != null && (side == 0 ? item.getX() < centre : item.getX() > centre);
-        // Catch an approaching item when the ball is not an immediate threat to this paddle.
-        if (collecting && (!incoming || Math.abs(state.getBallX() - paddle.getX()) > 220)) {
-            return (int) Math.round(item.getY());
-        }
-        return incoming ? state.getBallY() : centreY;
+        double ballTarget = incoming ? state.getBallY() : centreY;
+        return (int) Math.round(PickupSteering.target(state, paddle, side, ballTarget,
+                GameSession.PADDLE_PIXELS_PER_SECOND, 0));
     }
 
     private int steer(PaddleState paddle, int target, int previous, Control up, Control down) {
