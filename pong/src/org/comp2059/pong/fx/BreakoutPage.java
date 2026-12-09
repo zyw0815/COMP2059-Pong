@@ -246,8 +246,11 @@ final class BreakoutPage extends FxPage {
         g.restore();
         phasePulse(g, state, transition);
         courtEffects.paintTrail(g, state.ball.width / 2);
-        for (int i = 0; i < state.paddles.size(); i++) rectangle(g, state.paddles.get(i),
-                i == 0 ? MenuStyle.MENU_MINT : MenuStyle.MENU_APRICOT);
+        for (int i = 0; i < state.paddles.size(); i++) {
+            Body paddle = state.paddles.get(i);
+            PowerUpIcons.paintPaddle(g, paddle.x, paddle.y, paddle.width, paddle.height,
+                    i, state.effects.getShotType(i));
+        }
         for (Pickup pickup : state.pickups) PowerUpIcons.paint(g, pickup.type,
                 pickup.body.x + 12, pickup.body.y + 12, 24);
         drawHazards(g, state);
