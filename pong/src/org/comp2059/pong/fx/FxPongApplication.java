@@ -16,13 +16,15 @@ public final class FxPongApplication extends Application {
     private final ScreenCreator mainScreen = new NavigationScreenCreator(Page.MAIN);
     private final ScreenCreator modeScreen = new ModeSelectionCreator();
     private final ScreenCreator classicSetup = new ClassicSetupCreator();
-    private final ScreenCreator optionScreen = new NavigationScreenCreator(Page.OPTION);
+    private final ScreenCreator optionScreen = new BackgroundCreator();
     private final ScreenCreator infoScreen = new NavigationScreenCreator(Page.INFO);
     private final ScreenCreator breakoutSetup = new BreakoutSetupCreator();
     private final ScreenCreator recordsScreen = new RecordsCreator();
     private final ScreenCreator breakoutGame = new BreakoutGameCreator();
     private final LocalRecords records = new LocalRecords(new HistoryStore(
             DataFiles.directory().resolve("history.csv")));
+    private final BackgroundSettings settings = new BackgroundSettings(
+            DataFiles.directory().resolve("settings.properties"));
     private String firstName = "Player 1";
     private String secondName = "Player 2";
     private boolean cooperative;
@@ -60,6 +62,7 @@ public final class FxPongApplication extends Application {
             navigation.navigate(destination);
             page = createPage(stage);
             page.show(stage);
+            settings.theme.apply(stage.getScene());
         }
 
         abstract FxPage createPage(Stage stage);
@@ -96,6 +99,11 @@ public final class FxPongApplication extends Application {
             actions.records = () -> recordsScreen.show(stage);
             return new NavigationPage(actions, navigation);
         }
+    }
+
+    private final class BackgroundCreator extends ScreenCreator {
+        BackgroundCreator() { super(Page.OPTION); }
+        @Override FxPage createPage(Stage stage) { return new BackgroundPage(settings, () -> mainScreen.show(stage)); }
     }
 
     private final class RecordsCreator extends ScreenCreator {

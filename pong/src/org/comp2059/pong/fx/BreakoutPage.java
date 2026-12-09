@@ -243,7 +243,7 @@ final class BreakoutPage extends FxPage {
 
     private void draw(BreakoutSnapshot state) {
         GraphicsContext g = canvas.getGraphicsContext2D();
-        g.setFill(Color.web(MenuStyle.PREVIEW_BACKGROUND));
+        g.setFill(BackgroundTheme.court(canvas));
         g.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
         g.setStroke(Color.web(MenuStyle.MENU_MUTED, .2));
         g.strokeRect(.5, .5, canvas.getWidth() - 1, canvas.getHeight() - 1);
