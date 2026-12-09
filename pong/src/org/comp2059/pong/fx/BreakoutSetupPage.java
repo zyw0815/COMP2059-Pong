@@ -19,11 +19,11 @@ final class BreakoutSetupPage extends MatchSetupPage {
         controls.addAll(players.controls());
         addPowerUps(items, "Long / short paddle: ×1.5 / ×0.5 for 6 active seconds.\n\n"
                 + "Fast / slow shots charge your next hit for up to 6 active seconds; "
-                + "an active shot lasts 6 active seconds. Fast pierces at most two shield bricks per paddle hit. "
-                + "Slow still breaks shield bricks and damages the core. Core damage: normal 1, fast 2, slow 1.\n\n"
+                + "an active shot lasts at most 6 active seconds. Fast breaks two shield bricks, then rebounds at normal speed. "
+                + "Slow breaks no shield bricks and rebounds at normal speed on contact. Core damage: normal 1, fast 2, slow 1.\n\n"
                 + "Shield drops: every three bricks. Core drops: every six active seconds. "
                 + "A miss or hazard hit clears effects; pause freezes their timers.");
-        layout.body.getChildren().add(MenuStyle.label("3 shared lives · 3 phases\nDefeat the core together.",
+        layout.body.getChildren().add(MenuStyle.label("3 shared lives · 3 phases\nClear a phase: +1 life (max 3).",
                 17, MenuStyle.MENU_MUTED, false));
         play.setOnAction(event -> start.run());
         refresh();

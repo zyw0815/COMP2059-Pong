@@ -287,7 +287,8 @@ public final class GameSession {
      * the replacement ball is centred for the next serve. The caller waits
      * {@link #SERVE_DELAY_MILLIS} before delivering the next tick after a point
      * and uses {@link #TICK_MILLIS} between ordinary ticks. A fast or slow charge
-     * scales one flight until the opponent returns it; that return restores ordinary
+     * scales one flight for at most six active seconds or until the opponent returns it.
+     * Expiry restores ordinary speed without acceleration; an opponent return restores ordinary
      * speed before normal rebound acceleration. A fast flight permits up to 1.5
      * times the normal speed ceiling.
      * A point clears effects and creates a normal-speed serve.

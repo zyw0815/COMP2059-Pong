@@ -28,6 +28,7 @@ public final class BreakoutSession implements AutoCloseable {
         /** Disposed session that cannot advance again. */ CLOSED
     }
 
+    private static final int MAX_LIVES = 3;
     private static final long STEP = 10_000_000L;
     private static final long WAIT = 3_000_000_000L;
     private static final double SPEED = 420;
@@ -47,7 +48,7 @@ public final class BreakoutSession implements AutoCloseable {
     final double[] paddleY = { HEIGHT / 2.0, HEIGHT / 2.0 };
     State state = State.SERVING;
     int phase = 1;
-    int lives = 3;
+    int lives = MAX_LIVES;
     int score;
     int bossHealth = CORE_HEALTH;
     double x;
@@ -75,6 +76,8 @@ public final class BreakoutSession implements AutoCloseable {
 
     /**
      * Starts a fresh encounter with three shared lives and a three-second opening countdown.
+     * Clearing any Boss phase restores one shared life, capped at three.
+     * Final victory captures the pre-recovery life count; recovery changes only the current state.
      * @param cooperative true for a rear Q/A paddle and a forward Up/Down paddle, both on the left
      * @param itemsEnabled whether shield destruction and the exposed core supply the four power-ups
      */
@@ -244,7 +247,10 @@ public final class BreakoutSession implements AutoCloseable {
         } else if (hit.kind == CORE && phase == 3) {
             int damage = flightMultiplier > 1 ? 2 : 1;
             bossHealth = Math.max(0, bossHealth - damage);
-            if (bossHealth == 0) finish(State.WON);
+            if (bossHealth == 0) {
+                finish(State.WON);
+                restorePhaseLife();
+            }
         }
         return true;
     }
@@ -263,10 +269,15 @@ public final class BreakoutSession implements AutoCloseable {
     }
 
     private boolean brickContact(Body brick) {
+        if (flightMultiplier < 1) {
+            clearFlight();
+            return true;
+        }
         bricks.remove(brick);
         score += 10;
         releasePickup(brick);
         if (bricks.isEmpty()) {
+            restorePhaseLife();
             phase++;
             formation();
             beginServe();
@@ -274,9 +285,14 @@ public final class BreakoutSession implements AutoCloseable {
         }
         if (penetrations > 0) {
             penetrations--;
-            return false;
+            if (penetrations > 0) return false;
+            clearFlight();
         }
         return true;
+    }
+
+    private void restorePhaseLife() {
+        lives = Math.min(MAX_LIVES, lives + 1);
     }
 
     private void chargeFlight(int player) {
@@ -294,12 +310,15 @@ public final class BreakoutSession implements AutoCloseable {
     private void expireFlight(long nanos) {
         if (flightNanos == 0) return;
         flightNanos = Math.max(0, flightNanos - nanos);
-        if (flightNanos == 0) {
-            vx /= flightMultiplier;
-            vy /= flightMultiplier;
-            flightMultiplier = 1;
-            penetrations = 0;
-        }
+        if (flightNanos == 0) clearFlight();
+    }
+
+    private void clearFlight() {
+        vx /= flightMultiplier;
+        vy /= flightMultiplier;
+        flightMultiplier = 1;
+        flightNanos = 0;
+        penetrations = 0;
     }
 
     private void releasePickup(Body brick) {
