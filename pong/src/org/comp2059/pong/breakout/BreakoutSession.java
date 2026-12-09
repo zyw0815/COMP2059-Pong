@@ -300,8 +300,8 @@ public final class BreakoutSession implements AutoCloseable {
         if (charge != 1) {
             flightMultiplier = charge;
             flightNanos = PowerUpEffects.DURATION_NANOS;
+            penetrations = charge > 1 ? 2 : 0;
         }
-        penetrations = flightMultiplier > 1 ? 2 : 0;
         double current = Math.hypot(vx, vy);
         vx = vx / current * SPEED * flightMultiplier;
         vy = vy / current * SPEED * flightMultiplier;
