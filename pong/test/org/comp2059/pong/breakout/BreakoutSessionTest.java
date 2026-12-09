@@ -11,6 +11,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -84,7 +85,7 @@ class BreakoutSessionTest {
             assertEquals(2, game.phase);
             assertEquals(22, game.bricks.size());
             assertEquals(10, game.score);
-            assertEquals(2, game.lives);
+            assertEquals(3, game.lives);
             assertNull(game.effects.snapshot().getSizeType(0));
             game.state = State.PLAYING;
             strikeOnlyBrick(game);
@@ -225,12 +226,11 @@ class BreakoutSessionTest {
     }
 
     @Test
-    @DisplayName("TC-018.12 Fast flight pierces two bricks per hit; a third brick rebounds")
+    @DisplayName("TC-018.12 Fast destroys exactly two bricks and rebounds normally from the second")
     void fastBudget() {
         try (BreakoutSession game = active(false)) {
             game.effects.activate(0, Type.FAST);
             rebound(game, 0);
-            int before = game.snapshot().impacts.size();
             game.bricks.clear();
             game.bricks.add(new Body(110, 200, 10, 20));
             game.bricks.add(new Body(130, 200, 10, 20));
@@ -238,44 +238,70 @@ class BreakoutSessionTest {
             game.bricks.add(new Body(600, 200, 10, 20));
             game.x = 100;
             game.y = 210;
-            game.vx = 2000;
+            game.vx = 630;
             game.vy = 0;
-            game.advance(30_000_000, 0, 0);
-            assertEquals(30, game.score);
-            assertEquals(1, game.bricks.size());
-            assertTrue(game.vx < 0);
+            int before = game.snapshot().impacts.size();
+            game.advance(10_000_000, 0, 0);
+            assertEquals(10, game.score);
+            assertEquals(3, game.bricks.size());
+            assertTrue(game.vx > 0);
             assertEquals(1.5, game.flightMultiplier);
-            assertEquals(3, game.snapshot().impacts.size() - before);
+            game.advance(40_000_000, 0, 0);
+            assertEquals(20, game.score);
+            assertEquals(2, game.bricks.size());
+            assertEquals(150, game.bricks.get(0).x);
+            assertEquals(-420, game.vx, 1e-9);
+            assertEquals(1, game.flightMultiplier);
+            assertEquals(0, game.flightNanos);
+            assertEquals(2, game.snapshot().impacts.size() - before);
         }
     }
 
     @Test
-    @DisplayName("TC-018.13 Slow flight breaks a shield brick and expires after six active seconds")
-    void slowExpiry() {
+    @DisplayName("TC-018.13 Slow rebounds normally without destroying or scoring a shield brick")
+    void slowBrickContact() {
         try (BreakoutSession game = active(false)) {
             flight(game, .5);
             game.bricks.clear();
             game.bricks.add(new Body(600, 100, 20, 50));
-            game.bricks.add(new Body(650, 300, 20, 50));
             game.x = 592;
             game.y = 125;
             game.vx = 210;
             game.vy = 0;
             game.advance(20_000_000, 0, 0);
             assertEquals(1, game.bricks.size());
-            assertEquals(10, game.score);
-            assertTrue(game.vx < 0);
-            game.vx = 0;
-            game.vy = 0;
-            game.y = 240;
-            game.pause();
-            long remaining = game.flightNanos;
-            advance(game, 1000, 0, 0);
-            assertEquals(remaining, game.flightNanos);
-            game.resume();
-            advance(game, 5980, 0, 0);
+            assertEquals(0, game.score);
+            assertTrue(game.pickups.isEmpty());
+            assertEquals(1, game.phase);
+            assertEquals(State.PLAYING, game.state);
+            assertEquals(-420, game.vx, 1e-9);
             assertEquals(1, game.flightMultiplier);
             assertEquals(0, game.flightNanos);
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(doubles = {.5, 1.5})
+    @DisplayName("TC-018.40 Flight expires at six active seconds, retaining direction and frozen pause time")
+    void flightExpiry(double multiplier) {
+        try (BreakoutSession game = active(false)) {
+            flight(game, multiplier);
+            game.x = 300;
+            game.y = 240;
+            game.vx = 0;
+            game.vy = 420 * multiplier;
+            advance(game, 5990, 0, 0);
+            assertEquals(multiplier, game.flightMultiplier);
+            assertEquals(10_000_000, game.flightNanos);
+            game.pause();
+            advance(game, 2000, 0, 0);
+            assertEquals(10_000_000, game.flightNanos);
+            game.resume();
+            double direction = Math.signum(game.vy);
+            game.advance(10_000_000, 0, 0);
+            assertEquals(1, game.flightMultiplier);
+            assertEquals(0, game.flightNanos);
+            assertEquals(direction * 420, game.vy, 1e-9);
         }
     }
 
@@ -370,6 +396,41 @@ class BreakoutSessionTest {
                     plain.advance(10_000_000, 0, 0);
                 }
                 assertTrue(plain.pickups.isEmpty());
+            }
+        }
+    }
+
+    @ParameterizedTest
+    @CsvSource({"1,1", "1,2", "1,3", "2,1", "2,2", "2,3", "3,1", "3,2", "3,3"})
+    @DisplayName("TC-018.42 Each cleared phase restores one shared life once, capped at three")
+    void phaseLifeReward(int phase, int lives) {
+        for (boolean cooperative : new boolean[]{false, true}) {
+            try (BreakoutSession game = active(cooperative)) {
+                game.phase = phase;
+                game.lives = lives;
+                if (phase < 3) {
+                    strikeOnlyBrick(game);
+                    assertEquals(phase + 1, game.phase);
+                    assertEquals(State.SERVING, game.state);
+                    assertEquals(10, game.score);
+                } else {
+                    game.bricks.clear();
+                    game.bossHealth = 1;
+                    strikeCore(game);
+                    assertEquals(State.WON, game.state);
+                    assertEquals(lives, game.snapshot().result.lives);
+                }
+                int rewarded = Math.min(3, lives + 1);
+                assertEquals(rewarded, game.snapshot().lives);
+                game.pause();
+                advance(game, 1000, 0, 0);
+                game.resume();
+                advance(game, 1000, 0, 0);
+                assertEquals(rewarded, game.snapshot().lives, "repeated updates never repeat the reward");
+                if (phase == 3) {
+                    game.close();
+                    assertEquals(lives, game.snapshot().result.lives, "cleanup retains pre-recovery victory lives");
+                }
             }
         }
     }
