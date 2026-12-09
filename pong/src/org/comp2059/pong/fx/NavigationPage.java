@@ -7,9 +7,11 @@ import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBase;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import org.comp2059.pong.control.PongNavigation.Page;
@@ -21,6 +23,7 @@ final class NavigationPage extends FxPage {
     private final List<ButtonBase> controls = new ArrayList<>();
     private final List<Runnable> actions = new ArrayList<>();
     private final Runnable back;
+    private final BorderPane pageRoot;
     private MenuKeyboard keyboard;
     private MenuPreview preview;
 
@@ -46,6 +49,7 @@ final class NavigationPage extends FxPage {
 
     private NavigationPage(BorderPane root, Actions actions, PongNavigation navigation) {
         super(root);
+        pageRoot = root;
         Runnable start = actions.start;
         Runnable options = actions.options;
         Runnable info = actions.info;
@@ -76,24 +80,48 @@ final class NavigationPage extends FxPage {
         MenuStyle.layout(root, sidebar, content, back != null);
     }
 
-    private static VBox instructions() {
+    private VBox instructions() {
         VBox rules = MenuStyle.section(text("Classic Pong", 21),
-                body("Solo: Q/A vs computer. Local: Q/A vs ↑/↓."),
-                body("One game to 11; win by two, with no deuce cap."),
-                body("Play / New Game: 3s countdown; ball and paddles locked."),
-                body("After a point: 3s SCORE wait; paddles remain active."),
-                body("Esc pauses. New Game clears and restarts the game."));
-        VBox items = MenuStyle.section(text("Optional power-ups", 21),
-                body("Catch items with your paddle. Each point clears all items and effects."),
-                body("Long / short paddle: x1.5 / x0.5 for 6 active seconds."),
-                body("Fast / slow: charge your next hit for up to 6 active seconds; normal acceleration, then x1.5 / x0.5."),
-                body("Fast / slow lasts until the opponent returns it; walls keep the effect. Fast can reach 1170 px/s."),
-                body("Blue icons are buffs. Yellow icons are debuffs."),
-                body("Exit to Main Menu returns home. MAIN Exit closes."));
-        rules.setSpacing(10);
-        items.setSpacing(10);
-        VBox content = new VBox(18, text("How to play", 28), rules, items);
-        content.setMinWidth(0);
+                body("Solo: Q/A vs computer. Local: Q/A vs ↑/↓. First to 11, win by two; no deuce cap."),
+                body("Play / New Game locks input for 3s. After a point, the 3s SCORE wait allows paddle movement."),
+                body("Fast / Slow: x1.5 / x0.5 after normal rebound acceleration, for at most 6 active seconds or until the opponent returns it. Walls do not refresh the timer. Fast can reach 1170 px/s."));
+        VBox boss = MenuStyle.section(text("Breakout / Boss", 21),
+                body("Solo: Q/A. Cooperative: rear Q/A on the far left, front ↑/↓ ahead of it. Both defend the left side."),
+                body("Clear 24 shield bricks, then 22 with warned attacks, then defeat the moving 20-HP core. Each brick scores 10 points."),
+                body("Three shared lives. A miss or hazard hit costs one. Each cleared phase restores one, up to three. Final victory records lives before final recovery."),
+                body("Fast destroys two shield bricks and rebounds normally from the second. Slow destroys none and rebounds normally on its first shield contact. Both flights end within 6 active seconds."),
+                body("Core damage: normal 1, Fast 2, Slow 1. Life loss and phase changes clear effects; Retry starts from phase one."));
+        VBox items = MenuStyle.section(text("Controls and power-ups", 21),
+                body("Collect items with your paddle. Long / Short: x1.5 / x0.5 size for 6 active seconds. Fast / Slow arms the collector's next hit for up to 6 active seconds."),
+                body("Blue / yellow outlines show unused Fast / Slow charges and keep player colours. A point in Classic clears all effects."),
+                body("Esc or focus loss pauses gameplay and timers. Resume explicitly with fresh input. New Game restarts; Exit to Main Menu returns home. MAIN Exit closes."));
+        VBox sections = new VBox(22, rules, boss, items);
+        sections.setMinWidth(0);
+        sections.setMaxWidth(Double.MAX_VALUE);
+        ScrollPane scroll = new ScrollPane(sections);
+        scroll.setFitToWidth(true);
+        scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        scroll.setMinSize(0, 0);
+        scroll.setStyle("-fx-background-color: " + MenuStyle.MENU_BACKGROUND
+                + "; -fx-background: " + MenuStyle.MENU_BACKGROUND + "; -fx-padding: 0 10 0 0;");
+        pageRoot.setOnKeyPressed(event -> {
+            switch (event.getCode()) {
+                case PAGE_DOWN:
+                    scroll.setVvalue(Math.min(1, scroll.getVvalue() + .5));
+                    event.consume();
+                    break;
+                case PAGE_UP:
+                    scroll.setVvalue(Math.max(0, scroll.getVvalue() - .5));
+                    event.consume();
+                    break;
+                default:
+                    break;
+            }
+        });
+        VBox content = new VBox(14, text("How to play", 28), scroll,
+                MenuStyle.label("Scroll: wheel / PgUp / PgDn", 14, MenuStyle.MENU_MUTED, false));
+        VBox.setVgrow(scroll, Priority.ALWAYS);
+        content.setMinSize(0, 0);
         content.setMaxWidth(Double.MAX_VALUE);
         return content;
     }
@@ -148,6 +176,7 @@ final class NavigationPage extends FxPage {
 
     @Override
     void release() {
+        pageRoot.setOnKeyPressed(null);
         if (preview != null) preview.close();
         if (keyboard != null) keyboard.close();
         for (ButtonBase control : controls) control.setOnAction(null);
