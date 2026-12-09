@@ -1301,6 +1301,18 @@ Zihui subsequently confirmed that the new TC-018.44 ball-colour checks were comp
 
 All **44 TC-018 cases are Pass**. The previously pending Windows physical scopes, the independent macOS four-configuration controlled repeat, the corrected Fast boundary and the new ball-colour feedback now have their separately reported evidence. Historical Planned and Not run statements remain tied to their earlier execution stages; this subsequent dated record gives the current result. No additional test execution is claimed for this documentation update.
 
+### P12.1 records, rankings and background checks
+
+| ID | Task | Type | Scenario / Inputs | Expected Result | Status | Test Class | Method Under Test | Actual Result |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| TC-019.1 | P12.1 | Core TDD | Save one terminal result repeatedly, reopen storage, and repeat the same ID. | Exactly one row persists; a distinct game ID produces a distinct row. | Planned | To be assigned during implementation | Completion/storage/settings integration | Not run. |
+| TC-019.2 | P12.1 | Core TDD | Report incomplete games, abandon, repeat callbacks, replace pages and retry failed writes. | Only natural final completion is captured once; retry preserves its ID and date. | Planned | To be assigned during implementation | Completion/storage/settings integration | Not run. |
+| TC-019.3 | P12.1 | Storage | Round-trip Unicode, commas and quotes; load empty, malformed or unwritable files. | Valid records survive; corruption is reported without overwriting the source; failed writes remain retryable. | Planned | To be assigned during implementation | Completion/storage/settings integration | Not run. |
+| TC-019.4 | P12.1 | Ranking | Mix modes, difficulty and items, include losses, identical performance and different dates. | History includes all completions; rankings include comparable victories only; performance ties share rank. | Planned | To be assigned during implementation | Completion/storage/settings integration | Not run. |
+| TC-019.5 | P12.1 | JavaFX integration / physical | Enter names, play both modes, repeat New Game/home and reopen Records. | Correct immutable player/configuration data saves once; previews and abandoned games never save. | Planned | To be assigned during implementation | Completion/storage/settings integration | Not run. |
+| TC-019.6 | P12.1 | Settings / JavaFX integration / physical | Select eight background colours and restart; inspect all supported pages and courts. | Selection persists; text, actors and semantic feedback stay readable; all backgrounds apply. | Planned | To be assigned during implementation | Completion/storage/settings integration | Not run. |
+| TC-019.7 | P12.1 | Regression / physical | Exercise six Classic and four Boss configurations, focus, SCORE, restart, navigation and both close routes. | Accepted gameplay/input/lifecycle and the five pattern collaborations remain effective. | Planned | To be assigned during implementation | Completion/storage/settings integration | Not run. |
+
 ## TDD and Regression
 
 - **M02 · Original game.** Verify the build and JUnit setup, check original gameplay and reproduce suspected defects. In P05.4, review the P05.2 and P05.3 evidence together. Carry confirmed defects into M03 with their reproduction steps and keep unresolved observations open.
