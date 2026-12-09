@@ -14,8 +14,8 @@ The [test plan](Plan/test-plan.md) gives the build and launch steps and records 
 
 | Name | University email | Main responsibilities |
 | --- | --- | --- |
-| Yiwei Zhang | [scyyz45@nottingham.edu.cn](mailto:scyyz45@nottingham.edu.cn) | Project coordination, Pong rules, computer opposition, power-ups, rankings/settings and acceptance |
-| Zihui Zeng | [scyzz22@nottingham.edu.cn](mailto:scyzz22@nottingham.edu.cn) | Build environment, home/navigation, solo/cooperative Breakout, boss gameplay and cross-machine verification |
+| Yiwei Zhang | [scyyz45@nottingham.edu.cn](mailto:scyyz45@nottingham.edu.cn) | Project coordination, game rules, collisions, scoring and regression checks |
+| Zihui Zeng | [scyzz22@nottingham.edu.cn](mailto:scyzz22@nottingham.edu.cn) | Build environment, user interface, assets and cross-machine verification |
 
 ## Project Plan
 
