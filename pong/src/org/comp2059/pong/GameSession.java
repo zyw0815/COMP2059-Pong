@@ -382,6 +382,7 @@ public final class GameSession {
         private final int ballRadius;
         private final double ballVelocityX;
         private final double ballVelocityY;
+        private final double ballFlightMultiplier;
         private final PowerUpEffects.Snapshot effects;
         private final PowerUpField.Item item;
         private final PaddleState leftPaddle;
@@ -405,6 +406,7 @@ public final class GameSession {
             this.ballRadius = ball.getRadius();
             ballVelocityX = ball.velocityX();
             ballVelocityY = ball.velocityY();
+            ballFlightMultiplier = ball.flightScale();
             this.effects = session.effects.snapshot();
             this.item = session.options.hasPowerUps() ? session.items.snapshot() : null;
             this.leftPaddle = new PaddleState(leftModel);
@@ -445,6 +447,11 @@ public final class GameSession {
          * @return pixels per ten-millisecond ball tick
          */
         public double getBallVelocityY() { return ballVelocityY; }
+
+        /** Returns the captured active shot multiplier for presentation, separate from unused charges.
+         * @return 1 for ordinary flight, 1.5 for Fast or 0.5 for Slow
+         */
+        public double getBallFlightMultiplier() { return ballFlightMultiplier; }
 
         /** Returns the walls and scoring lines in drawing coordinates.
          * @return the walls and scoring lines in drawing coordinates

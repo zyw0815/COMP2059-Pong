@@ -33,6 +33,11 @@ final class PowerUpIcons {
         return Color.web(type.getMultiplier() > 1 ? "#83b7ff" : "#f5e66d");
     }
 
+    static Color ballColour(double multiplier) {
+        if (multiplier == 1) return Color.web(MenuStyle.MENU_TEXT);
+        return colour(multiplier > 1 ? Type.FAST : Type.SLOW);
+    }
+
     static void paintPaddle(GraphicsContext graphics, GameSession.Snapshot state, int side) {
         GameSession.PaddleState paddle = side == 0 ? state.getLeftPaddle() : state.getRightPaddle();
         paintPaddle(graphics, paddle.getX(), paddle.getY(), paddle.getWidth(), paddle.getHeight(),

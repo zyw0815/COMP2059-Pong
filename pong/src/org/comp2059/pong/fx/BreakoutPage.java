@@ -254,8 +254,7 @@ final class BreakoutPage extends FxPage {
         for (Pickup pickup : state.pickups) PowerUpIcons.paint(g, pickup.type,
                 pickup.body.x + 12, pickup.body.y + 12, 24);
         drawHazards(g, state);
-        Color ballColour = PowerUpIcons.colour(state.flightMultiplier > 1 ? Type.FAST : Type.SLOW);
-        g.setFill(state.flightMultiplier == 1 ? Color.web(MenuStyle.MENU_TEXT) : ballColour);
+        g.setFill(PowerUpIcons.ballColour(state.flightMultiplier));
         g.fillOval(state.ball.x, state.ball.y, state.ball.width, state.ball.height);
         courtEffects.paintRipples(g);
     }

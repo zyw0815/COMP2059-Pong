@@ -104,6 +104,8 @@ public class Ball {
 
     double velocityY() { return ySpeed; }
 
+    double flightScale() { return flightMultiplier; }
+
     int centreX(){
         return (int) xCenter;
     }

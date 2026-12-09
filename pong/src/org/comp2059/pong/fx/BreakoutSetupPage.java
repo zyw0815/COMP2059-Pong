@@ -22,7 +22,8 @@ final class BreakoutSetupPage extends MatchSetupPage {
                 + "an active shot lasts at most 6 active seconds. Fast breaks two shield bricks, then rebounds at normal speed. "
                 + "Slow breaks no shield bricks and rebounds at normal speed on contact. Core damage: normal 1, fast 2, slow 1.\n\n"
                 + "Shield drops: every three bricks. Core drops: every six active seconds. "
-                + "A miss or hazard hit clears effects; pause freezes their timers.");
+                + "A miss or hazard hit clears effects; pause freezes their timers. "
+                + "Active Fast balls are blue; Slow balls are yellow; ordinary balls are white.");
         layout.body.getChildren().add(MenuStyle.label("3 shared lives · 3 phases\nClear a phase: +1 life (max 3).",
                 17, MenuStyle.MENU_MUTED, false));
         play.setOnAction(event -> start.run());

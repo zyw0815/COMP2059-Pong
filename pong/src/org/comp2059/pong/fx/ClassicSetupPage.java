@@ -30,7 +30,8 @@ final class ClassicSetupPage extends MatchSetupPage {
         addPowerUps(items, "Long / short paddle: ×1.5 / ×0.5 for 6 active seconds.\n\n"
                 + "Fast / slow shots charge your next hit for up to 6 active seconds. "
                 + "The shot ends after 6 active seconds or when the opponent returns it; walls retain it. Fast can reach 1170 px/s.\n\n"
-                + "Scoring clears all pickups and effects. Pause freezes effect timers.");
+                + "Scoring clears all pickups and effects. Pause freezes effect timers. "
+                + "Active Fast balls are blue; Slow balls are yellow; ordinary balls are white.");
         play.setOnAction(event -> start.run());
         refresh();
     }

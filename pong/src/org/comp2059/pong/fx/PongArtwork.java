@@ -96,7 +96,7 @@ final class PongArtwork {
         if (item != null) PowerUpIcons.paint(graphics, item.getType(), item.getX(), item.getY(),
                 PowerUpField.RADIUS * 2.0);
         int radius = state.getBallRadius();
-        graphics.setFill(Color.web(MenuStyle.MENU_TEXT));
+        graphics.setFill(PowerUpIcons.ballColour(state.getBallFlightMultiplier()));
         graphics.fillOval(state.getBallX() - (double) radius, state.getBallY() - (double) radius,
                 radius * 2.0, radius * 2.0);
     }
