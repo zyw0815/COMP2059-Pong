@@ -26,7 +26,7 @@ final class MenuKeyboard implements AutoCloseable {
     }
 
     private void pressed(KeyEvent event) {
-        if (closed || event.isAltDown() || event.isControlDown() || event.isMetaDown()) return;
+        if (closed || event.isConsumed() || event.isAltDown() || event.isControlDown() || event.isMetaDown()) return;
         switch (event.getCode()) {
             case TAB:
                 event.consume();

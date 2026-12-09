@@ -6,6 +6,7 @@ import java.util.LinkedHashSet;
 import java.util.Objects;
 import java.util.Set;
 import java.util.Random;
+import java.util.List;
 
 /**
  * Owns the ball, paddles, point scores and held controls for one game.
@@ -286,7 +287,8 @@ public final class GameSession {
      * the replacement ball is centred for the next serve. The caller waits
      * {@link #SERVE_DELAY_MILLIS} before delivering the next tick after a point
      * and uses {@link #TICK_MILLIS} between ordinary ticks. A fast or slow charge
-     * scales one flight until the opponent returns it; that return restores ordinary
+     * scales one flight for at most six active seconds or until the opponent returns it.
+     * Expiry restores ordinary speed without acceleration; an opponent return restores ordinary
      * speed before normal rebound acceleration. A fast flight permits up to 1.5
      * times the normal speed ceiling.
      * A point clears effects and creates a normal-speed serve.
@@ -380,6 +382,7 @@ public final class GameSession {
         private final int ballRadius;
         private final double ballVelocityX;
         private final double ballVelocityY;
+        private final double ballFlightMultiplier;
         private final PowerUpEffects.Snapshot effects;
         private final PowerUpField.Item item;
         private final PaddleState leftPaddle;
@@ -388,6 +391,7 @@ public final class GameSession {
         private final int rightScore;
         private final int gameWinner;
         private final RoundResult lastResult;
+        private final List<ImpactHistory.Impact> impacts;
 
         private Snapshot(GameSession session) {
             PlayfieldBounds bounds = session.playfield;
@@ -402,6 +406,7 @@ public final class GameSession {
             this.ballRadius = ball.getRadius();
             ballVelocityX = ball.velocityX();
             ballVelocityY = ball.velocityY();
+            ballFlightMultiplier = ball.flightScale();
             this.effects = session.effects.snapshot();
             this.item = session.options.hasPowerUps() ? session.items.snapshot() : null;
             this.leftPaddle = new PaddleState(leftModel);
@@ -410,7 +415,13 @@ public final class GameSession {
             this.rightScore = score.rightScore();
             gameWinner = score.gameWinner();
             lastResult = score.lastResult();
+            impacts = ball.impactSnapshot();
         }
+
+        /** Returns resolved ball contacts for presentation, with no mutable model access.
+         * @return up to 32 immutable surface contacts in occurrence order
+         */
+        public List<ImpactHistory.Impact> getImpacts() { return impacts; }
 
         /** Returns the immutable setup captured for this session.
          * @return match setup, unchanged by later menu selections
@@ -436,6 +447,11 @@ public final class GameSession {
          * @return pixels per ten-millisecond ball tick
          */
         public double getBallVelocityY() { return ballVelocityY; }
+
+        /** Returns the captured active shot multiplier for presentation, separate from unused charges.
+         * @return 1 for ordinary flight, 1.5 for Fast or 0.5 for Slow
+         */
+        public double getBallFlightMultiplier() { return ballFlightMultiplier; }
 
         /** Returns the walls and scoring lines in drawing coordinates.
          * @return the walls and scoring lines in drawing coordinates

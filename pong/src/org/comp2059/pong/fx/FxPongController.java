@@ -39,7 +39,10 @@ final class FxPongController implements AutoCloseable {
         game.addRoundObserver(rounds);
         focus = (property, before, focused) -> {
             input.focusChanged(Boolean.TRUE.equals(focused));
-            if (!Boolean.TRUE.equals(focused)) escapeHeld = false;
+            if (!Boolean.TRUE.equals(focused)) {
+                escapeHeld = false;
+                if (!closed && game.isRunning() && !view.isMenuVisible() && !view.isResultVisible()) openMenu();
+            }
         };
         this.view = view;
         this.scene = scene;
@@ -81,13 +84,15 @@ final class FxPongController implements AutoCloseable {
 
     private void toggleMenu() {
         if (view.isMenuVisible()) closeMenu();
-        else {
-            game.pause();
-            view.setMenuVisible(true);
-            render();
-            if (view.resume.isDisabled()) view.newGame.requestFocus();
-            else view.resume.requestFocus();
-        }
+        else openMenu();
+    }
+
+    private void openMenu() {
+        game.pause();
+        view.setMenuVisible(true);
+        render();
+        if (view.resume.isDisabled()) view.newGame.requestFocus();
+        else view.resume.requestFocus();
     }
 
     private void closeMenu() {

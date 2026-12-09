@@ -33,27 +33,36 @@ final class PowerUpIcons {
         return Color.web(type.getMultiplier() > 1 ? "#83b7ff" : "#f5e66d");
     }
 
+    static Color ballColour(double multiplier) {
+        if (multiplier == 1) return Color.web(MenuStyle.MENU_TEXT);
+        return colour(multiplier > 1 ? Type.FAST : Type.SLOW);
+    }
+
     static void paintPaddle(GraphicsContext graphics, GameSession.Snapshot state, int side) {
         GameSession.PaddleState paddle = side == 0 ? state.getLeftPaddle() : state.getRightPaddle();
-        Type shot = state.getEffects().getShotType(side);
+        paintPaddle(graphics, paddle.getX(), paddle.getY(), paddle.getWidth(), paddle.getHeight(),
+                side, state.getEffects().getShotType(side));
+    }
+
+    static void paintPaddle(GraphicsContext graphics, double x, double y, double width, double height,
+                            int side, Type shot) {
         graphics.save();
         graphics.setFill(Color.web(side == 0 ? MenuStyle.MENU_MINT : MenuStyle.MENU_APRICOT));
-        graphics.fillRoundRect(paddle.getX(), paddle.getY(), paddle.getWidth(), paddle.getHeight(), 4, 4);
+        graphics.fillRoundRect(x, y, width, height, 4, 4);
         if (shot != null) {
             Color highlight = colour(shot);
             graphics.setStroke(highlight.deriveColor(0, 1, 1, .25));
             graphics.setLineWidth(7);
-            outline(graphics, paddle);
+            outline(graphics, x, y, width, height);
             graphics.setStroke(highlight);
             graphics.setLineWidth(2.5);
-            outline(graphics, paddle);
+            outline(graphics, x, y, width, height);
         }
         graphics.restore();
     }
 
-    private static void outline(GraphicsContext graphics, GameSession.PaddleState paddle) {
-        graphics.strokeRoundRect(paddle.getX() - 2.0, paddle.getY() - 2.0,
-                paddle.getWidth() + 4.0, paddle.getHeight() + 4.0, 6, 6);
+    private static void outline(GraphicsContext graphics, double x, double y, double width, double height) {
+        graphics.strokeRoundRect(x - 2, y - 2, width + 4, height + 4, 6, 6);
     }
 
     static void paint(GraphicsContext graphics, Type type, double x, double y, double size) {

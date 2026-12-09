@@ -17,10 +17,12 @@ public class Ball {
     private double rallySpeedCap;
     private double flightMultiplier = 1;
     private int flightOwner = -1;
+    private long flightNanos;
     private final int radius;
     private final PlayfieldBounds playfield;
     private ScoringLine pendingMiss;
     private boolean paddleSavedBallAtLine;
+    private final ImpactHistory impacts = new ImpactHistory();
 
     enum ScoringLine {
         LEFT, RIGHT
@@ -102,6 +104,8 @@ public class Ball {
 
     double velocityY() { return ySpeed; }
 
+    double flightScale() { return flightMultiplier; }
+
     int centreX(){
         return (int) xCenter;
     }
@@ -163,6 +167,13 @@ public class Ball {
         setMagnitude(Math.hypot(xSpeed, ySpeed) / flightMultiplier);
         flightMultiplier = 1;
         flightOwner = -1;
+        flightNanos = 0;
+    }
+
+    private void advanceFlightClock() {
+        if (flightNanos == 0) return;
+        flightNanos = Math.max(0, flightNanos - GameSession.TICK_MILLIS * 1_000_000L);
+        if (flightNanos == 0) clearFlightEffect();
     }
 
     private void applyPaddleSpeed(int player, double scale) {
@@ -172,6 +183,7 @@ public class Ball {
             double ordinarySpeed = Math.hypot(xSpeed, ySpeed) / flightMultiplier;
             flightMultiplier = Math.max(.5, Math.min(1.5, scale));
             flightOwner = player;
+            flightNanos = PowerUpEffects.DURATION_NANOS;
             setMagnitude(ordinarySpeed * flightMultiplier);
         }
         speedLimitCheck();
@@ -241,6 +253,7 @@ public class Ball {
         if (pendingMiss != null){
             return pendingMiss;
         }
+        advanceFlightClock();
         if (playfield.bottom - (double) playfield.top <= 2.0 * radius){
             return null;
         }
@@ -417,10 +430,13 @@ public class Ball {
         if (normalSpeed >= -BallContact.EPSILON){
             return false;
         }
+        impacts.addContact(xCenter - contact.normalX * radius, yCenter - contact.normalY * radius);
         xSpeed -= 2 * normalSpeed * contact.normalX;
         ySpeed -= 2 * normalSpeed * contact.normalY;
         return true;
     }
+
+    java.util.List<ImpactHistory.Impact> impactSnapshot() { return impacts.snapshot(); }
     /**
      * Checks whether the drawn circle overlaps a paddle.
      *

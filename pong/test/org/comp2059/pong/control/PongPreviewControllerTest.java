@@ -42,8 +42,15 @@ class PongPreviewControllerTest {
             now.set(20_000_000_000L);
             preview.pulse();
             PongSessionController items = (PongSessionController) read(preview, "game");
-            PowerUpEffects effects = (PowerUpEffects) read(read(items, "session"), "effects");
+            GameSession model = (GameSession) read(items, "session");
+            PowerUpEffects effects = (PowerUpEffects) read(model, "effects");
+            // Isolate paused-time accounting from random scoring and pickup replacement.
+            Ball ball = (Ball) read(model, "ball");
+            ball.setLocation(395, 209);
+            ball.setSpeed(0, 0);
+            set(read(model, "items"), "untilSpawn", Long.MAX_VALUE);
             for (int i = 0; i < 1999; i++) tick(preview);
+            assertFalse(items.isWaitingForServe(), "the fixture is an active rally, not a serve wait");
             effects.activate(0, Type.GROW);
             now.set(40_000_000_000L);
             preview.pulse();

@@ -76,13 +76,17 @@ final class PongArtwork {
         graphics.save();
         graphics.translate(24, TOP);
         graphics.scale(SCALE, SCALE);
+        paintTrail(graphics, trail, 5);
+        paintActors(graphics, state);
+        graphics.restore();
+    }
+
+    static void paintTrail(GraphicsContext graphics, List<Point2D> trail, double radius) {
         for (int i = 0; i < trail.size(); i++) {
             Point2D point = trail.get(i);
             graphics.setFill(Color.web(MenuStyle.MENU_MINT, (i + 1) * 0.025));
-            graphics.fillOval(point.getX() - 5, point.getY() - 5, 10, 10);
+            graphics.fillOval(point.getX() - radius, point.getY() - radius, radius * 2, radius * 2);
         }
-        paintActors(graphics, state);
-        graphics.restore();
     }
 
     static void paintActors(GraphicsContext graphics, GameSession.Snapshot state) {
@@ -92,7 +96,7 @@ final class PongArtwork {
         if (item != null) PowerUpIcons.paint(graphics, item.getType(), item.getX(), item.getY(),
                 PowerUpField.RADIUS * 2.0);
         int radius = state.getBallRadius();
-        graphics.setFill(Color.web(MenuStyle.MENU_TEXT));
+        graphics.setFill(PowerUpIcons.ballColour(state.getBallFlightMultiplier()));
         graphics.fillOval(state.getBallX() - (double) radius, state.getBallY() - (double) radius,
                 radius * 2.0, radius * 2.0);
     }
