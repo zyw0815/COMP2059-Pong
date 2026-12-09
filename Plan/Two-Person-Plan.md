@@ -148,6 +148,12 @@ GitHub [M05](https://github.com/zyw0815/COMP2059-Pong/milestone/6) 截止延至 
 
 **P11.1 phase-clear recovery, 9 December.** Zihui requested one shared life back for each completed Boss phase. Recovery is capped at three. Zihui clarified that the final victory result must retain the pre-recovery life count; only current lives receive the final-phase recovery. The revised build passed 316 Maven invocations and the affected 53 Boss/35 consistency assertions; physical and independent macOS checks of this recovery remain pending. Prior flight-rule results retain their dated scope. The changes are ready for the requested task-branch delivery; independent verification remains pending.
 
+**P11.1 macOS 结果与 MR 准备（12 月 9 日）。** 已核对 Yiwei 在 P11.1 Issue 的独立报告：316 项 Maven、52 个生产文件严格 Javadoc、79 个 Java 文件／原 608 条 Sonar 规则零问题、21 项 INFO 与 32 项其他 JavaFX 检查通过；实体玩法／导航、按键、道具反馈、暂停与焦点恢复正常，MAIN Exit 与 Boss 游戏中标题栏关闭两次正式 Maven 启动均 BUILD SUCCESS、退出码 0。共享测试计划按原日期和实际范围追加，未补造环境版本或逐项手测。39 项 TC-018 为 Pass；TC-018.26／.39／.43 的 Windows 新规则实体范围及 TC-018.35 的独立四配置受控复测仍 Planned；未新增 IDEA 扫描结果。
+
+**P11.1 MR 计划。** 先自检本次三份计划差异和九列表格，按共享文档与内部计划分两笔提交；获用户授权后推送现有任务分支。源为 `zihui-zeng/p11.1-add-solo-and-cooperative-breakout-with-boss`，目标 `develop`，负责人 xinguangjun、Reviewer zyw0815，里程碑 M05、标签 enhancement/test/M05，关联 GitHub Issue 73（学校编号另核对）。MR 使用 Summary／Verification／Related issue；说明规则、共用反馈与生命周期、316 项双端自动结果及各平台独立 GUI 数量，明确剩余 Planned 范围。不提前登记已批准／合并，不改 develop，不自动创建 MR。审核前核对源分支 CI 和待确认范围；合并时保留课程任务分支。
+
+**P11.1 MR 审查跟进（12 月 9 日稍后）。** 用户已创建 GitHub MR 82。截图中的两项意见已核对：未蓄力回拍错误重置 Fast 剩余穿透次数；MR 已写 macOS 结果，但记录当时尚未提交。已新增双方球拍／新旧蓄力的四输入回归，修前两项失败（20 分期望实际 30 分），修后完整 Windows 320 项通过。预算只在消费新蓄力时初始化，未蓄力回拍保留次数与倒计时。此前 macOS 316 项不扩写为修复后复测；TC-018.12 待 Yiwei 独立复测，当前 38 Pass、5 Planned，其余四项待确认范围保留。用户已授权将代码、测试、共享验证记录和内部交接分四笔提交并正常推送。MR 正文／评论仍仅提供用户手动填写，不直接修改云端；修复后的 macOS 复测及原四项待确认范围保留。
+
 **P12.1 数据与设置。** 本地 UTF-8 CSV 保存结果唯一标识、姓名、日期、模式、规则／难度、单人／合作、道具开关、胜负、得分／关卡及适用用时；所有支持模式进历史，可比配置才排名，经典双人可只进历史。确认排行资格与并列规则，验空／损坏／不可写／重启及数据保护。真实玩家数据不进 Git。八色和准确 INFO 必做，音效、额外动效与小幅界面优化只在必做完成后安排。
 
 **样式沿用。** 开工前读 `MenuStyle`、`NavigationPage`、`PongView`、`FxPage` 与相关图片／预览，启动现有页面对照；优先复用字体层级、配色、按钮状态／焦点、标题与内容基线、留白、遮罩和动效。新模式允许内容不同，不能自行换成另一套视觉风格。背景色更换只作用于约定表面，始终检查文字／球／球拍可读性。复核时把新旧页面并排看，并检查默认窗口、键盘、切换跳动／闪白；显著风格变化先让 Yiwei 确认。
