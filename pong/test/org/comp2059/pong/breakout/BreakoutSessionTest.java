@@ -257,6 +257,46 @@ class BreakoutSessionTest {
         }
     }
 
+    @ParameterizedTest
+    @CsvSource({"0,false", "1,false", "0,true", "1,true"})
+    @DisplayName("TC-018.12 Uncharged returns retain the remaining Fast budget; a fresh charge replaces it")
+    void fastReturnBudget(int player, boolean freshCharge) {
+        try (BreakoutSession game = active(true)) {
+            game.effects.activate(0, Type.FAST);
+            rebound(game, 0);
+            game.bricks.clear();
+            game.bricks.add(new Body(110, 200, 10, 20));
+            game.bricks.add(new Body(130, 200, 10, 20));
+            game.bricks.add(new Body(150, 200, 10, 20));
+            game.bricks.add(new Body(600, 200, 10, 20));
+            game.x = 100;
+            game.y = 210;
+            game.vx = 630;
+            game.vy = 0;
+            game.advance(10_000_000, 0, 0);
+            assertEquals(10, game.score);
+            assertEquals(1.5, game.flightMultiplier);
+            long remaining = game.flightNanos;
+            if (freshCharge) game.effects.activate(player, Type.FAST);
+            rebound(game, player);
+            assertNull(game.effects.snapshot().getShotType(player));
+            assertEquals(1.5, game.flightMultiplier);
+            if (freshCharge) assertEquals(PowerUpEffects.DURATION_NANOS, game.flightNanos);
+            else assertEquals(remaining - 10_000_000, game.flightNanos);
+            game.x = 120;
+            game.y = 210;
+            game.vx = 630;
+            game.vy = 0;
+            game.advance(45_000_000, 0, 0);
+            assertEquals(freshCharge ? 30 : 20, game.score);
+            assertEquals(freshCharge ? 1 : 2, game.bricks.size());
+            assertEquals(freshCharge ? 600 : 150, game.bricks.get(0).x);
+            assertEquals(-420, game.vx, 1e-9);
+            assertEquals(1, game.flightMultiplier);
+            assertEquals(0, game.flightNanos);
+        }
+    }
+
     @Test
     @DisplayName("TC-018.13 Slow rebounds normally without destroying or scoring a shield brick")
     void slowBrickContact() {
