@@ -48,13 +48,11 @@ final class PongView extends StackPane {
     private final Label resultScore = MenuStyle.label("", 26, MenuStyle.MENU_TEXT, false);
     private final Label go = MenuStyle.label("GO", 42, MenuStyle.MENU_MINT, true);
     private final Label openingRules = MenuStyle.label("", 20, MenuStyle.MENU_TEXT, false);
-    private final VBox opening = new VBox(8, MenuStyle.label("GET READY", 32, MenuStyle.MENU_MUTED, true),
-            openingNumber, openingRules);
+    private final VBox opening = GameOverlays.ready(openingNumber, openingRules);
     private final VBox point = new VBox(3, pointTitle, pointNumbers, pointCountdown);
     private final VBox result = new VBox(20, resultTitle, resultWinner, resultScore,
             new HBox(18, continueGame, mainMenu));
-    private final VBox menu = new VBox(18, MenuStyle.label("GAME MENU", 36, MenuStyle.MENU_TEXT, true),
-            resume, newGame, home, MenuStyle.label("Esc  ·  Close menu", 15, MenuStyle.MENU_MUTED, false));
+    private final VBox menu = GameOverlays.menu(resume, newGame, home);
     private final LongSupplier clock;
     private final CourtEffects courtEffects = new CourtEffects();
     private long pausedAt;
@@ -77,21 +75,9 @@ final class PongView extends StackPane {
         status.setMaxWidth(FIELD_WIDTH);
         BorderPane.setAlignment(status, Pos.CENTER);
         content.setTop(status);
-        MenuStyle.gameButton(resume, true);
-        MenuStyle.gameButton(newGame, false);
-        MenuStyle.gameButton(home, false);
         MenuStyle.gameButton(continueGame, true);
         MenuStyle.gameButton(mainMenu, false);
-        menu.setAlignment(Pos.CENTER);
-        menu.setStyle("-fx-background-color: rgba(13,18,25,0.84);");
-        menu.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
-        menu.managedProperty().bind(menu.visibleProperty());
-        menu.setVisible(false);
-        for (Button action : new Button[] {resume, newGame, home}) action.setMinWidth(300);
         canvas.setFocusTraversable(true);
-        opening.setAlignment(Pos.CENTER);
-        opening.setStyle("-fx-background-color: rgba(13,18,25,0.78);");
-        opening.setMouseTransparent(true);
         point.setAlignment(Pos.CENTER);
         point.setPadding(new Insets(12, 32, 12, 32));
         point.setMaxSize(370, 116);
@@ -104,7 +90,7 @@ final class PongView extends StackPane {
         result.managedProperty().bind(result.visibleProperty());
         for (Button action : new Button[] {continueGame, mainMenu}) action.setMinWidth(300);
         ((HBox) result.getChildren().get(3)).setAlignment(Pos.CENTER);
-        result.setStyle("-fx-background-color: rgba(13,18,25,0.84);");
+        result.setStyle(GameOverlays.MODAL_BACKGROUND);
         go.setMouseTransparent(true);
         go.setTranslateY(-65);
         StackPane court = new StackPane(canvas, opening, go, point);
