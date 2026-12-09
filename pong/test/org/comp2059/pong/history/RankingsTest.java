@@ -39,7 +39,7 @@ class RankingsTest {
     private static GameRecord classic(String level, boolean items, boolean win, int opponent, long time) {
         return new GameRecord(UUID.randomUUID().toString(), Instant.EPOCH,
                 new MatchIdentity("A", "Computer", MatchIdentity.Mode.COMPUTER, level, items),
-                new GameRecord.Score(11, opponent, 0, 0, win, time));
+                new GameRecord.Score(win ? 11 : 5, win ? opponent : 11, 0, 0, win, time));
     }
     private static GameRecord boss(int lives, long time) {
         return new GameRecord(UUID.randomUUID().toString(), Instant.EPOCH,

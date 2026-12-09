@@ -33,6 +33,7 @@ final class NavigationPage extends FxPage {
         final Runnable info;
         final Runnable home;
         final Runnable exit;
+        Runnable records = () -> { };
 
         Actions(Runnable start, Runnable options, Runnable info, Runnable home, Runnable exit) {
             this.start = start;
@@ -63,7 +64,7 @@ final class NavigationPage extends FxPage {
             preview = new ClassicPongPreview();
             sidebar = MenuStyle.sidebar("Pong", "Solo or two players \u00b7 One keyboard",
                     new VBox(6, button("Start", start, true), button("Option", options, false),
-                            button("Info", info, false), button("Exit", exit, false)));
+                            button("Info", info, false), button("Records", actions.records, false), button("Exit", exit, false)));
             content = preview.view();
         } else if (page == Page.OPTION) {
             sidebar = MenuStyle.sidebar("Option", "Settings", button("Back", home, false),
@@ -95,7 +96,11 @@ final class NavigationPage extends FxPage {
                 body("Collect items with your paddle. Long / Short: x1.5 / x0.5 size for 6 active seconds. Fast / Slow arms the collector's next hit for up to 6 active seconds."),
                 body("Blue / yellow outlines show unused Fast / Slow charges and keep player colours. After a charged hit, Fast balls are blue and Slow balls yellow in both modes; ordinary balls are white. A point in Classic clears all effects."),
                 body("Esc or focus loss pauses gameplay and timers. Resume explicitly with fresh input. New Game restarts; Exit to Main Menu returns home. MAIN Exit closes."));
-        VBox sections = new VBox(22, rules, boss, items);
+        VBox records = MenuStyle.section(text("Records and background settings", 21),
+                body("Enter names before Play. Natural game completion saves once to pong/data/history.csv. Abandoned games and demos are not saved. Records shows dated history; local two-player games are history-only."),
+                body("Computer victories rank within difficulty and power-up groups by score margin, then active time. Boss victories rank within solo/cooperative and power-up groups by completion lives before recovery, then active time. Equal performance shares a rank."),
+                body("Option offers eight saved background colours. Player and power-up colours keep their meaning. If saving fails, visit Records and retry before closing Pong."));
+        VBox sections = new VBox(22, rules, boss, items, records);
         sections.setMinWidth(0);
         sections.setMaxWidth(Double.MAX_VALUE);
         ScrollPane scroll = new ScrollPane(sections);

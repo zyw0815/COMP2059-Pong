@@ -6,18 +6,19 @@ import javafx.event.EventHandler;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.ButtonBase;
+import javafx.scene.control.TextInputControl;
 import javafx.scene.input.KeyEvent;
 
 /** Owns keyboard navigation for one menu scene; it never handles gameplay input. */
 final class MenuKeyboard implements AutoCloseable {
     private final Scene scene;
-    private final List<ButtonBase> controls;
+    private final List<Node> controls;
     private final EventHandler<KeyEvent> handler = this::pressed;
     private Runnable back;
     private boolean closed;
 
-    MenuKeyboard(Scene scene, List<? extends ButtonBase> controls,
-                 ButtonBase initialFocus, Runnable back) {
+    MenuKeyboard(Scene scene, List<? extends Node> controls,
+                 Node initialFocus, Runnable back) {
         this.scene = scene;
         this.controls = new ArrayList<>(controls);
         this.back = back;
@@ -27,6 +28,10 @@ final class MenuKeyboard implements AutoCloseable {
 
     private void pressed(KeyEvent event) {
         if (closed || event.isConsumed() || event.isAltDown() || event.isControlDown() || event.isMetaDown()) return;
+        Node owner = scene.getFocusOwner();
+        if (owner instanceof TextInputControl && event.getCode() != javafx.scene.input.KeyCode.TAB
+                && event.getCode() != javafx.scene.input.KeyCode.ESCAPE
+                && event.getCode() != javafx.scene.input.KeyCode.ENTER) return;
         switch (event.getCode()) {
             case TAB:
                 event.consume();
@@ -44,10 +49,10 @@ final class MenuKeyboard implements AutoCloseable {
                 break;
             case ENTER:
                 Node focused = scene.getFocusOwner();
-                if (controls.contains(focused)) {
+                if (focused instanceof ButtonBase && controls.contains(focused)) {
                     event.consume();
                     ((ButtonBase) focused).fire();
-                }
+                } else if (focused instanceof TextInputControl) { event.consume(); move(1); }
                 break;
             case ESCAPE:
                 if (back != null) {
@@ -68,7 +73,7 @@ final class MenuKeyboard implements AutoCloseable {
             } else {
                 index = Math.floorMod(index + direction, controls.size());
             }
-            ButtonBase candidate = controls.get(index);
+            Node candidate = controls.get(index);
             if (candidate.isVisible() && !candidate.isDisabled() && candidate.isFocusTraversable()) {
                 candidate.requestFocus();
                 return;

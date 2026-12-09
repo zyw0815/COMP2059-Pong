@@ -22,3 +22,6 @@ out/
 /pong/out/
 /pong/build/
 /pong/nbproject/private/
+
+# Local player history and settings
+/pong/data/

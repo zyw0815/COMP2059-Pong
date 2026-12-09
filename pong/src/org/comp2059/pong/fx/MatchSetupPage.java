@@ -16,7 +16,7 @@ import javafx.stage.Stage;
 /** Owns common setup navigation, preview and in-scene effect details without creating a playable session. */
 abstract class MatchSetupPage extends FxPage {
     final ModeLayout layout;
-    final List<ButtonBase> controls = new ArrayList<>();
+    final List<javafx.scene.Node> controls = new ArrayList<>();
     final Button play = ModeLayout.action("Play", true);
     final Button back = ModeLayout.action("Back", false);
     final Label summary = MenuStyle.label("", 17, MenuStyle.MENU_MUTED, false);
@@ -42,6 +42,15 @@ abstract class MatchSetupPage extends FxPage {
                 preview, summary, keys);
         VBox.setMargin(preview, new Insets(10, 0, 0, 0));
         back.setOnAction(event -> returnToModes.run());
+    }
+
+    NameInputs addNames(String first, String second, java.util.function.BiConsumer<String, String> change) {
+        NameInputs names = new NameInputs(first, second, change);
+        preview.setHeight(200);
+        layout.preview.setSpacing(12);
+        layout.preview.getChildren().add(names);
+        controls.add(names.first); controls.add(names.second);
+        return names;
     }
 
     void addPowerUps(SetupControls.PowerUps items, String explanation) {
@@ -75,7 +84,7 @@ abstract class MatchSetupPage extends FxPage {
         keyboard = new MenuKeyboard(scene, Arrays.asList(done), done, dismiss);
     }
 
-    private void installKeyboard(ButtonBase initial) {
+    private void installKeyboard(javafx.scene.Node initial) {
         keyboard = new MenuKeyboard(scene, controls, initial, returnToModes);
     }
 
@@ -90,7 +99,9 @@ abstract class MatchSetupPage extends FxPage {
     @Override final void release() {
         preview.close();
         if (keyboard != null) keyboard.close();
-        for (ButtonBase control : controls) control.setOnAction(null);
+        for (javafx.scene.Node control : controls) {
+            if (control instanceof ButtonBase) ((ButtonBase) control).setOnAction(null);
+        }
         controls.clear();
         root.getChildren().clear();
     }

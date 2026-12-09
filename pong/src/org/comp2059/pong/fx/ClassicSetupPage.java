@@ -13,6 +13,7 @@ final class ClassicSetupPage extends MatchSetupPage {
     private final SetupControls.Choice difficulty;
     private final SetupControls.PowerUps items;
     private final VBox difficultySection;
+    private NameInputs names;
 
     ClassicSetupPage(PongNavigation navigation, Runnable start, Runnable back) {
         super(new ModeLayout("Game Mode / Classic Pong", "Classic Pong", "Set up your match"),
@@ -36,6 +37,14 @@ final class ClassicSetupPage extends MatchSetupPage {
         refresh();
     }
 
+    ClassicSetupPage(PongNavigation navigation, Runnable start, Runnable back,
+                     String first, String second, java.util.function.BiConsumer<String, String> change) {
+        this(navigation, start, back);
+        names = addNames(first, second, change);
+        names.configuration(false, navigation.options().isComputer());
+        play.setOnAction(event -> { if (names.valid()) start.run(); });
+    }
+
     private void update() {
         navigation.selectOptions(new PongOptions(players.second.isSelected() ? Mode.COMPUTER : Mode.LOCAL,
                 difficulty.second.isSelected() ? Difficulty.HARD : Difficulty.EASY, items.toggle.isSelected()));
@@ -44,6 +53,7 @@ final class ClassicSetupPage extends MatchSetupPage {
 
     private void refresh() {
         PongOptions options = navigation.options();
+        if (names != null) names.configuration(false, options.isComputer());
         difficultySection.setVisible(options.isComputer());
         difficultySection.setManaged(options.isComputer());
         difficulty.first.setVisible(options.isComputer());

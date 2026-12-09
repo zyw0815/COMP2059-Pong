@@ -37,6 +37,9 @@ final class PongView extends StackPane {
     private final BorderPane content = new BorderPane();
     private final Label leftEffects = MenuStyle.label("", 13, MenuStyle.MENU_MUTED, false);
     private final Label rightEffects = MenuStyle.label("", 13, MenuStyle.MENU_MUTED, false);
+    private String firstName = "Player 1";
+    private String secondName = "Player 2";
+    private final Label recordNotice = MenuStyle.label("", 15, MenuStyle.MENU_MUTED, false);
     private PongOptions options = PongOptions.DEFAULT;
     private final GaussianBlur backdropBlur = new GaussianBlur(12);
     private final Label openingNumber = MenuStyle.label("3", 72, MenuStyle.MENU_TEXT, true);
@@ -66,6 +69,7 @@ final class PongView extends StackPane {
 
     PongView(LongSupplier clock) {
         this.clock = clock;
+        result.getChildren().add(recordNotice);
         content.setPadding(new Insets(24));
         leftEffects.setMinWidth(FIELD_WIDTH / 2.0);
         rightEffects.setMinWidth(FIELD_WIDTH / 2.0);
@@ -111,7 +115,7 @@ final class PongView extends StackPane {
     void render(GameSession.Snapshot state, boolean running, boolean waiting, int seconds) {
         options = state.getOptions();
         leftEffects.setText(playerName(1) + effectText(state.getEffects(), 0));
-        String rightName = options.isComputer() ? "Computer / " + options.getDifficulty() : "Player 2";
+        String rightName = options.isComputer() ? "Computer / " + options.getDifficulty() : secondName;
         rightEffects.setText(rightName + effectText(state.getEffects(), 1));
         long now = presentationNow();
         if (waiting || !running || state.getGameWinner() != 0) courtEffects.clear();
@@ -229,10 +233,11 @@ final class PongView extends StackPane {
         courtEffects.paintRipples(graphics);
     }
 
-    private String playerName(int player) {
-        if (!options.isComputer()) return "Player " + player;
-        return player == 1 ? "You" : "Computer";
-    }
+    void setNames(String first, String second) { firstName = first; secondName = second; }
+
+    void setRecordNotice(String text) { recordNotice.setText(text); }
+
+    private String playerName(int player) { return player == 1 ? firstName : secondName; }
 
     private static String effectText(PowerUpEffects.Snapshot effects, int player) {
         String text = "";

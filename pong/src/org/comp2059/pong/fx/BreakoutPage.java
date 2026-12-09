@@ -69,6 +69,8 @@ final class BreakoutPage extends FxPage {
     private final AnimationTimer timer = new AnimationTimer() {
         @Override public void handle(long now) { controller.pulse(now); render(); }
     };
+    private LocalRecords.Capture capture;
+    private final Label recordNotice = MenuStyle.label("", 15, MenuStyle.MENU_MUTED, false);
     private Scene scene;
     private Stage stage;
     private MenuKeyboard keyboard;
@@ -115,6 +117,12 @@ final class BreakoutPage extends FxPage {
         modal.setVisible(false);
         modal.managedProperty().bind(modal.visibleProperty());
         root.getChildren().addAll(content, modal);
+    }
+
+    BreakoutPage(boolean cooperative, boolean items, Runnable newGame, Runnable mainMenu, LocalRecords.Capture capture) {
+        this(cooperative, items, newGame, mainMenu);
+        this.capture = capture;
+        overlay.getChildren().add(recordNotice);
     }
 
     @Override
@@ -167,6 +175,7 @@ final class BreakoutPage extends FxPage {
 
     private void render() {
         BreakoutSnapshot state = controller.snapshot();
+        if (capture != null) { capture.boss(state.result); recordNotice.setText(capture.notice()); }
         if (state.state == State.SERVING || state.state == State.WON || state.state == State.LOST) {
             courtEffects.clear();
         } else {

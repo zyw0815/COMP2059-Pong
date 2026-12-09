@@ -7,6 +7,7 @@ final class BreakoutSetupPage extends MatchSetupPage {
     private final SetupControls.Choice players;
     private final SetupControls.PowerUps items;
     private final BiConsumer<Boolean, Boolean> changed;
+    private NameInputs names;
 
     BreakoutSetupPage(boolean coop, boolean withItems, BiConsumer<Boolean, Boolean> changed,
                       Runnable start, Runnable back) {
@@ -30,6 +31,17 @@ final class BreakoutSetupPage extends MatchSetupPage {
         refresh();
     }
 
+    BreakoutSetupPage(boolean coop, boolean withItems, BiConsumer<Boolean, Boolean> changed,
+                      Runnable start, Runnable back, NameInputs names) {
+        this(coop, withItems, changed, start, back);
+        this.names = names;
+        preview.setHeight(200); preview.select(true, coop);
+        layout.preview.setSpacing(12); layout.preview.getChildren().add(names);
+        controls.add(names.first); controls.add(names.second);
+        names.configuration(!coop, false);
+        play.setOnAction(event -> { if (names.valid()) start.run(); });
+    }
+
     private void update() {
         changed.accept(players.second.isSelected(), items.toggle.isSelected());
         preview.select(true, players.second.isSelected());
@@ -38,6 +50,7 @@ final class BreakoutSetupPage extends MatchSetupPage {
 
     private void refresh() {
         boolean coop = players.second.isSelected();
+        if (names != null) names.configuration(!coop, false);
         summary.setText((coop ? "Cooperative" : "Solo") + " · Power-ups "
                 + (items.toggle.isSelected() ? "on" : "off"));
         keys.setText(coop ? "Rear: Q / A     Front: ↑ / ↓" : "Q / A  Move");

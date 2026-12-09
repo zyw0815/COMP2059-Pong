@@ -11,6 +11,8 @@ final class GamePage extends FxPage {
     private final Runnable newGame;
     private final Runnable home;
     private FxPongController controller;
+    private LocalRecords.Capture capture;
+    private org.comp2059.pong.RoundObserver recordedRound;
 
     GamePage(PongSessionController game, Runnable newGame, Runnable home) {
         this(new PongView(), game, newGame, home);
@@ -24,8 +26,21 @@ final class GamePage extends FxPage {
         this.home = home;
     }
 
+    GamePage(PongSessionController game, Runnable newGame, Runnable home, LocalRecords.Capture capture) {
+        this(game, newGame, home);
+        this.capture = capture;
+        view.setNames(capture.match.first, capture.match.second);
+    }
+
     @Override
     void bind(Scene scene, Stage stage) {
+        if (capture != null) {
+            recordedRound = result -> {
+                capture.classic(result, game.snapshot().getActiveNanos());
+                view.setRecordNotice(capture.notice());
+            };
+            game.addRoundObserver(recordedRound);
+        }
         controller = new FxPongController(game, view, scene, stage);
         view.newGame.setOnAction(event -> newGame.run());
         view.home.setOnAction(event -> home.run());
@@ -39,6 +54,7 @@ final class GamePage extends FxPage {
         if (controller != null) {
             controller.close();
         }
+        if (recordedRound != null) game.removeRoundObserver(recordedRound);
         game.close();
     }
 }

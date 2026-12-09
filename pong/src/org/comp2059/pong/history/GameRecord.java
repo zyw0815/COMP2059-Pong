@@ -22,6 +22,24 @@ public final class GameRecord {
         this.completedAt = Objects.requireNonNull(completedAt, "completedAt");
         this.match = Objects.requireNonNull(match, "match");
         this.score = Objects.requireNonNull(score, "score");
+        validateCompletion();
+    }
+
+    private void validateCompletion() {
+        boolean classic = match.mode == MatchIdentity.Mode.LOCAL || match.mode == MatchIdentity.Mode.COMPUTER;
+        boolean valid = classic ? validClassic() : validBoss();
+        if (!valid) throw new IllegalArgumentException("Record must describe a natural terminal game");
+    }
+
+    private boolean validClassic() {
+        return score.phase == 0 && score.lives == 0 && Math.max(score.points, score.opponent) >= 11
+                && Math.abs((long) score.points - score.opponent) >= 2
+                && score.victory == (score.points > score.opponent);
+    }
+
+    private boolean validBoss() {
+        if (score.opponent != 0 || score.points > 460 || score.points % 10 != 0 || score.phase < 1) return false;
+        return score.victory ? score.phase == 3 && score.points == 460 && score.lives > 0 : score.lives == 0;
     }
 
     /** Terminal values; Boss lives are captured before final-phase recovery. */

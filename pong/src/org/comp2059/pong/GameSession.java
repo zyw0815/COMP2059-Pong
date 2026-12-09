@@ -48,6 +48,7 @@ public final class GameSession {
     private final PowerUpEffects effects = new PowerUpEffects();
     private final PowerUpField items;
     private boolean inputEnabled;
+    private long activeNanos;
     private long leftPaddleRemainder;
     private long rightPaddleRemainder;
 
@@ -85,6 +86,7 @@ public final class GameSession {
                 PLAYFIELD_INSET, width - PLAYFIELD_INSET,
                 PLAYFIELD_INSET, height - PLAYFIELD_INSET);
         score.reset();
+        activeNanos = 0;
         resetPositions();
         notifyScores();
     }
@@ -296,6 +298,7 @@ public final class GameSession {
      * @return whether the tick awarded a point
      */
     public boolean advanceTick() {
+        if (score.gameWinner() == 0) activeNanos += TICK_MILLIS * 1_000_000L;
         if (score.gameWinner() != 0) return false;
         if (options.hasPowerUps()) {
             effects.advance(TICK_MILLIS * 1_000_000L);
@@ -379,6 +382,7 @@ public final class GameSession {
         private final PongOptions options;
         private final int ballX;
         private final int ballY;
+        private final long activeNanos;
         private final int ballRadius;
         private final double ballVelocityX;
         private final double ballVelocityY;
@@ -394,6 +398,7 @@ public final class GameSession {
         private final List<ImpactHistory.Impact> impacts;
 
         private Snapshot(GameSession session) {
+            activeNanos = session.activeNanos;
             PlayfieldBounds bounds = session.playfield;
             Ball ball = session.ball;
             Paddle leftModel = session.paddles[0];
@@ -452,6 +457,11 @@ public final class GameSession {
          * @return 1 for ordinary flight, 1.5 for Fast or 0.5 for Slow
          */
         public double getBallFlightMultiplier() { return ballFlightMultiplier; }
+
+        /** Returns elapsed simulated ball-play time, excluding controller waits and pause.
+         * @return active duration in nanoseconds, retained at completion
+         */
+        public long getActiveNanos() { return activeNanos; }
 
         /** Returns the walls and scoring lines in drawing coordinates.
          * @return the walls and scoring lines in drawing coordinates
