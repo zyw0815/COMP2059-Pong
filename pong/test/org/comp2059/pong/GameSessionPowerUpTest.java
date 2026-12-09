@@ -206,12 +206,40 @@ class GameSessionPowerUpTest {
             game.advanceTick();
         }
         assertEquals(3.3 * type.getMultiplier(), game.snapshot().getBallVelocityX(), 1e-9);
+        assertEquals(type.getMultiplier(), game.snapshot().getBallFlightMultiplier());
         game.ball().setLocation(395, 209);
         game.advanceTick();
         assertEquals(3.3, game.snapshot().getBallVelocityX(), 1e-9);
+        assertEquals(1, game.snapshot().getBallFlightMultiplier());
         game.ball().setLocation(768, 209);
         game.advanceTick();
         assertEquals(-3.6, game.snapshot().getBallVelocityX(), 1e-9);
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = Type.class, names = {"FAST", "SLOW"})
+    @DisplayName("TC-018.44 Active ball feedback is immutable, separate from charges and cleared by returns or stop")
+    void capturesActiveFlightForPresentation(Type type) throws Exception {
+        effects().activate(0, type);
+        GameSession.Snapshot charged = game.snapshot();
+        assertEquals(1, charged.getBallFlightMultiplier());
+        game.ball().setLocation(22, 209);
+        game.ball().setSpeed(-3, 0);
+        game.advanceTick();
+        GameSession.Snapshot flight = game.snapshot();
+        assertEquals(type.getMultiplier(), flight.getBallFlightMultiplier());
+        assertNull(flight.getEffects().getShotType(0));
+        game.ball().setLocation(768, 209);
+        game.advanceTick();
+        assertEquals(1, game.snapshot().getBallFlightMultiplier());
+        assertEquals(type.getMultiplier(), flight.getBallFlightMultiplier());
+        assertEquals(1, charged.getBallFlightMultiplier());
+        effects().activate(0, type);
+        game.ball().setLocation(22, 209);
+        game.ball().setSpeed(-3, 0);
+        game.advanceTick();
+        game.stop();
+        assertEquals(1, game.snapshot().getBallFlightMultiplier());
     }
 
     private void slowLeftHit() throws Exception {
