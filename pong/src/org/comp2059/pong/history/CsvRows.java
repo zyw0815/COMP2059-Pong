@@ -16,12 +16,11 @@ final class CsvRows {
     static List<String> read(String line) {
         List<String> result = new ArrayList<>();
         int position = 0;
-        while (position <= line.length()) {
+        do {
             Field field = field(line, position);
             result.add(field.text);
             position = field.next;
-            if (position > line.length()) break;
-        }
+        } while (position <= line.length());
         return result;
     }
 

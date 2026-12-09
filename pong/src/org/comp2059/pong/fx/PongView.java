@@ -212,7 +212,7 @@ final class PongView extends StackPane {
 
     private void drawCourt(GameSession.Snapshot state) {
         GraphicsContext graphics = canvas.getGraphicsContext2D();
-        graphics.setFill(BackgroundTheme.court(canvas));
+        graphics.setFill(BackgroundTheme.courtColour(canvas));
         graphics.fillRect(0, 0, FIELD_WIDTH, FIELD_HEIGHT);
         PlayfieldBounds bounds = state.getPlayfield();
         graphics.setStroke(Color.web("#405268", 0.16));

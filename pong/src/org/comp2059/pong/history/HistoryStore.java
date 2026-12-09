@@ -25,23 +25,23 @@ public final class HistoryStore {
     public HistoryStore(Path file) { this.file = file.toAbsolutePath().normalize(); }
 
     /** Saves a previously unseen ID; retries and new store instances cannot duplicate its row.
-     * @param record immutable completed game
+     * @param entry immutable completed game
      * @return true for a new row, false for an already stored ID
      * @throws IOException when storage is inaccessible, corrupt or cannot be replaced atomically
      */
-    public synchronized boolean save(GameRecord record) throws IOException {
+    public synchronized boolean save(GameRecord entry) throws IOException {
         Files.createDirectories(file.getParent());
         Path lockPath = file.resolveSibling(file.getFileName() + ".lock");
         try (FileChannel channel = FileChannel.open(lockPath, StandardOpenOption.CREATE, StandardOpenOption.WRITE);
                 FileLock lock = channel.lock()) {
             if (!lock.isValid()) throw new IOException("History lock unavailable");
             Load loaded = load();
-            for (GameRecord previous : loaded.records) if (previous.id.equals(record.id)) return false;
+            for (GameRecord previous : loaded.records) if (previous.id.equals(entry.id)) return false;
             if (!loaded.warning.isEmpty()) throw new IOException("History needs repair; original file preserved");
             List<String> rows = new ArrayList<>();
             rows.add(RecordCsv.HEADER);
             for (GameRecord previous : loaded.records) rows.add(RecordCsv.write(previous));
-            rows.add(RecordCsv.write(record));
+            rows.add(RecordCsv.write(entry));
             replace(rows);
             return true;
         }
@@ -53,7 +53,9 @@ public final class HistoryStore {
             byte[] bytes = (String.join("\n", rows) + "\n").getBytes(StandardCharsets.UTF_8);
             try (FileChannel channel = FileChannel.open(temporary, StandardOpenOption.WRITE)) {
                 ByteBuffer buffer = ByteBuffer.wrap(bytes);
-                while (buffer.hasRemaining()) channel.write(buffer);
+                while (buffer.hasRemaining()) {
+                    if (channel.write(buffer) <= 0) throw new IOException("History write made no progress");
+                }
                 channel.force(true);
             }
             Files.move(temporary, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
@@ -80,9 +82,9 @@ public final class HistoryStore {
         int rejected = 0;
         for (int i = 1; i < lines.size(); i++) {
             try {
-                GameRecord record = RecordCsv.read(lines.get(i));
-                if (!ids.add(record.id)) throw new IllegalArgumentException("Duplicate ID");
-                records.add(record);
+                GameRecord entry = RecordCsv.read(lines.get(i));
+                if (!ids.add(entry.id)) throw new IllegalArgumentException("Duplicate ID");
+                records.add(entry);
             } catch (IllegalArgumentException | java.time.DateTimeException e) { rejected++; }
         }
         return new Load(records, rejected == 0 ? "" : rejected + " invalid history row(s); original file preserved.");

@@ -70,7 +70,7 @@ final class ModePreview extends Canvas implements AutoCloseable {
 
     private GraphicsContext background() {
         GraphicsContext g = getGraphicsContext2D();
-        g.setFill(BackgroundTheme.court(this));
+        g.setFill(BackgroundTheme.courtColour(this));
         g.fillRect(0, 0, getWidth(), getHeight());
         g.setStroke(Color.web(MenuStyle.BOSS_ARMOUR, .13));
         g.setLineWidth(.5);

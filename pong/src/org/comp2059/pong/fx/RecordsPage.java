@@ -28,7 +28,6 @@ import org.comp2059.pong.history.Rankings;
 final class RecordsPage extends FxPage {
     private final BorderPane root;
     private final LocalRecords records;
-    private final Runnable home;
     private final TableView<Row> table = new TableView<>();
     private final ComboBox<String> group = new ComboBox<>();
     private final Button history = ModeLayout.action("History", false);
@@ -42,7 +41,7 @@ final class RecordsPage extends FxPage {
     RecordsPage(LocalRecords records, Runnable home) { this(new BorderPane(), records, home); }
 
     private RecordsPage(BorderPane root, LocalRecords records, Runnable home) {
-        super(root); this.root = root; this.records = records; this.home = home;
+        super(root); this.root = root; this.records = records;
         root.setPadding(new Insets(26, 60, 24, 60));
         Label path = MenuStyle.label("Pong / Records", 16, MenuStyle.MENU_MUTED, false); path.setMinHeight(44);
         group.getItems().addAll(groups()); group.getSelectionModel().selectFirst();
@@ -85,12 +84,16 @@ final class RecordsPage extends FxPage {
 
     private void refresh() {
         group.setVisible(ranking); group.setManaged(ranking);
+        history.setText(ranking ? "History" : "✓  History");
+        rankings.setText(ranking ? "✓  Rankings" : "Rankings");
         explanation.setText(ranking ? "Victories only · Classic: score margin, then active time. Boss: completion lives, then active time. Equal performance shares a rank."
                 : "Newest first · All naturally completed games. Local two-player Pong is history-only; abandoned games and demos are not saved.");
         try {
             HistoryStore.Load loaded = records.store.load();
             List<GameRecord> selected = ranking ? Rankings.select(loaded.records, group.getValue()) : Rankings.history(loaded.records);
-            List<Row> rows = new ArrayList<>(); int rank = 0; GameRecord previous = null;
+            List<Row> rows = new ArrayList<>();
+            int rank = 0;
+            GameRecord previous = null;
             for (GameRecord game : selected) {
                 if (previous == null || Rankings.comparePerformance(previous, game) != 0) rank = rows.size() + 1;
                 rows.add(new Row(ranking ? Integer.toString(rank) : "—", game)); previous = game;
@@ -139,7 +142,8 @@ final class RecordsPage extends FxPage {
         for (Button button : new Button[] {history, rankings, retry, back}) button.setOnAction(null);
     }
     private static final class Row {
-        final String rank; final GameRecord game;
+        final String rank;
+        final GameRecord game;
         Row(String rank, GameRecord game) { this.rank = rank; this.game = game; }
     }
 }

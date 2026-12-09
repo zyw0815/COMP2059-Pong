@@ -16,8 +16,8 @@ public final class Rankings {
      */
     public static List<GameRecord> select(List<GameRecord> records, String group) {
         List<GameRecord> result = new ArrayList<>();
-        for (GameRecord record : records) {
-            if (record.match.mode != Mode.LOCAL && record.score.victory && record.match.group().equals(group)) result.add(record);
+        for (GameRecord entry : records) {
+            if (entry.match.mode != Mode.LOCAL && entry.score.victory && entry.match.group().equals(group)) result.add(entry);
         }
         result.sort(Rankings::compareDisplay);
         return result;
@@ -29,9 +29,10 @@ public final class Rankings {
      * @return negative when first ranks higher, zero for a performance tie
      */
     public static int comparePerformance(GameRecord first, GameRecord second) {
-        int a = metric(first), b = metric(second);
+        int a = metric(first);
+        int b = metric(second);
         int primary = Integer.compare(b, a);
-        return primary != 0 ? primary : Long.compare(first.score.activeNanos, second.score.activeNanos);
+        return primary == 0 ? Long.compare(first.score.activeNanos, second.score.activeNanos) : primary;
     }
 
     /** Returns newest history first without modifying its input.
@@ -50,7 +51,7 @@ public final class Rankings {
         return result == 0 ? first.id.compareTo(second.id) : result;
     }
 
-    private static int metric(GameRecord record) {
-        return record.match.mode == Mode.COMPUTER ? record.score.points - record.score.opponent : record.score.lives;
+    private static int metric(GameRecord entry) {
+        return entry.match.mode == Mode.COMPUTER ? entry.score.points - entry.score.opponent : entry.score.lives;
     }
 }

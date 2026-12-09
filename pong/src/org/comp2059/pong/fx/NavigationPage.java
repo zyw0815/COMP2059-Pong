@@ -66,10 +66,6 @@ final class NavigationPage extends FxPage {
                     new VBox(6, button("Start", start, true), button("Option", options, false),
                             button("Info", info, false), button("Records", actions.records, false), button("Exit", exit, false)));
             content = preview.view();
-        } else if (page == Page.OPTION) {
-            sidebar = MenuStyle.sidebar("Option", "Settings", button("Back", home, false),
-                    body("No settings are available yet."));
-            content = PongArtwork.staticPreview();
         } else if (page == Page.INFO) {
             sidebar = MenuStyle.sidebar("Info", "Controls and rules", button("Back", home, false),
                     new VBox(24, player("Player 1", "Q", "A", MenuStyle.MENU_MINT),

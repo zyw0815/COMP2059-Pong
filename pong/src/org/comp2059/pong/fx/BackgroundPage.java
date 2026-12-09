@@ -59,7 +59,8 @@ final class BackgroundPage extends FxPage {
         keyboard = new MenuKeyboard(scene, controls, choices.get(settings.theme.ordinal()), home);
     }
     @Override void release() {
-        if (keyboard != null) keyboard.close(); back.setOnAction(null);
+        if (keyboard != null) keyboard.close();
+        back.setOnAction(null);
         for (Button choice : choices) choice.setOnAction(null);
     }
 }

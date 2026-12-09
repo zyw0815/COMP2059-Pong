@@ -30,7 +30,7 @@ enum BackgroundTheme {
         }
     }
 
-    static Color court(Canvas canvas) {
+    static Color courtColour(Canvas canvas) {
         return Color.web(current(canvas.getScene()).court);
     }
 

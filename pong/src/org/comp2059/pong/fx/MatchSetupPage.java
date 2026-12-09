@@ -1,7 +1,7 @@
 package org.comp2059.pong.fx;
 
 import java.util.ArrayList;
-import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -81,7 +81,7 @@ abstract class MatchSetupPage extends FxPage {
             done.setOnAction(null);
         };
         done.setOnAction(event -> dismiss.run());
-        keyboard = new MenuKeyboard(scene, Arrays.asList(done), done, dismiss);
+        keyboard = new MenuKeyboard(scene, Collections.singletonList(done), done, dismiss);
     }
 
     private void installKeyboard(javafx.scene.Node initial) {

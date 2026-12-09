@@ -1,6 +1,5 @@
 package org.comp2059.pong.fx;
 
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -10,8 +9,6 @@ import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.VBox;
-import javafx.scene.layout.Region;
 import javafx.scene.paint.Color;
 import org.comp2059.pong.GameSession;
 import org.comp2059.pong.PowerUpField;
@@ -24,37 +21,12 @@ final class PongArtwork {
     private static final double TOP = (HEIGHT - PongView.FIELD_HEIGHT * SCALE) / 2;
     private static final Map<String, Image> PADDLE_IMAGES = new HashMap<>();
     private static Image background;
-    private static Image court;
 
     private PongArtwork() { }
 
     static ImageView background() {
         if (background == null) background = createBackground();
         return new ImageView(background);
-    }
-
-    static ImageView image() {
-        if (court == null) {
-            Canvas canvas = new Canvas(WIDTH, HEIGHT);
-            GraphicsContext graphics = canvas.getGraphicsContext2D();
-            graphics.drawImage(background().getImage(), 0, 0);
-            GameSession sample = new GameSession();
-            sample.reset(PongView.FIELD_WIDTH, PongView.FIELD_HEIGHT);
-            paint(graphics, sample.snapshot(), Collections.emptyList());
-            court = snapshot(canvas);
-        }
-        ImageView image = new ImageView(court);
-        image.setAccessibleText("Classic Pong court illustration");
-        return image;
-    }
-
-    static Region staticPreview() {
-        ImageView illustration = image();
-        illustration.setPreserveRatio(true);
-        VBox content = new VBox(18, MenuStyle.label(ClassicPongPreview.MODE_NAME, 28,
-                MenuStyle.MENU_TEXT, false), illustration);
-        content.setMouseTransparent(true);
-        return MenuStyle.centeredPreview(content);
     }
 
     static ImageView paddleImage(String colour) {
