@@ -26,20 +26,21 @@ class HistoryStoreTest {
         assertEquals(original.match.first, reloaded.match.first);
         assertEquals(original.match.second, reloaded.match.second);
         assertEquals(original.id, reloaded.id);
-        assertThrows(UnsupportedOperationException.class, () -> store.read().clear());
+        java.util.List<GameRecord> immutable = store.read();
+        assertThrows(UnsupportedOperationException.class, immutable::clear);
     }
 
     @Test
     void damagedRowsRemainOnDiskAndValidRowsRemainVisible() throws IOException {
         Path file = directory.resolve("history.csv");
         HistoryStore store = new HistoryStore(file);
-        store.save(CompletionRecorderTest.record());
-        Files.write(file, Arrays.asList("broken", "\"unclosed", RecordCsv.write(CompletionRecorderTest.record())
+        store.save(CompletionRecorderTest.sample());
+        Files.write(file, Arrays.asList("broken", "\"unclosed", RecordCsv.write(CompletionRecorderTest.sample())
                 .replace("2026-12-09T12:00:00Z", "invalid-date")), StandardCharsets.UTF_8, java.nio.file.StandardOpenOption.APPEND);
         byte[] damaged = Files.readAllBytes(file);
         assertEquals(1, store.load().records.size());
         assertFalse(store.load().warning.isEmpty());
-        assertThrows(IOException.class, () -> store.save(CompletionRecorderTest.record()));
+        assertThrows(IOException.class, () -> store.save(CompletionRecorderTest.sample()));
         assertArrayEquals(damaged, Files.readAllBytes(file));
     }
 
@@ -49,18 +50,20 @@ class HistoryStoreTest {
         Files.write(file, new byte[0]);
         HistoryStore store = new HistoryStore(file);
         assertTrue(store.read().isEmpty());
-        assertTrue(store.save(CompletionRecorderTest.record()));
+        assertTrue(store.save(CompletionRecorderTest.sample()));
         Files.write(file, Collections.singletonList("unrecognized-format"), StandardCharsets.UTF_8);
         byte[] before = Files.readAllBytes(file);
-        assertThrows(IOException.class, () -> store.save(CompletionRecorderTest.record()));
+        assertThrows(IOException.class, () -> store.save(CompletionRecorderTest.sample()));
         assertArrayEquals(before, Files.readAllBytes(file));
     }
 
     @Test
     void rejectsUnsupportedRulesAndInvalidBooleans() {
-        String valid = RecordCsv.write(CompletionRecorderTest.record());
-        assertThrows(IllegalArgumentException.class, () -> RecordCsv.read(valid.replace("classic-11-winby2-v1", "future-rules")));
-        assertThrows(IllegalArgumentException.class, () -> RecordCsv.read(valid.replace("\"true\"", "\"maybe\"")));
+        String valid = RecordCsv.write(CompletionRecorderTest.sample());
+        String future = valid.replace("classic-11-winby2-v1", "future-rules");
+        String invalidBoolean = valid.replace("\"true\"", "\"maybe\"");
+        assertThrows(IllegalArgumentException.class, () -> RecordCsv.read(future));
+        assertThrows(IllegalArgumentException.class, () -> RecordCsv.read(invalidBoolean));
         assertThrows(IllegalArgumentException.class, () -> new MatchIdentity("bad\nname", "x", MatchIdentity.Mode.LOCAL, "NONE", false));
     }
 }

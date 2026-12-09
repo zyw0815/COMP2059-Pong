@@ -18,12 +18,12 @@ class CompletionRecorderTest {
         HistoryStore store = new HistoryStore(directory.resolve("history.csv"));
         CompletionRecorder recorder = new CompletionRecorder(store);
         AtomicInteger captures = new AtomicInteger();
-        GameRecord record = record();
-        for (int i = 0; i < 5; i++) recorder.complete(true, () -> { captures.incrementAndGet(); return record; });
+        GameRecord sample = sample();
+        for (int i = 0; i < 5; i++) recorder.complete(true, () -> { captures.incrementAndGet(); return sample; });
         recorder.retry();
         assertEquals(1, captures.get());
         assertEquals(1, store.read().size());
-        assertFalse(new HistoryStore(directory.resolve("history.csv")).save(record));
+        assertFalse(new HistoryStore(directory.resolve("history.csv")).save(sample));
         assertEquals(1, store.read().size());
     }
 
@@ -31,7 +31,7 @@ class CompletionRecorderTest {
     void incompleteAndAbandonedGamesNeverCapture() throws IOException {
         HistoryStore store = new HistoryStore(directory.resolve("history.csv"));
         CompletionRecorder recorder = new CompletionRecorder(store);
-        recorder.complete(false, () -> { fail("Incomplete game captured"); return record(); });
+        recorder.complete(false, () -> { fail("Incomplete game captured"); return sample(); });
         recorder.retry();
         assertTrue(store.read().isEmpty());
         assertFalse(Files.exists(directory.resolve("history.csv")));
@@ -43,11 +43,11 @@ class CompletionRecorderTest {
         Files.write(blocker, new byte[] {1});
         HistoryStore store = new HistoryStore(blocker.resolve("history.csv"));
         CompletionRecorder recorder = new CompletionRecorder(store);
-        GameRecord original = record();
+        GameRecord original = sample();
         AtomicInteger captures = new AtomicInteger();
         assertThrows(IOException.class, () -> recorder.complete(true, () -> { captures.incrementAndGet(); return original; }));
         Files.delete(blocker);
-        recorder.complete(true, () -> { fail("Duplicate callback replaced failed result"); return record(); });
+        recorder.complete(true, () -> { fail("Duplicate callback replaced failed result"); return sample(); });
         recorder.retry();
         assertEquals(1, captures.get());
         assertEquals(original.id, store.read().get(0).id);
@@ -57,12 +57,12 @@ class CompletionRecorderTest {
     @Test
     void twoGamesWithIdenticalPerformanceStillSaveTwoRows() throws IOException {
         HistoryStore store = new HistoryStore(directory.resolve("history.csv"));
-        new CompletionRecorder(store).complete(true, CompletionRecorderTest::record);
-        new CompletionRecorder(store).complete(true, CompletionRecorderTest::record);
+        new CompletionRecorder(store).complete(true, CompletionRecorderTest::sample);
+        new CompletionRecorder(store).complete(true, CompletionRecorderTest::sample);
         assertEquals(2, store.read().size());
     }
 
-    static GameRecord record() {
+    static GameRecord sample() {
         return new GameRecord(UUID.randomUUID().toString(), Instant.parse("2026-12-09T12:00:00Z"),
                 new MatchIdentity("Player 1", "Computer", MatchIdentity.Mode.COMPUTER, "EASY", true),
                 new GameRecord.Score(11, 5, 0, 0, true, 12_000_000_000L));

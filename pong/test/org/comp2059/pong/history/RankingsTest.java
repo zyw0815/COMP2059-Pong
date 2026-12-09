@@ -2,6 +2,7 @@ package org.comp2059.pong.history;
 
 import java.time.Instant;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -15,7 +16,7 @@ class RankingsTest {
                 classic("EASY", true, true, 7, 10), classic("EASY", false, false, 6, 10),
                 new GameRecord(UUID.randomUUID().toString(), Instant.EPOCH,
                     new MatchIdentity("A", "B", MatchIdentity.Mode.LOCAL, "NONE", false), easy.score));
-        assertEquals(Arrays.asList(easy), Rankings.select(all, easy.match.group()));
+        assertEquals(Collections.singletonList(easy), Rankings.select(all, easy.match.group()));
         assertEquals(5, Rankings.history(all).size());
     }
 
