@@ -83,7 +83,7 @@ public final class HistoryStore {
                 GameRecord record = RecordCsv.read(lines.get(i));
                 if (!ids.add(record.id)) throw new IllegalArgumentException("Duplicate ID");
                 records.add(record);
-            } catch (IllegalArgumentException e) { rejected++; }
+            } catch (IllegalArgumentException | java.time.DateTimeException e) { rejected++; }
         }
         return new Load(records, rejected == 0 ? "" : rejected + " invalid history row(s); original file preserved.");
     }
