@@ -17,4 +17,13 @@ class UiTextTest {
         assertEquals("经典 · 困难 · 有道具", UiText.translate("Classic · Hard · items on", true));
         assertEquals("阶段 2 / 3  ·  生命 1  ·  得分 240", UiText.translate("Phase 2 / 3  ·  Lives 1  ·  Score 240", true));
     }
+    @Test void paddleAndChargedShotDescriptionsAreLocalized() {
+        assertEquals("球拍变长", UiText.translate("Long paddle", true));
+        assertEquals("球拍缩短", UiText.translate("Short paddle", true));
+        assertEquals("加速击球", UiText.translate("Fast shot", true));
+        assertEquals("减速击球", UiText.translate("Slow shot", true));
+        assertEquals("Q/A: 球拍缩短 5s / 加速击球 已充能",
+                UiText.translate("Q/A: Short paddle 5s / Fast shot charged", true));
+    }
+
 }

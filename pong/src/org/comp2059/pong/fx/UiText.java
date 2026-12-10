@@ -39,7 +39,7 @@ final class UiText {
             {"(\\d+) result\\(s\\) not saved. Retry before closing Pong.", "$1 份结果未保存，请在关闭 Pong 前重试。"}
         };
         for (String[] pattern : patterns) if (result.matches(pattern[0])) return result.replaceFirst(pattern[0], pattern[1]);
-        for (String token : new String[] {"Won", "Lost", "Power-ups on", "Power-ups off", "Classic", "Boss", "Two players", "Cooperative", "Solo", "Computer", "Easy", "Hard", "items off", "items on", "LONG", "SHORT", "FAST", "SLOW", "charged", "Ball:", " lives", " pts"}) {
+        for (String token : new String[] {"Won", "Lost", "Power-ups on", "Power-ups off", "Classic", "Boss", "Two players", "Cooperative", "Solo", "Computer", "Easy", "Hard", "items off", "items on", "Long paddle", "Short paddle", "Fast shot", "Slow shot", "LONG", "SHORT", "FAST", "SLOW", "charged", "Ball:", " lives", " pts"}) {
             String translated = CHINESE.get(token);
             if (translated == null) {
                 switch (token) {
