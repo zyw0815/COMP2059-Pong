@@ -1,6 +1,7 @@
 package org.comp2059.pong.fx;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import javafx.animation.AnimationTimer;
 import javafx.geometry.Point2D;
@@ -8,9 +9,6 @@ import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
 import org.comp2059.pong.GameSession.Snapshot;
-import org.comp2059.pong.breakout.BreakoutSession;
-import org.comp2059.pong.breakout.BreakoutSnapshot;
-import org.comp2059.pong.breakout.BreakoutSnapshot.Body;
 import org.comp2059.pong.control.PongPreviewController;
 
 /** Bounded menu artwork; only its visible classic demonstration owns an active clock. */
@@ -27,10 +25,13 @@ final class ModePreview extends Canvas implements AutoCloseable {
     };
 
     ModePreview(boolean breakout, boolean cooperative) {
-        super(508, 256);
+        super(MenuStyle.PREVIEW_WIDTH, MenuStyle.PREVIEW_HEIGHT);
         this.breakout = breakout;
         this.cooperative = cooperative;
         setMouseTransparent(true);
+        widthProperty().addListener((p, old, value) -> refreshAppearance());
+        heightProperty().addListener((p, old, value) -> refreshAppearance());
+        sceneProperty().addListener((p, old, value) -> refreshAppearance());
         renderSelection();
     }
 
@@ -52,8 +53,8 @@ final class ModePreview extends Canvas implements AutoCloseable {
 
     void refreshAppearance() {
         if (breakout) {
-            try (BreakoutSession sample = new BreakoutSession(cooperative, false)) { drawBreakout(sample.snapshot()); }
-        } else drawClassic();
+            drawBreakout();
+        } else if (classic != null) drawClassic();
     }
 
     private void startClassic() {
@@ -64,9 +65,7 @@ final class ModePreview extends Canvas implements AutoCloseable {
     private void renderSelection() {
         if (breakout) {
             setAccessibleText("Breakout encounter illustration; shields and Boss on the right");
-            try (BreakoutSession sample = new BreakoutSession(cooperative, false)) {
-                drawBreakout(sample.snapshot());
-            }
+            drawBreakout();
         } else {
             setAccessibleText("Independent automatic Classic Pong demonstration");
             classic = new PongPreviewController(PongView.FIELD_WIDTH, PongView.FIELD_HEIGHT);
@@ -78,13 +77,12 @@ final class ModePreview extends Canvas implements AutoCloseable {
         GraphicsContext g = getGraphicsContext2D();
         g.setFill(BackgroundTheme.courtColour(this));
         g.fillRect(0, 0, getWidth(), getHeight());
-        g.setStroke(Color.web(MenuStyle.BOSS_ARMOUR, .13));
-        g.setLineWidth(.5);
-        for (int x = 24; x < getWidth(); x += 24) g.strokeLine(x, 0, x, getHeight());
-        for (int y = 24; y < getHeight(); y += 24) g.strokeLine(0, y, getWidth(), y);
-        g.setStroke(Color.web(MenuStyle.BOSS_ARMOUR));
-        g.setLineWidth(1);
-        g.strokeRect(.5, .5, getWidth() - 1, getHeight() - 1);
+        Color edge = Color.web(BackgroundTheme.current(getScene()).edge);
+        g.setStroke(edge); g.setLineWidth(1);
+        g.strokeRoundRect(.5, .5, getWidth() - 1, getHeight() - 1, 5, 5);
+        g.setStroke(edge.deriveColor(0, 1, 1, .46));
+        g.strokeRect(getWidth() * 15 / 640, getHeight() * 14 / 310,
+                getWidth() * 610 / 640, getHeight() * 282 / 310);
         return g;
     }
 
@@ -104,31 +102,26 @@ final class ModePreview extends Canvas implements AutoCloseable {
         g.setLineDashes(6, 9);
         g.strokeLine(getWidth() / 2, 12, getWidth() / 2, getHeight() - 12);
         g.setLineDashes();
-        g.save();
-        double scale = (getHeight() - 20) / PongView.FIELD_HEIGHT;
-        g.translate((getWidth() - PongView.FIELD_WIDTH * scale) / 2, 10);
-        g.scale(scale, scale);
-        if (!UiRuntime.settings(this).reducedMotion) PongArtwork.paintTrail(g, trail, state.getBallRadius());
-        PongArtwork.paintActors(g, state);
-        g.restore();
+        PongArtwork.paintPreview(this, state, UiRuntime.settings(this).reducedMotion ? Collections.emptyList() : trail);
         previous = state;
     }
 
-    private void drawBreakout(BreakoutSnapshot state) {
-        GraphicsContext g = background();
-        g.save();
-        double scale = (getHeight() - 20) / BreakoutSession.HEIGHT;
-        g.translate((getWidth() - BreakoutSession.WIDTH * scale) / 2, 10);
-        g.scale(scale, scale);
-        for (Body brick : state.bricks) BossArtwork.shield(g, brick);
-        BossArtwork.paint(g, state);
-        for (int i = 0; i < state.paddles.size(); i++) {
-            Body paddle = state.paddles.get(i);
-            g.setFill(Color.web(i == 0 ? MenuStyle.MENU_MINT : MenuStyle.MENU_APRICOT));
-            g.fillRoundRect(paddle.x, paddle.y, paddle.width, paddle.height, 4, 4);
+    private void drawBreakout() {
+        GraphicsContext g = background(); g.save();
+        g.scale(getWidth() / 640, getHeight() / 310);
+        for (int x = 0; x < 4; x++) for (int y = 0; y < 6; y++) {
+            g.setFill(Color.web(MenuStyle.SHIELD_BLUE)); g.setStroke(Color.web(MenuStyle.SHIELD_EDGE));
+            g.fillRoundRect(456.0 + x * 22, 48.0 + y * 31, 17, 24, 2, 2);
+            g.strokeRoundRect(456.0 + x * 22, 48.0 + y * 31, 17, 24, 2, 2);
         }
-        g.setFill(Color.web(MenuStyle.MENU_TEXT));
-        g.fillOval(state.ball.x, state.ball.y, state.ball.width, state.ball.height);
+        g.setFill(Color.web(MenuStyle.BOSS_ARMOUR)); g.setStroke(Color.web(MenuStyle.BOSS_LIGHT));
+        g.beginPath(); g.moveTo(582, 138); g.lineTo(600, 138); g.lineTo(608, 146);
+        g.lineTo(608, 216); g.lineTo(600, 224); g.lineTo(582, 224); g.closePath(); g.fill(); g.stroke();
+        g.setFill(Color.web(MenuStyle.MENU_TEXT)); g.fillOval(589, 173, 12, 12);
+        g.setFill(Color.web(MenuStyle.BOSS_ARMOUR)); g.fillOval(593, 177, 4, 4);
+        g.setFill(Color.web(MenuStyle.MENU_MINT)); g.fillRoundRect(27, 127, 7, 56, 2, 2);
+        if (cooperative) { g.setFill(Color.web(MenuStyle.MENU_APRICOT)); g.fillRoundRect(56, 91, 7, 56, 2, 2); }
+        g.setFill(Color.web(MenuStyle.MENU_TEXT)); g.fillOval(259, 156, 8, 8);
         g.restore();
     }
 

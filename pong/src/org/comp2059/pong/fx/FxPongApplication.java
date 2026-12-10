@@ -14,6 +14,7 @@ public final class FxPongApplication extends Application {
     private final PongNavigation navigation = new PongNavigation(PongView.FIELD_WIDTH, PongView.FIELD_HEIGHT);
     private final ScreenCreator gameScreen = new GameScreenCreator();
     private final ScreenCreator mainScreen = new NavigationScreenCreator();
+    private boolean selectedBreakout;
     private final ScreenCreator modeScreen = new ModeSelectionCreator();
     private final ScreenCreator classicSetup = new ClassicSetupCreator();
     private final ScreenCreator optionScreen = new BackgroundCreator();
@@ -125,7 +126,8 @@ public final class FxPongApplication extends Application {
         ModeSelectionCreator() { super(Page.MODE); }
 
         @Override FxPage createPage(Stage stage) {
-            return new ModeSelectionPage(() -> classicSetup.show(stage), () -> breakoutSetup.show(stage),
+            return new ModeSelectionPage(selectedBreakout, value -> selectedBreakout = value,
+                    () -> classicSetup.show(stage), () -> breakoutSetup.show(stage),
                     () -> mainScreen.show(stage));
         }
     }

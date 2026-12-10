@@ -2,27 +2,32 @@ package org.comp2059.pong.fx;
 
 import java.util.List;
 import javafx.geometry.Point2D;
+import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
+import javafx.scene.transform.Affine;
 import org.comp2059.pong.GameSession;
 import org.comp2059.pong.PowerUpField;
 
 /** Paints real classic positions inside a bounded menu court or playable canvas. */
 final class PongArtwork {
-    static final int WIDTH = 500;
-    static final int HEIGHT = 280;
-    private static final double SCALE = (WIDTH - 48.0) / PongView.FIELD_WIDTH;
-    private static final double TOP = (HEIGHT - PongView.FIELD_HEIGHT * SCALE) / 2;
+    private static final double HORIZONTAL_INSET = 24;
+    private static final double VERTICAL_INSET = 12;
 
     private PongArtwork() { }
 
-    static void paint(GraphicsContext graphics, GameSession.Snapshot state, List<Point2D> trail) {
+    static void paintPreview(Canvas canvas, GameSession.Snapshot state, List<Point2D> trail) {
+        GraphicsContext graphics = canvas.getGraphicsContext2D();
         graphics.save();
-        graphics.translate(24, TOP);
-        graphics.scale(SCALE, SCALE);
-        paintTrail(graphics, trail, 5);
+        graphics.transform(previewTransform(canvas.getWidth(), canvas.getHeight()));
+        paintTrail(graphics, trail, state.getBallRadius());
         paintActors(graphics, state);
         graphics.restore();
+    }
+
+    static Affine previewTransform(double width, double height) {
+        return new Affine((width - HORIZONTAL_INSET * 2) / PongView.FIELD_WIDTH, 0, HORIZONTAL_INSET,
+                0, (height - VERTICAL_INSET * 2) / PongView.FIELD_HEIGHT, VERTICAL_INSET);
     }
 
     static void paintTrail(GraphicsContext graphics, List<Point2D> trail, double radius) {

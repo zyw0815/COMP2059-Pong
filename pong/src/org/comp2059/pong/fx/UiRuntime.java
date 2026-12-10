@@ -92,6 +92,8 @@ final class UiRuntime  {
         finally { translating = false; }
     }
     private void refresh(Node node) {
+        if (node instanceof ModePreview) ((ModePreview) node).refreshAppearance();
+        if (node instanceof HomePreview) ((HomePreview) node).refreshAppearance();
         Object accessible = node.getProperties().get("accessibleSource");
         if (accessible instanceof String) node.setAccessibleText(UiText.translate((String) accessible, preferences.chinese));
         if (node instanceof Labeled) translate((Labeled) node);

@@ -28,8 +28,17 @@ enum BackgroundTheme {
         scene.getProperties().put(BackgroundTheme.class, this);
         scene.setFill(Color.web(page));
         scene.getRoot().setStyle("-page: " + page + "; -surface: " + surface + "; -court: " + court
-                + "; -accent: " + accent + "; -edge: " + edge + "; -fx-base: " + surface
+                + "; -accent: " + accent + "; -edge: " + edge + "; -ink: #F4F3EF; -muted: "
+                + colour(Color.web("#F4F3EF").interpolate(Color.web(accent), .42)) + "; -line: "
+                + colour(Color.web(page).interpolate(Color.web(accent), .28)) + "; -fx-base: " + surface
                 + "; -fx-background: " + page + "; -fx-background-color: " + page + ";");
+        for (javafx.scene.Node node : scene.getRoot().lookupAll(".theme-name")) {
+            if (node instanceof javafx.scene.control.Label) ((javafx.scene.control.Label) node).setText(title);
+        }
+    }
+    private static String colour(Color value) {
+        return String.format(java.util.Locale.ROOT, "#%02x%02x%02x", Math.round(value.getRed() * 255),
+                Math.round(value.getGreen() * 255), Math.round(value.getBlue() * 255));
     }
     static Color courtColour(Canvas canvas) { return Color.web(current(canvas.getScene()).court); }
     static BackgroundTheme current(Scene scene) {

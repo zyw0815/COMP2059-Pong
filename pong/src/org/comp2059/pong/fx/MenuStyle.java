@@ -11,9 +11,14 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
+import javafx.scene.shape.Rectangle;
 
 /** Shared typography, aligned page shell and theme-aware interaction states. */
 final class MenuStyle {
+    static final double LEFT = 322.2;
+    static final double GUTTER = 55.2;
+    static final double PREVIEW_WIDTH = 543.2;
+    static final double PREVIEW_HEIGHT = 263.1;
     static final String MENU_BACKGROUND = "#18232B";
     static final String PREVIEW_BACKGROUND = "#26363F";
     static final String MENU_TEXT = "#f3f5f7";
@@ -28,54 +33,86 @@ final class MenuStyle {
     private MenuStyle() { }
     static void pageRoot(Region root) { root.setStyle("-fx-background-color: -page; -fx-font-family: 'Barlow';"); }
     static VBox masthead(String page) {
-        Label brand = label("Ⅱ Pong", 20, MENU_TEXT, true);
-        Label section = label(page, 11, MENU_MUTED, false);
+        HBox mark = new HBox(3); mark.setAlignment(Pos.CENTER_LEFT); mark.setPrefHeight(18);
+        mark.setId("pong-mark");
+        for (int i = 0; i < 2; i++) {
+            Rectangle paddle = new Rectangle(3, 13); paddle.setArcWidth(4); paddle.setArcHeight(4);
+            paddle.setStyle("-fx-fill: -accent;"); paddle.setTranslateY(i * 3.0); mark.getChildren().add(paddle);
+        }
+        Label name = label("Pong", 19.5, MENU_TEXT, true); UiText.verbatim(name);
+        HBox brand = new HBox(8.2, mark, name); brand.setAlignment(Pos.CENTER_LEFT); brand.setId("pong-brand");
+        Label section = label(page, 10.5, MENU_MUTED, false); section.getStyleClass().add("lane");
         Region spacer = new Region(); HBox.setHgrow(spacer, Priority.ALWAYS);
         HBox line = new HBox(brand, spacer, section); line.setAlignment(Pos.CENTER_LEFT);
-        line.setMinHeight(40); line.setMaxHeight(40);
-        line.setStyle("-fx-border-color: transparent transparent -edge transparent; -fx-padding: 0 0 14 0;");
-        VBox box = new VBox(line); box.setPadding(new Insets(0, 0, 28, 0)); return box;
+        line.setMinHeight(41); line.setMaxHeight(41);
+        line.setStyle("-fx-border-color: transparent transparent -line transparent; -fx-padding: 0 0 12.8 0;");
+        VBox box = new VBox(line); box.setPadding(new Insets(0, 0, 25, 0)); return box;
     }
     static HBox footer(boolean back) {
-        HBox keys = new HBox(7, key("↑"), key("↓"), label("Move focus", 12, MENU_MUTED, false),
-                key("Enter"), label("Select", 12, MENU_MUTED, false));
-        if (back) keys.getChildren().addAll(key("Esc"), label("Back", 12, MENU_MUTED, false));
-        keys.setAlignment(Pos.CENTER_LEFT); keys.setMinHeight(44);
-        keys.setStyle("-fx-border-color: -edge transparent transparent transparent; -fx-padding: 14 0 0 0;");
+        HBox keys = new HBox(5, key("↑"), key("↓"), label("Move focus", 13, MENU_MUTED, false),
+                key("Enter"), label("Select", 13, MENU_MUTED, false));
+        HBox.setMargin(keys.getChildren().get(3), new Insets(0, 0, 0, 14));
+        if (back) {
+            Label escape = key("Esc"); HBox.setMargin(escape, new Insets(0, 0, 0, 14));
+            keys.getChildren().addAll(escape, label("Back", 13, MENU_MUTED, false));
+        }
+        Label theme = label("", 11.5, MENU_MUTED, false); theme.getStyleClass().add("theme-name");
+        Region spacer = new Region(); HBox.setHgrow(spacer, Priority.ALWAYS);
+        keys.getChildren().addAll(spacer, theme);
+        keys.setAlignment(Pos.CENTER_LEFT); keys.setMinHeight(36); keys.setMaxHeight(36);
+        keys.setStyle("-fx-border-color: -line transparent transparent transparent; -fx-padding: 11 0 0 0;");
         return keys;
     }
     private static Label key(String text) { Label key = label(text, 12, MENU_TEXT, false); key.getStyleClass().add("keycap"); UiText.verbatim(key); return key; }
     static void shell(BorderPane root, String page, boolean back) {
-        root.setPrefSize(FxPage.WIDTH, FxPage.HEIGHT); root.setPadding(new Insets(30, 48, 24, 48));
+        root.setPrefSize(FxPage.WIDTH, FxPage.HEIGHT); root.setPadding(new Insets(40, 51.7, 30.7, 51.7));
         root.setTop(masthead(page)); root.setBottom(footer(back));
+        BorderPane.setMargin(root.getBottom(), new Insets(25, 0, 0, 0));
     }
     static void layout(BorderPane root, VBox sidebar, Region content) {
         shell(root, "Main", false);
-        HBox columns = new HBox(48, sidebar, content); columns.setAlignment(Pos.TOP_LEFT);
+        HBox columns = new HBox(GUTTER, sidebar, content); columns.setAlignment(Pos.TOP_LEFT);
         HBox.setHgrow(content, Priority.ALWAYS); content.setMinWidth(0); content.setMaxWidth(Double.MAX_VALUE);
         root.setCenter(columns);
     }
-    static VBox sidebar(String title, String description, Node... content) {
+    static VBox title(String title, String description) {
         Label intro = label(description, 16, MENU_MUTED, false); intro.setWrapText(true);
-        VBox heading = new VBox(9, label(title, 46, MENU_TEXT, true), intro); heading.setMinHeight(92);
-        VBox choices = new VBox(4, content);
-        VBox sidebar = new VBox(34, heading, choices); sidebar.setMinWidth(320); sidebar.setMaxWidth(320);
+        Label heading = label(title, 48.6, MENU_TEXT, true); heading.setMinHeight(Region.USE_PREF_SIZE); heading.setMaxHeight(Region.USE_PREF_SIZE);
+        heading.getStyleClass().add("page-title");
+        return new VBox(9.7, heading, intro);
+    }
+    static VBox sidebar(String title, String description, Node... content) {
+        VBox choices = new VBox(3.3, content);
+        VBox sidebar = new VBox(0, title(title, description), choices); VBox.setMargin(choices, new Insets(40, 0, 0, 0));
+        sidebar.setMinWidth(LEFT); sidebar.setMaxWidth(LEFT);
         return sidebar;
     }
     static Region centeredPreview(Region visual) {
         visual.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
         StackPane viewport = new StackPane(visual); viewport.setMinSize(0, 0); return viewport;
     }
-    static Label label(String text, int size, String colour, boolean bold) {
-        Label label = new Label(text);
-        label.setStyle("-fx-font-family: '" + (size >= 20 ? "Chakra Petch" : "Barlow")
-                + "'; -fx-text-fill: " + colour + "; -fx-font-size: " + size
-                + "px; -fx-font-weight: " + (bold ? "bold" : "normal") + ";"); return label;
+    static Label label(String text, double size, String colour, boolean bold) {
+        Label label = new Label(text); label.setMinHeight(Region.USE_PREF_SIZE);
+        String ink = colour;
+        if (MENU_TEXT.equals(colour)) ink = "-ink";
+        else if (MENU_MUTED.equals(colour)) ink = "-muted";
+        label.setStyle("-fx-font-family: '" + ((size >= 17.4 ? "Chakra Petch" : "Barlow") + (bold ? " SemiBold" : ""))
+                + "'; -fx-text-fill: " + ink + "; -fx-font-size: " + size
+                + "px; -fx-font-weight: " + (bold ? "600" : "normal") + ";"); return label;
     }
     static void navigationButton(Button button, boolean primary) {
-        button.setAlignment(Pos.CENTER_LEFT); button.setMinHeight(42); button.setPrefSize(320, 42);
-        button.setMaxWidth(Double.MAX_VALUE); button.setStyle("-fx-font-size: 20px;");
-        if (primary) button.getStyleClass().add("primary");
+        button.setAlignment(Pos.CENTER_LEFT); button.setMinHeight(42); button.setPrefSize(LEFT, 42);
+        button.setMaxWidth(Double.MAX_VALUE); button.setStyle("-fx-font-size: 18.4px;");
+        if (primary) {
+            button.getStyleClass().add("primary");
+            Label arrow = label("→", 18, MENU_BACKGROUND, true); arrow.setStyle("-fx-text-fill: -page;");
+            button.setGraphic(arrow); button.setContentDisplay(javafx.scene.control.ContentDisplay.RIGHT); button.setGraphicTextGap(22);
+        }
+    }
+    static HBox segments(Button... buttons) {
+        HBox group = new HBox(3, buttons); group.setAlignment(Pos.CENTER_LEFT); group.getStyleClass().add("segments");
+        for (Button button : buttons) { button.setMinHeight(29); button.setPrefWidth(Region.USE_COMPUTED_SIZE); button.setStyle("-fx-font-family: 'Barlow'; -fx-font-size: 14px; -fx-padding: 5 10;"); }
+        return group;
     }
     static void gameButton(Button button, boolean primary) {
         button.setMinHeight(48); button.setStyle("-fx-font-size: 22px; -fx-border-color: -edge; -fx-background-color: "
