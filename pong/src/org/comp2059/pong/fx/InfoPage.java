@@ -20,7 +20,7 @@ import javafx.stage.Stage;
 final class InfoPage extends FxPage {
     private final BorderPane root;
     private final ScrollPane scroll = new ScrollPane();
-    private final VBox reading = new VBox(28);
+    private final VBox reading = new VBox(20.5);
     private final List<Button> controls = new ArrayList<>();
     private final List<VBox> chapters = new ArrayList<>();
     private final Runnable home;
@@ -32,16 +32,22 @@ final class InfoPage extends FxPage {
         VBox choices = new VBox(4);
         for (int i = 0; i < topics.length; i++) {
             final int at = i;
-            Button button = ModeLayout.action(topics[i], false); button.setPrefWidth(290);
+            Button button = ModeLayout.action(topics[i], false); button.setPrefWidth(MenuStyle.LEFT); button.setMinHeight(35); button.setStyle("-fx-font-family: 'Barlow'; -fx-font-size: 15.2px; -fx-padding: 6.6 10;");
             button.setOnAction(e -> jump(at)); choices.getChildren().add(button); controls.add(button);
-            chapters.add(new VBox(12, MenuStyle.label(topics[i], 25, MenuStyle.MENU_TEXT, true)));
+            chapters.add(new VBox(11.3, MenuStyle.label(topics[i], 22.5, MenuStyle.MENU_TEXT, true)));
+        }
+        for (int i = 0; i < chapters.size() - 1; i++) {
+            chapters.get(i).setPadding(new Insets(0, 0, 20.5, 0));
+            chapters.get(i).setStyle("-fx-border-color: transparent transparent -line transparent;");
         }
         readHelp(); reading.getChildren().addAll(chapters); reading.setPadding(new Insets(0, 16, 24, 0));
         scroll.setContent(reading); scroll.setFitToWidth(true); scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         scroll.setMinSize(0, 0);
         Button back = ModeLayout.action("Back", false); back.setOnAction(e -> home.run()); controls.add(back);
-        VBox sidebar = MenuStyle.sidebar("How to play", "Rules, controls and local records.", choices, back);
-        HBox columns = new HBox(40, sidebar, scroll); HBox.setHgrow(scroll, javafx.scene.layout.Priority.ALWAYS);
+        VBox sidebar = MenuStyle.sidebar("How to play", "Rules, controls and local records.", choices);
+        javafx.scene.layout.Region space = new javafx.scene.layout.Region(); VBox.setVgrow(space, javafx.scene.layout.Priority.ALWAYS);
+        sidebar.getChildren().addAll(space, back);
+        HBox columns = new HBox(MenuStyle.GUTTER, sidebar, scroll); HBox.setHgrow(scroll, javafx.scene.layout.Priority.ALWAYS);
         root.setCenter(columns);
         root.setOnKeyPressed(e -> {
             switch (e.getCode()) {
@@ -58,7 +64,7 @@ final class InfoPage extends FxPage {
             while ((line = reader.readLine()) != null) {
                 String[] pair = line.split("\t", 2);
                 int at = java.util.Arrays.asList(ids).indexOf(pair[0]);
-                Label label = MenuStyle.label(pair[1], 17, MenuStyle.MENU_MUTED, false); label.setWrapText(true); label.setMaxWidth(Double.MAX_VALUE);
+                Label label = MenuStyle.label(pair[1], 15.6, MenuStyle.MENU_MUTED, false); label.setWrapText(true); label.setMaxWidth(Double.MAX_VALUE); label.setStyle(label.getStyle() + " -fx-line-spacing: 5px;");
                 chapters.get(at).getChildren().add(label);
             }
         } catch (IOException e) { throw new IllegalStateException("Missing game instructions", e); }

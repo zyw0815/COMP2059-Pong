@@ -35,7 +35,7 @@ final class RecordsPage extends FxPage {
     private final Button retry = ModeLayout.action("Retry unsaved", false);
     private final Button back = ModeLayout.action("Back", false);
     private final Label status = MenuStyle.label("", 14, MenuStyle.MENU_APRICOT, false);
-    private final Label explanation = MenuStyle.label("", 15, MenuStyle.MENU_MUTED, false);
+    private final Label explanation = MenuStyle.label("", 13, MenuStyle.MENU_MUTED, false);
     private boolean ranking;
 
     RecordsPage(LocalRecords records, Runnable home) { this(new BorderPane(), records, home); }
@@ -48,25 +48,25 @@ final class RecordsPage extends FxPage {
             @Override public String toString(String value) { return UiText.text(root, groupTitle(value)); }
             @Override public String fromString(String value) { throw new UnsupportedOperationException("Read-only choices"); }
         });
-        group.setPrefWidth(340); group.setStyle("-fx-font-size: 15px;");
-        for (Button button : new Button[] {history, rankings, retry, back}) button.setPrefWidth(150);
+        group.setPrefWidth(280); group.setStyle("-fx-font-size: 13px; -fx-background-color: transparent; -fx-border-color: transparent;");
+        HBox tabs = MenuStyle.segments(history, rankings);
         explanation.setWrapText(false);
         javafx.scene.layout.Region space = new javafx.scene.layout.Region(); HBox.setHgrow(space, javafx.scene.layout.Priority.ALWAYS);
-        HBox toolbar = new HBox(8, history, rankings, space, explanation, group); toolbar.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
-        VBox heading = new VBox(25, MenuStyle.label("Records", 44, MenuStyle.MENU_TEXT, true), toolbar);
+        HBox toolbar = new HBox(8, tabs, space, explanation, group); toolbar.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+        VBox heading = new VBox(40, MenuStyle.label("Records", 48.6, MenuStyle.MENU_TEXT, true), toolbar);
         VBox main = new VBox(16, heading, table); VBox.setVgrow(table, javafx.scene.layout.Priority.ALWAYS);
         root.setCenter(main);
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
         table.setPlaceholder(MenuStyle.label("No completed games in this view yet.", 18, MenuStyle.MENU_MUTED, false));
-        table.setStyle("-fx-font-size: 15px;");
+        table.setStyle("-fx-font-size: 14.6px;");
         column("Rank", 100, r -> r.rank); column("Players", 170, r -> players(r.game));
         column("Completed", 168, r -> DateTimeFormatter.ofPattern(UiRuntime.settings(root).chinese ? "yyyy年M月d日 HH:mm" : "dd MMM yyyy HH:mm", UiRuntime.settings(root).chinese ? java.util.Locale.CHINESE : java.util.Locale.ENGLISH).withZone(ZoneId.systemDefault()).format(r.game.completedAt));
         column("Configuration", 190, r -> UiText.text(root, groupTitle(r.game.match.group())));
         column("Result", 190, r -> result(r.game)); column("Active time", 92, r -> duration(r.game.score.activeNanos));
         status.setWrapText(true); status.managedProperty().bind(status.textProperty().isNotEmpty()); status.visibleProperty().bind(status.managedProperty());
         retry.managedProperty().bind(retry.disabledProperty().not()); retry.visibleProperty().bind(retry.managedProperty());
-        VBox bottom = new VBox(10, status, new HBox(18, back, retry), MenuStyle.footer(true));
-        bottom.setPadding(new Insets(12, 0, 0, 0)); root.setBottom(bottom);
+        VBox bottom = new VBox(25, status, new HBox(18, back, retry), MenuStyle.footer(true));
+        bottom.setPadding(new Insets(12, 0, 0, 0)); root.setBottom(bottom); BorderPane.setMargin(bottom, Insets.EMPTY);
         history.setOnAction(e -> { ranking = false; refresh(); });
         rankings.setOnAction(e -> { ranking = true; refresh(); });
         group.setOnAction(e -> refresh()); back.setOnAction(e -> home.run());
@@ -85,11 +85,13 @@ final class RecordsPage extends FxPage {
 
     private void refresh() {
         table.getColumns().get(0).setVisible(ranking);
-        table.getColumns().get(0).setMaxWidth(120);
+        table.getColumns().get(0).setMaxWidth(ranking ? 184 : 120);
         table.getColumns().get(2).setVisible(!ranking);
         table.getColumns().get(3).setVisible(!ranking);
-        table.getColumns().get(1).setPrefWidth(ranking ? 330 : 190);
-        table.getColumns().get(4).setPrefWidth(ranking ? 300 : 190);
+        table.getColumns().get(0).setPrefWidth(ranking ? 184 : 100);
+        table.getColumns().get(1).setPrefWidth(ranking ? 322 : 190);
+        table.getColumns().get(4).setPrefWidth(ranking ? 230 : 190);
+        table.getColumns().get(5).setPrefWidth(ranking ? 184 : 92);
         group.setVisible(ranking); group.setManaged(ranking);
         MenuStyle.selected(history, !ranking); MenuStyle.selected(rankings, ranking);
         explanation.setVisible(!ranking); explanation.setManaged(!ranking);
@@ -155,8 +157,10 @@ final class RecordsPage extends FxPage {
         marks.getChildren().add(MenuStyle.label(rank, 15, MenuStyle.MENU_TEXT, false));
         for (int i = 0; i < 4 - place; i++) {
             javafx.scene.shape.SVGPath crown = new javafx.scene.shape.SVGPath();
-            crown.setContent("M0 2 L3 5 L6 0 L9 5 L12 2 L10 10 L2 10 Z");
-            crown.setFill(javafx.scene.paint.Color.web(podium(place))); marks.getChildren().add(crown);
+            crown.setContent("M2 4L6 7 10 2 14 7 18 4 16 12H4Z M4 15H16");
+            crown.setFill(javafx.scene.paint.Color.web(podium(place), .24)); crown.setStroke(javafx.scene.paint.Color.web(podium(place)));
+            crown.setStrokeWidth(1.4); crown.setStrokeLineJoin(javafx.scene.shape.StrokeLineJoin.ROUND);
+            crown.setScaleX(.7); crown.setScaleY(.75); marks.getChildren().add(crown);
         }
         return marks;
     }
@@ -172,7 +176,7 @@ final class RecordsPage extends FxPage {
             int place = Integer.parseInt(row.rank);
             if (place > 3) return;
             if ("Rank".equals(title)) { setText(null); setGraphic(crowns(place, row.rank)); }
-            if ("Players".equals(title)) setStyle("-fx-font-weight: bold; -fx-text-fill: " + podium(place) + ";");
+            if ("Players".equals(title)) setStyle("-fx-font-family: 'Barlow SemiBold'; -fx-text-fill: " + podium(place) + ";");
         }
     }
     @Override void bind(Scene scene, Stage stage) {
