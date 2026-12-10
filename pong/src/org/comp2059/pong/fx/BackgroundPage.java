@@ -209,27 +209,37 @@ final class BackgroundPage extends FxPage {
         volume.valueProperty().addListener((p, old, value) -> { settings.volume = value.doubleValue() / 100; settings.save(); percent.setText(Math.round(value.doubleValue()) + "%"); notice.setText(settings.notice); });
         controls.add(volume);
         addAudioRow(row("Effects volume", "Use the slider or ← / → to adjust.", new HBox(11, volume, percent)));
-        GridPane grid = new GridPane(); grid.setHgap(12); grid.setVgap(8);
-        int index = 0;
-        for (SoundCue cue : SoundCue.values()) {
-            SVGPath glyph = new SVGPath(); glyph.setContent(cue.path); glyph.setFill(Color.TRANSPARENT); glyph.setStroke(Color.web(MenuStyle.MENU_TEXT)); glyph.setStrokeWidth(1.5); glyph.setStrokeLineCap(javafx.scene.shape.StrokeLineCap.ROUND); glyph.setStrokeLineJoin(javafx.scene.shape.StrokeLineJoin.ROUND); glyph.setScaleX(.85); glyph.setScaleY(.85);
-            Button button = new Button(); button.setGraphic(glyph); button.setMinSize(30, 30); button.setMaxSize(30, 30); button.setStyle("-fx-padding: 2;"); button.getStyleClass().add("sound-choice");
-            UiRuntime.silent(button); MenuStyle.selected(button, settings.cues.contains(cue));
-            Runnable paint = () -> glyph.setStroke(Color.web(settings.cues.contains(cue) ? settings.theme.page : "#F4F3EF")); paint.run();
-            button.setAccessibleText(cue.title);
-            button.setOnAction(e -> {
-                boolean enabling = !settings.cues.remove(cue); if (enabling) settings.cues.add(cue);
-                settings.save(); MenuStyle.selected(button, enabling); paint.run(); notice.setText(settings.notice);
-                if (enabling) UiRuntime.sound(button, cue);
-            });
-            VBox cell = new VBox(3, button, MenuStyle.label(cue.title, 13, MenuStyle.MENU_TEXT, false)); cell.setAlignment(Pos.CENTER); cell.setPrefWidth(124);
-            grid.add(cell, index % 3, index / 3); controls.add(button); index++;
-        }
+        GridPane grid = new GridPane(); grid.setHgap(12); grid.setVgap(12);
+        SoundCue[] original = {SoundCue.BUTTON, SoundCue.PADDLE, SoundCue.WALL, SoundCue.BRICK,
+                SoundCue.SHIELD, SoundCue.CORE, SoundCue.LOST, SoundCue.VICTORY};
+        for (int i = 0; i < original.length; i++) grid.add(soundChoice(original[i]), i % 4, i / 4);
+        VBox pickup = soundChoice(SoundCue.PICKUP);
         VBox about = new VBox(8, MenuStyle.label("Sound selection", 17.4, MenuStyle.MENU_TEXT, true),
                 MenuStyle.label("Mix the sounds you want.", 12.8, MenuStyle.MENU_MUTED, false),
-                MenuStyle.label("Select to preview.", 12.8, MenuStyle.MENU_MUTED, false)); about.setPrefWidth(228); about.setMaxWidth(228);
-        HBox choices = new HBox(20.5, about, grid); choices.setAlignment(Pos.CENTER_LEFT); choices.setPadding(new Insets(6, 0, 0, 0));
+                MenuStyle.label("Select to preview.", 12.8, MenuStyle.MENU_MUTED, false), pickup);
+        VBox.setMargin(pickup, new Insets(12, 0, 0, 0));
+        about.setPrefWidth(228); about.setMinWidth(228); about.setMaxWidth(228);
+        HBox choices = new HBox(20.5, about, grid); choices.setAlignment(Pos.TOP_LEFT); choices.setPadding(new Insets(10, 0, 0, 0));
         panel.getChildren().add(choices);
+    }
+    private VBox soundChoice(SoundCue cue) {
+        SVGPath glyph = new SVGPath(); glyph.setContent(cue.path); glyph.setFill(Color.TRANSPARENT);
+        glyph.setStrokeWidth(1.5); glyph.setStrokeLineCap(javafx.scene.shape.StrokeLineCap.ROUND);
+        glyph.setStrokeLineJoin(javafx.scene.shape.StrokeLineJoin.ROUND); glyph.setScaleX(.85); glyph.setScaleY(.85);
+        Button button = new Button(); button.setGraphic(glyph); button.setMinSize(30, 30); button.setMaxSize(30, 30);
+        button.setStyle("-fx-padding: 2;"); button.getStyleClass().add("sound-choice");
+        UiRuntime.silent(button); MenuStyle.selected(button, settings.cues.contains(cue));
+        Runnable paint = () -> glyph.setStroke(Color.web(settings.cues.contains(cue) ? settings.theme.page : "#F4F3EF")); paint.run();
+        button.setAccessibleText(cue.title);
+        button.setOnAction(e -> {
+            boolean enabling = !settings.cues.remove(cue); if (enabling) settings.cues.add(cue);
+            settings.save(); MenuStyle.selected(button, enabling); paint.run(); notice.setText(settings.notice);
+            if (enabling) UiRuntime.sound(button, cue);
+        });
+        controls.add(button);
+        VBox cell = new VBox(3, button, MenuStyle.label(cue.title, 13, MenuStyle.MENU_TEXT, false));
+        cell.setAlignment(Pos.CENTER); cell.setMinWidth(92); cell.setPrefWidth(92); cell.setMaxWidth(92);
+        return cell;
     }
     private void addAudioRow(HBox row) {
         row.setMinHeight(64); row.setPadding(new Insets(10, 0, 10, 0)); panel.getChildren().add(row);
