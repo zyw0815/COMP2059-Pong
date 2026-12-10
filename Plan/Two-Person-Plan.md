@@ -4,11 +4,13 @@
 
 [阶段与进度](#1-阶段与进度) · [Issue 清单](#2-按阶段拆分-issue) · [源码发现](#3-原版源码与缺陷证据) · [课件与重构](#4-课件与重构依据) · [测试与交付](#5-测试和交付证据) · [分工与交接](#6-分工与交接)
 
-**P11.1 进展（12 月 9 日）：** 三阶段 Boss、同侧双拍、四种道具及两层模式菜单已在任务分支实现。Windows 完整 Maven 303 项通过，原预览计时测试的固定场景重复 200 次通过，严格 Javadoc 51 个生产文件及原 608 条规则 Sonar 78 个 Java 文件检查通过。Zihui 确认本轮手测正常；MAIN Exit 和标题栏关闭的两次正式 Maven 启动均 BUILD SUCCESS、退出码 0。测试计划按实际范围区分实体结果和控制器推进。Yiwei 的独立 macOS 复核及原生 IDEA 检查仍待完成。此前五笔共享改动及一笔内部记录已由 Zihui 推送；12 月 9 日根据新截图反馈，继续统一 Boss／经典外层布局、全屏暂停与倒计时，并新增经典切出窗口自动暂停、手动恢复。当前修订 303 项 Maven、510 项程序化界面断言、严格 Javadoc 52 个生产文件和 Sonar 79 个 Java 文件／608 条原规则通过；Zihui 已确认本轮实体观感、阶段效果和切窗均正常；正式 MAIN Exit 为 BUILD SUCCESS、退出码 0。当前三笔共享修订已本地提交并准备按本次授权推送，独立 macOS 和原生 IDEA 复核仍待完成，不能进入下一项。
+**P11.1 历史进展（12 月 9 日）：** 三阶段 Boss、同侧双拍、四种道具及两层模式菜单已在任务分支实现。Windows 完整 Maven 303 项通过，原预览计时测试的固定场景重复 200 次通过，严格 Javadoc 51 个生产文件及原 608 条规则 Sonar 78 个 Java 文件检查通过。Zihui 确认本轮手测正常；MAIN Exit 和标题栏关闭的两次正式 Maven 启动均 BUILD SUCCESS、退出码 0。测试计划按实际范围区分实体结果和控制器推进。Yiwei 的独立 macOS 复核及原生 IDEA 检查仍待完成。此前五笔共享改动及一笔内部记录已由 Zihui 推送；12 月 9 日根据新截图反馈，继续统一 Boss／经典外层布局、全屏暂停与倒计时，并新增经典切出窗口自动暂停、手动恢复。当前修订 303 项 Maven、510 项程序化界面断言、严格 Javadoc 52 个生产文件和 Sonar 79 个 Java 文件／608 条原规则通过；Zihui 已确认本轮实体观感、阶段效果和切窗均正常；正式 MAIN Exit 为 BUILD SUCCESS、退出码 0。当前三笔共享修订已本地提交并准备按本次授权推送，独立 macOS 和原生 IDEA 复核仍待完成，不能进入下一项。
 
 ## 1 阶段与进度
 
-**当前进度（12 月 8 日）：GitHub P09.1、P09.2、P09.4、P10.1 已完成。** P10.1 经 Zihui 正式批准后按 Yiwei 授权合入 develop，五项验收已完成，Issue 已关闭，合并后全套 CI 通过；评估分支及真实 TDD 提交保留。两台 Maven 套件各 262 项，P10.1 的 16 条 TC 及受影响的 TC-012.4.3–TC-012.4.4 均为 Pass。下一项为 P11.1（Zihui，单人／合作闯关与 Boss），再到 P12.1（Yiwei，CSV 榜单／历史、八色设置与 M05 验收）；按顺序验收合并后才开始下一项。M05 截止仍为 12 月 10 日，尚未整体验收。学校 P09.4 合并及计划补记已由 Yiwei 报告完成；M05 重新规划和 P10.1 尚未同步，下一轮先按授权核对学校实际状态。
+**当前进度（12 月 11 日）：GitHub P09.1、P09.2、P09.4、P10.1、P11.1、P12.1 已集成。** P12.1 经 Zihui 正式批准及 Yiwei 授权，通过 [MR](https://github.com/zyw0815/COMP2059-Pong/pull/83) 合入 develop，[任务 Issue](https://github.com/zyw0815/COMP2059-Pong/issues/76) 已关闭；合并后全套 CI 411 项通过，评估分支保留。双端 Boss 通关、历史与榜单已由 Yiwei 确认；共享测试计划保留 8 Pass／10 Planned 的实际范围，未把未展开的 GUI／实体细项改写为已实测。下一步核对 M05 阶段退出条件与这些后续检查，再按已确认的阶段交接安排 P13.1 同一学校 ZIP 的三端验证；不因任务合并提前关闭 M05 阶段。学校同步由 Yiwei 后续逐笔安排。
+
+**P10.1 历史交接（12 月 8 日）：GitHub P09.1、P09.2、P09.4、P10.1 已完成。** P10.1 经 Zihui 正式批准后按 Yiwei 授权合入 develop，五项验收已完成，Issue 已关闭，合并后全套 CI 通过；评估分支及真实 TDD 提交保留。两台 Maven 套件各 262 项，P10.1 的 16 条 TC 及受影响的 TC-012.4.3–TC-012.4.4 均为 Pass。下一项为 P11.1（Zihui，单人／合作闯关与 Boss），再到 P12.1（Yiwei，CSV 榜单／历史、八色设置与 M05 验收）；按顺序验收合并后才开始下一项。M05 截止仍为 12 月 10 日，尚未整体验收。学校 P09.4 合并及计划补记已由 Yiwei 报告完成；M05 重新规划和 P10.1 尚未同步，下一轮先按授权核对学校实际状态。
 
 **P09.1 历史交接（12 月 6 日）：P09.1 已经 Zihui 正式批准并按 Yiwei 授权合入 GitHub develop，合并后 CI 155 项通过，8 项验收已勾选、GitHub Issue 已关闭，评估分支保留；学校前 8 笔已由 Yiwei 提交推送，Zihui 正式批准后，Yiwei 于 12 月 6 日合入学校 develop；合并后 CI 155 项通过。第 9 笔集成记录本地已准备，等 Yiwei 检查、提交及推送。** M04 阶段 MR 已于 12 月 5 日合并，后续文案修正已同步到 GitHub 的 main 和 develop，两条分支的全套 CI 均通过 132 项。首个标签尚未创建。M05 的 P09.1–P09.4、P10.1–P16.1 已配置唯一负责人、阶段／类别标签、验收、依赖和正文日期。当时分工为 Yiwei 主责 6 项、Zihui 主责 5 项；打砖块关卡和 Boss 的规则、测试与界面整体交给 Zihui。该轮计划把已有代码重构、基础必做、高分项和五项新增分开；原 12 月 3–9 日及 6–9 日 Issue 排期已由下方 12 月 8 日串行计划替代。学校 GitLab 的文件修改继续按 Yiwei 逐笔授权，提交与推送由 Yiwei 操作；下次同步前重新核对学校实际状态。
 
@@ -33,7 +35,7 @@ macOS 的一次正常退出出现 InvokeLaterDispatcher 线程异常，后续同
 | M02 · Reproducible build and legacy tests | 11/11–11/21 | GitHub 已关闭，11 月 22 日合入 `main` | 两人在 macOS arm64 和 Windows x64 用同一 Maven 入口与 JDK 26 从干净检出运行 JUnit。已认可的旧版行为有回归，已确认缺陷有复现，英文测试计划开始维护 |
 | M03 · Confirmed legacy defect fixes | 11/22–11/27 | 11 月 28 日完成双机验收并合入两边的 `main` | 逐项修复已确认的旧版缺陷。每项都有修前复现、修后结果和回归。对待验证问题给出实测结论或继续跟踪的理由 |
 | M04 · Behaviour-preserving refactoring and JavaFX MVC | 11/29–12/03 | GitHub 阶段 MR 已于 12 月 5 日合入 main，后续 main/develop CI 均通过 | CI 执行全套 JUnit。不同尺寸的两局相互独立，模型可脱离界面测试。原双人 Pong 通过 JavaFX MVC 在两台电脑运行；连续输入、代码质量检查、设计和验证证据齐全 |
-| M05 · Pattern-based refactoring, game features and acceptance | 12/03–12/10 | P09.1、P09.2、P09.4、P10.1 已完成；下一项 P11.1（Zihui），之后 P12.1（Yiwei），继续串行 | 先在一个 Issue 完成已有 Pong 的五模式重构，再交付基础界面、高分榜／历史和五项新增，核对实际设计及测试后冻结范围 |
+| M05 · Pattern-based refactoring, game features and acceptance | 12/03–12/10 | P09.1、P09.2、P09.4、P10.1、P11.1、P12.1 已集成；M05 阶段退出条件及 M06 候选交接待核对 | 先在一个 Issue 完成已有 Pong 的五模式重构，再交付基础界面、高分榜／历史和五项新增，核对实际设计及测试后冻结范围 |
 | M06 · Cross-platform verification and demonstration | 12/11–12/12 | 计划 | 同一学校 GitLab 候选提交的 ZIP 在 macOS、Windows、实验室桌面完成解压、构建和实跑。两人审核基于该版本的演示 |
 | M07 · Final documentation and submission | 12/13–12/14 10:00 | 计划 | 类图 PDF、Javadocs、README、测试证据和视频与最终候选匹配，两人核对学校 GitLab 项目交付物 |
 
@@ -134,7 +136,7 @@ GitHub [M05](https://github.com/zyw0815/COMP2059-Pong/milestone/6) 截止延至 
 | [P09.4] Define round completion and display the required score popup · [#70](https://github.com/zyw0815/COMP2059-Pong/issues/70) | 已完成 | P09.2 | 单局、11 分净胜两分、3 秒倒计时、开局锁球拍、每球 SCORE、整窗暂停／结果、New Game、已接受球速 | Yiwei / Zihui | enhancement, test |
 | [P10.1] Add computer-opponent Pong and four power-up effects · [#71](https://github.com/zyw0815/COMP2059-Pong/issues/71) | 已完成 | P09.4 已验收并合入 develop | 两档电脑难度；单人／本地双人可选道具；板变大／变小、球加速／减速；中线随机出现向左右移动；图标清楚且不挡球路；限时效果核心 TDD | Yiwei 完整实现及 macOS / Zihui 独立复核及 Windows | enhancement, test |
 | [P11.1] Add solo and cooperative Breakout progression with a boss encounter · [#73](https://github.com/zyw0815/COMP2059-Pong/issues/73) | 下一项，依赖已满足 | P10.1 已验收并合入 develop | 单人关卡 → 接道具 → 同侧前后合作 → 途中 Boss → 完整流程；两三个固定布局、一个独特 Boss，保留 Pong | Zihui 完整实现及 Windows / Yiwei 复核碰撞、伤害、合作及 macOS | enhancement, test |
-| [P12.1] Add local rankings, history and background settings and verify M05 · [#76](https://github.com/zyw0815/COMP2059-Pong/issues/76) | 第三项 | P11.1 验收并合入 develop | CSV 榜单／历史、八种实际生效的背景色、最终 INFO、所有玩法／模式／质量和双机验收；结果只存一次核心 TDD | Yiwei 完整实现并汇总 / Zihui 独立复核；两人各验本机 | enhancement, test, documentation |
+| [P12.1] Add local rankings, history and background settings and verify M05 · [#76](https://github.com/zyw0815/COMP2059-Pong/issues/76) | 12 月 11 日已验收集成 | P11.1 验收并合入 develop | CSV 榜单／历史、八种实际生效的背景色、最终 INFO、所有玩法／模式／质量和双机验收；结果只存一次核心 TDD | Yiwei 完整实现并汇总 / Zihui 独立复核；两人各验本机 | enhancement, test, documentation |
 
 **旧 Issue 去向。** 原 P14.1（#75）并入 P10.1（#71）；原 P11.1（#72）和 P13.1（#74）并入重新编号的 P11.1（#73）；原 P09.3（#69）和 P16.1（#77）并入重新编号的 P12.1（#76）。承接 Issue 的旧 P12.1／P15.1 范围一起保留。五张旧单关闭为 Superseded／Not planned，原讨论与历史不删，不勾成已实现。
 
