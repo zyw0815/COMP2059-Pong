@@ -100,13 +100,9 @@ final class MenuStyle {
                 + "'; -fx-text-fill: " + ink + "; -fx-font-size: " + size
                 + "px; -fx-font-weight: " + (bold ? "600" : "normal") + ";"); return label;
     }
-    static void navigationButton(Button button, boolean primary) {
+    static void navigationButton(Button button) {
         button.setAlignment(Pos.CENTER_LEFT); button.setMinHeight(42); button.setPrefSize(LEFT, 42);
         button.setMaxWidth(Double.MAX_VALUE); button.setStyle("-fx-font-size: 18.4px;");
-        if (primary) {
-            button.getStyleClass().add("primary");
-            trailingArrow(button, "→");
-        }
     }
     static Label trailingArrow(Button button, String symbol) {
         Label text = new Label(); text.textProperty().bind(button.textProperty());
