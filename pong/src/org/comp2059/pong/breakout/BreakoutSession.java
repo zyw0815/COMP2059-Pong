@@ -199,8 +199,11 @@ public final class BreakoutSession implements AutoCloseable {
                 loseLife();
                 return;
             }
-            impacts.addContact(x - hit.nx * RADIUS, y - hit.ny * RADIUS, impactKind(hit));
+            double contactX = x - hit.nx * RADIUS;
+            double contactY = y - hit.ny * RADIUS;
+            org.comp2059.pong.ImpactHistory.Kind kind = impactKind(hit);
             boolean reflect = resolve(hit);
+            impacts.addContact(contactX, contactY, kind);
             if (state != State.PLAYING) return;
             if (reflect) {
                 double dot = vx * hit.nx + vy * hit.ny;

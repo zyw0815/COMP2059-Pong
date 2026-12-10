@@ -15,7 +15,7 @@ final class GameSounds {
     private int lives = 3;
     private boolean finished;
     GameSounds(Consumer<SoundCue> play) { this.play = play; }
-    private void contacts(List<Impact> impacts) {
+    void contacts(List<Impact> impacts) {
         for (Impact impact : impacts) {
             if (impact.sequence <= lastImpact) continue;
             lastImpact = impact.sequence;
@@ -23,9 +23,9 @@ final class GameSounds {
         }
     }
     void classic(GameSession.Snapshot state) {
-        contacts(state.getImpacts());
         int score = state.getLeftScore() + state.getRightScore();
-        if (score > points) play.accept(SoundCue.LOST);
+        if (score > points) { lastImpact = 0; play.accept(SoundCue.LOST); }
+        contacts(state.getImpacts());
         points = score;
         if (!finished && state.getGameWinner() != 0) {
             finished = true;
