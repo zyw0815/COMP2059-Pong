@@ -35,8 +35,13 @@ final class PongView extends StackPane {
     final Button continueGame = new Button("New Game");
     final Button mainMenu = new Button("Exit to Main Menu");
     private final BorderPane content = new BorderPane();
-    private final Label leftEffects = MenuStyle.label("", 13, MenuStyle.MENU_MUTED, false);
-    private final Label rightEffects = MenuStyle.label("", 13, MenuStyle.MENU_MUTED, false);
+    private final Label leftName = MenuStyle.label("", 13, MenuStyle.MENU_MUTED, false);
+    private final Label rightName = MenuStyle.label("", 13, MenuStyle.MENU_MUTED, false);
+    private final Label effects = MenuStyle.label("", 12, MenuStyle.MENU_MUTED, false);
+    private String firstName = "Player 1";
+    private String secondName = "Player 2";
+    private final Label recordNotice = MenuStyle.label("", 15, MenuStyle.MENU_MUTED, false);
+    private final GameSounds sounds = new GameSounds(cue -> UiRuntime.sound(this, cue));
     private PongOptions options = PongOptions.DEFAULT;
     private final GaussianBlur backdropBlur = new GaussianBlur(12);
     private final Label openingNumber = MenuStyle.label("3", 72, MenuStyle.MENU_TEXT, true);
@@ -66,11 +71,17 @@ final class PongView extends StackPane {
 
     PongView(LongSupplier clock) {
         this.clock = clock;
+        result.getChildren().add(recordNotice);
+        resultWinner.setWrapText(true); resultWinner.setMaxWidth(900);
+        resultWinner.setTextAlignment(javafx.scene.text.TextAlignment.CENTER);
+        pointTitle.setWrapText(true); pointTitle.setMaxWidth(306);
+        pointTitle.setTextAlignment(javafx.scene.text.TextAlignment.CENTER);
+        for (Label label : new Label[] {leftName, rightName, effects, resultWinner, pointTitle}) UiText.verbatim(label);
         content.setPadding(new Insets(24));
-        leftEffects.setMinWidth(FIELD_WIDTH / 2.0);
-        rightEffects.setMinWidth(FIELD_WIDTH / 2.0);
-        rightEffects.setAlignment(Pos.CENTER_RIGHT);
-        HBox status = new HBox(leftEffects, rightEffects);
+        leftName.setMinWidth(FIELD_WIDTH / 2.0);
+        rightName.setMinWidth(FIELD_WIDTH / 2.0);
+        rightName.setAlignment(Pos.CENTER_RIGHT);
+        HBox status = new HBox(leftName, rightName);
         status.setMinHeight(24);
         status.setMaxWidth(FIELD_WIDTH);
         BorderPane.setAlignment(status, Pos.CENTER);
@@ -81,8 +92,8 @@ final class PongView extends StackPane {
         point.setAlignment(Pos.CENTER);
         point.setPadding(new Insets(12, 32, 12, 32));
         point.setMaxSize(370, 116);
-        point.setStyle("-fx-background-color: #18232f; -fx-background-radius: 10; "
-                + "-fx-border-color: #79d8bc; -fx-border-radius: 10; -fx-border-width: 1;");
+        point.setStyle("-fx-background-color: -court; -fx-background-radius: 10; "
+                + "-fx-border-color: -accent; -fx-border-radius: 10; -fx-border-width: 1;");
         point.setMouseTransparent(true);
         result.setAlignment(Pos.CENTER);
         result.setPadding(new Insets(32));
@@ -102,17 +113,21 @@ final class PongView extends StackPane {
         StackPane.setMargin(point, new Insets(16, 0, 0, 0));
         content.setCenter(court);
         Label pauseHint = MenuStyle.label("Esc  ·  Pause", 12, MenuStyle.MENU_MUTED, false);
-        BorderPane.setAlignment(pauseHint, Pos.CENTER_RIGHT);
-        content.setBottom(pauseHint);
+        effects.setMinWidth(0); effects.setMaxWidth(Double.MAX_VALUE); effects.setWrapText(true);
+        HBox.setHgrow(effects, javafx.scene.layout.Priority.ALWAYS);
+        HBox footer = new HBox(12, effects, pauseHint); footer.setAlignment(Pos.CENTER_LEFT); footer.setMinHeight(32);
+        content.setBottom(footer);
         getChildren().addAll(content, result, menu);
         clearPresentation();
     }
 
     void render(GameSession.Snapshot state, boolean running, boolean waiting, int seconds) {
         options = state.getOptions();
-        leftEffects.setText(playerName(1) + effectText(state.getEffects(), 0));
-        String rightName = options.isComputer() ? "Computer / " + options.getDifficulty() : "Player 2";
-        rightEffects.setText(rightName + effectText(state.getEffects(), 1));
+        sounds.classic(state);
+        leftName.setText(playerName(1));
+        String level = options.getDifficulty() == PongOptions.Difficulty.EASY ? "Easy" : "Hard";
+        rightName.setText(options.isComputer() ? UiText.text(this, "Computer / " + level) : secondName);
+        effects.setText(effectText(state));
         long now = presentationNow();
         if (waiting || !running || state.getGameWinner() != 0) courtEffects.clear();
         else courtEffects.update(state.getBallX(), state.getBallY(), state.getImpacts(), now, !isMenuVisible());
@@ -136,7 +151,7 @@ final class PongView extends StackPane {
         activeResult = completed;
         resultStarted = presentationNow();
         String action = options.isComputer() && completed.getScoringPlayer() == 1 ? " score" : " scores";
-        pointTitle.setText("SCORE  ·  " + playerName(completed.getScoringPlayer()) + action);
+        pointTitle.setText(UiRuntime.settings(this).chinese ? "得分  ·  " + playerName(completed.getScoringPlayer()) + " 得分" : "SCORE  ·  " + playerName(completed.getScoringPlayer()) + action);
         pointNumbers.setText(completed.getLeftScore() + " : " + completed.getRightScore());
         point.setVisible(true);
         point.setOpacity(0);
@@ -154,6 +169,7 @@ final class PongView extends StackPane {
         }
         double progress = Math.min(1, Math.min(elapsed / (double) ENTER_NANOS,
                 (SCORE_NANOS - elapsed) / (double) EXIT_NANOS));
+        if (UiRuntime.settings(this).reducedMotion) progress = 1;
         point.setOpacity(progress);
         point.setTranslateY(-116 * (1 - progress));
         if (activeResult.isGameComplete()) pointCountdown.setText("Game complete");
@@ -165,7 +181,7 @@ final class PongView extends StackPane {
         boolean first = !result.isVisible();
         resultTitle.setText("GAME COMPLETE");
         String action = options.isComputer() && state.getGameWinner() == 1 ? " win" : " wins";
-        resultWinner.setText(playerName(state.getGameWinner()) + action);
+        resultWinner.setText(playerName(state.getGameWinner()) + (UiRuntime.settings(this).chinese ? " 获胜" : action));
         resultScore.setText("Final score  " + state.getLeftScore() + " : " + state.getRightScore());
         result.setVisible(true);
         if (first && !menu.isVisible()) continueGame.requestFocus();
@@ -198,7 +214,7 @@ final class PongView extends StackPane {
 
     private void updateBackdrop() {
         boolean obscured = menu.isVisible() || result.isVisible();
-        content.setEffect(obscured ? backdropBlur : null);
+        content.setEffect(obscured && !UiRuntime.settings(this).reducedMotion ? backdropBlur : null);
         content.setMouseTransparent(obscured);
     }
 
@@ -208,7 +224,7 @@ final class PongView extends StackPane {
 
     private void drawCourt(GameSession.Snapshot state) {
         GraphicsContext graphics = canvas.getGraphicsContext2D();
-        graphics.setFill(Color.web(MenuStyle.PREVIEW_BACKGROUND));
+        graphics.setFill(BackgroundTheme.courtColour(canvas));
         graphics.fillRect(0, 0, FIELD_WIDTH, FIELD_HEIGHT);
         PlayfieldBounds bounds = state.getPlayfield();
         graphics.setStroke(Color.web("#405268", 0.16));
@@ -221,28 +237,52 @@ final class PongView extends StackPane {
         double centre = (bounds.getLeft() + (double) bounds.getRight()) / 2;
         graphics.strokeLine(centre, bounds.getTop(), centre, bounds.getBottom());
         graphics.setLineDashes();
-        graphics.setStroke(Color.web("#344456"));
+        graphics.setStroke(Color.web(BackgroundTheme.current(getScene()).edge));
         graphics.strokeRect(bounds.getLeft(), bounds.getTop(),
                 bounds.getRight() - (double) bounds.getLeft(), bounds.getBottom() - (double) bounds.getTop());
-        courtEffects.paintTrail(graphics, state.getBallRadius());
+        if (!UiRuntime.settings(this).reducedMotion) courtEffects.paintTrail(graphics, state.getBallRadius());
         PongArtwork.paintActors(graphics, state);
-        courtEffects.paintRipples(graphics);
+        if (!UiRuntime.settings(this).reducedMotion) courtEffects.paintRipples(graphics);
     }
 
-    private String playerName(int player) {
-        if (!options.isComputer()) return "Player " + player;
-        return player == 1 ? "You" : "Computer";
-    }
+    void setNames(String first, String second) { firstName = first; secondName = second; }
 
-    private static String effectText(PowerUpEffects.Snapshot effects, int player) {
-        String text = "";
-        Type size = effects.getSizeType(player);
-        Type shot = effects.getShotType(player);
-        if (size != null) text += "  |  " + PowerUpIcons.name(size) + " "
-                + seconds(effects.getSizeRemainingNanos(player)) + "s";
-        if (shot != null) text += "  |  " + PowerUpIcons.name(shot) + " "
-                + seconds(effects.getShotRemainingNanos(player)) + "s";
-        return text;
+    void setRecordNotice(String text) { recordNotice.setText(text); }
+
+    private String playerName(int player) { return player == 1 ? firstName : secondName; }
+
+    private String effectText(GameSession.Snapshot state) {
+        StringBuilder text = new StringBuilder();
+        for (int player = 0; player < 2; player++) {
+            String entry = playerEffect(state.getEffects(), player);
+            if (entry.isEmpty()) continue;
+            if (text.length() > 0) text.append("   ");
+            text.append(entry);
+        }
+        double flight = state.getBallFlightMultiplier();
+        if (Math.abs(flight - 1) > 1e-9) {
+            if (text.length() > 0) text.append("   ");
+            text.append(UiText.text(this, "Ball:")).append(" ")
+                    .append(UiText.text(this, flight > 1 ? "FAST" : "SLOW"));
+        }
+        return text.toString();
+    }
+    private String playerEffect(PowerUpEffects.Snapshot state, int player) {
+        Type size = state.getSizeType(player);
+        Type shot = state.getShotType(player);
+        if (size == null && shot == null) return "";
+        BackgroundSettings mapping = UiRuntime.settings(this);
+        int offset = player * 2;
+        String owner = options.isComputer() && player == 1 ? UiText.text(this, "Computer")
+                : mapping.keyName(offset) + "/" + mapping.keyName(offset + 1);
+        StringBuilder text = new StringBuilder(owner + ": ");
+        if (size != null) text.append(UiText.text(this, PowerUpIcons.name(size))).append(" ")
+                .append(seconds(state.getSizeRemainingNanos(player))).append("s");
+        if (shot != null) {
+            if (size != null) text.append(" / ");
+            text.append(UiText.text(this, PowerUpIcons.name(shot))).append(" ").append(UiText.text(this, "charged"));
+        }
+        return text.toString();
     }
 
     private static long seconds(long nanos) { return (nanos + 999_999_999L) / 1_000_000_000L; }

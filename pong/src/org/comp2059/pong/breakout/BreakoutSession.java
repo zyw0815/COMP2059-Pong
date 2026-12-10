@@ -46,8 +46,9 @@ public final class BreakoutSession implements AutoCloseable {
     final List<Pickup> pickups = new ArrayList<>();
     static final double RADIUS = 6;
     final double[] paddleY = { HEIGHT / 2.0, HEIGHT / 2.0 };
+    private final double[] paddleVelocity = new double[2];
     State state = State.SERVING;
-    int phase = 1;
+    int phase;
     int lives = MAX_LIVES;
     int score;
     int bossHealth = CORE_HEALTH;
@@ -70,6 +71,7 @@ public final class BreakoutSession implements AutoCloseable {
     private long attackNanos;
     private long warningNanos;
     long activeNanos;
+    long pickupSequence;
     private long coreItemNanos;
     private int nextCoreItem;
     private int attackNumber;
@@ -78,10 +80,18 @@ public final class BreakoutSession implements AutoCloseable {
      * Starts a fresh encounter with three shared lives and a three-second opening countdown.
      * Clearing any Boss phase restores one shared life, capped at three.
      * Final victory captures the pre-recovery life count; recovery changes only the current state.
-     * @param cooperative true for a rear Q/A paddle and a forward Up/Down paddle, both on the left
+     * @param cooperative true for a rear player-one paddle and a forward player-two paddle, both on the left
      * @param itemsEnabled whether shield destruction and the exposed core supply the four power-ups
      */
     public BreakoutSession(boolean cooperative, boolean itemsEnabled) {
+        this(cooperative, itemsEnabled, 1);
+    }
+
+    // Only the isolated home demonstration starts at the exposed-core phase.
+    BreakoutSession(boolean cooperative, boolean itemsEnabled, int openingPhase) {
+        if (openingPhase != 1 && openingPhase != 3) throw new IllegalArgumentException("Unsupported demo phase");
+        phase = openingPhase;
+        score = openingPhase == 3 ? 460 : 0;
         this.cooperative = cooperative;
         this.itemsEnabled = itemsEnabled;
         formation();
@@ -91,7 +101,7 @@ public final class BreakoutSession implements AutoCloseable {
     /**
      * Advances at most 50 ms, subdivided into bounded physics steps. Paused/terminal calls do nothing.
      * @param nanos non-negative elapsed wall-clock nanoseconds
-     * @param qDirection negative/zero/positive means up/still/down for the leftmost Q/A paddle
+     * @param qDirection negative/zero/positive means up/still/down for the leftmost player-one paddle
      * @param arrowDirection negative/zero/positive means up/still/down for the forward arrow-key paddle
      * @throws IllegalArgumentException for negative elapsed time
      */
@@ -127,8 +137,10 @@ public final class BreakoutSession implements AutoCloseable {
 
     private void movePaddle(int player, int direction, double seconds) {
         double half = PADDLE_LENGTH * effects.paddleMultiplier(player) / 2;
+        double before = paddleY[player];
         paddleY[player] = Math.max(half, Math.min(HEIGHT - half,
                 paddleY[player] + Integer.signum(direction) * PADDLE_SPEED * seconds));
+        paddleVelocity[player] = (paddleY[player] - before) / seconds;
     }
 
     List<Body> paddleBodies() {
@@ -199,8 +211,11 @@ public final class BreakoutSession implements AutoCloseable {
                 loseLife();
                 return;
             }
-            impacts.addContact(x - hit.nx * RADIUS, y - hit.ny * RADIUS);
+            double contactX = x - hit.nx * RADIUS;
+            double contactY = y - hit.ny * RADIUS;
+            org.comp2059.pong.ImpactHistory.Kind kind = impactKind(hit);
             boolean reflect = resolve(hit);
+            impacts.addContact(contactX, contactY, kind);
             if (state != State.PLAYING) return;
             if (reflect) {
                 double dot = vx * hit.nx + vy * hit.ny;
@@ -209,7 +224,21 @@ public final class BreakoutSession implements AutoCloseable {
                 x += hit.nx * .001;
                 y += hit.ny * .001;
             }
+            if (hit.kind == PADDLE) applyPaddleMotion(hit);
         }
+    }
+
+    private void applyPaddleMotion(BreakoutContact hit) {
+        int player = hit.body.x == paddleX(0) ? 0 : 1;
+        double adjustedX = org.comp2059.pong.PaddleDeflection.horizontal(vx / flightMultiplier,
+                vy / flightMultiplier, paddleVelocity[player]) * flightMultiplier;
+        double adjustedY = org.comp2059.pong.PaddleDeflection.vertical(vx / flightMultiplier,
+                vy / flightMultiplier, paddleVelocity[player]) * flightMultiplier;
+        if (adjustedX * hit.nx + adjustedY * hit.ny < -1e-8) return;
+        vx = adjustedX; vy = adjustedY;
+        double magnitude = Math.hypot(vx, vy);
+        double limit = SPEED * flightMultiplier;
+        if (magnitude > limit) { vx *= limit / magnitude; vy *= limit / magnitude; }
     }
 
     private BreakoutContact nextContact(double duration) {
@@ -237,6 +266,13 @@ public final class BreakoutSession implements AutoCloseable {
     private static BreakoutContact plane(double time, double nx, double ny, double duration, int kind) {
         return time >= -1e-8 && time <= duration
                 ? new BreakoutContact(Math.max(0, time), nx, ny, null, kind) : null;
+    }
+
+    private org.comp2059.pong.ImpactHistory.Kind impactKind(BreakoutContact hit) {
+        if (hit.kind == PADDLE) return org.comp2059.pong.ImpactHistory.Kind.PADDLE;
+        if (hit.kind == BRICK) return flightMultiplier < 1 ? org.comp2059.pong.ImpactHistory.Kind.SHIELD : org.comp2059.pong.ImpactHistory.Kind.BRICK;
+        if (hit.kind == CORE) return phase == 3 ? org.comp2059.pong.ImpactHistory.Kind.CORE : org.comp2059.pong.ImpactHistory.Kind.SHIELD;
+        return org.comp2059.pong.ImpactHistory.Kind.WALL;
     }
 
     private boolean resolve(BreakoutContact hit) {
@@ -349,7 +385,7 @@ public final class BreakoutSession implements AutoCloseable {
             boolean caught = false;
             for (int player = 0; player < paddles.size(); player++) {
                 if (crosses(pickup.body, moved, paddles.get(player))) {
-                    effects.activate(player, pickup.type);
+                    effects.activate(player, pickup.type); pickupSequence++;
                     movePaddle(player, 0, 0);
                     caught = true;
                     break;

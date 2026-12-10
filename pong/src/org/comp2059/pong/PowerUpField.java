@@ -16,6 +16,7 @@ public final class PowerUpField {
     private double x;
     private double y;
     private int side;
+    private long collections;
 
     PowerUpField(Random random) {
         this.random = Objects.requireNonNull(random, "random");
@@ -36,7 +37,7 @@ public final class PowerUpField {
         if (Math.min(before, x) - RADIUS <= paddle.getMaxX()
                 && Math.max(before, x) + RADIUS >= paddle.getMinX()
                 && y + RADIUS >= paddle.getMinY() && y - RADIUS <= paddle.getMaxY()) {
-            effects.activate(side, type);
+            effects.activate(side, type); collections++;
             type = null;
         } else if (x + RADIUS < bounds.left || x - RADIUS > bounds.right) {
             type = null;
@@ -57,6 +58,9 @@ public final class PowerUpField {
     }
 
     private long nextDelay() { return 5_000_000_000L + random.nextInt(3001) * 1_000_000L; }
+
+    long collections() { return collections; }
+    void resetCollections() { collections = 0; }
 
     Item snapshot() { return type == null ? null : new Item(type, x, y); }
 

@@ -12,6 +12,7 @@ public final class PongNavigation implements AutoCloseable {
         /** Classic player, difficulty and item setup without a playable session. */ CLASSIC_SETUP,
         /** Presentation settings, separate from game selection. */ OPTION,
         /** Instructions for the implemented game. */ INFO,
+        /** Local saved history and compatible rankings. */ RECORDS,
         /** A fresh classic Pong game with its captured player configuration. */ GAME,
         /** Solo/cooperative setup for the additional Boss encounter. */ BREAKOUT_SETUP,
         /** Breakout page whose controller is disposed by its page lifecycle. */ BREAKOUT_GAME

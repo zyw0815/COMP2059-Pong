@@ -77,6 +77,18 @@ class FxInputAdapterTest {
         assertEquals(0, refreshes);
     }
 
+    @Test
+    void configuredKeysReplaceDefaultsAndStillClearHeldInput() {
+        BackgroundSettings settings = new BackgroundSettings(null);
+        assertTrue(settings.remap(0, KeyCode.W));
+        FxInputAdapter mapped = new FxInputAdapter(input, () -> refreshes++, settings);
+        mapped.handle(event(KeyEvent.KEY_PRESSED, KeyCode.Q)); assertTrue(input.presses.isEmpty());
+        mapped.handle(event(KeyEvent.KEY_PRESSED, KeyCode.W)); mapped.handle(event(KeyEvent.KEY_RELEASED, KeyCode.W));
+        assertEquals(Collections.singletonList(Control.LEFT_UP), input.presses);
+        assertEquals(Collections.singletonList(Control.LEFT_UP), input.releases);
+        mapped.focusChanged(false); mapped.close(); assertEquals(2, input.clears);
+    }
+
     private static KeyEvent event(javafx.event.EventType<KeyEvent> type, KeyCode code) {
         return new KeyEvent(type, "", "", code, false, false, false, false);
     }

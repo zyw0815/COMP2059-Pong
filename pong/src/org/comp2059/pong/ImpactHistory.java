@@ -8,6 +8,14 @@ import java.util.List;
 
 /** Bounded, thread-confined contact evidence; rendering never changes collision decisions. */
 public final class ImpactHistory {
+    /** Resolved contact surface, used only for event presentation. */
+    public enum Kind {
+        /** Paddle rebound. */ PADDLE,
+        /** Playfield wall. */ WALL,
+        /** Destroyed shield brick. */ BRICK,
+        /** Intact shield contact. */ SHIELD,
+        /** Exposed core contact. */ CORE
+    }
     private static final int LIMIT = 32;
     private final Deque<Impact> contacts = new ArrayDeque<>();
     private long sequence;
@@ -23,7 +31,16 @@ public final class ImpactHistory {
      * @param y surface contact's vertical coordinate
      */
     public void addContact(double x, double y) {
-        contacts.addLast(new Impact(++sequence, x, y));
+        addContact(x, y, Kind.WALL);
+    }
+
+    /** Records a resolved contact with a presentation category.
+     * @param x surface horizontal coordinate
+     * @param y surface vertical coordinate
+     * @param kind resolved surface category
+     */
+    public void addContact(double x, double y, Kind kind) {
+        contacts.addLast(new Impact(++sequence, x, y, java.util.Objects.requireNonNull(kind)));
         if (contacts.size() > LIMIT) contacts.removeFirst();
     }
 
@@ -44,7 +61,10 @@ public final class ImpactHistory {
         /** Horizontal surface coordinate in pixels. */ public final double x;
         /** Vertical surface coordinate in pixels. */ public final double y;
 
-        private Impact(long sequence, double x, double y) {
+        /** Resolved surface category; never used by collision decisions. */ public final Kind kind;
+
+        private Impact(long sequence, double x, double y, Kind kind) {
+            this.kind = kind;
             this.sequence = sequence;
             this.x = x;
             this.y = y;

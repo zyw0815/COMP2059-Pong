@@ -48,6 +48,8 @@ public final class GameSession {
     private final PowerUpEffects effects = new PowerUpEffects();
     private final PowerUpField items;
     private boolean inputEnabled;
+    private long activeNanos;
+    private final double[] paddleVelocity = new double[2];
     private long leftPaddleRemainder;
     private long rightPaddleRemainder;
 
@@ -85,6 +87,8 @@ public final class GameSession {
                 PLAYFIELD_INSET, width - PLAYFIELD_INSET,
                 PLAYFIELD_INSET, height - PLAYFIELD_INSET);
         score.reset();
+        items.resetCollections();
+        activeNanos = 0;
         resetPositions();
         notifyScores();
     }
@@ -215,6 +219,8 @@ public final class GameSession {
      * Fractional pixels are retained independently for the two players. The
      * caller supplies elapsed time on its owning thread and bounds UI catch-up.
      * Snapshots retain whole-pixel drawing coordinates.
+     * Actual bounded movement also supplies vertical carry for paddle rebounds;
+     * blocked or opposed input produces no carry.
      *
      * @param elapsedNanos elapsed input time, between zero and
      *                     {@link #MAX_PADDLE_ADVANCE_NANOS}
@@ -225,17 +231,20 @@ public final class GameSession {
             throw new IllegalArgumentException("Input advancement must be between zero and 50 ms");
         }
         if (inputEnabled) {
-            leftPaddleRemainder = advancePaddle(paddles[0], Control.LEFT_UP,
+            leftPaddleRemainder = advancePaddle(0, Control.LEFT_UP,
                     Control.LEFT_DOWN, leftPaddleRemainder, elapsedNanos, PADDLE_PIXELS_PER_SECOND);
-            rightPaddleRemainder = advancePaddle(paddles[1], Control.RIGHT_UP,
+            rightPaddleRemainder = advancePaddle(1, Control.RIGHT_UP,
                     Control.RIGHT_DOWN, rightPaddleRemainder, elapsedNanos,
                     options.isComputer() ? options.getDifficulty().getPaddleSpeed() : PADDLE_PIXELS_PER_SECOND);
         }
     }
 
-    private long advancePaddle(Paddle paddle, Control up, Control down,
+    private long advancePaddle(int player, Control up, Control down,
                               long remainder, long elapsedNanos, int speed) {
+        Paddle paddle = paddles[player];
+        paddleVelocity[player] = 0;
         int direction = (isHeld(down) ? 1 : 0) - (isHeld(up) ? 1 : 0);
+        if (elapsedNanos == 0) return direction == 0 ? 0 : remainder;
         if (direction == 0) {
             return 0;
         }
@@ -244,6 +253,7 @@ public final class GameSession {
         int distance = (int) (travel / NANOS_PER_SECOND);
         int before = paddle.getY();
         paddle.move(distance);
+        paddleVelocity[player] = (paddle.getY() - before) * (double) NANOS_PER_SECOND / elapsedNanos;
         return paddle.getY() - before == distance ? travel % NANOS_PER_SECOND : 0;
     }
 
@@ -252,10 +262,12 @@ public final class GameSession {
             case LEFT_UP:
             case LEFT_DOWN:
                 leftPaddleRemainder = 0;
+                paddleVelocity[0] = 0;
                 break;
             case RIGHT_UP:
             case RIGHT_DOWN:
                 rightPaddleRemainder = 0;
+                paddleVelocity[1] = 0;
                 break;
         }
     }
@@ -274,6 +286,7 @@ public final class GameSession {
     /** Clears all held controls, for example when the view loses focus. */
     public void clearHeldControls() {
         held.clear();
+        paddleVelocity[0] = 0; paddleVelocity[1] = 0;
         leftPaddleRemainder = 0;
         rightPaddleRemainder = 0;
     }
@@ -296,13 +309,15 @@ public final class GameSession {
      * @return whether the tick awarded a point
      */
     public boolean advanceTick() {
+        if (score.gameWinner() == 0) activeNanos += TICK_MILLIS * 1_000_000L;
         if (score.gameWinner() != 0) return false;
         if (options.hasPowerUps()) {
             effects.advance(TICK_MILLIS * 1_000_000L);
             items.advanceTick(playfield, paddles[0], paddles[1], effects);
             updatePaddleSizes();
         }
-        Ball.ScoringLine miss = ball.advanceTick(paddles[0], paddles[1], effects::takeShotMultiplier);
+        Ball.ScoringLine miss = ball.advanceTick(paddles[0], paddles[1],
+                effects::takeShotMultiplier, player -> paddleVelocity[player]);
         if (miss == null) {
             return false;
         }
@@ -379,6 +394,8 @@ public final class GameSession {
         private final PongOptions options;
         private final int ballX;
         private final int ballY;
+        private final long activeNanos;
+        private final long pickupSequence;
         private final int ballRadius;
         private final double ballVelocityX;
         private final double ballVelocityY;
@@ -394,6 +411,8 @@ public final class GameSession {
         private final List<ImpactHistory.Impact> impacts;
 
         private Snapshot(GameSession session) {
+            activeNanos = session.activeNanos;
+            pickupSequence = session.items.collections();
             PlayfieldBounds bounds = session.playfield;
             Ball ball = session.ball;
             Paddle leftModel = session.paddles[0];
@@ -438,6 +457,12 @@ public final class GameSession {
          */
         public PowerUpField.Item getItem() { return item; }
 
+        /** Returns the number of collected items since the last explicit game reset.
+         * Points do not reset this presentation sequence.
+         * @return monotonic collection count for one game
+         */
+        public long getPickupSequence() { return pickupSequence; }
+
         /** Returns horizontal ball velocity for delayed computer observation.
          * @return pixels per ten-millisecond ball tick
          */
@@ -452,6 +477,11 @@ public final class GameSession {
          * @return 1 for ordinary flight, 1.5 for Fast or 0.5 for Slow
          */
         public double getBallFlightMultiplier() { return ballFlightMultiplier; }
+
+        /** Returns elapsed simulated ball-play time, excluding controller waits and pause.
+         * @return active duration in nanoseconds, retained at completion
+         */
+        public long getActiveNanos() { return activeNanos; }
 
         /** Returns the walls and scoring lines in drawing coordinates.
          * @return the walls and scoring lines in drawing coordinates

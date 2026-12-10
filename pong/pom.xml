@@ -17,6 +17,11 @@
     <dependencies>
         <dependency>
             <groupId>org.openjfx</groupId>
+            <artifactId>javafx-media</artifactId>
+            <version>${javafx.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.openjfx</groupId>
             <artifactId>javafx-controls</artifactId>
             <version>${javafx.version}</version>
         </dependency>
@@ -31,6 +36,7 @@
     <build>
         <sourceDirectory>src</sourceDirectory>
         <testSourceDirectory>test</testSourceDirectory>
+        <resources><resource><directory>resources</directory></resource></resources>
         <plugins>
             <plugin>
                 <groupId>org.openjfx</groupId>
@@ -39,7 +45,7 @@
                 <configuration>
                     <mainClass>org.comp2059.pong.fx.FxPongApplication</mainClass>
                     <options>
-                        <option>--enable-native-access=javafx.graphics</option>
+                        <option>--enable-native-access=javafx.graphics,javafx.media</option>
                     </options>
                 </configuration>
             </plugin>

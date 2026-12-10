@@ -1,7 +1,6 @@
 package org.comp2059.pong.control;
 
 import java.util.function.LongSupplier;
-import org.comp2059.pong.GameSession;
 import org.comp2059.pong.GameSession.Control;
 import org.comp2059.pong.GameSession.PaddleState;
 import org.comp2059.pong.GameSession.Snapshot;
@@ -27,6 +26,7 @@ public final class PongPreviewController implements AutoCloseable {
     private int rightDirection;
     private boolean started;
     private boolean closed;
+    private boolean visible = true;
 
     /**
      * Creates two stopped demonstrations with independent models and a monotonic clock.
@@ -61,7 +61,7 @@ public final class PongPreviewController implements AutoCloseable {
 
     /** Advances the visible real game and rotates variants at twenty-second boundaries. */
     public void pulse() {
-        if (closed || !started) return;
+        if (closed || !started || !visible) return;
         rotate(clock.getAsLong());
         if (!game.isRunning()) {
             if (game.snapshot().getGameWinner() != 0) {
@@ -97,12 +97,37 @@ public final class PongPreviewController implements AutoCloseable {
         resetSteering();
     }
 
+    /**
+     * Selects an isolated home-page variant and restarts its visible switch deadline.
+     * @param poweredVariant whether to display the power-up game
+     */
+    public void selectVariant(boolean poweredVariant) {
+        if (closed) throw new IllegalStateException("The preview is closed");
+        int selection = poweredVariant ? 1 : 0;
+        nextVariant = clock.getAsLong() + VARIANT_NANOS;
+        if (selection == active) return;
+        game.pause(); active = selection; game = active == 0 ? plain : powered;
+        if (started && visible) { game.resume(); game.start(); }
+        resetSteering();
+    }
+
+    /**
+     * Freezes the demonstration while an encounter illustration occupies the home court.
+     * @param visible whether a Classic variant is visible again
+     */
+    public void setVisible(boolean visible) {
+        this.visible = visible;
+        if (closed || !started) return;
+        if (visible) {
+            nextVariant = clock.getAsLong() + VARIANT_NANOS;
+            game.resume(); game.start();
+        } else game.pause();
+    }
+
     private int target(Snapshot state, int side) {
-        PaddleState paddle = side == 0 ? state.getLeftPaddle() : state.getRightPaddle();
         boolean incoming = side == 0 ? horizontalDirection < 0 : horizontalDirection > 0;
         double ballTarget = incoming ? state.getBallY() : centreY;
-        return (int) Math.round(PickupSteering.target(state, paddle, side, ballTarget,
-                GameSession.PADDLE_PIXELS_PER_SECOND, 0));
+        return (int) Math.round(ballTarget);
     }
 
     private int steer(PaddleState paddle, int target, int previous, Control up, Control down) {
@@ -130,9 +155,9 @@ public final class PongPreviewController implements AutoCloseable {
 
     /**
      * Reports whether the visible demonstration can advance.
-     * @return true only while started and not closed
+     * @return true only while visible, started and not closed
      */
-    public boolean isRunning() { return !closed && game.isRunning(); }
+    public boolean isRunning() { return !closed && visible && game.isRunning(); }
 
     /** Stops both demonstrations and clears all held input and effects; safe to call repeatedly. */
     @Override

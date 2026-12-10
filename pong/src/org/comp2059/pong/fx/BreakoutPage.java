@@ -28,14 +28,12 @@ import org.comp2059.pong.breakout.BreakoutController.Input;
 import org.comp2059.pong.breakout.BreakoutSession;
 import org.comp2059.pong.breakout.BreakoutSession.State;
 import org.comp2059.pong.breakout.BreakoutSnapshot;
-import org.comp2059.pong.breakout.BreakoutSnapshot.Body;
-import org.comp2059.pong.breakout.BreakoutSnapshot.Pickup;
-import org.comp2059.pong.breakout.BreakoutSnapshot.Projectile;
 import org.comp2059.pong.PowerUpEffects.Type;
 
 /** Owns the Breakout renderer, frame timer, scene filters and explicitly disposed model controller. */
 final class BreakoutPage extends FxPage {
     private final BreakoutController controller;
+    private final GameSounds sounds = new GameSounds(this::playSound);
     private final CourtEffects courtEffects = new CourtEffects();
     private final Canvas canvas = new Canvas(BreakoutSession.WIDTH, BreakoutSession.HEIGHT);
     private final Label status = MenuStyle.label("", 13, MenuStyle.MENU_MUTED, false);
@@ -69,6 +67,8 @@ final class BreakoutPage extends FxPage {
     private final AnimationTimer timer = new AnimationTimer() {
         @Override public void handle(long now) { controller.pulse(now); render(); }
     };
+    private LocalRecords.Capture capture;
+    private final Label recordNotice = MenuStyle.label("", 15, MenuStyle.MENU_MUTED, false);
     private Scene scene;
     private Stage stage;
     private MenuKeyboard keyboard;
@@ -117,6 +117,12 @@ final class BreakoutPage extends FxPage {
         root.getChildren().addAll(content, modal);
     }
 
+    BreakoutPage(boolean cooperative, boolean items, Runnable newGame, Runnable mainMenu, LocalRecords.Capture capture) {
+        this(cooperative, items, newGame, mainMenu);
+        this.capture = capture;
+        overlay.getChildren().add(recordNotice);
+    }
+
     @Override
     void bind(Scene scene, Stage stage) {
         this.scene = scene;
@@ -151,22 +157,23 @@ final class BreakoutPage extends FxPage {
         }
     }
 
-    private static Input action(KeyCode key) {
-        switch (key) {
-            case Q: return Input.REAR_UP;
-            case A: return Input.REAR_DOWN;
-            case UP: return Input.FRONT_UP;
-            case DOWN: return Input.FRONT_DOWN;
-            default: return null;
-        }
+    private Input action(KeyCode key) {
+        Input[] inputs = {Input.REAR_UP, Input.REAR_DOWN, Input.FRONT_UP, Input.FRONT_DOWN};
+        KeyCode[] keys = UiRuntime.settings(scene).keys;
+        for (int i = 0; i < keys.length; i++) if (keys[i] == key) return inputs[i];
+        return null;
     }
 
     private void pause() { controller.pause(); render(); }
 
     private void resume() { controller.resume(); render(); }
 
+    private void playSound(SoundCue cue) { UiRuntime.sound(canvas, cue); }
+
     private void render() {
         BreakoutSnapshot state = controller.snapshot();
+        sounds.boss(state);
+        if (capture != null) { capture.boss(state.result); recordNotice.setText(capture.notice()); }
         if (state.state == State.SERVING || state.state == State.WON || state.state == State.LOST) {
             courtEffects.clear();
         } else {
@@ -185,7 +192,7 @@ final class BreakoutPage extends FxPage {
         }
     }
 
-    private static String effectText(BreakoutSnapshot state) {
+    private String effectText(BreakoutSnapshot state) {
         StringBuilder text = new StringBuilder();
         for (int player = 0; player < (state.cooperative ? 2 : 1); player++) {
             String entry = playerEffect(state, player);
@@ -198,11 +205,13 @@ final class BreakoutPage extends FxPage {
         return text.toString();
     }
 
-    private static String playerEffect(BreakoutSnapshot state, int player) {
+    private String playerEffect(BreakoutSnapshot state, int player) {
         Type size = state.effects.getSizeType(player);
         Type shot = state.effects.getShotType(player);
         if (size == null && shot == null) return "";
-        StringBuilder text = new StringBuilder(player == 0 ? "Q/A: " : "↑/↓: ");
+        BackgroundSettings mapping = UiRuntime.settings(canvas);
+        int offset = player * 2;
+        StringBuilder text = new StringBuilder(mapping.keyName(offset) + "/" + mapping.keyName(offset + 1) + ": ");
         if (size != null) text.append(PowerUpIcons.name(size)).append(" ")
                 .append(seconds(state.effects.getSizeRemainingNanos(player) / 1_000_000_000.0)).append("s");
         if (shot != null) {
@@ -218,10 +227,14 @@ final class BreakoutPage extends FxPage {
         boolean visible = state.state == State.PAUSED || state.state == State.WON || state.state == State.LOST;
         modal.setVisible(visible);
         overlay.setVisible(visible);
-        content.setEffect(visible ? backdropBlur : null);
+        content.setEffect(visible && !UiRuntime.settings(canvas).reducedMotion ? backdropBlur : null);
         if (keyboard != null) { keyboard.close(); keyboard = null; }
         if (!visible || scene == null) return;
         boolean paused = state.state == State.PAUSED;
+        for (Button button : new Button[] {resume, retry, home}) {
+            button.getStyleClass().remove("focus-action");
+            if (paused) button.getStyleClass().add("focus-action");
+        }
         resume.setVisible(paused);
         resume.setManaged(paused);
         retry.setText(paused ? "New Game" : "Retry");
@@ -229,34 +242,24 @@ final class BreakoutPage extends FxPage {
         message.setText(paused ? "GAME MENU" : result);
         ((Label) overlay.getChildren().get(4)).setText(paused ? "Esc  ·  Close menu" : "Esc  ·  Main menu");
         keyboard = new MenuKeyboard(scene, Arrays.asList(resume, retry, home), paused ? resume : retry,
-                paused ? this::resume : mainMenu);
+                paused ? this::resume : mainMenu, paused);
     }
 
     private void draw(BreakoutSnapshot state) {
         GraphicsContext g = canvas.getGraphicsContext2D();
-        g.setFill(Color.web(MenuStyle.PREVIEW_BACKGROUND));
+        g.setFill(BackgroundTheme.courtColour(canvas));
         g.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
         g.setStroke(Color.web(MenuStyle.MENU_MUTED, .2));
         g.strokeRect(.5, .5, canvas.getWidth() - 1, canvas.getHeight() - 1);
         g.save();
         double transition = transitionProgress(state);
-        g.setGlobalAlpha(phaseTransition ? .2 + .8 * transition : 1);
-        for (Body brick : state.bricks) BossArtwork.shield(g, brick);
-        BossArtwork.paint(g, state);
+        g.setGlobalAlpha(phaseTransition && !UiRuntime.settings(canvas).reducedMotion ? .2 + .8 * transition : 1);
+        BreakoutArtwork.formation(g, state);
         g.restore();
-        phasePulse(g, state, transition);
-        courtEffects.paintTrail(g, state.ball.width / 2);
-        for (int i = 0; i < state.paddles.size(); i++) {
-            Body paddle = state.paddles.get(i);
-            PowerUpIcons.paintPaddle(g, paddle.x, paddle.y, paddle.width, paddle.height,
-                    i, state.effects.getShotType(i));
-        }
-        for (Pickup pickup : state.pickups) PowerUpIcons.paint(g, pickup.type,
-                pickup.body.x + 12, pickup.body.y + 12, 24);
-        drawHazards(g, state);
-        g.setFill(PowerUpIcons.ballColour(state.flightMultiplier));
-        g.fillOval(state.ball.x, state.ball.y, state.ball.width, state.ball.height);
-        courtEffects.paintRipples(g);
+        if (!UiRuntime.settings(canvas).reducedMotion) phasePulse(g, state, transition);
+        if (!UiRuntime.settings(canvas).reducedMotion) courtEffects.paintTrail(g, state.ball.width / 2);
+        BreakoutArtwork.actors(g, state);
+        if (!UiRuntime.settings(canvas).reducedMotion) courtEffects.paintRipples(g);
     }
 
     private void updateReady(BreakoutSnapshot state) {
@@ -271,7 +274,12 @@ final class BreakoutPage extends FxPage {
         }
         opening.setVisible(state.state == State.SERVING);
         openingNumber.setText(Long.toString(seconds(state.serveSeconds)));
-        String controls = state.cooperative ? "Rear: Q / A     Front: ↑ / ↓" : "Move: Q / A";
+        BackgroundSettings keys = UiRuntime.settings(canvas);
+        String one = keys.keyName(0) + " / " + keys.keyName(1);
+        String two = keys.keyName(2) + " / " + keys.keyName(3);
+        String controls;
+        if (UiRuntime.settings(canvas).chinese) controls = state.cooperative ? "后拍：" + one + "     前拍：" + two : "移动：" + one;
+        else controls = state.cooperative ? "Rear: " + one + "     Front: " + two : "Move: " + one;
         String phaseName = state.phase == 2 ? "PHASE 2  ·  SHIELDS REFORMING" : "PHASE 3  ·  CORE EXPOSED";
         openingRules.setText(phaseTransition ? phaseName : controls);
         go.setVisible(state.state == State.PLAYING && state.activeNanos < goUntil);
@@ -291,29 +299,6 @@ final class BreakoutPage extends FxPage {
         g.setLineWidth(1.3);
         g.strokeOval(x - radius, y - radius, radius * 2, radius * 2);
         g.restore();
-    }
-
-    private static void drawHazards(GraphicsContext g, BreakoutSnapshot state) {
-        for (Projectile hazard : state.hazards) {
-            Body body = hazard.body;
-            rectangle(g, body, MenuStyle.MENU_APRICOT);
-            g.setStroke(Color.web(MenuStyle.MENU_BACKGROUND));
-            g.strokeLine(body.x + 3, body.y + 3, body.x + 12, body.y + 9);
-        }
-        if (!Double.isNaN(state.warningY)) {
-            g.setStroke(Color.web(MenuStyle.MENU_APRICOT));
-            g.setLineDashes(5, 7);
-            double edge = state.warningDirection < 0 ? 0 : BreakoutSession.WIDTH;
-            g.strokeLine(edge, state.warningY, state.boss.x + state.boss.width / 2, state.warningY);
-            g.setLineDashes();
-            g.setFill(Color.web(MenuStyle.MENU_APRICOT));
-            g.fillText(state.warningDirection < 0 ? "← !" : "! →", state.boss.x - 5, state.warningY - 8);
-        }
-    }
-
-    private static void rectangle(GraphicsContext g, Body body, String colour) {
-        g.setFill(Color.web(colour));
-        g.fillRoundRect(body.x, body.y, body.width, body.height, 4, 4);
     }
 
     @Override

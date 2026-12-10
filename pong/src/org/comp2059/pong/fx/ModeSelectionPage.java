@@ -1,92 +1,60 @@
 package org.comp2059.pong.fx;
 
 import java.util.Arrays;
-import javafx.geometry.Insets;
-import javafx.geometry.Pos;
+import java.util.function.Consumer;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
-/** First-level game selection contains no match settings and owns only its visible preview. */
+/** Explicit mode selection; hover and keyboard focus never change the chosen game. */
 final class ModeSelectionPage extends FxPage {
-    private static final String CLASSIC_TITLE = ClassicPongPreview.MODE_NAME;
-    private final ModePreview preview = new ModePreview(false, false);
-    private final Label previewTitle = MenuStyle.label(CLASSIC_TITLE, 28, MenuStyle.MENU_TEXT, false);
-    private final Label description = MenuStyle.label("A classic duel on one keyboard.", 17,
-            MenuStyle.MENU_MUTED, false);
-    private final Button classic;
-    private final Button breakout;
+    private static final String CLASSIC = "Classic Pong";
+    private static final String BOSS = "Breakout / Boss";
+    private final ModePreview preview;
+    private final Label previewTitle;
+    private final SetupControls.Choice modes;
+    private final Button next = ModeLayout.action("Next", true);
     private final Button back = ModeLayout.action("Back", false);
     private final Runnable home;
     private MenuKeyboard keyboard;
 
-    ModeSelectionPage(Runnable classicAction, Runnable breakoutAction, Runnable home) {
-        this(new ModeLayout("", "Game Mode", "Choose your game"), classicAction, breakoutAction, home);
+    ModeSelectionPage(boolean breakout, Consumer<Boolean> selection, Runnable classicAction, Runnable breakoutAction, Runnable home) {
+        this(new ModeLayout("Game Mode", "Choose a game for this session."), breakout, selection, classicAction, breakoutAction, home);
     }
-
-    private ModeSelectionPage(ModeLayout root, Runnable classicAction, Runnable breakoutAction, Runnable home) {
-        super(root);
-        this.home = home;
-        classic = choice(CLASSIC_TITLE, "Two players or vs computer", false, classicAction);
-        breakout = choice("Breakout / Boss Challenge", "Solo or cooperative boss encounter", true, breakoutAction);
-        root.body.getChildren().addAll(classic, breakout);
-        root.body.setSpacing(16);
-        VBox.setMargin(root.body, new Insets(48, 0, 0, 0));
-        root.actions.getChildren().add(back);
-        root.preview.getChildren().addAll(previewTitle, preview, description);
-        VBox.setMargin(preview, new Insets(10, 0, 0, 0));
+    private ModeSelectionPage(ModeLayout root, boolean breakout, Consumer<Boolean> selection,
+                              Runnable classicAction, Runnable breakoutAction, Runnable home) {
+        super(root); this.home = home;
+        preview = new ModePreview(breakout, false);
+        previewTitle = MenuStyle.label(breakout ? BOSS : CLASSIC, 21, MenuStyle.MENU_TEXT, true);
+        modes = new SetupControls.Choice(CLASSIC, BOSS, breakout, value -> {
+            selection.accept(value); preview.select(Boolean.TRUE.equals(value), false);
+            previewTitle.setText(Boolean.TRUE.equals(value) ? BOSS : CLASSIC);
+        });
+        modes.setSpacing(4);
+        for (javafx.scene.control.ToggleButton button : new javafx.scene.control.ToggleButton[] {modes.first, modes.second}) {
+            button.setAccessibleText(button.getText()); button.setMinHeight(42); button.setPrefWidth(MenuStyle.LEFT);
+            button.setAlignment(javafx.geometry.Pos.CENTER_LEFT); button.setStyle("-fx-padding: 8 10; -fx-font-size: 18.4px;");
+        }
+        next.setMaxWidth(Double.MAX_VALUE); next.setPrefWidth(MenuStyle.LEFT); next.setMinHeight(42);
+        MenuStyle.trailingArrow(next, "→");
+        modes.getChildren().clear();
+        root.body.getChildren().addAll(next, back);
+        root.body.setSpacing(4);
+        VBox choices = new VBox(4, modes.first, modes.second);
+        root.body.getChildren().add(0, choices);
+        root.left.getChildren().removeAll(root.space, root.actions);
+        root.preview.getChildren().addAll(previewTitle, preview);
+        next.setOnAction(event -> { if (modes.second.isSelected()) breakoutAction.run(); else classicAction.run(); });
         back.setOnAction(event -> home.run());
     }
-
-    private Button choice(String title, String subtitle, boolean boss, Runnable action) {
-        Label heading = MenuStyle.label(title, 24, MenuStyle.MENU_TEXT, false);
-        heading.setWrapText(true);
-        Label caption = MenuStyle.label(subtitle, 16, MenuStyle.MENU_MUTED, false);
-        caption.setWrapText(true);
-        VBox content = new VBox(7, heading, caption);
-        content.setMouseTransparent(true);
-        content.setAlignment(Pos.CENTER_LEFT);
-        Button button = new Button();
-        button.setGraphic(content);
-        button.setAccessibleText(title);
-        button.setMinHeight(94);
-        button.setPrefHeight(94);
-        button.setMaxHeight(94);
-        button.setMaxWidth(Double.MAX_VALUE);
-        button.setAlignment(Pos.CENTER_LEFT);
-        button.setPadding(new Insets(10, 16, 10, 20));
-        Runnable update = () -> {
-            boolean active = button.isFocused() || button.isHover();
-            heading.setStyle("-fx-font-size: 24px; -fx-text-fill: "
-                    + (active ? MenuStyle.MENU_MINT : MenuStyle.MENU_TEXT) + ";");
-            button.setStyle("-fx-background-radius: 3; -fx-border-width: 0 0 0 3; -fx-cursor: hand; "
-                    + "-fx-border-color: " + (active ? MenuStyle.MENU_MINT : "transparent")
-                    + "; -fx-background-color: " + (active ? MenuStyle.PREVIEW_BACKGROUND : "transparent") + ";");
-            if (active) {
-                preview.select(boss, true);
-                previewTitle.setText(boss ? "Breakout / Boss" : CLASSIC_TITLE);
-                description.setText(boss ? "Break the shield. Face the core." : "A classic duel on one keyboard.");
-            }
-        };
-        button.focusedProperty().addListener((p, old, value) -> update.run());
-        button.hoverProperty().addListener((p, old, value) -> update.run());
-        button.setOnAction(event -> action.run());
-        update.run();
-        return button;
-    }
-
     @Override void bind(Scene scene, Stage stage) {
-        keyboard = new MenuKeyboard(scene, Arrays.asList(classic, breakout, back), classic, home);
-        preview.start();
+        keyboard = new MenuKeyboard(scene, Arrays.asList(modes.first, modes.second, next, back),
+                modes.second.isSelected() ? modes.second : modes.first, home);
     }
-
     @Override void release() {
-        preview.close();
-        if (keyboard != null) keyboard.close();
-        classic.setOnAction(null);
-        breakout.setOnAction(null);
-        back.setOnAction(null);
+        preview.close(); if (keyboard != null) keyboard.close();
+        modes.first.setOnAction(null); modes.second.setOnAction(null); next.setOnAction(null); back.setOnAction(null);
     }
 }

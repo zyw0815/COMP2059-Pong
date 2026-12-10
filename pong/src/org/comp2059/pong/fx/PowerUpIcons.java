@@ -1,23 +1,13 @@
 package org.comp2059.pong.fx;
 
-import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
 import org.comp2059.pong.PowerUpEffects.Type;
 import org.comp2059.pong.GameSession;
 
-/** Compact code-drawn pickup symbols shared by the court and the settings legend. */
+/** Compact code-drawn pickup symbols shared by the playable courts and live demonstrations. */
 final class PowerUpIcons {
     private PowerUpIcons() { }
-
-    static Canvas icon(Type type) {
-        int size = 28;
-        Canvas canvas = new Canvas(size, size);
-        paint(canvas.getGraphicsContext2D(), type, size / 2.0, size / 2.0, size);
-        canvas.setAccessibleText(name(type));
-        canvas.setMouseTransparent(true);
-        return canvas;
-    }
 
     static String name(Type type) {
         switch (type) {

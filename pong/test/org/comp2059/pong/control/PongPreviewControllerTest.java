@@ -10,6 +10,8 @@ import org.comp2059.pong.PowerUpEffects.Type;
 import org.comp2059.pong.PowerUpField;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import static org.junit.jupiter.api.Assertions.*;
 
 class PongPreviewControllerTest {
@@ -69,7 +71,7 @@ class PongPreviewControllerTest {
     }
 
     @Test
-    @DisplayName("TC-012.8.2 The demo catches real pickups and consumes a real next-hit charge")
+    @DisplayName("TC-012.8.2 The tracking-only demo applies incidental pickups and real next-hit charges")
     void usesTheCompletePickupAndReboundRules() throws Exception {
         try (PongPreviewController preview = new PongPreviewController(790, 419, now::get)) {
             preview.start();
@@ -86,6 +88,7 @@ class PongPreviewControllerTest {
             delay.setLong(field, 0);
             tick(preview);
             assertEquals(Type.FAST, preview.snapshot().getItem().getType());
+            set(field, "y", 209.0); // An incidental catch on the chase path, not deliberate item steering.
             for (int i = 0; i < 330; i++) tick(preview);
             assertNull(preview.snapshot().getItem());
             int owner = preview.snapshot().getEffects().getShotType(0) == Type.FAST ? 0 : 1;
@@ -102,8 +105,8 @@ class PongPreviewControllerTest {
     }
 
     @Test
-    @DisplayName("TC-012.5.5 The preview waits for a debuff to clear instead of moving back into it")
-    void avoidsAnActualMovingDebuff() throws Exception {
+    @DisplayName("TC-019.15 The tracking-only preview can incidentally collect a debuff")
+    void allowsAnIncidentalMovingDebuff() throws Exception {
         try (PongPreviewController preview = new PongPreviewController(790, 419, now::get)) {
             preview.start();
             now.set(20_000_000_000L);
@@ -117,7 +120,7 @@ class PongPreviewControllerTest {
             set(items, "side", 1);
             for (int i = 0; i < 150; i++) tick(preview);
             assertNull(preview.snapshot().getItem(), "the item crossed the whole paddle lane");
-            assertNull(preview.snapshot().getEffects().getShotType(1), "the preview did not collect it");
+            assertEquals(Type.SLOW, preview.snapshot().getEffects().getShotType(1), "the demo follows the ball instead of avoiding items");
         }
     }
 
@@ -147,6 +150,54 @@ class PongPreviewControllerTest {
             assertNull(variant.snapshot().getEffects().getShotType(0));
         }
         preview.pulse();
+    }
+
+    @Test
+    @DisplayName("TC-019.15 Manual choice resets the deadline and encounter illustrations freeze Classic")
+    void manualSelectionAndHiddenCourtPreserveTheVisibleClock() {
+        try (PongPreviewController preview = new PongPreviewController(790, 419, now::get)) {
+            preview.start(); preview.selectVariant(true);
+            now.set(10_000_000L); preview.pulse();
+            long active = preview.snapshot().getActiveNanos();
+            preview.setVisible(false); now.set(20_000_000_000L); preview.pulse();
+            assertEquals(active, preview.snapshot().getActiveNanos());
+            preview.selectVariant(false); assertFalse(preview.isRunning());
+            preview.setVisible(true); assertTrue(preview.isRunning());
+            now.set(39_999_999_999L); preview.pulse();
+            assertFalse(preview.snapshot().getOptions().hasPowerUps());
+            now.incrementAndGet(); preview.pulse();
+            assertTrue(preview.snapshot().getOptions().hasPowerUps());
+        }
+    }
+
+    @Test void offPathUsefulItemsDoNotChangeTracking() throws Exception {
+        try (PongPreviewController preview = new PongPreviewController(790, 419, now::get)) {
+            preview.start(); preview.selectVariant(true);
+            GameSession model = (GameSession) read(read(preview, "game"), "session");
+            ((Ball) read(model, "ball")).setSpeed(0, 0);
+            Object items = read(model, "items"); set(items, "type", Type.GROW);
+            set(items, "x", 650.0); set(items, "y", 70.0); set(items, "side", 1);
+            int initial = preview.snapshot().getRightPaddle().getY();
+            for (int i = 0; i < 100; i++) tick(preview);
+            assertEquals(initial, preview.snapshot().getRightPaddle().getY());
+            assertNull(preview.snapshot().getEffects().getSizeType(1));
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    @DisplayName("TC-019.18 Both live Classic demonstrations use actual paddle-motion deflection")
+    void liveDemonstrationsUseMovingPaddleResponse(boolean powered) throws Exception {
+        try (PongPreviewController preview = new PongPreviewController(790, 419, now::get)) {
+            preview.start(); preview.selectVariant(powered);
+            GameSession model = (GameSession) read(read(preview, "game"), "session");
+            Ball ball = (Ball) read(model, "ball");
+            ball.setLocation(80, 180); ball.setSpeed(-3, 0); tick(preview);
+            ball.setLocation(22, 180); ball.setSpeed(-3, 0); tick(preview);
+            assertTrue(preview.snapshot().getBallVelocityX() > 0);
+            assertEquals(-1.5, preview.snapshot().getBallVelocityY(), 1e-9,
+                    "the chasing paddle carries the initially horizontal ball upward");
+        }
     }
 
     private void tick(PongPreviewController preview) { now.addAndGet(10_000_000L); preview.pulse(); }
