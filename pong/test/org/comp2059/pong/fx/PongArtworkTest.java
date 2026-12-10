@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 @DisplayName("TC-019.15 Preview actors stay aligned after resizing")
 class PongArtworkTest {
     @ParameterizedTest
-    @CsvSource({"615.6, 263.1", "543.2, 263.1", "500, 280", "326, 158", "760, 360"})
+    @CsvSource({"615.6, 326.8", "615.6, 263.1", "543.2, 263.1", "500, 280", "326, 158", "760, 360"})
     void mapsModelCentreAndMirroredPaddlesIntoTheCurrentCanvas(double width, double height) {
         GameSession game = new GameSession();
         game.reset(PongView.FIELD_WIDTH, PongView.FIELD_HEIGHT);

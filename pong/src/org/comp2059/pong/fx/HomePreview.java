@@ -15,6 +15,7 @@ import org.comp2059.pong.control.PongPreviewController;
 /** Five silent, isolated live demonstrations; only the visible game advances. */
 final class HomePreview extends VBox implements AutoCloseable {
     private static final double COURT_WIDTH = 615.6;
+    private static final double COURT_HEIGHT = COURT_WIDTH * PongView.FIELD_HEIGHT / PongView.FIELD_WIDTH;
     private static final String[] TITLES = {"Classic Pong", "Classic Pong (Power-ups)", "Breakout (Solo)", "Breakout (Co-op)", "Boss Encounter"};
     private final PongPreviewController game = new PongPreviewController(PongView.FIELD_WIDTH, PongView.FIELD_HEIGHT);
     private final BreakoutPreviewController[] encounters = {new BreakoutPreviewController(false, false),
@@ -48,7 +49,7 @@ final class HomePreview extends VBox implements AutoCloseable {
         }
         Region space = new Region(); HBox.setHgrow(space, Priority.ALWAYS);
         HBox heading = new HBox(8, title, space, indicators); heading.setAlignment(Pos.CENTER_LEFT);
-        court.setWidth(COURT_WIDTH); court.setHeight(MenuStyle.PREVIEW_HEIGHT);
+        court.setWidth(COURT_WIDTH); court.setHeight(COURT_HEIGHT);
         getChildren().addAll(heading, court); select(0, System.nanoTime());
     }
     private void select(int index, long now) {

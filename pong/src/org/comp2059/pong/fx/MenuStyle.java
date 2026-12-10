@@ -105,9 +105,24 @@ final class MenuStyle {
         button.setMaxWidth(Double.MAX_VALUE); button.setStyle("-fx-font-size: 18.4px;");
         if (primary) {
             button.getStyleClass().add("primary");
-            Label arrow = label("→", 18, MENU_BACKGROUND, true); arrow.setStyle("-fx-text-fill: -page;");
-            button.setGraphic(arrow); button.setContentDisplay(javafx.scene.control.ContentDisplay.RIGHT); button.setGraphicTextGap(22);
+            trailingArrow(button, "→");
         }
+    }
+    static Label trailingArrow(Button button, String symbol) {
+        Label text = new Label(); text.textProperty().bind(button.textProperty());
+        Label arrow = new Label(symbol); UiText.verbatim(arrow);
+        for (Label part : new Label[] {text, arrow}) {
+            part.fontProperty().bind(button.fontProperty());
+            part.textFillProperty().bind(button.textFillProperty());
+        }
+        Region space = new Region(); HBox.setHgrow(space, Priority.ALWAYS);
+        HBox line = new HBox(8, text, space, arrow); line.setAlignment(Pos.CENTER_LEFT);
+        line.setMinWidth(0);
+        line.prefWidthProperty().bind(javafx.beans.binding.Bindings.createDoubleBinding(
+                () -> Math.max(0, button.getWidth() - button.getInsets().getLeft() - button.getInsets().getRight()),
+                button.widthProperty(), button.insetsProperty()));
+        button.setGraphic(line); button.setContentDisplay(javafx.scene.control.ContentDisplay.GRAPHIC_ONLY);
+        return arrow;
     }
     static HBox segments(Button... buttons) {
         HBox group = new HBox(3, buttons); group.setAlignment(Pos.CENTER_LEFT); group.getStyleClass().add("segments"); group.setMaxWidth(Region.USE_PREF_SIZE);

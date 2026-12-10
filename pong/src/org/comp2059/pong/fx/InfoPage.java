@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import javafx.beans.InvalidationListener;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
@@ -23,7 +24,10 @@ final class InfoPage extends FxPage {
     private final VBox reading = new VBox(20.5);
     private final List<Button> controls = new ArrayList<>();
     private final List<VBox> chapters = new ArrayList<>();
+    private final List<Label> arrows = new ArrayList<>();
+    private final InvalidationListener scrollPosition = change -> updateTopic();
     private final Runnable home;
+    private int highlighted = -1;
     private MenuKeyboard keyboard;
     InfoPage(Runnable home) { this(new BorderPane(), home); }
     private InfoPage(BorderPane root, Runnable home) {
@@ -33,6 +37,7 @@ final class InfoPage extends FxPage {
         for (int i = 0; i < topics.length; i++) {
             final int at = i;
             Button button = ModeLayout.action(topics[i], false); button.setPrefWidth(MenuStyle.LEFT); button.setMinHeight(35); button.setStyle("-fx-font-family: 'Barlow'; -fx-font-size: 15.2px; -fx-padding: 6.6 10;");
+            arrows.add(MenuStyle.trailingArrow(button, "›"));
             button.setOnAction(e -> jump(at)); choices.getChildren().add(button); controls.add(button);
             chapters.add(new VBox(11.3, MenuStyle.label(topics[i], 22.5, MenuStyle.MENU_TEXT, true)));
         }
@@ -43,6 +48,10 @@ final class InfoPage extends FxPage {
         readHelp(); reading.getChildren().addAll(chapters); reading.setPadding(new Insets(0, 16, 24, 0));
         scroll.setContent(reading); scroll.setFitToWidth(true); scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         scroll.setMinSize(0, 0);
+        scroll.vvalueProperty().addListener(scrollPosition);
+        scroll.viewportBoundsProperty().addListener(scrollPosition);
+        reading.heightProperty().addListener(scrollPosition);
+        for (VBox chapter : chapters) chapter.layoutYProperty().addListener(scrollPosition);
         Button back = ModeLayout.action("Back", false); back.setOnAction(e -> home.run()); controls.add(back);
         VBox sidebar = MenuStyle.sidebar("How to play", "Rules, controls and local records.", choices);
         javafx.scene.layout.Region space = new javafx.scene.layout.Region(); VBox.setVgrow(space, javafx.scene.layout.Priority.ALWAYS);
@@ -72,7 +81,22 @@ final class InfoPage extends FxPage {
     private void jump(int index) {
         double available = reading.getHeight() - scroll.getViewportBounds().getHeight();
         scroll.setVvalue(available <= 0 ? 0 : Math.min(1, chapters.get(index).getLayoutY() / available));
-        for (int i = 0; i < chapters.size(); i++) MenuStyle.selected(controls.get(i), index == i);
+        updateTopic();
+    }
+    private void updateTopic() {
+        double available = Math.max(0, reading.getHeight() - scroll.getViewportBounds().getHeight());
+        double readingLine = scroll.getVvalue() * available + Math.min(96, scroll.getViewportBounds().getHeight() * .2);
+        int index = 0;
+        for (int i = 1; i < chapters.size(); i++) {
+            if (chapters.get(i).getLayoutY() > readingLine) break;
+            index = i;
+        }
+        if (available > 0 && scroll.getVvalue() >= .999) index = chapters.size() - 1;
+        if (highlighted == index) return;
+        highlighted = index;
+        for (int i = 0; i < chapters.size(); i++) {
+            MenuStyle.selected(controls.get(i), index == i); arrows.get(i).setVisible(index == i);
+        }
     }
     @Override void bind(Scene scene, Stage stage) {
         String keys = UiRuntime.settings(scene).keyName(0) + " / " + UiRuntime.settings(scene).keyName(1)
@@ -81,5 +105,9 @@ final class InfoPage extends FxPage {
         keyboard = new MenuKeyboard(scene, controls, controls.get(0), home); jump(0);
     }
     @Override void release() { if (keyboard != null) { keyboard.close(); }
+        scroll.vvalueProperty().removeListener(scrollPosition);
+        scroll.viewportBoundsProperty().removeListener(scrollPosition);
+        reading.heightProperty().removeListener(scrollPosition);
+        for (VBox chapter : chapters) chapter.layoutYProperty().removeListener(scrollPosition);
         root.setOnKeyPressed(null); for (Button button : controls) button.setOnAction(null); }
 }

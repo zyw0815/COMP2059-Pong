@@ -38,6 +38,7 @@ final class ModeSelectionPage extends FxPage {
             button.setAlignment(javafx.geometry.Pos.CENTER_LEFT); button.setStyle("-fx-padding: 8 10; -fx-font-size: 18.4px;");
         }
         next.setMaxWidth(Double.MAX_VALUE); next.setPrefWidth(MenuStyle.LEFT); next.setMinHeight(42);
+        MenuStyle.trailingArrow(next, "→");
         modes.getChildren().clear();
         root.body.getChildren().addAll(next, back);
         root.body.setSpacing(4);
