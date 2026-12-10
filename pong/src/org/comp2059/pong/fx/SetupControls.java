@@ -3,6 +3,7 @@ package org.comp2059.pong.fx;
 import java.util.Arrays;
 import java.util.List;
 import java.util.function.Consumer;
+import javafx.event.ActionEvent;
 import javafx.geometry.Pos;
 import javafx.scene.control.ButtonBase;
 import javafx.scene.control.ToggleButton;
@@ -11,8 +12,9 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.shape.Circle;
 
-/** Compact radio choices shared by Classic and Breakout setup. */
+/** Shared radio choices clear temporary highlighting on activation, retaining the selected marker. */
 final class SetupControls {
+    private static final String HIGHLIGHT = "choice-highlight";
     private SetupControls() { }
     static final class Choice extends HBox {
         final ToggleButton first;
@@ -30,12 +32,23 @@ final class SetupControls {
             getChildren().addAll(first, second);
         }
         List<ButtonBase> controls() { return Arrays.asList(first, second); }
+        private static void highlight(ToggleButton button, boolean active) {
+            if (active && !button.getStyleClass().contains(HIGHLIGHT)) button.getStyleClass().add(HIGHLIGHT);
+            else if (!active) button.getStyleClass().remove(HIGHLIGHT);
+        }
         private static ToggleButton option(String text) {
             ToggleButton button = new ToggleButton(text); button.getStyleClass().add("setup-choice");
             Circle outer = new Circle(6.9); outer.getStyleClass().add("radio-ring");
             Circle dot = new Circle(3.3); dot.getStyleClass().add("radio-dot"); dot.visibleProperty().bind(button.selectedProperty());
             StackPane radio = new StackPane(outer, dot); radio.setMinSize(14, 14); radio.setMaxSize(14, 14);
             button.setGraphic(radio); button.setGraphicTextGap(7.7); button.setMinHeight(34);
+            button.focusedProperty().addListener((p, before, focused) ->
+                    highlight(button, Boolean.TRUE.equals(focused)));
+            button.setOnMouseMoved(event -> {
+                button.requestFocus(); highlight(button, true);
+            });
+            button.setOnMouseExited(event -> highlight(button, false));
+            button.addEventHandler(ActionEvent.ACTION, event -> highlight(button, false));
             return button;
         }
     }

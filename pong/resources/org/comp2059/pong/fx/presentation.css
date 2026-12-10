@@ -26,7 +26,8 @@
 .lane { -fx-font-family: 'Chakra Petch'; }
 .segments { -fx-padding: 4; -fx-border-color: -line; -fx-border-radius: 5; -fx-background-color: -surface; -fx-background-radius: 5; }
 .setup-choice { -fx-font-family: 'Chakra Petch'; -fx-font-size: 19px; -fx-text-fill: -ink; -fx-padding: 4.6 7.7 4.6 0; -fx-border-color: transparent; -fx-border-radius: 4; -fx-background-color: transparent; -fx-cursor: hand; }
-.setup-choice:hover, .setup-choice:focused { -fx-background-color: -hover; -fx-border-color: transparent; }
+.setup-choice:hover, .setup-choice:focused, .setup-choice:pressed { -fx-background-color: transparent; -fx-border-color: transparent; }
+.setup-choice.choice-highlight { -fx-background-color: -hover; }
 .setup-choice .radio-ring { -fx-fill: transparent; -fx-stroke: -edge; -fx-stroke-width: 1; }
 .setup-choice:selected .radio-ring { -fx-stroke: -accent; }
 .setup-choice .radio-dot { -fx-fill: -accent; }
