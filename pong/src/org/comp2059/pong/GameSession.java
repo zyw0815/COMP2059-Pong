@@ -86,6 +86,7 @@ public final class GameSession {
                 PLAYFIELD_INSET, width - PLAYFIELD_INSET,
                 PLAYFIELD_INSET, height - PLAYFIELD_INSET);
         score.reset();
+        items.resetCollections();
         activeNanos = 0;
         resetPositions();
         notifyScores();
@@ -383,6 +384,7 @@ public final class GameSession {
         private final int ballX;
         private final int ballY;
         private final long activeNanos;
+        private final long pickupSequence;
         private final int ballRadius;
         private final double ballVelocityX;
         private final double ballVelocityY;
@@ -399,6 +401,7 @@ public final class GameSession {
 
         private Snapshot(GameSession session) {
             activeNanos = session.activeNanos;
+            pickupSequence = session.items.collections();
             PlayfieldBounds bounds = session.playfield;
             Ball ball = session.ball;
             Paddle leftModel = session.paddles[0];
@@ -442,6 +445,12 @@ public final class GameSession {
          * @return immutable item drawing data, or null
          */
         public PowerUpField.Item getItem() { return item; }
+
+        /** Returns the number of collected items since the last explicit game reset.
+         * Points do not reset this presentation sequence.
+         * @return monotonic collection count for one game
+         */
+        public long getPickupSequence() { return pickupSequence; }
 
         /** Returns horizontal ball velocity for delayed computer observation.
          * @return pixels per ten-millisecond ball tick

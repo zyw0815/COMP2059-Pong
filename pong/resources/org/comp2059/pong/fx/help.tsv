@@ -24,6 +24,6 @@ records	If saving fails, return to Records and retry before closing the game.
 settings	Background changes menus and both courts together; player, ball and item colours keep their meaning.
 settings	Display contains window preferences, language and reduced motion. English is the default; switching language updates the interface while Pong keeps its name.
 settings	Controls changes move keys for both game modes and rejects duplicates. Menu navigation keys stay fixed.
-settings	Audio lets you combine eight event sounds. Selecting one previews it; deselecting is silent. Button click also applies to menu actions. Master mute or zero volume silences all sounds.
+settings	Audio lets you combine nine event sounds. Selecting one previews it; deselecting is silent. Button click also applies to menu actions. Master mute or zero volume silences all sounds.
 settings	Choices save locally for the next visit. Restore defaults resets only the current settings category.
 records	Local files: pong/data/history.csv and pong/data/settings.properties.

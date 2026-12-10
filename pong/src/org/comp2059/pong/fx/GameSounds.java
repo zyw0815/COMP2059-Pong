@@ -12,6 +12,8 @@ final class GameSounds {
     private final Consumer<SoundCue> play;
     private long lastImpact;
     private int points;
+    private int opponentPoints;
+    private long pickupSequence;
     private int lives = 3;
     private boolean finished;
     GameSounds(Consumer<SoundCue> play) { this.play = play; }
@@ -24,7 +26,12 @@ final class GameSounds {
     }
     void classic(GameSession.Snapshot state) {
         int score = state.getLeftScore() + state.getRightScore();
-        if (score > points) { lastImpact = 0; play.accept(SoundCue.LOST); }
+        if (score > points) {
+            lastImpact = 0;
+            if (!state.getOptions().isComputer() || state.getRightScore() > opponentPoints) play.accept(SoundCue.LOST);
+        }
+        opponentPoints = state.getRightScore();
+        pickups(state.getPickupSequence());
         contacts(state.getImpacts());
         points = score;
         if (!finished && state.getGameWinner() != 0) {
@@ -32,7 +39,11 @@ final class GameSounds {
             if (!state.getOptions().isComputer() || state.getGameWinner() == 1) play.accept(SoundCue.VICTORY);
         }
     }
+    private void pickups(long sequence) {
+        while (pickupSequence < sequence) { pickupSequence++; play.accept(SoundCue.PICKUP); }
+    }
     void boss(BreakoutSnapshot state) {
+        pickups(state.pickupSequence);
         contacts(state.impacts);
         if (state.lives < lives) play.accept(SoundCue.LOST);
         lives = state.lives;

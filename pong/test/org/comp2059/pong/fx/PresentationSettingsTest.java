@@ -37,7 +37,7 @@ class PresentationSettingsTest {
         settings.chinese = true; settings.volume = .3; settings.cues.clear(); settings.select(BackgroundTheme.PLUM);
         settings.defaults("Audio");
         assertTrue(settings.chinese); assertEquals(BackgroundTheme.PLUM, settings.theme);
-        assertEquals(.6, settings.volume); assertEquals(8, settings.cues.size());
+        assertEquals(.6, settings.volume); assertEquals(SoundCue.values().length, settings.cues.size());
         settings.defaults("Display"); assertFalse(settings.chinese); assertEquals(BackgroundTheme.PLUM, settings.theme);
     }
     @Test void malformedIndependentFieldsKeepValidPreferences() throws Exception {

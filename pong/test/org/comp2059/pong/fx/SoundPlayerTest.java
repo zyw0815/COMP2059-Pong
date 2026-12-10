@@ -19,7 +19,7 @@ class SoundPlayerTest {
         assertEquals(java.util.Arrays.asList(.6, .9), gains);
         player.close(); player.close(); player.play(SoundCue.VICTORY); assertEquals(2, heard.size());
     }
-    @Test void eightOriginalEffectsAreDistinctValidShortPcmAssets() throws Exception {
+    @Test void allOriginalEffectsAreDistinctValidShortPcmAssets() throws Exception {
         java.util.Set<Integer> fingerprints = new java.util.HashSet<>();
         for (SoundCue cue : SoundCue.values()) {
             String file = "sounds/" + cue.name().toLowerCase(java.util.Locale.ROOT) + ".wav";
@@ -32,6 +32,6 @@ class SoundPlayerTest {
                 fingerprints.add(hash);
             }
         }
-        assertEquals(8, fingerprints.size());
+        assertEquals(SoundCue.values().length, fingerprints.size());
     }
 }

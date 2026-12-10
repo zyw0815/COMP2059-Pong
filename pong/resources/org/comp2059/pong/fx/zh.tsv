@@ -146,7 +146,7 @@ If saving fails, return to Records and retry before closing the game.	保存失�
 Background changes menus and both courts together; player, ball and item colours keep their meaning.	背景配色同时应用于菜单和两种球场，玩家、球和道具的颜色含义保持不变。
 Display contains window preferences, language and reduced motion. English is the default; switching language updates the interface while Pong keeps its name.	显示设置包含窗口、语言和减少动态效果。默认使用英文；切换语言会更新整个界面，Pong 名称保持不变。
 Controls changes move keys for both game modes and rejects duplicates. Menu navigation keys stay fixed.	操作设置可修改两种模式的移动键，并拒绝重复键位；菜单导航键保持固定。
-Audio lets you combine eight event sounds. Selecting one previews it; deselecting is silent. Button click also applies to menu actions. Master mute or zero volume silences all sounds.	音效设置可组合八种事件音效：选中时试听，取消时静音。按钮点击音效也用于菜单操作；关闭总开关或将音量设为零后，所有音效静音。
+Audio lets you combine nine event sounds. Selecting one previews it; deselecting is silent. Button click also applies to menu actions. Master mute or zero volume silences all sounds.	音效设置可组合九种事件音效：选中时试听，取消时静音。按钮点击音效也用于菜单操作；关闭总开关或将音量设为零后，所有音效静音。
 Choices save locally for the next visit. Restore defaults resets only the current settings category.	设置会保存在本地，下次启动继续使用；恢复默认只重置当前类别。
 Start	开始
 Play	开始对局
@@ -225,3 +225,6 @@ Player 2 name	玩家 2 姓名
 Breakout encounter illustration; shields and Boss on the right	打砖块挑战示意图，护盾与首领位于右侧
 Independent automatic Classic Pong demonstration	独立的经典 Pong 自动演示
 Next	下一步
+Static Breakout court preview	静态打砖块球场预览
+Static Classic Pong court preview	静态经典 Pong 球场预览
+Power-up	获得道具
