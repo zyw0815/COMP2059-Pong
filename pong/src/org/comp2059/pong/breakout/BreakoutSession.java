@@ -46,6 +46,7 @@ public final class BreakoutSession implements AutoCloseable {
     final List<Pickup> pickups = new ArrayList<>();
     static final double RADIUS = 6;
     final double[] paddleY = { HEIGHT / 2.0, HEIGHT / 2.0 };
+    private final double[] paddleVelocity = new double[2];
     State state = State.SERVING;
     int phase;
     int lives = MAX_LIVES;
@@ -136,8 +137,10 @@ public final class BreakoutSession implements AutoCloseable {
 
     private void movePaddle(int player, int direction, double seconds) {
         double half = PADDLE_LENGTH * effects.paddleMultiplier(player) / 2;
+        double before = paddleY[player];
         paddleY[player] = Math.max(half, Math.min(HEIGHT - half,
                 paddleY[player] + Integer.signum(direction) * PADDLE_SPEED * seconds));
+        paddleVelocity[player] = (paddleY[player] - before) / seconds;
     }
 
     List<Body> paddleBodies() {
@@ -221,7 +224,19 @@ public final class BreakoutSession implements AutoCloseable {
                 x += hit.nx * .001;
                 y += hit.ny * .001;
             }
+            if (hit.kind == PADDLE) applyPaddleMotion(hit);
         }
+    }
+
+    private void applyPaddleMotion(BreakoutContact hit) {
+        int player = hit.body.x == paddleX(0) ? 0 : 1;
+        double adjusted = org.comp2059.pong.PaddleDeflection.vertical(vx / flightMultiplier,
+                vy / flightMultiplier, paddleVelocity[player]) * flightMultiplier;
+        if (vx * hit.nx + adjusted * hit.ny < -1e-8) return;
+        vy = adjusted;
+        double magnitude = Math.hypot(vx, vy);
+        double limit = SPEED * flightMultiplier;
+        if (magnitude > limit) { vx *= limit / magnitude; vy *= limit / magnitude; }
     }
 
     private BreakoutContact nextContact(double duration) {

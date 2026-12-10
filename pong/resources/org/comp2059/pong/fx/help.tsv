@@ -1,6 +1,7 @@
 controls	Use the movement keys below. Local Classic uses both paddles; computer matches and solo Breakout use Player 1.
 controls	Use ↑ / ↓ to move through menus and Enter to confirm. Esc goes back; during play it opens or closes the pause menu.
 controls	Switching to another app pauses the game and effect timers. Choose Resume and press movement keys again to continue.
+controls	Moving a paddle during contact carries the ball vertically: moving with its vertical flight strengthens it, while moving against it reduces or reverses it. A paddle held against the court edge without moving adds no carry. This applies to all game modes; existing speed limits and power-up scaling still apply.
 controls	New Game or Retry starts over. Returning to the main menu abandons an unfinished game.
 classic	Play a single game to 11 points and win by two. At 10–10, continue until one side leads by two; there is no deuce cap.
 classic	Choose local two-player play or a computer opponent. Easy follows the ball; Hard predicts rebounds and can still misjudge. Power-ups can be switched on for either setup.

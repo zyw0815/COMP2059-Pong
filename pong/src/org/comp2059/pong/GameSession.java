@@ -49,6 +49,7 @@ public final class GameSession {
     private final PowerUpField items;
     private boolean inputEnabled;
     private long activeNanos;
+    private final double[] paddleVelocity = new double[2];
     private long leftPaddleRemainder;
     private long rightPaddleRemainder;
 
@@ -218,6 +219,8 @@ public final class GameSession {
      * Fractional pixels are retained independently for the two players. The
      * caller supplies elapsed time on its owning thread and bounds UI catch-up.
      * Snapshots retain whole-pixel drawing coordinates.
+     * Actual bounded movement also supplies vertical carry for paddle rebounds;
+     * blocked or opposed input produces no carry.
      *
      * @param elapsedNanos elapsed input time, between zero and
      *                     {@link #MAX_PADDLE_ADVANCE_NANOS}
@@ -228,17 +231,20 @@ public final class GameSession {
             throw new IllegalArgumentException("Input advancement must be between zero and 50 ms");
         }
         if (inputEnabled) {
-            leftPaddleRemainder = advancePaddle(paddles[0], Control.LEFT_UP,
+            leftPaddleRemainder = advancePaddle(0, Control.LEFT_UP,
                     Control.LEFT_DOWN, leftPaddleRemainder, elapsedNanos, PADDLE_PIXELS_PER_SECOND);
-            rightPaddleRemainder = advancePaddle(paddles[1], Control.RIGHT_UP,
+            rightPaddleRemainder = advancePaddle(1, Control.RIGHT_UP,
                     Control.RIGHT_DOWN, rightPaddleRemainder, elapsedNanos,
                     options.isComputer() ? options.getDifficulty().getPaddleSpeed() : PADDLE_PIXELS_PER_SECOND);
         }
     }
 
-    private long advancePaddle(Paddle paddle, Control up, Control down,
+    private long advancePaddle(int player, Control up, Control down,
                               long remainder, long elapsedNanos, int speed) {
+        Paddle paddle = paddles[player];
+        paddleVelocity[player] = 0;
         int direction = (isHeld(down) ? 1 : 0) - (isHeld(up) ? 1 : 0);
+        if (elapsedNanos == 0) return direction == 0 ? 0 : remainder;
         if (direction == 0) {
             return 0;
         }
@@ -247,6 +253,7 @@ public final class GameSession {
         int distance = (int) (travel / NANOS_PER_SECOND);
         int before = paddle.getY();
         paddle.move(distance);
+        paddleVelocity[player] = (paddle.getY() - before) * (double) NANOS_PER_SECOND / elapsedNanos;
         return paddle.getY() - before == distance ? travel % NANOS_PER_SECOND : 0;
     }
 
@@ -255,10 +262,12 @@ public final class GameSession {
             case LEFT_UP:
             case LEFT_DOWN:
                 leftPaddleRemainder = 0;
+                paddleVelocity[0] = 0;
                 break;
             case RIGHT_UP:
             case RIGHT_DOWN:
                 rightPaddleRemainder = 0;
+                paddleVelocity[1] = 0;
                 break;
         }
     }
@@ -277,6 +286,7 @@ public final class GameSession {
     /** Clears all held controls, for example when the view loses focus. */
     public void clearHeldControls() {
         held.clear();
+        paddleVelocity[0] = 0; paddleVelocity[1] = 0;
         leftPaddleRemainder = 0;
         rightPaddleRemainder = 0;
     }
@@ -306,7 +316,8 @@ public final class GameSession {
             items.advanceTick(playfield, paddles[0], paddles[1], effects);
             updatePaddleSizes();
         }
-        Ball.ScoringLine miss = ball.advanceTick(paddles[0], paddles[1], effects::takeShotMultiplier);
+        Ball.ScoringLine miss = ball.advanceTick(paddles[0], paddles[1],
+                effects::takeShotMultiplier, player -> paddleVelocity[player]);
         if (miss == null) {
             return false;
         }

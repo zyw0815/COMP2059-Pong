@@ -232,3 +232,4 @@ Long paddle	球拍变长
 Short paddle	球拍缩短
 Fast shot	加速击球
 Slow shot	减速击球
+Moving a paddle during contact carries the ball vertically: moving with its vertical flight strengthens it, while moving against it reduces or reverses it. A paddle held against the court edge without moving adds no carry. This applies to all game modes; existing speed limits and power-up scaling still apply.	球拍在击球时的实际移动会带动球的纵向速度：同向移动会加强，反向移动会削弱或改变方向。球拍贴住边界且未真正移动时不会产生这一效果。所有模式共用这条规则，原有球速上限和道具倍率仍然生效。
