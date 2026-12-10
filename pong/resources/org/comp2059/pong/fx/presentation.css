@@ -1,12 +1,10 @@
 .root { -fx-font-family: 'Barlow'; -fx-font-size: 16px; -fx-text-background-color: -ink; -fx-text-fill: -ink; -fx-focus-color: -accent; -fx-faint-focus-color: transparent; }
 .label { -fx-text-fill: -ink; }
-.heading, .button, .radio-button { -fx-font-family: 'Chakra Petch'; }
+.button { -fx-font-family: 'Chakra Petch'; }
 .button { -fx-text-fill: -ink; -fx-background-color: transparent; -fx-padding: 8 12; -fx-background-radius: 5; -fx-border-radius: 5; -fx-border-color: transparent; -fx-cursor: hand; }
-.button:hover { -fx-background-color: -surface; }
-.button:focused, .radio-button:focused, .slider:focused { -fx-border-color: -accent; }
+.button:hover, .button:focused { -fx-background-color: -hover; -fx-border-color: transparent; }
+.slider:focused { -fx-border-color: -accent; }
 .button:selected, .button.primary { -fx-background-color: -accent; -fx-text-fill: -page; }
-.radio-button { -fx-text-fill: -ink; -fx-mark-color: -accent; -fx-padding: 5 10; }
-.radio-button .radio { -fx-background-color: -surface; -fx-border-color: -edge; -fx-border-radius: 12; }
 .text-field { -fx-background-color: transparent; -fx-border-color: transparent transparent -edge transparent; -fx-border-width: 1; -fx-text-fill: -ink; -fx-prompt-text-fill: -muted; -fx-padding: 6 2; }
 .text-field:focused { -fx-border-color: transparent transparent -accent transparent; }
 .scroll-pane, .scroll-pane > .viewport, .scroll-pane > .corner { -fx-background-color: transparent; }
@@ -28,13 +26,20 @@
 .lane { -fx-font-family: 'Chakra Petch'; }
 .segments { -fx-padding: 4; -fx-border-color: -line; -fx-border-radius: 5; -fx-background-color: -surface; -fx-background-radius: 5; }
 .setup-choice { -fx-font-family: 'Chakra Petch'; -fx-font-size: 19px; -fx-text-fill: -ink; -fx-padding: 4.6 7.7 4.6 0; -fx-border-color: transparent; -fx-border-radius: 4; -fx-background-color: transparent; -fx-cursor: hand; }
-.setup-choice:hover { -fx-background-color: -surface; }
-.setup-choice:focused { -fx-border-color: -accent; }
+.setup-choice:hover, .setup-choice:focused { -fx-background-color: -hover; -fx-border-color: transparent; }
 .setup-choice .radio-ring { -fx-fill: transparent; -fx-stroke: -edge; -fx-stroke-width: 1; }
 .setup-choice:selected .radio-ring { -fx-stroke: -accent; }
 .setup-choice .radio-dot { -fx-fill: -accent; }
 .palette-choice { -fx-background-color: -surface; -fx-border-color: -line; -fx-border-radius: 5; -fx-background-radius: 5; }
-.palette-choice:selected { -fx-background-color: -surface; -fx-text-fill: -ink; -fx-border-color: -accent; -fx-border-width: 2; }
+.palette-choice:selected { -fx-background-color: -accent; -fx-text-fill: -page; -fx-border-color: transparent; }
+.palette-choice:selected .label { -fx-text-fill: -page; }
 
 .button.primary { -fx-font-family: 'Chakra Petch SemiBold'; }
 .segments .button:selected { -fx-font-family: 'Barlow SemiBold'; }
+
+.button:pressed { -fx-background-color: -accent; -fx-text-fill: -page; }
+.button:selected, .button:selected:hover, .button:selected:focused { -fx-background-color: -accent; -fx-text-fill: -page; }
+.preview-dot, .preview-dot:hover, .preview-dot:focused, .preview-dot:pressed { -fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 0; }
+.sound-choice { -fx-background-color: -surface; }
+
+.game-action { -fx-background-color: -surface; }

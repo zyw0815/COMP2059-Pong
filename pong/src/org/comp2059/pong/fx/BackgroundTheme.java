@@ -30,7 +30,7 @@ enum BackgroundTheme {
         scene.getRoot().setStyle("-page: " + page + "; -surface: " + surface + "; -court: " + court
                 + "; -accent: " + accent + "; -edge: " + edge + "; -ink: #F4F3EF; -muted: "
                 + colour(Color.web("#F4F3EF").interpolate(Color.web(accent), .42)) + "; -line: "
-                + colour(Color.web(page).interpolate(Color.web(accent), .28)) + "; -fx-base: " + surface
+                + colour(Color.web(page).interpolate(Color.web(accent), .28)) + "; -hover: " + colour(Color.web(surface).interpolate(Color.web(accent), .22)) + "; -fx-base: " + surface
                 + "; -fx-background: " + page + "; -fx-background-color: " + page + ";");
         for (javafx.scene.Node node : scene.getRoot().lookupAll(".theme-name")) {
             if (node instanceof javafx.scene.control.Label) ((javafx.scene.control.Label) node).setText(title);

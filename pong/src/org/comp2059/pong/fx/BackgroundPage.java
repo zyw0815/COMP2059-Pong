@@ -46,6 +46,7 @@ final class BackgroundPage extends FxPage {
     private int capture = -1;
     private final EventHandler<KeyEvent> keyCapture = this::captureKey;
     private ModePreview preview;
+    private boolean previewBoss;
 
     BackgroundPage(BackgroundSettings settings, Runnable home) { this(new BorderPane(), settings, home); }
     private BackgroundPage(BorderPane root, BackgroundSettings settings, Runnable home) {
@@ -120,28 +121,28 @@ final class BackgroundPage extends FxPage {
             Rectangle outside = new Rectangle(32.3, 24.1, Color.web(theme.page)); outside.setStroke(Color.web(theme.edge)); outside.setArcWidth(3); outside.setArcHeight(3);
             Rectangle inside = new Rectangle(22.6, 15, Color.web(theme.court)); inside.setStroke(Color.web(theme.edge));
             javafx.scene.layout.StackPane pair = new javafx.scene.layout.StackPane(outside, inside);
-            Label name = MenuStyle.label(theme.title, 13.8, MenuStyle.MENU_TEXT, false);
-            Label check = MenuStyle.label(settings.theme == theme ? "✓" : "", 13, MenuStyle.MENU_TEXT, true);
+            Label name = new Label(theme.title); name.setStyle("-fx-font-size: 13.8px;");
             Region space = new Region(); HBox.setHgrow(space, Priority.ALWAYS);
-            HBox graphic = new HBox(5.6, pair, name, space, check); graphic.setAlignment(Pos.CENTER_LEFT); graphic.setPrefWidth(132);
+            HBox graphic = new HBox(5.6, pair, name, space); graphic.setAlignment(Pos.CENTER_LEFT); graphic.setPrefWidth(132);
             button.setGraphic(graphic); button.setAccessibleText(theme.title); MenuStyle.selected(button, settings.theme == theme);
-            button.setStyle("-fx-padding: 5 6; -fx-border-width: " + (settings.theme == theme ? 2 : 1) + ";");
+            button.setStyle("-fx-padding: 5 6; -fx-border-width: 1;");
             button.setOnAction(e -> { settings.select(theme); apply(); build(); });
             grid.add(button, index % 2, index / 2); controls.add(button); index++;
         }
-        preview = new ModePreview(false, false); preview.setWidth(326); preview.setHeight(158);
-        Button classic = small("Classic", () -> preview.select(false, true));
-        Button boss = small("Boss", () -> preview.select(true, true));
-        for (Button button : new Button[] {classic, boss}) button.setStyle("-fx-font-size: 11.3px; -fx-border-color: -edge; -fx-padding: 4.6 6;");
+        preview = new ModePreview(previewBoss, false); preview.setWidth(326); preview.setHeight(158);
+        Button classic = small("Classic", () -> { });
+        Button boss = small("Boss", () -> { });
+        classic.setOnAction(e -> { previewBoss = false; preview.select(false, false); MenuStyle.selected(classic, true); MenuStyle.selected(boss, false); });
+        boss.setOnAction(e -> { previewBoss = true; preview.select(true, false); MenuStyle.selected(classic, false); MenuStyle.selected(boss, true); });
+        MenuStyle.selected(classic, !previewBoss); MenuStyle.selected(boss, previewBoss);
         Region titleGap = new Region(); HBox.setHgrow(titleGap, Priority.ALWAYS);
         HBox title = new HBox(5, MenuStyle.label(settings.theme.title, 15.9, MenuStyle.MENU_TEXT, true), titleGap,
                 MenuStyle.label("Court preview", 11.5, MenuStyle.MENU_MUTED, false)); title.setAlignment(Pos.CENTER_LEFT);
-        VBox card = new VBox(9, preview, new HBox(6, classic, boss)); card.setPadding(new Insets(11.3));
+        VBox card = new VBox(9, preview, MenuStyle.segments(classic, boss)); card.setPadding(new Insets(11.3));
         card.setStyle("-fx-border-color: -line; -fx-border-radius: 7;");
         Label note = MenuStyle.label("Player and power-up colours stay the same.", 12.3, MenuStyle.MENU_MUTED, false); note.setWrapText(true);
         VBox sample = new VBox(8.2, title, card, note); sample.setMinWidth(349); sample.setMaxWidth(349);
         panel.getChildren().add(new HBox(20.5, grid, sample));
-        if (scene != null) preview.start();
     }
     private Button small(String name, Runnable action) {
         Button button = new Button(name); button.setStyle("-fx-font-size: 13px; -fx-border-color: -edge;");
@@ -202,33 +203,36 @@ final class BackgroundPage extends FxPage {
     private void audio() {
         subtitle("Choose which sounds play during the game.");
         Button master = toggle(settings.sound, () -> { settings.sound = !settings.sound; save(); build(); });
-        panel.getChildren().add(row("Sound effects", "Master switch for your selected sounds.", master));
+        addAudioRow(row("Sound effects", "Master switch for your selected sounds.", master));
         Slider volume = new Slider(0, 100, settings.volume * 100); volume.setPrefWidth(282);
         Label percent = MenuStyle.label(Math.round(settings.volume * 100) + "%", 14, MenuStyle.MENU_TEXT, false);
         volume.valueProperty().addListener((p, old, value) -> { settings.volume = value.doubleValue() / 100; settings.save(); percent.setText(Math.round(value.doubleValue()) + "%"); notice.setText(settings.notice); });
         controls.add(volume);
-        panel.getChildren().add(row("Effects volume", "Use the slider or ← / → to adjust.", new HBox(11, volume, percent)));
-        GridPane grid = new GridPane(); grid.setHgap(3.6); grid.setVgap(10.2);
+        addAudioRow(row("Effects volume", "Use the slider or ← / → to adjust.", new HBox(11, volume, percent)));
+        GridPane grid = new GridPane(); grid.setHgap(12); grid.setVgap(8);
         int index = 0;
         for (SoundCue cue : SoundCue.values()) {
             SVGPath glyph = new SVGPath(); glyph.setContent(cue.path); glyph.setFill(Color.TRANSPARENT); glyph.setStroke(Color.web(MenuStyle.MENU_TEXT)); glyph.setStrokeWidth(1.5); glyph.setStrokeLineCap(javafx.scene.shape.StrokeLineCap.ROUND); glyph.setStrokeLineJoin(javafx.scene.shape.StrokeLineJoin.ROUND); glyph.setScaleX(.85); glyph.setScaleY(.85);
-            Button button = new Button(); button.setGraphic(glyph); button.setMinSize(32.8, 32.8); button.setMaxSize(32.8, 32.8); button.setStyle("-fx-padding: 2; -fx-background-color: -surface;");
+            Button button = new Button(); button.setGraphic(glyph); button.setMinSize(30, 30); button.setMaxSize(30, 30); button.setStyle("-fx-padding: 2;"); button.getStyleClass().add("sound-choice");
             UiRuntime.silent(button); MenuStyle.selected(button, settings.cues.contains(cue));
-            Runnable paint = () -> { glyph.setStroke(Color.web(settings.cues.contains(cue) ? settings.theme.page : "#F4F3EF")); button.setStyle("-fx-padding: 2; -fx-background-color: " + (settings.cues.contains(cue) ? ACCENT : "-surface") + ";"); }; paint.run();
+            Runnable paint = () -> glyph.setStroke(Color.web(settings.cues.contains(cue) ? settings.theme.page : "#F4F3EF")); paint.run();
             button.setAccessibleText(cue.title);
             button.setOnAction(e -> {
                 boolean enabling = !settings.cues.remove(cue); if (enabling) settings.cues.add(cue);
                 settings.save(); MenuStyle.selected(button, enabling); paint.run(); notice.setText(settings.notice);
                 if (enabling) UiRuntime.sound(button, cue);
             });
-            VBox cell = new VBox(5, button, MenuStyle.label(cue.title, 13, MenuStyle.MENU_TEXT, false)); cell.setAlignment(Pos.CENTER); cell.setPrefWidth(97);
-            grid.add(cell, index % 4, index / 4); controls.add(button); index++;
+            VBox cell = new VBox(3, button, MenuStyle.label(cue.title, 13, MenuStyle.MENU_TEXT, false)); cell.setAlignment(Pos.CENTER); cell.setPrefWidth(124);
+            grid.add(cell, index % 3, index / 3); controls.add(button); index++;
         }
         VBox about = new VBox(8, MenuStyle.label("Sound selection", 17.4, MenuStyle.MENU_TEXT, true),
                 MenuStyle.label("Mix the sounds you want.", 12.8, MenuStyle.MENU_MUTED, false),
                 MenuStyle.label("Select to preview.", 12.8, MenuStyle.MENU_MUTED, false)); about.setPrefWidth(228); about.setMaxWidth(228);
-        HBox choices = new HBox(20.5, about, grid); choices.setAlignment(Pos.CENTER_LEFT); choices.setPadding(new Insets(17, 0, 0, 0));
+        HBox choices = new HBox(20.5, about, grid); choices.setAlignment(Pos.CENTER_LEFT); choices.setPadding(new Insets(6, 0, 0, 0));
         panel.getChildren().add(choices);
+    }
+    private void addAudioRow(HBox row) {
+        row.setMinHeight(64); row.setPadding(new Insets(10, 0, 10, 0)); panel.getChildren().add(row);
     }
     private HBox row(String title, String description, Node value) {
         Label detail = MenuStyle.label(description, 13, MenuStyle.MENU_MUTED, false); detail.setWrapText(true);
@@ -259,7 +263,7 @@ final class BackgroundPage extends FxPage {
         keyboard = new MenuKeyboard(scene, controls, initial, home); }
     @Override void bind(Scene scene, Stage stage) {
         this.scene = scene; scene.addEventFilter(KeyEvent.KEY_PRESSED, keyCapture);
-        installKeyboard(categories.get(0)); if (preview != null) { preview.start(); }
+        installKeyboard(categories.get(0));
         apply();
     }
     @Override void release() {
