@@ -23,7 +23,16 @@ class PaddleDeflectionTest {
     @CsvSource({"300,10000,600", "-300,-10000,-600"})
     void boundsMovingReboundAngle(double vx, double vy, double paddle) {
         double result = PaddleDeflection.vertical(vx, vy, paddle);
-        assertEquals(Math.toRadians(65), Math.atan2(Math.abs(result), Math.abs(vx)), 1e-9);
+        double horizontal = PaddleDeflection.horizontal(vx, vy, paddle);
+        assertEquals(Math.toRadians(65), Math.atan2(Math.abs(result), Math.abs(horizontal)), 1e-9);
+    }
+
+    @Test void angleLimitingDoesNotCollapseTheSpeedOfASteepReturn() {
+        double vx = PaddleDeflection.horizontal(1, 400, 600);
+        double vy = PaddleDeflection.vertical(1, 400, 600);
+        assertEquals(Math.hypot(1, 550), Math.hypot(vx, vy), 1e-9);
+        assertTrue(vx > 200, "the vertical excess is redirected instead of discarded");
+        assertEquals(Math.toRadians(65), Math.atan2(vy, vx), 1e-9);
     }
 
     @Test void rejectsNonFiniteInputs() {
