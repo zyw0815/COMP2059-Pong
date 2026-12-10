@@ -19,7 +19,7 @@ final class GameOverlays {
         menu.managedProperty().bind(menu.visibleProperty());
         menu.setVisible(false);
         for (Button action : new Button[] {resume, newGame, home}) {
-            MenuStyle.gameButton(action, action == resume);
+            MenuStyle.gameButton(action, false); action.getStyleClass().add("focus-action");
             action.setMinWidth(300);
         }
         return menu;

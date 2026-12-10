@@ -231,6 +231,10 @@ final class BreakoutPage extends FxPage {
         if (keyboard != null) { keyboard.close(); keyboard = null; }
         if (!visible || scene == null) return;
         boolean paused = state.state == State.PAUSED;
+        for (Button button : new Button[] {resume, retry, home}) {
+            button.getStyleClass().remove("focus-action");
+            if (paused) button.getStyleClass().add("focus-action");
+        }
         resume.setVisible(paused);
         resume.setManaged(paused);
         retry.setText(paused ? "New Game" : "Retry");
@@ -238,7 +242,7 @@ final class BreakoutPage extends FxPage {
         message.setText(paused ? "GAME MENU" : result);
         ((Label) overlay.getChildren().get(4)).setText(paused ? "Esc  ·  Close menu" : "Esc  ·  Main menu");
         keyboard = new MenuKeyboard(scene, Arrays.asList(resume, retry, home), paused ? resume : retry,
-                paused ? this::resume : mainMenu);
+                paused ? this::resume : mainMenu, paused);
     }
 
     private void draw(BreakoutSnapshot state) {

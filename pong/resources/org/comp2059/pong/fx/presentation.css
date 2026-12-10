@@ -44,6 +44,6 @@
 
 .game-action { -fx-background-color: -surface; }
 
-.button.main-nav:hover, .button.main-nav:pressed { -fx-background-color: transparent; -fx-text-fill: -ink; }
-.button.main-nav:focused { -fx-background-color: -hover; -fx-text-fill: -ink; }
-.button.main-nav:armed { -fx-background-color: -accent; -fx-text-fill: -page; -fx-font-family: 'Chakra Petch SemiBold'; }
+.button.focus-action, .button.focus-action:hover, .button.focus-action:pressed { -fx-background-color: transparent; -fx-text-fill: -ink; }
+.button.focus-action:focused { -fx-background-color: -hover; -fx-text-fill: -ink; }
+.button.focus-action:armed { -fx-background-color: -accent; -fx-text-fill: -page; -fx-font-family: 'Chakra Petch SemiBold'; }

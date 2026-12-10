@@ -122,7 +122,7 @@ final class FxPongController implements AutoCloseable {
         if (mode == 1) {
             overlayKeys = new MenuKeyboard(scene,
                     Arrays.asList(view.resume, view.newGame, view.home),
-                    view.resume.isDisabled() ? view.newGame : view.resume, null);
+                    view.resume.isDisabled() ? view.newGame : view.resume, null, true);
         } else if (mode == 2) {
             overlayKeys = new MenuKeyboard(scene,
                     Arrays.asList(view.continueGame, view.mainMenu), view.continueGame, null);
