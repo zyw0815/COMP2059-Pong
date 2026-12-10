@@ -17,7 +17,7 @@ public final class FxPongApplication extends Application {
     private final ScreenCreator modeScreen = new ModeSelectionCreator();
     private final ScreenCreator classicSetup = new ClassicSetupCreator();
     private final ScreenCreator optionScreen = new BackgroundCreator();
-    private final ScreenCreator infoScreen = new NavigationScreenCreator(Page.INFO);
+    private final ScreenCreator infoScreen = new InfoCreator();
     private final ScreenCreator breakoutSetup = new BreakoutSetupCreator();
     private final ScreenCreator recordsScreen = new RecordsCreator();
     private final ScreenCreator breakoutGame = new BreakoutGameCreator();
@@ -30,6 +30,7 @@ public final class FxPongApplication extends Application {
     private boolean cooperative;
     private boolean breakoutItems = true;
     private FxPage page;
+    private UiRuntime presentation;
 
     /** Creates an application whose window resources are initialized in {@link #start(Stage)}. */
     public FxPongApplication() {
@@ -45,8 +46,13 @@ public final class FxPongApplication extends Application {
         stage.setTitle("Pong - JavaFX");
         stage.setResizable(false);
         stage.setOnHidden(event -> close());
+        presentation = new UiRuntime(stage, settings);
+        javafx.scene.Scene scene = new javafx.scene.Scene(new javafx.scene.layout.StackPane(), FxPage.WIDTH, FxPage.HEIGHT);
+        stage.setScene(scene);
+        presentation.install(scene);
         mainScreen.show(stage);
         stage.show();
+        presentation.apply(scene);
     }
 
     /** Creator delegates product construction; page display is the separate template. */
@@ -62,7 +68,7 @@ public final class FxPongApplication extends Application {
             navigation.navigate(destination);
             page = createPage(stage);
             page.show(stage);
-            settings.theme.apply(stage.getScene());
+            presentation.apply(stage.getScene());
         }
 
         abstract FxPage createPage(Stage stage);
@@ -99,6 +105,11 @@ public final class FxPongApplication extends Application {
             actions.records = () -> recordsScreen.show(stage);
             return new NavigationPage(actions, navigation);
         }
+    }
+
+    private final class InfoCreator extends ScreenCreator {
+        InfoCreator() { super(Page.INFO); }
+        @Override FxPage createPage(Stage stage) { return new InfoPage(() -> mainScreen.show(stage)); }
     }
 
     private final class BackgroundCreator extends ScreenCreator {
@@ -168,6 +179,7 @@ public final class FxPongApplication extends Application {
     private void close() {
         detachPage();
         navigation.close();
+        if (presentation != null) presentation.close();
     }
 
     /** Releases animation, input handlers and the current session when JavaFX shuts down. */

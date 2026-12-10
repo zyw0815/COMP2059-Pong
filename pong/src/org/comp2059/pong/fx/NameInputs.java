@@ -45,9 +45,7 @@ final class NameInputs extends VBox {
         TextField field = new TextField();
         field.setAccessibleText(label);
         field.setPrefWidth(238); field.setMinHeight(38);
-        field.setStyle("-fx-font-size: 17px; -fx-text-fill: " + MenuStyle.MENU_TEXT
-                + "; -fx-control-inner-background: " + MenuStyle.PREVIEW_BACKGROUND
-                + "; -fx-focus-color: " + MenuStyle.MENU_MINT + ";");
+        field.setStyle("-fx-font-size: 17px;");
         return field;
     }
 }

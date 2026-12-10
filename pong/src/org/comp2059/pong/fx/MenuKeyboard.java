@@ -27,11 +27,16 @@ final class MenuKeyboard implements AutoCloseable {
     }
 
     private void pressed(KeyEvent event) {
+        if (Boolean.TRUE.equals(scene.getProperties().get("keyCapture"))) return;
         if (closed || event.isConsumed() || event.isAltDown() || event.isControlDown() || event.isMetaDown()) return;
         Node owner = scene.getFocusOwner();
         if (owner instanceof TextInputControl && event.getCode() != javafx.scene.input.KeyCode.TAB
                 && event.getCode() != javafx.scene.input.KeyCode.ESCAPE
                 && event.getCode() != javafx.scene.input.KeyCode.ENTER) return;
+        if (owner instanceof javafx.scene.control.Slider && (event.getCode() == javafx.scene.input.KeyCode.LEFT
+                || event.getCode() == javafx.scene.input.KeyCode.RIGHT)) return;
+        if ((owner instanceof javafx.scene.control.ComboBox || owner instanceof javafx.scene.control.TableView)
+                && event.getCode() != javafx.scene.input.KeyCode.ESCAPE && event.getCode() != javafx.scene.input.KeyCode.TAB) return;
         switch (event.getCode()) {
             case TAB:
                 event.consume();

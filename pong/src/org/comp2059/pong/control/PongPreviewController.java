@@ -97,6 +97,20 @@ public final class PongPreviewController implements AutoCloseable {
         resetSteering();
     }
 
+    /**
+     * Selects an isolated home-page variant and restarts its visible switch deadline.
+     * @param poweredVariant whether to display the power-up game
+     */
+    public void selectVariant(boolean poweredVariant) {
+        if (closed) throw new IllegalStateException("The preview is closed");
+        int selection = poweredVariant ? 1 : 0;
+        nextVariant = clock.getAsLong() + VARIANT_NANOS;
+        if (selection == active) return;
+        game.pause(); active = selection; game = active == 0 ? plain : powered;
+        if (started) { game.resume(); game.start(); }
+        resetSteering();
+    }
+
     private int target(Snapshot state, int side) {
         PaddleState paddle = side == 0 ? state.getLeftPaddle() : state.getRightPaddle();
         boolean incoming = side == 0 ? horizontalDirection < 0 : horizontalDirection > 0;
