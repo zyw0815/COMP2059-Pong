@@ -124,7 +124,7 @@ jobs:
           - History and preferences use the system's Pong user-data folder. Development saves are not migrated automatically.
           - SHA256SUMS.txt contains the download checksums.
           NOTES
-          gh release create "$RELEASE_TAG" --verify-tag --draft \
+          gh release create --verify-tag --draft \
             --title "Pong $RELEASE_TAG" --notes-file RELEASE-NOTES.md \
-            ./*.zip SHA256SUMS.txt
-          gh release edit "$RELEASE_TAG" --draft=false
+            -- "$RELEASE_TAG" ./*.zip SHA256SUMS.txt
+          gh release edit --draft=false -- "$RELEASE_TAG"

@@ -20,6 +20,11 @@ import org.comp2059.pong.history.MatchIdentity;
 public final class PackageSmoke {
     private PackageSmoke() { }
 
+    /**
+     * Opens the production MAIN view with isolated storage, verifies it and closes its window.
+     * @param args one expected absolute user-data path
+     * @throws Exception if startup, resources or persistence fail
+     */
     public static void main(String[] args) throws Exception {
         Path expected = Paths.get(args[0]).toAbsolutePath().normalize();
         CountDownLatch done = new CountDownLatch(1);
