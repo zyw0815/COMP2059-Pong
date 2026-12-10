@@ -34,6 +34,7 @@ class ImpactHistoryTest {
         List<Impact> contacts = game.snapshot().getImpacts();
         assertEquals(1, contacts.size());
         assertEquals(top, contacts.get(0).y, .0001);
+        assertEquals(ImpactHistory.Kind.WALL, contacts.get(0).kind);
         assertTrue(ball.velocityY() > 0);
         assertEquals(0, game.snapshot().getLeftScore());
     }
@@ -49,6 +50,7 @@ class ImpactHistoryTest {
         List<Impact> contacts = game.snapshot().getImpacts();
         assertEquals(1, contacts.size());
         assertEquals(paddle.x + paddle.width, contacts.get(0).x, .0001);
+        assertEquals(ImpactHistory.Kind.PADDLE, contacts.get(0).kind);
         assertTrue(ball.velocityX() > 0);
     }
 
