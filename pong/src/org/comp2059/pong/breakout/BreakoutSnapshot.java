@@ -25,7 +25,7 @@ public final class BreakoutSnapshot {
     public final boolean itemsEnabled;
     /** Ball bounds. */
     public final Body ball;
-    /** Leftmost Q/A paddle, followed by the forward Up/Down paddle in cooperative games. */
+    /** Leftmost player-one paddle, followed by the forward player-two paddle in cooperative games. */
     public final List<Body> paddles;
     /** Undestroyed shield bricks. */
     public final List<Body> bricks;

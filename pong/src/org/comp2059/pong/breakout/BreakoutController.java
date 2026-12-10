@@ -7,10 +7,10 @@ import java.util.Objects;
 public final class BreakoutController implements AutoCloseable {
     /** Independent logical actions; opposing directions on one paddle cancel. */
     public enum Input {
-        /** Q key. */ REAR_UP,
-        /** A key. */ REAR_DOWN,
-        /** Up arrow. */ FRONT_UP,
-        /** Down arrow. */ FRONT_DOWN
+        /** Rear paddle up; Q by default. */ REAR_UP,
+        /** Rear paddle down; A by default. */ REAR_DOWN,
+        /** Front paddle up; Up arrow by default. */ FRONT_UP,
+        /** Front paddle down; Down arrow by default. */ FRONT_DOWN
     }
 
     private final BreakoutSession game;

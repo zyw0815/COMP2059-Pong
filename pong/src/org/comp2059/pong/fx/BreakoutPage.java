@@ -195,7 +195,7 @@ final class BreakoutPage extends FxPage {
         }
     }
 
-    private static String effectText(BreakoutSnapshot state) {
+    private String effectText(BreakoutSnapshot state) {
         StringBuilder text = new StringBuilder();
         for (int player = 0; player < (state.cooperative ? 2 : 1); player++) {
             String entry = playerEffect(state, player);
@@ -208,11 +208,13 @@ final class BreakoutPage extends FxPage {
         return text.toString();
     }
 
-    private static String playerEffect(BreakoutSnapshot state, int player) {
+    private String playerEffect(BreakoutSnapshot state, int player) {
         Type size = state.effects.getSizeType(player);
         Type shot = state.effects.getShotType(player);
         if (size == null && shot == null) return "";
-        StringBuilder text = new StringBuilder(player == 0 ? "Q/A: " : "↑/↓: ");
+        BackgroundSettings mapping = UiRuntime.settings(canvas);
+        int offset = player * 2;
+        StringBuilder text = new StringBuilder(mapping.keyName(offset) + "/" + mapping.keyName(offset + 1) + ": ");
         if (size != null) text.append(PowerUpIcons.name(size)).append(" ")
                 .append(seconds(state.effects.getSizeRemainingNanos(player) / 1_000_000_000.0)).append("s");
         if (shot != null) {

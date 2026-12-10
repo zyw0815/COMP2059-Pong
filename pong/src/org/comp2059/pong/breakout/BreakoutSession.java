@@ -78,7 +78,7 @@ public final class BreakoutSession implements AutoCloseable {
      * Starts a fresh encounter with three shared lives and a three-second opening countdown.
      * Clearing any Boss phase restores one shared life, capped at three.
      * Final victory captures the pre-recovery life count; recovery changes only the current state.
-     * @param cooperative true for a rear Q/A paddle and a forward Up/Down paddle, both on the left
+     * @param cooperative true for a rear player-one paddle and a forward player-two paddle, both on the left
      * @param itemsEnabled whether shield destruction and the exposed core supply the four power-ups
      */
     public BreakoutSession(boolean cooperative, boolean itemsEnabled) {
@@ -91,7 +91,7 @@ public final class BreakoutSession implements AutoCloseable {
     /**
      * Advances at most 50 ms, subdivided into bounded physics steps. Paused/terminal calls do nothing.
      * @param nanos non-negative elapsed wall-clock nanoseconds
-     * @param qDirection negative/zero/positive means up/still/down for the leftmost Q/A paddle
+     * @param qDirection negative/zero/positive means up/still/down for the leftmost player-one paddle
      * @param arrowDirection negative/zero/positive means up/still/down for the forward arrow-key paddle
      * @throws IllegalArgumentException for negative elapsed time
      */
