@@ -149,6 +149,24 @@ class PongPreviewControllerTest {
         preview.pulse();
     }
 
+    @Test
+    @DisplayName("TC-019.15 Manual choice resets the deadline and encounter illustrations freeze Classic")
+    void manualSelectionAndHiddenCourtPreserveTheVisibleClock() {
+        try (PongPreviewController preview = new PongPreviewController(790, 419, now::get)) {
+            preview.start(); preview.selectVariant(true);
+            now.set(10_000_000L); preview.pulse();
+            long active = preview.snapshot().getActiveNanos();
+            preview.setVisible(false); now.set(20_000_000_000L); preview.pulse();
+            assertEquals(active, preview.snapshot().getActiveNanos());
+            preview.selectVariant(false); assertFalse(preview.isRunning());
+            preview.setVisible(true); assertTrue(preview.isRunning());
+            now.set(39_999_999_999L); preview.pulse();
+            assertFalse(preview.snapshot().getOptions().hasPowerUps());
+            now.incrementAndGet(); preview.pulse();
+            assertTrue(preview.snapshot().getOptions().hasPowerUps());
+        }
+    }
+
     private void tick(PongPreviewController preview) { now.addAndGet(10_000_000L); preview.pulse(); }
 
     private static Object read(Object owner, String name) throws Exception {

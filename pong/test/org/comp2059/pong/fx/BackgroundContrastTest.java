@@ -9,6 +9,10 @@ class BackgroundContrastTest {
         for (BackgroundTheme theme : BackgroundTheme.values()) {
             assertTrue(contrast(theme.page, MenuStyle.MENU_TEXT) >= 4.5, theme.title + " body text");
             assertTrue(contrast(theme.page, MenuStyle.MENU_MUTED) >= 4.5, theme.title + " secondary text");
+            assertTrue(contrast(theme.surface, MenuStyle.MENU_TEXT) >= 4.5, theme.title + " control text");
+            assertTrue(contrast(theme.surface, MenuStyle.MENU_MUTED) >= 4.5, theme.title + " control secondary text");
+            assertTrue(contrast(theme.accent, theme.page) >= 4.5, theme.title + " selected label");
+            assertTrue(contrast(theme.edge, theme.court) >= 3, theme.title + " court boundary");
             for (String actor : new String[] {MenuStyle.MENU_TEXT, MenuStyle.MENU_MINT,
                     MenuStyle.MENU_APRICOT, "#83b7ff", "#f5e66d"}) {
                 assertTrue(contrast(theme.court, actor) >= 3, theme.title + " ball/paddle/effect " + actor);
