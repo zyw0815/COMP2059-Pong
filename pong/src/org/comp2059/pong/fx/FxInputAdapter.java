@@ -11,8 +11,14 @@ final class FxInputAdapter implements EventHandler<KeyEvent>, AutoCloseable {
     private final PaddleInput input;
     private final Runnable refresh;
     private boolean closed;
+    private final BackgroundSettings settings;
 
     FxInputAdapter(PaddleInput input, Runnable refresh) {
+        this(input, refresh, new BackgroundSettings(null));
+    }
+
+    FxInputAdapter(PaddleInput input, Runnable refresh, BackgroundSettings settings) {
+        this.settings = settings;
         this.input = input;
         this.refresh = refresh;
     }
@@ -39,14 +45,10 @@ final class FxInputAdapter implements EventHandler<KeyEvent>, AutoCloseable {
         }
     }
 
-    private static Control controlFor(KeyCode code) {
-        switch (code) {
-            case Q: return Control.LEFT_UP;
-            case A: return Control.LEFT_DOWN;
-            case UP: return Control.RIGHT_UP;
-            case DOWN: return Control.RIGHT_DOWN;
-            default: return null;
-        }
+    private Control controlFor(KeyCode code) {
+        Control[] controls = {Control.LEFT_UP, Control.LEFT_DOWN, Control.RIGHT_UP, Control.RIGHT_DOWN};
+        for (int i = 0; i < settings.keys.length; i++) if (settings.keys[i] == code) return controls[i];
+        return null;
     }
 
     /** Rejects further events and clears held input; safe to call repeatedly. */

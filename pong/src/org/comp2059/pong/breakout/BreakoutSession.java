@@ -199,7 +199,7 @@ public final class BreakoutSession implements AutoCloseable {
                 loseLife();
                 return;
             }
-            impacts.addContact(x - hit.nx * RADIUS, y - hit.ny * RADIUS);
+            impacts.addContact(x - hit.nx * RADIUS, y - hit.ny * RADIUS, impactKind(hit));
             boolean reflect = resolve(hit);
             if (state != State.PLAYING) return;
             if (reflect) {
@@ -237,6 +237,13 @@ public final class BreakoutSession implements AutoCloseable {
     private static BreakoutContact plane(double time, double nx, double ny, double duration, int kind) {
         return time >= -1e-8 && time <= duration
                 ? new BreakoutContact(Math.max(0, time), nx, ny, null, kind) : null;
+    }
+
+    private org.comp2059.pong.ImpactHistory.Kind impactKind(BreakoutContact hit) {
+        if (hit.kind == PADDLE) return org.comp2059.pong.ImpactHistory.Kind.PADDLE;
+        if (hit.kind == BRICK) return flightMultiplier < 1 ? org.comp2059.pong.ImpactHistory.Kind.SHIELD : org.comp2059.pong.ImpactHistory.Kind.BRICK;
+        if (hit.kind == CORE) return phase == 3 ? org.comp2059.pong.ImpactHistory.Kind.CORE : org.comp2059.pong.ImpactHistory.Kind.SHIELD;
+        return org.comp2059.pong.ImpactHistory.Kind.WALL;
     }
 
     private boolean resolve(BreakoutContact hit) {

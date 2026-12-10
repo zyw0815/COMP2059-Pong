@@ -327,8 +327,8 @@ public class Ball {
         boolean hitLeft = atTime(left, time);
         boolean hitRight = atTime(right, time);
         boolean hitWall = atTime(wall, time);
-        boolean savedLeft = hitLeft && reflect(left);
-        boolean savedRight = hitRight && reflect(right);
+        boolean savedLeft = hitLeft && reflect(left, ImpactHistory.Kind.PADDLE);
+        boolean savedRight = hitRight && reflect(right, ImpactHistory.Kind.PADDLE);
         boolean saved = savedLeft || savedRight;
         if (hitWall) reflectWallContact(wall, left, right, hitLeft, hitRight);
         if (saved) {
@@ -354,7 +354,7 @@ public class Ball {
 
     private void reflectWallContact(BallContact wall, BallContact left, BallContact right,
                                     boolean hitLeft, boolean hitRight) {
-        reflect(wall);
+        reflect(wall, ImpactHistory.Kind.WALL);
         if (hitLeft && approaching(left)) redirectBetweenContacts(wall, left);
         if (hitRight && approaching(right)) redirectBetweenContacts(wall, right);
     }
@@ -425,12 +425,12 @@ public class Ball {
         return xSpeed * contact.normalX + ySpeed * contact.normalY < -BallContact.EPSILON;
     }
 
-    private boolean reflect(BallContact contact){
+    private boolean reflect(BallContact contact, ImpactHistory.Kind kind){
         double normalSpeed = xSpeed * contact.normalX + ySpeed * contact.normalY;
         if (normalSpeed >= -BallContact.EPSILON){
             return false;
         }
-        impacts.addContact(xCenter - contact.normalX * radius, yCenter - contact.normalY * radius);
+        impacts.addContact(xCenter - contact.normalX * radius, yCenter - contact.normalY * radius, kind);
         xSpeed -= 2 * normalSpeed * contact.normalX;
         ySpeed -= 2 * normalSpeed * contact.normalY;
         return true;

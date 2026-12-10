@@ -71,8 +71,8 @@ final class BossArtwork {
         g.strokeLine(cx, y + 32, cx, cy - 14);
         g.strokeLine(cx, cy + 14, cx, y + h - 32);
         g.setFill(LIGHT);
-        g.setFont(Font.font("Segoe UI", 12));
-        g.fillText(state.phase == 3 ? "CORE" : "SHIELD", x - 8, y - 8);
+        g.setFont(Font.font("Barlow", 12));
+        g.fillText(UiText.translate(state.phase == 3 ? "CORE" : "SHIELD", UiRuntime.settings(g.getCanvas()).chinese), x - 8, y - 8);
         health(g, state, accent);
         g.restore();
     }

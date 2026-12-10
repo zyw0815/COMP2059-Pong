@@ -30,7 +30,7 @@ final class FxPongController implements AutoCloseable {
 
     FxPongController(PongSessionController game, PongView view, Scene scene, Stage stage) {
         this.game = game;
-        input = new FxInputAdapter(game, this::render);
+        input = new FxInputAdapter(game, this::render, UiRuntime.settings(scene));
         keys = this::handleKey;
         rounds = result -> {
             view.showRound(result);
