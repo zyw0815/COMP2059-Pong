@@ -71,6 +71,10 @@ final class PongView extends StackPane {
     PongView(LongSupplier clock) {
         this.clock = clock;
         result.getChildren().add(recordNotice);
+        resultWinner.setWrapText(true); resultWinner.setMaxWidth(900);
+        resultWinner.setTextAlignment(javafx.scene.text.TextAlignment.CENTER);
+        pointTitle.setWrapText(true); pointTitle.setMaxWidth(306);
+        pointTitle.setTextAlignment(javafx.scene.text.TextAlignment.CENTER);
         for (Label label : new Label[] {leftEffects, rightEffects, resultWinner, pointTitle}) UiText.verbatim(label);
         content.setPadding(new Insets(24));
         leftEffects.setMinWidth(FIELD_WIDTH / 2.0);

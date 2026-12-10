@@ -16,6 +16,7 @@ import javafx.scene.input.KeyCombination;
 final class UiRuntime  {
     private static final BackgroundSettings DEFAULTS = new BackgroundSettings(null);
     final BackgroundSettings preferences;
+    private static final String VERBATIM = "verbatim";
     private static final String COPY_SOURCE = "copySource";
     final SoundPlayer sounds;
     private final Stage stage;
@@ -58,11 +59,13 @@ final class UiRuntime  {
         String style = node.getStyle().replace("'Segoe UI'", "'Barlow'")
                 .replace("#151a21", "-page").replace("#1c2530", "-surface").replace("#344456", "-edge");
         node.setStyle(style);
+        if (node.getAccessibleText() != null && !Boolean.TRUE.equals(node.getProperties().get(VERBATIM)))
+            node.getProperties().put("accessibleSource", node.getAccessibleText());
         if (node instanceof Labeled && !(node instanceof TableCell)) observeCopy((Labeled) node);
         if (node instanceof Parent) observeChildren((Parent) node);
     }
     private void observeCopy(Labeled label) {
-        if (label.textProperty().isBound() || Boolean.TRUE.equals(label.getProperties().get("verbatim"))) return;
+        if (label.textProperty().isBound() || Boolean.TRUE.equals(label.getProperties().get(VERBATIM))) return;
         label.getProperties().put(COPY_SOURCE, label.getText());
         label.textProperty().addListener((p, before, after) -> {
             if (!translating) { label.getProperties().put(COPY_SOURCE, after); translate(label); }
@@ -81,7 +84,7 @@ final class UiRuntime  {
         for (Node child : children) observe(child);
     }
     private void translate(Labeled label) {
-        if (Boolean.TRUE.equals(label.getProperties().get("verbatim"))) return;
+        if (Boolean.TRUE.equals(label.getProperties().get(VERBATIM))) return;
         Object source = label.getProperties().get(COPY_SOURCE);
         if (!(source instanceof String)) return;
         translating = true;
@@ -89,6 +92,8 @@ final class UiRuntime  {
         finally { translating = false; }
     }
     private void refresh(Node node) {
+        Object accessible = node.getProperties().get("accessibleSource");
+        if (accessible instanceof String) node.setAccessibleText(UiText.translate((String) accessible, preferences.chinese));
         if (node instanceof Labeled) translate((Labeled) node);
         if (node instanceof Parent) for (Node child : ((Parent) node).getChildrenUnmodifiable()) refresh(child);
     }

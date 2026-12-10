@@ -105,7 +105,6 @@ Core hit	击中核心
 Ball lost	失球
 Victory	胜利
 Could not save settings. Changes last for this session.	设置保存失败，本次修改仅在当前窗口有效。
-Sound preview is unavailable in this browser.	当前浏览器无法播放音效。
 Move focus	切换选项
 Select	确认
 Pause	暂停
@@ -130,8 +129,8 @@ Choose local two-player play or a computer opponent. Easy follows the ball; Hard
 Play and New Game begin with a three-second countdown while paddles are locked. After each point, the score stays visible for three seconds before the next serve; paddles can move during this wait.	开始和新对局前有三秒倒计时，期间球拍锁定。每次得分后，比分显示三秒再发下一球；这段等待中可以移动球拍。
 Defend the left side through three phases. Solo uses Player 1; in cooperative play Player 1 controls the rear paddle and Player 2 controls the front paddle. Both share progress and lives.	从左侧防守，依次完成三个阶段。单人使用玩家 1；合作时玩家 1 控制后拍、玩家 2 控制前拍，共享进度和生命。
 Phase 1 · Clear 24 shield bricks.	第一阶段 · 清除 24 块护盾砖。
-Phase 2 · Clear 22 shield bricks and avoid warned attacks.	第二阶段 · 清除 22 块护盾砖，并躲避有预警的攻击。
-Phase 3 · Defeat the moving core with 20 HP.	第三阶段 · 击败拥有 20 点生命的移动核心。
+Phase 2 · Clear 22 shield bricks and avoid warned attacks.	第二阶段 · 清除 22 块护盾砖并躲避预警攻击。
+Phase 3 · Defeat the moving core with 20 HP.	第三阶段 · 击败 20 点生命的移动核心。
 Each brick is worth 10 points. A miss or an attack hit costs one of three shared lives. Clearing a phase restores one life, up to three. Victory records lives before the final recovery.	每块砖计 10 分。漏球或被攻击命中会损失一条共享生命，初始共有三条。每过一阶段恢复一条，上限三条；胜利记录使用最后一次恢复前的生命数。
 Against the core, a normal or Slow ball deals one damage and a Fast ball deals two. Retry returns to phase one.	击中核心时，普通球和减速球造成一点伤害，加速球造成两点；重试会回到第一阶段。
 Items appear near the centre and move toward either side. Collect them with a paddle. Blue gives an advantage; yellow applies a penalty, and each symbol identifies its effect.	道具从中线附近出现，向两侧移动，用球拍接取。蓝色为增益，黄色为减益，图案用于区分具体效果。
@@ -148,7 +147,7 @@ Background changes menus and both courts together; player, ball and item colours
 Display contains window preferences, language and reduced motion. English is the default; switching language updates the interface while Pong keeps its name.	显示设置包含窗口、语言和减少动态效果。默认使用英文；切换语言会更新整个界面，Pong 名称保持不变。
 Controls changes move keys for both game modes and rejects duplicates. Menu navigation keys stay fixed.	操作设置可修改两种模式的移动键，并拒绝重复键位；菜单导航键保持固定。
 Audio lets you combine eight event sounds. Selecting one previews it; deselecting is silent. Button click also applies to menu actions. Master mute or zero volume silences all sounds.	音效设置可组合八种事件音效：选中时试听，取消时静音。按钮点击音效也用于菜单操作；关闭总开关或将音量设为零后，所有音效静音。
-Choices save locally for the next visit. Restore defaults resets only the current settings category.	设置会保存到本地，下次打开时继续使用；恢复默认只重置当前设置分类。
+Choices save locally for the next visit. Restore defaults resets only the current settings category.	设置会保存在本地，下次启动继续使用；恢复默认只重置当前类别。
 Start	开始
 Play	开始对局
 Retry	重试
@@ -216,13 +215,12 @@ Slow	减速
 CORE	核心
 SHIELD	护盾
 3 shared lives · 3 phases\nClear a phase: +1 life (max 3).	3 条共享生命 · 3 个阶段\n每过一阶段恢复 1 条生命（上限 3 条）。
-Result saved.	结果已保存。
 Not saved. Open Records to retry.	结果未保存，请前往对局记录重试。
-Choices save locally for the next visit. Restore defaults resets only the current settings category.	设置会保存在本地，下次启动继续使用；恢复默认只重置当前类别。
-Phase 1 · Clear 24 shield bricks.	第一阶段 · 清除 24 块护盾砖。
-Phase 2 · Clear 22 shield bricks and avoid warned attacks.	第二阶段 · 清除 22 块护盾砖并躲避预警攻击。
-Phase 3 · Defeat the moving core with 20 HP.	第三阶段 · 击败 20 点生命的移动核心。
 Audio is unavailable on this device.	当前设备无法播放音效。
 Long / short paddle: ×1.5 / ×0.5 for 6 active seconds.\n\nFast / slow shots charge your next hit for up to 6 active seconds. The shot ends after 6 active seconds or when the opponent returns it; walls retain it. Fast can reach 1170 px/s.\n\nScoring clears all pickups and effects. Pause freezes effect timers. Active Fast balls are blue; Slow balls are yellow; ordinary balls are white.	球拍变长 / 缩短：长度变为 1.5 / 0.5 倍，持续六秒有效比赛时间。\n\n加速 / 减速道具为下一次击球充能，充能最多保留六秒。击球后速度效果最多持续六秒，或在对手接回后结束；碰墙不会重置效果。加速球最高可达 1170 像素/秒。\n\n每次得分清除道具及效果；暂停冻结道具计时。加速球为蓝色，减速球为黄色，普通球为白色。
 Long / short paddle: ×1.5 / ×0.5 for 6 active seconds.\n\nFast / slow shots charge your next hit for up to 6 active seconds; an active shot lasts at most 6 active seconds. Fast breaks two shield bricks, then rebounds at normal speed. Slow breaks no shield bricks and rebounds at normal speed on contact. Core damage: normal 1, fast 2, slow 1.\n\nShield drops: every three bricks. Core drops: every six active seconds. A miss or hazard hit clears effects; pause freezes their timers. Active Fast balls are blue; Slow balls are yellow; ordinary balls are white.	球拍变长 / 缩短：长度变为 1.5 / 0.5 倍，持续六秒有效比赛时间。\n\n加速 / 减速为下次击球充能，最多保留六秒，击球后的效果也最多持续六秒。加速可击碎两块护盾砖后恢复普通速度；减速不能击碎护盾砖，接触后恢复普通速度。核心伤害为普通 1、加速 2、减速 1。\n\n每击碎三块砖掉落道具；核心阶段每六秒有效比赛时间掉落道具。失球或被攻击命中会清除效果；暂停冻结计时。加速球为蓝色，减速球为黄色，普通球为白色。
 Local files: pong/data/history.csv and pong/data/settings.properties.	本地文件：pong/data/history.csv 和 pong/data/settings.properties。
+Player 1 name	玩家 1 姓名
+Player 2 name	玩家 2 姓名
+Breakout encounter illustration; shields and Boss on the right	打砖块挑战示意图，护盾与首领位于右侧
+Independent automatic Classic Pong demonstration	独立的经典 Pong 自动演示

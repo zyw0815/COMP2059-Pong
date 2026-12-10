@@ -6,9 +6,9 @@ import javafx.scene.paint.Color;
 
 /** Paired page, control and court colours; actor colours retain their meaning. */
 enum BackgroundTheme {
-    SLATE("Slate", "#18232B", "#26363F", "#192A33", "#BAD6DD", "#55717D"),
-    MIDNIGHT("Midnight", "#1C2240", "#2A3253", "#17213B", "#B9C8FF", "#54678B"),
-    FOREST("Forest", "#19352E", "#244139", "#122C24", "#B9DAB9", "#557866"),
+    SLATE("Slate", "#18232B", "#26363F", "#192A33", "#BAD6DD", "#5A7681"),
+    MIDNIGHT("Midnight", "#1C2240", "#2A3253", "#17213B", "#B9C8FF", "#5A6D8F"),
+    FOREST("Forest", "#19352E", "#244139", "#122C24", "#B9DAB9", "#567967"),
     PLUM("Plum", "#36283B", "#47334C", "#2D1D32", "#E1BEDF", "#806484"),
     OCEAN("Ocean", "#13363D", "#20444B", "#102A33", "#A2DEDB", "#537A83"),
     BURGUNDY("Burgundy", "#3D252F", "#50333D", "#2D1923", "#F0C1BB", "#8C6370"),
