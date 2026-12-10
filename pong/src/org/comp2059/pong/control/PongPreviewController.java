@@ -27,6 +27,7 @@ public final class PongPreviewController implements AutoCloseable {
     private int rightDirection;
     private boolean started;
     private boolean closed;
+    private boolean visible = true;
 
     /**
      * Creates two stopped demonstrations with independent models and a monotonic clock.
@@ -61,7 +62,7 @@ public final class PongPreviewController implements AutoCloseable {
 
     /** Advances the visible real game and rotates variants at twenty-second boundaries. */
     public void pulse() {
-        if (closed || !started) return;
+        if (closed || !started || !visible) return;
         rotate(clock.getAsLong());
         if (!game.isRunning()) {
             if (game.snapshot().getGameWinner() != 0) {
@@ -107,7 +108,7 @@ public final class PongPreviewController implements AutoCloseable {
         nextVariant = clock.getAsLong() + VARIANT_NANOS;
         if (selection == active) return;
         game.pause(); active = selection; game = active == 0 ? plain : powered;
-        if (started) { game.resume(); game.start(); }
+        if (started && visible) { game.resume(); game.start(); }
         resetSteering();
     }
 
@@ -116,6 +117,7 @@ public final class PongPreviewController implements AutoCloseable {
      * @param visible whether a Classic variant is visible again
      */
     public void setVisible(boolean visible) {
+        this.visible = visible;
         if (closed || !started) return;
         if (visible) {
             nextVariant = clock.getAsLong() + VARIANT_NANOS;
@@ -156,9 +158,9 @@ public final class PongPreviewController implements AutoCloseable {
 
     /**
      * Reports whether the visible demonstration can advance.
-     * @return true only while started and not closed
+     * @return true only while visible, started and not closed
      */
-    public boolean isRunning() { return !closed && game.isRunning(); }
+    public boolean isRunning() { return !closed && visible && game.isRunning(); }
 
     /** Stops both demonstrations and clears all held input and effects; safe to call repeatedly. */
     @Override

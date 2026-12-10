@@ -35,7 +35,8 @@ final class NavigationPage extends FxPage {
         Button button = new Button(title); MenuStyle.navigationButton(button, primary);
         button.setOnAction(e -> action.run()); buttons.add(button); return button;
     }
-    @Override void bind(Scene scene, Stage stage) { keyboard = new MenuKeyboard(scene, buttons, buttons.get(0), null); preview.start(); }
+    @Override void bind(Scene scene, Stage stage) { List<Button> focusOrder = new ArrayList<>(buttons); focusOrder.addAll(preview.controls());
+        keyboard = new MenuKeyboard(scene, focusOrder, buttons.get(0), null); preview.start(); }
     @Override void release() { preview.close(); if (keyboard != null) { keyboard.close(); }
         for (Button button : buttons) button.setOnAction(null); }
 }

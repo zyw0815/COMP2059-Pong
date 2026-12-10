@@ -63,6 +63,7 @@ final class HomePreview extends VBox implements AutoCloseable {
         g.setLineDashes(4, 6); g.strokeLine(250, 12, 250, 268); g.setLineDashes();
         PongArtwork.paint(g, game.snapshot(), Collections.emptyList());
     }
+    java.util.List<Button> controls() { return java.util.Arrays.asList(dots); }
     Region view() { return MenuStyle.centeredPreview(this); }
     void start() { if (closed) { throw new IllegalStateException("Preview closed"); }
         game.start(); timer.start(); }
