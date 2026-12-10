@@ -108,7 +108,7 @@ final class RecordsPage extends FxPage {
             }
             table.setItems(FXCollections.observableArrayList(rows));
             status.setText((loaded.warning + " " + records.pendingMessage()).trim());
-        } catch (IOException e) { table.getItems().clear(); status.setText("History could not be read. Check pong/data permissions. " + records.pendingMessage()); }
+        } catch (IOException e) { table.getItems().clear(); status.setText("History could not be read. Check data-folder permissions. " + records.pendingMessage()); }
         retry.setDisable(records.pendingMessage().isEmpty());
     }
 

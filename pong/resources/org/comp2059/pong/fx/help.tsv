@@ -27,4 +27,4 @@ settings	Display contains window preferences, language and reduced motion. Engli
 settings	Controls changes move keys for both game modes and rejects duplicates. Menu navigation keys stay fixed.
 settings	Audio lets you combine nine event sounds. Selecting one previews it; deselecting is silent. Button click also applies to menu actions. Master mute or zero volume silences all sounds.
 settings	Choices save locally for the next visit. Restore defaults resets only the current settings category.
-records	Local files: pong/data/history.csv and pong/data/settings.properties.
+records	Local files: history.csv and settings.properties. Development uses pong/data; packaged games use your system's Pong user-data folder.
