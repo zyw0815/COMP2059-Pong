@@ -5,6 +5,8 @@ import org.comp2059.pong.breakout.BreakoutSnapshot.Body;
 import org.comp2059.pong.breakout.BreakoutSnapshot.Pickup;
 import org.comp2059.pong.breakout.BreakoutSnapshot.Projectile;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import static org.junit.jupiter.api.Assertions.*;
 
 class BreakoutPreviewControllerTest {
@@ -60,4 +62,21 @@ class BreakoutPreviewControllerTest {
             assertEquals(1, collected.pickupSequence, "published collection evidence is immutable");
         }
     }
+    @ParameterizedTest
+    @CsvSource({"false,false", "true,false", "false,true"})
+    void liveEncounterDemonstrationsUseActualPaddleMotion(boolean cooperative, boolean core) throws Exception {
+        try (BreakoutPreviewController preview = new BreakoutPreviewController(cooperative, core)) {
+            preview.setVisible(true); preview.pulse(0);
+            java.lang.reflect.Field field = BreakoutPreviewController.class.getDeclaredField("game");
+            field.setAccessible(true);
+            BreakoutSession game = (BreakoutSession) field.get(preview);
+            game.x = 47; game.y = 180; game.vx = -420; game.vy = 0;
+            preview.pulse(10_000_000L);
+            double offset = (180 - game.paddleY[0]) / 54;
+            double stationaryVertical = Math.max(-.85, Math.min(.85, offset * .85)) * 420;
+            assertTrue(game.vx > 0);
+            assertTrue(game.vy < stationaryVertical, "chase movement adds upward carry to the geometric rebound");
+        }
+    }
+
 }

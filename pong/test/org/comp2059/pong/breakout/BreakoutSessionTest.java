@@ -568,4 +568,57 @@ class BreakoutSessionTest {
         game.advance(10_000_000, 0, 0);
         assertTrue(game.vx > 0);
     }
+    @ParameterizedTest
+    @CsvSource({"1,false,0,-1", "2,false,0,1", "3,false,0,-1", "1,true,0,1", "1,true,1,-1", "3,true,1,1"})
+    @DisplayName("TC-019.18 Moving paddles alter shield and core rebounds in both player modes")
+    void movingPaddleDeflectsInEveryEncounter(int phase, boolean cooperative, int player, int direction) throws Exception {
+        double[] moving = motionRebound(phase, cooperative, player, direction, null, false);
+        double[] still = motionRebound(phase, cooperative, player, direction, null, true);
+        assertTrue(direction * (moving[1] - still[1]) > 0, "moving with or against vertical flight changes its component");
+        assertTrue(moving[0] > 0, "outgoing flight remains in front of the paddle");
+        assertTrue(Math.hypot(moving[0], moving[1]) <= 420 + 1e-9);
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = Type.class, names = {"FAST", "SLOW"})
+    void encounterCarryRetainsShotScaling(Type type) throws Exception {
+        double[] moving = motionRebound(3, false, 0, -1, type, false);
+        double[] still = motionRebound(3, false, 0, -1, type, true);
+        assertEquals(-150 * type.getMultiplier(), moving[1] - still[1], 1e-9);
+        assertEquals(type.getMultiplier(), moving[2]);
+        assertTrue(Math.hypot(moving[0], moving[1]) <= 420 * type.getMultiplier() + 1e-9);
+    }
+
+    @Test void pressingAgainstEncounterBoundaryAddsNoMotion() {
+        try (BreakoutSession moving = new BreakoutSession(false, false);
+             BreakoutSession still = new BreakoutSession(false, false)) {
+            for (BreakoutSession game : new BreakoutSession[] {moving, still}) {
+                game.state = State.PLAYING; game.paddleY[0] = 54;
+                game.x = 47; game.y = 74; game.vx = -420; game.vy = 0;
+            }
+            moving.advance(10_000_000L, -1, 0); still.advance(10_000_000L, 0, 0);
+            assertEquals(still.vx, moving.vx, 1e-9); assertEquals(still.vy, moving.vy, 1e-9);
+        }
+    }
+
+    private static double[] motionRebound(int phase, boolean cooperative, int player,
+                                          int direction, Type charge, boolean stationary) throws Exception {
+        try (BreakoutSession game = new BreakoutSession(cooperative, true, phase == 3 ? 3 : 1)) {
+            game.state = State.PLAYING; game.phase = phase;
+            game.score = phase == 2 ? 240 : game.score;
+            java.lang.reflect.Method formation = BreakoutSession.class.getDeclaredMethod("formation");
+            formation.setAccessible(true); formation.invoke(game);
+            int beforeScore = game.score;
+            if (stationary) game.paddleY[player] += direction * 6;
+            if (charge != null) game.effects.activate(player, charge);
+            game.x = (player == 0 ? 30 : 80) + 17;
+            game.y = BreakoutSession.HEIGHT / 2.0 + direction * 6 + 20;
+            game.vx = -420; game.vy = 0;
+            game.advance(10_000_000L, player == 0 && !stationary ? direction : 0,
+                    player == 1 && !stationary ? direction : 0);
+            assertEquals(beforeScore, game.score, "paddle motion does not award points");
+            return new double[] {game.vx, game.vy, game.flightMultiplier};
+        }
+    }
+
 }

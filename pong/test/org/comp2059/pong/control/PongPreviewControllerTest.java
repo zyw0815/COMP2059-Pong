@@ -10,6 +10,8 @@ import org.comp2059.pong.PowerUpEffects.Type;
 import org.comp2059.pong.PowerUpField;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import static org.junit.jupiter.api.Assertions.*;
 
 class PongPreviewControllerTest {
@@ -179,6 +181,22 @@ class PongPreviewControllerTest {
             for (int i = 0; i < 100; i++) tick(preview);
             assertEquals(initial, preview.snapshot().getRightPaddle().getY());
             assertNull(preview.snapshot().getEffects().getSizeType(1));
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    @DisplayName("TC-019.18 Both live Classic demonstrations use actual paddle-motion deflection")
+    void liveDemonstrationsUseMovingPaddleResponse(boolean powered) throws Exception {
+        try (PongPreviewController preview = new PongPreviewController(790, 419, now::get)) {
+            preview.start(); preview.selectVariant(powered);
+            GameSession model = (GameSession) read(read(preview, "game"), "session");
+            Ball ball = (Ball) read(model, "ball");
+            ball.setLocation(80, 180); ball.setSpeed(-3, 0); tick(preview);
+            ball.setLocation(22, 180); ball.setSpeed(-3, 0); tick(preview);
+            assertTrue(preview.snapshot().getBallVelocityX() > 0);
+            assertEquals(-1.5, preview.snapshot().getBallVelocityY(), 1e-9,
+                    "the chasing paddle carries the initially horizontal ball upward");
         }
     }
 
