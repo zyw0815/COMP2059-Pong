@@ -1,0 +1,56 @@
+package org.comp2059.pong.fx;
+
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.Map;
+import javafx.scene.Node;
+import javafx.scene.control.Labeled;
+
+/** Translates interface copy only; player names and stored data are never dictionary keys. */
+final class UiText {
+    private static final Map<String, String> CHINESE = load();
+    private UiText() { }
+    private static Map<String, String> load() {
+        Map<String, String> result = new HashMap<>();
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(
+                UiText.class.getResourceAsStream("zh.tsv"), StandardCharsets.UTF_8))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                int tab = line.indexOf('\t');
+                if (tab > 0) result.put(line.substring(0, tab).replace("\\n", "\n"), line.substring(tab + 1).replace("\\n", "\n"));
+            }
+        } catch (IOException e) { throw new IllegalStateException("Missing interface copy", e); }
+        return result;
+    }
+    static String text(Node node, String source) { return translate(source, UiRuntime.settings(node).chinese); }
+    static String translate(String source, boolean chinese) {
+        if (!chinese || source == null || source.isEmpty()) return source;
+        String exact = CHINESE.get(source);
+        if (exact != null) return exact;
+        String result = source;
+        String[][] patterns = {
+            {"Next serve in (\\d+)", "下次发球：$1"},
+            {"Final score  (.*)", "最终比分  $1"},
+            {"Phase (\\d+) / 3  ·  Lives (\\d+)  ·  Score (\\d+)", "阶段 $1 / 3  ·  生命 $2  ·  得分 $3"},
+            {"Core  (.*)", "核心  $1"}
+        };
+        for (String[] pattern : patterns) if (result.matches(pattern[0])) return result.replaceFirst(pattern[0], pattern[1]);
+        for (String token : new String[] {"Classic", "Boss", "Two players", "Cooperative", "Solo", "Computer", "Easy", "Hard", "items off", "items on", "LONG", "SHORT", "FAST", "SLOW", "charged", "Ball:", " lives", " pts"}) {
+            String translated = CHINESE.get(token);
+            if (translated == null) {
+                switch (token) {
+                    case "LONG": translated = "变长"; break; case "SHORT": translated = "缩短"; break;
+                    case "FAST": translated = "加速"; break; case "SLOW": translated = "减速"; break;
+                    case "charged": translated = "已充能"; break; case "Ball:": translated = "球："; break;
+                    case " lives": translated = " 条生命"; break; default: translated = " 分"; break;
+                }
+            }
+            result = result.replace(token, translated);
+        }
+        return result;
+    }
+    static void verbatim(Labeled label) { label.getProperties().put("verbatim", true); }
+}

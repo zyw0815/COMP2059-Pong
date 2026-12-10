@@ -5,35 +5,34 @@ import javafx.scene.canvas.Canvas;
 import javafx.scene.layout.Region;
 import javafx.scene.paint.Color;
 
-/** Eight distinct dark backgrounds preserve fixed, readable actor and effect colours. */
+/** Paired page, control and court colours; actor colours retain their meaning. */
 enum BackgroundTheme {
-    SLATE("Slate", "#151a21", "#1c2530"),
-    MIDNIGHT("Midnight", "#111b30", "#182a43"),
-    FOREST("Forest", "#142720", "#1c3329"),
-    PLUM("Plum", "#291c30", "#352640"),
-    OCEAN("Ocean", "#102b32", "#193b42"),
-    BURGUNDY("Burgundy", "#301c24", "#412834"),
-    COCOA("Cocoa", "#2c231d", "#3c3026"),
-    GRAPHITE("Graphite", "#222427", "#303337");
-
+    SLATE("Slate", "#18232B", "#26363F", "#192A33", "#BAD6DD", "#55717D"),
+    MIDNIGHT("Midnight", "#1C2240", "#2A3253", "#17213B", "#B9C8FF", "#54678B"),
+    FOREST("Forest", "#19352E", "#244139", "#122C24", "#B9DAB9", "#557866"),
+    PLUM("Plum", "#36283B", "#47334C", "#2D1D32", "#E1BEDF", "#806484"),
+    OCEAN("Ocean", "#13363D", "#20444B", "#102A33", "#A2DEDB", "#537A83"),
+    BURGUNDY("Burgundy", "#3D252F", "#50333D", "#2D1923", "#F0C1BB", "#8C6370"),
+    COCOA("Cocoa", "#392E26", "#493A30", "#29211C", "#EBCDA4", "#826E60"),
+    GRAPHITE("Graphite", "#2B2C2E", "#37393B", "#202224", "#D5D8D9", "#6C7377");
     final String title;
     final String page;
+    final String surface;
     final String court;
-    BackgroundTheme(String title, String page, String court) { this.title = title; this.page = page; this.court = court; }
-
+    final String accent;
+    final String edge;
+    BackgroundTheme(String title, String page, String surface, String court, String accent, String edge) {
+        this.title = title; this.page = page; this.surface = surface; this.court = court;
+        this.accent = accent; this.edge = edge;
+    }
     void apply(Scene scene) {
         scene.getProperties().put(BackgroundTheme.class, this);
         scene.setFill(Color.web(page));
-        if (scene.getRoot() instanceof Region) {
-            Region root = (Region) scene.getRoot(); MenuStyle.pageRoot(root);
-            root.setStyle(root.getStyle().replace(MenuStyle.MENU_BACKGROUND, page));
-        }
+        scene.getRoot().setStyle("-page: " + page + "; -surface: " + surface + "; -court: " + court
+                + "; -accent: " + accent + "; -edge: " + edge + "; -fx-base: " + surface
+                + "; -fx-background: " + page + "; -fx-background-color: " + page + ";");
     }
-
-    static Color courtColour(Canvas canvas) {
-        return Color.web(current(canvas.getScene()).court);
-    }
-
+    static Color courtColour(Canvas canvas) { return Color.web(current(canvas.getScene()).court); }
     static BackgroundTheme current(Scene scene) {
         if (scene == null) return SLATE;
         Object theme = scene.getProperties().get(BackgroundTheme.class);

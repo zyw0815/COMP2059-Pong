@@ -28,10 +28,10 @@ abstract class FxPage implements AutoCloseable {
         Scene scene = stage.getScene();
         boolean first = scene == null;
         if (first) {
-            scene = new Scene(root, WIDTH, HEIGHT, Color.web(MenuStyle.MENU_BACKGROUND));
+            scene = new Scene(new LogicalViewport(root), WIDTH, HEIGHT, Color.web(MenuStyle.MENU_BACKGROUND));
         } else {
             scene.setFill(Color.web(MenuStyle.MENU_BACKGROUND));
-            scene.setRoot(root);
+            scene.setRoot(new LogicalViewport(root));
         }
         BackgroundTheme.current(scene).apply(scene);
         bind(scene, stage);
