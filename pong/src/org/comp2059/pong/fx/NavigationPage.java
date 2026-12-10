@@ -29,6 +29,7 @@ final class NavigationPage extends FxPage {
         VBox sidebar = MenuStyle.sidebar("Pong", "Solo or two players · One keyboard",
                 button("Start", actions.start, true), button("Option", actions.options, false),
                 button("Info", actions.info, false), button("Records", actions.records, false), button("Exit", actions.exit, false));
+        sidebar.setMinWidth(265); sidebar.setMaxWidth(265);
         MenuStyle.layout(root, sidebar, preview.view());
     }
     private Button button(String title, Runnable action, boolean primary) {

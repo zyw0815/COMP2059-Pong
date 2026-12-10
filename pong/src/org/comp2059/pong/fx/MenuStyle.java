@@ -71,7 +71,7 @@ final class MenuStyle {
     }
     static void layout(BorderPane root, VBox sidebar, Region content) {
         shell(root, "Main", false);
-        HBox columns = new HBox(GUTTER, sidebar, content); columns.setAlignment(Pos.TOP_LEFT);
+        HBox columns = new HBox(40, sidebar, content); columns.setAlignment(Pos.TOP_LEFT);
         HBox.setHgrow(content, Priority.ALWAYS); content.setMinWidth(0); content.setMaxWidth(Double.MAX_VALUE);
         root.setCenter(columns);
     }
@@ -110,13 +110,13 @@ final class MenuStyle {
         }
     }
     static HBox segments(Button... buttons) {
-        HBox group = new HBox(3, buttons); group.setAlignment(Pos.CENTER_LEFT); group.getStyleClass().add("segments");
+        HBox group = new HBox(3, buttons); group.setAlignment(Pos.CENTER_LEFT); group.getStyleClass().add("segments"); group.setMaxWidth(Region.USE_PREF_SIZE);
         for (Button button : buttons) { button.setMinHeight(29); button.setPrefWidth(Region.USE_COMPUTED_SIZE); button.setStyle("-fx-font-family: 'Barlow'; -fx-font-size: 14px; -fx-padding: 5 10;"); }
         return group;
     }
     static void gameButton(Button button, boolean primary) {
-        button.setMinHeight(48); button.setStyle("-fx-font-size: 22px; -fx-border-color: -edge; -fx-background-color: "
-                + (primary ? "-accent; -fx-text-fill: -page;" : "-surface;") );
+        button.setMinHeight(48); button.setStyle("-fx-font-size: 22px;");
+        button.getStyleClass().add("game-action");
         if (primary) button.getStyleClass().add("primary");
     }
     static void selected(Button button, boolean selected) {

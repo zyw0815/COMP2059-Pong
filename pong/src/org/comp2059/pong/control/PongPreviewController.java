@@ -1,7 +1,6 @@
 package org.comp2059.pong.control;
 
 import java.util.function.LongSupplier;
-import org.comp2059.pong.GameSession;
 import org.comp2059.pong.GameSession.Control;
 import org.comp2059.pong.GameSession.PaddleState;
 import org.comp2059.pong.GameSession.Snapshot;
@@ -126,11 +125,9 @@ public final class PongPreviewController implements AutoCloseable {
     }
 
     private int target(Snapshot state, int side) {
-        PaddleState paddle = side == 0 ? state.getLeftPaddle() : state.getRightPaddle();
         boolean incoming = side == 0 ? horizontalDirection < 0 : horizontalDirection > 0;
         double ballTarget = incoming ? state.getBallY() : centreY;
-        return (int) Math.round(PickupSteering.target(state, paddle, side, ballTarget,
-                GameSession.PADDLE_PIXELS_PER_SECOND, 0));
+        return (int) Math.round(ballTarget);
     }
 
     private int steer(PaddleState paddle, int target, int previous, Control up, Control down) {

@@ -47,7 +47,7 @@ public final class BreakoutSession implements AutoCloseable {
     static final double RADIUS = 6;
     final double[] paddleY = { HEIGHT / 2.0, HEIGHT / 2.0 };
     State state = State.SERVING;
-    int phase = 1;
+    int phase;
     int lives = MAX_LIVES;
     int score;
     int bossHealth = CORE_HEALTH;
@@ -70,6 +70,7 @@ public final class BreakoutSession implements AutoCloseable {
     private long attackNanos;
     private long warningNanos;
     long activeNanos;
+    long pickupSequence;
     private long coreItemNanos;
     private int nextCoreItem;
     private int attackNumber;
@@ -82,6 +83,14 @@ public final class BreakoutSession implements AutoCloseable {
      * @param itemsEnabled whether shield destruction and the exposed core supply the four power-ups
      */
     public BreakoutSession(boolean cooperative, boolean itemsEnabled) {
+        this(cooperative, itemsEnabled, 1);
+    }
+
+    // Only the isolated home demonstration starts at the exposed-core phase.
+    BreakoutSession(boolean cooperative, boolean itemsEnabled, int openingPhase) {
+        if (openingPhase != 1 && openingPhase != 3) throw new IllegalArgumentException("Unsupported demo phase");
+        phase = openingPhase;
+        score = openingPhase == 3 ? 460 : 0;
         this.cooperative = cooperative;
         this.itemsEnabled = itemsEnabled;
         formation();
@@ -359,7 +368,7 @@ public final class BreakoutSession implements AutoCloseable {
             boolean caught = false;
             for (int player = 0; player < paddles.size(); player++) {
                 if (crosses(pickup.body, moved, paddles.get(player))) {
-                    effects.activate(player, pickup.type);
+                    effects.activate(player, pickup.type); pickupSequence++;
                     movePaddle(player, 0, 0);
                     caught = true;
                     break;

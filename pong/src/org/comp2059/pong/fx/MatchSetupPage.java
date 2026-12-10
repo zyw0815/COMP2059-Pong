@@ -38,7 +38,7 @@ abstract class MatchSetupPage extends FxPage {
     }
     @Override final void bind(Scene scene, Stage stage) {
         controls.add(play); controls.add(back);
-        keyboard = new MenuKeyboard(scene, controls, controls.get(0), returnToModes); preview.start();
+        keyboard = new MenuKeyboard(scene, controls, controls.get(0), returnToModes);
     }
     @Override final void release() {
         preview.close(); if (keyboard != null) keyboard.close();

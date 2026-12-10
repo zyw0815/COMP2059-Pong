@@ -53,6 +53,8 @@ public final class BreakoutSnapshot {
     public final List<ImpactHistory.Impact> impacts;
     /** Elapsed active-play nanoseconds, excluding pause and serve waits. */
     public final long activeNanos;
+    /** Monotonic count of collected items in this encounter; life loss does not reset it. */
+    public final long pickupSequence;
 
     BreakoutSnapshot(BreakoutSession game) {
         state = game.state;
@@ -78,6 +80,7 @@ public final class BreakoutSnapshot {
         result = game.result;
         impacts = game.impacts.snapshot();
         activeNanos = game.activeNanos;
+        pickupSequence = game.pickupSequence;
     }
 
     private static List<Body> immutable(List<Body> values) {

@@ -51,7 +51,6 @@ final class ModeSelectionPage extends FxPage {
     @Override void bind(Scene scene, Stage stage) {
         keyboard = new MenuKeyboard(scene, Arrays.asList(modes.first, modes.second, next, back),
                 modes.second.isSelected() ? modes.second : modes.first, home);
-        preview.start();
     }
     @Override void release() {
         preview.close(); if (keyboard != null) keyboard.close();

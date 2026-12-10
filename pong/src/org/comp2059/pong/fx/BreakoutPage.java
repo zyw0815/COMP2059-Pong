@@ -28,9 +28,6 @@ import org.comp2059.pong.breakout.BreakoutController.Input;
 import org.comp2059.pong.breakout.BreakoutSession;
 import org.comp2059.pong.breakout.BreakoutSession.State;
 import org.comp2059.pong.breakout.BreakoutSnapshot;
-import org.comp2059.pong.breakout.BreakoutSnapshot.Body;
-import org.comp2059.pong.breakout.BreakoutSnapshot.Pickup;
-import org.comp2059.pong.breakout.BreakoutSnapshot.Projectile;
 import org.comp2059.pong.PowerUpEffects.Type;
 
 /** Owns the Breakout renderer, frame timer, scene filters and explicitly disposed model controller. */
@@ -253,21 +250,11 @@ final class BreakoutPage extends FxPage {
         g.save();
         double transition = transitionProgress(state);
         g.setGlobalAlpha(phaseTransition && !UiRuntime.settings(canvas).reducedMotion ? .2 + .8 * transition : 1);
-        for (Body brick : state.bricks) BossArtwork.shield(g, brick);
-        BossArtwork.paint(g, state);
+        BreakoutArtwork.formation(g, state);
         g.restore();
         if (!UiRuntime.settings(canvas).reducedMotion) phasePulse(g, state, transition);
         if (!UiRuntime.settings(canvas).reducedMotion) courtEffects.paintTrail(g, state.ball.width / 2);
-        for (int i = 0; i < state.paddles.size(); i++) {
-            Body paddle = state.paddles.get(i);
-            PowerUpIcons.paintPaddle(g, paddle.x, paddle.y, paddle.width, paddle.height,
-                    i, state.effects.getShotType(i));
-        }
-        for (Pickup pickup : state.pickups) PowerUpIcons.paint(g, pickup.type,
-                pickup.body.x + 12, pickup.body.y + 12, 24);
-        drawHazards(g, state);
-        g.setFill(PowerUpIcons.ballColour(state.flightMultiplier));
-        g.fillOval(state.ball.x, state.ball.y, state.ball.width, state.ball.height);
+        BreakoutArtwork.actors(g, state);
         if (!UiRuntime.settings(canvas).reducedMotion) courtEffects.paintRipples(g);
     }
 
@@ -308,30 +295,6 @@ final class BreakoutPage extends FxPage {
         g.setLineWidth(1.3);
         g.strokeOval(x - radius, y - radius, radius * 2, radius * 2);
         g.restore();
-    }
-
-    private static void drawHazards(GraphicsContext g, BreakoutSnapshot state) {
-        for (Projectile hazard : state.hazards) {
-            Body body = hazard.body;
-            double tip = hazard.direction < 0 ? body.x : body.x + body.width;
-            double tail = hazard.direction < 0 ? body.x + body.width : body.x;
-            double shoulder = tip + (tail - tip) * .38;
-            g.setFill(Color.web(MenuStyle.HAZARD_RED));
-            g.fillPolygon(new double[] {tip, shoulder, tail, tail, shoulder},
-                    new double[] {body.y + body.height / 2, body.y, body.y, body.y + body.height, body.y + body.height}, 5);
-            g.setStroke(Color.web("#ffe3e6")); g.setLineWidth(1);
-            g.strokeLine(tail, body.y + 2, tail, body.y + body.height - 2);
-        }
-        if (!Double.isNaN(state.warningY)) {
-            g.setStroke(Color.web(MenuStyle.HAZARD_RED));
-            g.setLineWidth(1.5);
-            g.setLineDashes(5, 7);
-            double edge = state.warningDirection < 0 ? 0 : BreakoutSession.WIDTH;
-            g.strokeLine(edge, state.warningY, state.boss.x + state.boss.width / 2, state.warningY);
-            g.setLineDashes();
-            g.setFill(Color.web(MenuStyle.HAZARD_RED));
-            g.fillText(state.warningDirection < 0 ? "← !" : "! →", state.boss.x - 5, state.warningY - 8);
-        }
     }
 
     @Override
