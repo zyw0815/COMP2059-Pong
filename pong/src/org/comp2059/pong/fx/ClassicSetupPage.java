@@ -16,7 +16,7 @@ final class ClassicSetupPage extends MatchSetupPage {
     private NameInputs names;
 
     ClassicSetupPage(PongNavigation navigation, Runnable start, Runnable back) {
-        super(new ModeLayout("Game Mode / Classic Pong", "Classic Pong", "Set up your match"),
+        super(new ModeLayout("Classic Pong", "Set up your match"),
                 new ModePreview(false, false), "Match preview", back);
         this.navigation = navigation;
         PongOptions options = navigation.options();
@@ -61,7 +61,7 @@ final class ClassicSetupPage extends MatchSetupPage {
         String level = options.getDifficulty() == Difficulty.HARD ? "Hard" : "Easy";
         String match = options.isComputer() ? "Vs Computer · " + level : "Two players";
         summary.setText(match + " · Power-ups " + (options.hasPowerUps() ? "on" : "off"));
-        keys.setText(options.isComputer() ? "Q / A  Move" : "Q / A  Left player     ↑ / ↓  Right player");
+        refreshKeys();
     }
 
 }

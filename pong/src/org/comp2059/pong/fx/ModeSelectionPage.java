@@ -11,7 +11,7 @@ import javafx.stage.Stage;
 
 /** First-level game selection contains no match settings and owns only its visible preview. */
 final class ModeSelectionPage extends FxPage {
-    private static final String CLASSIC_TITLE = ClassicPongPreview.MODE_NAME;
+    private static final String CLASSIC_TITLE = "Classic Pong";
     private final ModePreview preview = new ModePreview(false, false);
     private final Label previewTitle = MenuStyle.label(CLASSIC_TITLE, 28, MenuStyle.MENU_TEXT, false);
     private final Label description = MenuStyle.label("A classic duel on one keyboard.", 17,
@@ -23,7 +23,7 @@ final class ModeSelectionPage extends FxPage {
     private MenuKeyboard keyboard;
 
     ModeSelectionPage(Runnable classicAction, Runnable breakoutAction, Runnable home) {
-        this(new ModeLayout("", "Game Mode", "Choose your game"), classicAction, breakoutAction, home);
+        this(new ModeLayout("Game Mode", "Choose your game"), classicAction, breakoutAction, home);
     }
 
     private ModeSelectionPage(ModeLayout root, Runnable classicAction, Runnable breakoutAction, Runnable home) {

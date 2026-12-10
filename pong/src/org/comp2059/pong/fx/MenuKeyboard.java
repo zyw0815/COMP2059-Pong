@@ -30,13 +30,7 @@ final class MenuKeyboard implements AutoCloseable {
         if (Boolean.TRUE.equals(scene.getProperties().get("keyCapture"))) return;
         if (closed || event.isConsumed() || event.isAltDown() || event.isControlDown() || event.isMetaDown()) return;
         Node owner = scene.getFocusOwner();
-        if (owner instanceof TextInputControl && event.getCode() != javafx.scene.input.KeyCode.TAB
-                && event.getCode() != javafx.scene.input.KeyCode.ESCAPE
-                && event.getCode() != javafx.scene.input.KeyCode.ENTER) return;
-        if (owner instanceof javafx.scene.control.Slider && (event.getCode() == javafx.scene.input.KeyCode.LEFT
-                || event.getCode() == javafx.scene.input.KeyCode.RIGHT)) return;
-        if ((owner instanceof javafx.scene.control.ComboBox || owner instanceof javafx.scene.control.TableView)
-                && event.getCode() != javafx.scene.input.KeyCode.ESCAPE && event.getCode() != javafx.scene.input.KeyCode.TAB) return;
+        if (nativeControlKey(owner, event)) return;
         switch (event.getCode()) {
             case TAB:
                 event.consume();
@@ -68,6 +62,17 @@ final class MenuKeyboard implements AutoCloseable {
             default:
                 break;
         }
+    }
+
+    private static boolean nativeControlKey(Node owner, KeyEvent event) {
+        javafx.scene.input.KeyCode code = event.getCode();
+        if (owner instanceof TextInputControl) return code != javafx.scene.input.KeyCode.TAB
+                && code != javafx.scene.input.KeyCode.ESCAPE && code != javafx.scene.input.KeyCode.ENTER;
+        if (owner instanceof javafx.scene.control.Slider) return code == javafx.scene.input.KeyCode.LEFT
+                || code == javafx.scene.input.KeyCode.RIGHT;
+        if (owner instanceof javafx.scene.control.ComboBox || owner instanceof javafx.scene.control.TableView)
+            return code != javafx.scene.input.KeyCode.ESCAPE && code != javafx.scene.input.KeyCode.TAB;
+        return false;
     }
 
     private void move(int direction) {

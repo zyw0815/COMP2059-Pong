@@ -20,11 +20,12 @@ final class SoundPlayer implements AutoCloseable {
         try {
             AudioClip clip = clips.get(cue);
             if (clip == null) {
-                clip = new AudioClip(SoundPlayer.class.getResource("sounds/" + cue.name().toLowerCase(java.util.Locale.ROOT) + ".wav").toExternalForm());
+                clip = new AudioClip(UiResources.url("sounds/" + cue.name().toLowerCase(java.util.Locale.ROOT) + ".wav").toExternalForm());
                 clips.put(cue, clip);
             }
             clip.play(volume);
         } catch (RuntimeException e) { settings.notice = "Audio is unavailable on this device."; }
     }
-    @Override public void close() { closed = true; for (AudioClip clip : clips.values()) clip.stop(); clips.clear(); }
+    @Override public void close() { closed = true; for (AudioClip clip : clips.values()) { clip.stop(); }
+        clips.clear(); }
 }

@@ -13,7 +13,7 @@ import org.comp2059.pong.control.PongNavigation.Page;
 public final class FxPongApplication extends Application {
     private final PongNavigation navigation = new PongNavigation(PongView.FIELD_WIDTH, PongView.FIELD_HEIGHT);
     private final ScreenCreator gameScreen = new GameScreenCreator();
-    private final ScreenCreator mainScreen = new NavigationScreenCreator(Page.MAIN);
+    private final ScreenCreator mainScreen = new NavigationScreenCreator();
     private final ScreenCreator modeScreen = new ModeSelectionCreator();
     private final ScreenCreator classicSetup = new ClassicSetupCreator();
     private final ScreenCreator optionScreen = new BackgroundCreator();
@@ -92,18 +92,17 @@ public final class FxPongApplication extends Application {
     }
 
     private final class NavigationScreenCreator extends ScreenCreator {
-        NavigationScreenCreator(Page destination) {
-            super(destination);
+        NavigationScreenCreator() {
+            super(Page.MAIN);
         }
 
         @Override
         FxPage createPage(Stage stage) {
             Runnable start = () -> modeScreen.show(stage);
             NavigationPage.Actions actions = new NavigationPage.Actions(start,
-                    () -> optionScreen.show(stage), () -> infoScreen.show(stage),
-                    () -> mainScreen.show(stage), stage::close);
+                    () -> optionScreen.show(stage), () -> infoScreen.show(stage), stage::close);
             actions.records = () -> recordsScreen.show(stage);
-            return new NavigationPage(actions, navigation);
+            return new NavigationPage(actions);
         }
     }
 

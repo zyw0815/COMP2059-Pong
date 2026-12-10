@@ -59,8 +59,8 @@ final class RecordsPage extends FxPage {
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
         table.setPlaceholder(MenuStyle.label("No completed games in this view yet.", 18, MenuStyle.MENU_MUTED, false));
         table.setStyle("-fx-font-size: 15px;");
-        column("Rank", 48, r -> r.rank); column("Players", 170, r -> players(r.game));
-        column("Completed", 168, r -> DateTimeFormatter.ofPattern("dd MMM yyyy HH:mm", UiRuntime.settings(root).chinese ? java.util.Locale.CHINESE : java.util.Locale.ENGLISH).withZone(ZoneId.systemDefault()).format(r.game.completedAt));
+        column("Rank", 100, r -> r.rank); column("Players", 170, r -> players(r.game));
+        column("Completed", 168, r -> DateTimeFormatter.ofPattern(UiRuntime.settings(root).chinese ? "yyyy年M月d日 HH:mm" : "dd MMM yyyy HH:mm", UiRuntime.settings(root).chinese ? java.util.Locale.CHINESE : java.util.Locale.ENGLISH).withZone(ZoneId.systemDefault()).format(r.game.completedAt));
         column("Configuration", 190, r -> UiText.text(root, groupTitle(r.game.match.group())));
         column("Result", 190, r -> result(r.game)); column("Active time", 92, r -> duration(r.game.score.activeNanos));
         status.setWrapText(true); status.managedProperty().bind(status.textProperty().isNotEmpty()); status.visibleProperty().bind(status.managedProperty());
@@ -79,31 +79,17 @@ final class RecordsPage extends FxPage {
         TableColumn<Row, String> column = new TableColumn<>(title);
         column.setPrefWidth(width); column.setSortable(false);
         column.setCellValueFactory(data -> new SimpleStringProperty(text.apply(data.getValue())));
-        column.setCellFactory(c -> new javafx.scene.control.TableCell<Row, String>() {
-            @Override protected void updateItem(String value, boolean empty) {
-                super.updateItem(value, empty); setText(empty ? null : value); setGraphic(null); setStyle("");
-                if (empty || getIndex() >= table.getItems().size()) return;
-                Row row = table.getItems().get(getIndex());
-                if (ranking && !"—".equals(row.rank)) {
-                    int place = Integer.parseInt(row.rank);
-                    if (place <= 3 && "Rank".equals(title)) {
-                        HBox marks = new HBox(3); marks.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
-                        for (int i = 0; i < 4 - place; i++) {
-                            javafx.scene.shape.SVGPath crown = new javafx.scene.shape.SVGPath();
-                            crown.setContent("M0 2 L3 5 L6 0 L9 5 L12 2 L10 10 L2 10 Z");
-                            crown.setFill(javafx.scene.paint.Color.web(podium(place))); marks.getChildren().add(crown);
-                        }
-                        Label number = MenuStyle.label(row.rank, 15, MenuStyle.MENU_TEXT, false); marks.getChildren().add(0, number);
-                        setText(null); setGraphic(marks);
-                    }
-                    if (place <= 3 && "Players".equals(title)) setStyle("-fx-font-weight: bold; -fx-text-fill: " + podium(place) + ";");
-                }
-            }
-        });
+        column.setCellFactory(c -> new RecordCell(title));
         table.getColumns().add(column);
     }
 
     private void refresh() {
+        table.getColumns().get(0).setVisible(ranking);
+        table.getColumns().get(0).setMaxWidth(120);
+        table.getColumns().get(2).setVisible(!ranking);
+        table.getColumns().get(3).setVisible(!ranking);
+        table.getColumns().get(1).setPrefWidth(ranking ? 330 : 190);
+        table.getColumns().get(4).setPrefWidth(ranking ? 300 : 190);
         group.setVisible(ranking); group.setManaged(ranking);
         MenuStyle.selected(history, !ranking); MenuStyle.selected(rankings, ranking);
         explanation.setVisible(!ranking); explanation.setManaged(!ranking);
@@ -149,14 +135,46 @@ final class RecordsPage extends FxPage {
         return mode + " · " + parts[2];
     }
 
-    private static String players(GameRecord r) { return r.match.first + (r.match.second.isEmpty() ? "" : " / " + r.match.second); }
+    private String players(GameRecord r) {
+        if (r.match.mode == MatchIdentity.Mode.COMPUTER) return ranking ? r.match.first
+                : r.match.first + " / " + UiText.text(root, "Computer");
+        return r.match.first + (r.match.second.isEmpty() ? "" : " / " + r.match.second);
+    }
     private String result(GameRecord r) {
         if (r.match.mode == MatchIdentity.Mode.LOCAL) return (r.score.victory ? r.match.first : r.match.second) + (UiRuntime.settings(root).chinese ? " 获胜 · " : " wins · ") + r.score.points + ":" + r.score.opponent;
         if (r.match.mode == MatchIdentity.Mode.COMPUTER) return UiText.text(root, r.score.victory ? "Won" : "Lost") + " · " + r.score.points + ":" + r.score.opponent;
         return UiText.text(root, (r.score.victory ? "Won" : "Lost") + " · " + r.score.points + " pts · P" + r.score.phase + " · " + r.score.lives + " lives");
     }
     private static String duration(long nanos) { long seconds = nanos / 1_000_000_000L; return String.format(java.util.Locale.ROOT, "%d:%02d", seconds / 60, seconds % 60); }
-    private static String podium(int place) { return place == 1 ? "#e6c77d" : place == 2 ? "#c9d2df" : "#d6ad8c"; }
+    private static String podium(int place) {
+        if (place == 1) return "#e6c77d";
+        return place == 2 ? "#c9d2df" : "#d6ad8c";
+    }
+    private static HBox crowns(int place, String rank) {
+        HBox marks = new HBox(3); marks.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+        marks.getChildren().add(MenuStyle.label(rank, 15, MenuStyle.MENU_TEXT, false));
+        for (int i = 0; i < 4 - place; i++) {
+            javafx.scene.shape.SVGPath crown = new javafx.scene.shape.SVGPath();
+            crown.setContent("M0 2 L3 5 L6 0 L9 5 L12 2 L10 10 L2 10 Z");
+            crown.setFill(javafx.scene.paint.Color.web(podium(place))); marks.getChildren().add(crown);
+        }
+        return marks;
+    }
+    private final class RecordCell extends javafx.scene.control.TableCell<Row, String> {
+        private final String title;
+        RecordCell(String title) { this.title = title; }
+        @Override protected void updateItem(String value, boolean empty) {
+            super.updateItem(value, empty); setText(empty ? null : value); setGraphic(null); setStyle("");
+            setTooltip(empty || value == null ? null : new javafx.scene.control.Tooltip(value));
+            if (empty || getIndex() >= table.getItems().size() || !ranking) return;
+            Row row = table.getItems().get(getIndex());
+            if ("—".equals(row.rank)) return;
+            int place = Integer.parseInt(row.rank);
+            if (place > 3) return;
+            if ("Rank".equals(title)) { setText(null); setGraphic(crowns(place, row.rank)); }
+            if ("Players".equals(title)) setStyle("-fx-font-weight: bold; -fx-text-fill: " + podium(place) + ";");
+        }
+    }
     @Override void bind(Scene scene, Stage stage) {
         for (TableColumn<Row, ?> column : table.getColumns()) column.setText(UiText.text(root, column.getText()));
         refresh(); history.requestFocus();

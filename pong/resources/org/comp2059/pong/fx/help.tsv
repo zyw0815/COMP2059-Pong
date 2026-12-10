@@ -6,6 +6,9 @@ classic	Play a single game to 11 points and win by two. At 10–10, continue unt
 classic	Choose local two-player play or a computer opponent. Easy follows the ball; Hard predicts rebounds and can still misjudge. Power-ups can be switched on for either setup.
 classic	Play and New Game begin with a three-second countdown while paddles are locked. After each point, the score stays visible for three seconds before the next serve; paddles can move during this wait.
 boss	Defend the left side through three phases. Solo uses Player 1; in cooperative play Player 1 controls the rear paddle and Player 2 controls the front paddle. Both share progress and lives.
+boss	Phase 1 · Clear 24 shield bricks.
+boss	Phase 2 · Clear 22 shield bricks and avoid warned attacks.
+boss	Phase 3 · Defeat the moving core with 20 HP.
 boss	Each brick is worth 10 points. A miss or an attack hit costs one of three shared lives. Clearing a phase restores one life, up to three. Victory records lives before the final recovery.
 boss	Against the core, a normal or Slow ball deals one damage and a Fast ball deals two. Retry returns to phase one.
 items	Items appear near the centre and move toward either side. Collect them with a paddle. Blue gives an advantage; yellow applies a penalty, and each symbol identifies its effect.
@@ -23,3 +26,4 @@ settings	Display contains window preferences, language and reduced motion. Engli
 settings	Controls changes move keys for both game modes and rejects duplicates. Menu navigation keys stay fixed.
 settings	Audio lets you combine eight event sounds. Selecting one previews it; deselecting is silent. Button click also applies to menu actions. Master mute or zero volume silences all sounds.
 settings	Choices save locally for the next visit. Restore defaults resets only the current settings category.
+records	Local files: pong/data/history.csv and pong/data/settings.properties.

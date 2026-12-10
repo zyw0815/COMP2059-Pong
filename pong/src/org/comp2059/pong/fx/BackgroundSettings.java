@@ -29,38 +29,67 @@ final class BackgroundSettings {
         if (file == null || !Files.exists(file)) return;
         try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
             Properties p = new Properties(); p.load(reader);
-            try { theme = BackgroundTheme.valueOf(p.getProperty("background", "SLATE")); }
-            catch (IllegalArgumentException e) { notice = "Background preference could not be read; using Slate."; }
-            chinese = "zh".equals(p.getProperty("language"));
-            fullscreen = Boolean.parseBoolean(p.getProperty("fullscreen"));
-            reducedMotion = Boolean.parseBoolean(p.getProperty("reducedMotion"));
-            sound = Boolean.parseBoolean(p.getProperty("sound", "true"));
-            try { double v = Double.parseDouble(p.getProperty("volume", ".6"));
-                if (Double.isFinite(v)) volume = Math.max(0, Math.min(1, v));
-            } catch (NumberFormatException e) { notice = "Some settings could not be read; defaults were restored."; }
-            for (SoundCue cue : SoundCue.values()) if ("false".equals(p.getProperty("sound." + cue.name()))) cues.remove(cue);
-            KeyCode[] loaded = keys.clone();
-            boolean valid = true;
-            for (int i = 0; i < loaded.length; i++) {
-                try { loaded[i] = KeyCode.valueOf(p.getProperty("key." + i, keys[i].name())); }
-                catch (IllegalArgumentException e) { valid = false; }
-                if (!allowed(loaded[i])) valid = false;
-                for (int j = 0; j < i; j++) if (loaded[i] == loaded[j]) valid = false;
-            }
-            if (valid) System.arraycopy(loaded, 0, keys, 0, keys.length);
+            load(p);
         } catch (IOException | IllegalArgumentException e) { notice = "Settings could not be read; defaults were restored."; }
+    }
+
+    private void load(Properties p) {
+        loadTheme(p);
+        chinese = "zh".equals(p.getProperty("language"));
+        fullscreen = Boolean.parseBoolean(p.getProperty("fullscreen"));
+        reducedMotion = Boolean.parseBoolean(p.getProperty("reducedMotion"));
+        sound = Boolean.parseBoolean(p.getProperty("sound", "true"));
+        loadVolume(p);
+        for (SoundCue cue : SoundCue.values()) {
+            if ("false".equals(p.getProperty("sound." + cue.name()))) cues.remove(cue);
+        }
+        loadBindings(p);
+    }
+
+    private void loadTheme(Properties p) {
+        try { theme = BackgroundTheme.valueOf(p.getProperty("background", "SLATE")); }
+        catch (IllegalArgumentException e) { notice = "Background preference could not be read; using Slate."; }
+    }
+
+    private void loadVolume(Properties p) {
+        try {
+            double v = Double.parseDouble(p.getProperty("volume", ".6"));
+            if (Double.isFinite(v)) volume = Math.max(0, Math.min(1, v));
+        } catch (NumberFormatException e) { notice = "Some settings could not be read; defaults were restored."; }
+    }
+
+    private void loadBindings(Properties p) {
+        KeyCode[] loaded = keys.clone();
+        EnumSet<KeyCode> distinct = EnumSet.noneOf(KeyCode.class);
+        try {
+            for (int i = 0; i < loaded.length; i++) {
+                loaded[i] = KeyCode.valueOf(p.getProperty("key." + i, keys[i].name()));
+                if (reserved(loaded[i]) || !distinct.add(loaded[i])) return;
+            }
+            System.arraycopy(loaded, 0, keys, 0, keys.length);
+        } catch (IllegalArgumentException e) { notice = "Some settings could not be read; defaults were restored."; }
     }
 
     void select(BackgroundTheme selection) { theme = selection; save(); }
 
     boolean remap(int index, KeyCode code) {
-        if (!allowed(code)) return false;
+        if (reserved(code)) return false;
         for (int i = 0; i < keys.length; i++) if (i != index && keys[i] == code) return false;
         keys[index] = code; save(); return true;
     }
 
-    static boolean allowed(KeyCode code) {
-        return code != null && (code.isLetterKey() || code.isDigitKey() || code.isArrowKey() || code == KeyCode.SPACE);
+    String keyName(int index) {
+        switch (keys[index]) {
+            case UP: return "↑";
+            case DOWN: return "↓";
+            case LEFT: return "←";
+            case RIGHT: return "→";
+            default: return keys[index].getName();
+        }
+    }
+
+    static boolean reserved(KeyCode code) {
+        return code == null || !(code.isLetterKey() || code.isDigitKey() || code.isArrowKey() || code == KeyCode.SPACE);
     }
 
     void defaults(String category) {

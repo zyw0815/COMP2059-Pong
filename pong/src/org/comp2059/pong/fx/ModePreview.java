@@ -50,6 +50,12 @@ final class ModePreview extends Canvas implements AutoCloseable {
         if (!breakout) startClassic();
     }
 
+    void refreshAppearance() {
+        if (breakout) {
+            try (BreakoutSession sample = new BreakoutSession(cooperative, false)) { drawBreakout(sample.snapshot()); }
+        } else drawClassic();
+    }
+
     private void startClassic() {
         classic.start();
         timer.start();
@@ -102,7 +108,7 @@ final class ModePreview extends Canvas implements AutoCloseable {
         double scale = (getHeight() - 20) / PongView.FIELD_HEIGHT;
         g.translate((getWidth() - PongView.FIELD_WIDTH * scale) / 2, 10);
         g.scale(scale, scale);
-        PongArtwork.paintTrail(g, trail, state.getBallRadius());
+        if (!UiRuntime.settings(this).reducedMotion) PongArtwork.paintTrail(g, trail, state.getBallRadius());
         PongArtwork.paintActors(g, state);
         g.restore();
         previous = state;

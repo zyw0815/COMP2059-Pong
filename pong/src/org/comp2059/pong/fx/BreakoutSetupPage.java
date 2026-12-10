@@ -11,7 +11,7 @@ final class BreakoutSetupPage extends MatchSetupPage {
 
     BreakoutSetupPage(boolean coop, boolean withItems, BiConsumer<Boolean, Boolean> changed,
                       Runnable start, Runnable back) {
-        super(new ModeLayout("Game Mode / Breakout", "Breakout / Boss", "Three phases. One encounter."),
+        super(new ModeLayout("Breakout / Boss", "Three phases. One encounter."),
                 new ModePreview(true, coop), "Encounter preview", back);
         this.changed = changed;
         players = new SetupControls.Choice("Solo", "Cooperative", coop, value -> update());
@@ -53,7 +53,7 @@ final class BreakoutSetupPage extends MatchSetupPage {
         if (names != null) names.configuration(!coop, false);
         summary.setText((coop ? "Cooperative" : "Solo") + " · Power-ups "
                 + (items.toggle.isSelected() ? "on" : "off"));
-        keys.setText(coop ? "Rear: Q / A     Front: ↑ / ↓" : "Q / A  Move");
+        refreshKeys();
     }
 
 }

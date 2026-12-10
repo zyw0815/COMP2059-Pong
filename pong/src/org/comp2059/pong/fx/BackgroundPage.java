@@ -26,7 +26,6 @@ import javafx.stage.Stage;
 /** Four settings categories share the same geometry, immediate application and persistence. */
 final class BackgroundPage extends FxPage {
     private final BackgroundSettings settings;
-    private final BorderPane root;
     private final VBox panel = new VBox(18);
     private final List<Node> controls = new ArrayList<>();
     private final List<Button> categories = new ArrayList<>();
@@ -34,19 +33,24 @@ final class BackgroundPage extends FxPage {
     private final Button restore = ModeLayout.action("Restore defaults", false);
     private final Label notice = MenuStyle.label("", 13, MenuStyle.MENU_APRICOT, false);
     private final Runnable home;
-    private String category = "Background";
+    private static final String BACKGROUND = "Background";
+    private static final String DISPLAY = "Display";
+    private static final String CONTROLS_TITLE = "Controls";
+    private static final String AUDIO = "Audio";
+    private static final String KEY_CAPTURE = "keyCapture";
+    private static final String[] CATEGORY_TITLES = {BACKGROUND, DISPLAY, CONTROLS_TITLE, AUDIO};
+    private String category = BACKGROUND;
     private MenuKeyboard keyboard;
     private Scene scene;
     private int capture = -1;
-    private Button captureButton;
     private final EventHandler<KeyEvent> keyCapture = this::captureKey;
     private ModePreview preview;
 
     BackgroundPage(BackgroundSettings settings, Runnable home) { this(new BorderPane(), settings, home); }
     private BackgroundPage(BorderPane root, BackgroundSettings settings, Runnable home) {
-        super(root); this.root = root; this.settings = settings; this.home = home;
+        super(root); this.settings = settings; this.home = home;
         MenuStyle.shell(root, "Option", true);
-        for (String name : new String[] {"Background", "Display", "Controls", "Audio"}) {
+        for (String name : CATEGORY_TITLES) {
             Button button = ModeLayout.action(name, false); button.setPrefWidth(222);
             button.setOnAction(e -> { category = name; build(); }); categories.add(button);
         }
@@ -65,17 +69,17 @@ final class BackgroundPage extends FxPage {
     }
     private void build() {
         capture = -1;
-        if (scene != null) scene.getProperties().remove("keyCapture");
+        if (scene != null) scene.getProperties().remove(KEY_CAPTURE);
         if (preview != null) { preview.close(); preview = null; }
         panel.getChildren().clear(); controls.clear(); controls.addAll(categories);
         for (int i = 0; i < categories.size(); i++) MenuStyle.selected(categories.get(i), categories.get(i).getText().equals(category)
-                || new String[] {"Background", "Display", "Controls", "Audio"}[i].equals(category));
+                || CATEGORY_TITLES[i].equals(category));
         panel.getChildren().add(MenuStyle.label(category, 30, MenuStyle.MENU_TEXT, true));
         switch (category) {
-            case "Background": backgrounds(); break;
-            case "Display": display(); break;
-            case "Controls": bindings(); break;
-            case "Audio": audio(); break;
+            case BACKGROUND: backgrounds(); break;
+            case DISPLAY: display(); break;
+            case CONTROLS_TITLE: bindings(); break;
+            case AUDIO: audio(); break;
             default: throw new IllegalStateException("Unknown category");
         }
         Region gap = new Region(); VBox.setVgrow(gap, Priority.ALWAYS);
@@ -87,7 +91,7 @@ final class BackgroundPage extends FxPage {
         controls.add(restore); controls.add(back); notice.setText(settings.notice);
         if (scene != null) { installKeyboard(categories.get(index())); apply(); }
     }
-    private int index() { return java.util.Arrays.asList("Background", "Display", "Controls", "Audio").indexOf(category); }
+    private int index() { return java.util.Arrays.asList(CATEGORY_TITLES).indexOf(category); }
     private void subtitle(String text) { Label label = MenuStyle.label(text, 16, MenuStyle.MENU_MUTED, false); label.setWrapText(true); panel.getChildren().add(label); }
     private void backgrounds() {
         subtitle("Choose a colour pairing for menus and both courts.");
@@ -137,7 +141,7 @@ final class BackgroundPage extends FxPage {
             group.setPrefWidth(310);
             for (int direction = 0; direction < 2; direction++) {
                 final int at = player * 2 + direction;
-                Button key = small(settings.keys[at].getName(), () -> capture(at)); UiText.verbatim(key);
+                Button key = small(settings.keyName(at), () -> capture(at)); UiText.verbatim(key);
                 key.setMinWidth(58); group.getChildren().add(row(direction == 0 ? "Move up" : "Move down", "", key));
             }
             players.getChildren().add(group);
@@ -147,8 +151,8 @@ final class BackgroundPage extends FxPage {
     }
     private void capture(int at) {
         capture = at;
-        scene.getProperties().put("keyCapture", true);
-        captureButton = (Button) controls.get(categories.size() + at);
+        scene.getProperties().put(KEY_CAPTURE, true);
+        Button captureButton = (Button) controls.get(categories.size() + at);
         captureButton.setText(UiText.text(captureButton, "Press a key…"));
         notice.setText("Press a new move key. Esc cancels.");
     }
@@ -204,15 +208,19 @@ final class BackgroundPage extends FxPage {
         if (scene == null) return;
         UiRuntime runtime = UiRuntime.current(scene); if (runtime != null) runtime.apply(scene); else settings.theme.apply(scene);
         notice.setText(settings.notice);
+        if (preview != null) preview.refreshAppearance();
     }
-    private void installKeyboard(Node initial) { if (keyboard != null) keyboard.close(); keyboard = new MenuKeyboard(scene, controls, initial, home); }
+    private void installKeyboard(Node initial) { if (keyboard != null) { keyboard.close(); }
+        keyboard = new MenuKeyboard(scene, controls, initial, home); }
     @Override void bind(Scene scene, Stage stage) {
         this.scene = scene; scene.addEventFilter(KeyEvent.KEY_PRESSED, keyCapture);
-        installKeyboard(categories.get(0)); if (preview != null) preview.start(); apply();
+        installKeyboard(categories.get(0)); if (preview != null) { preview.start(); }
+        apply();
     }
     @Override void release() {
-        if (keyboard != null) keyboard.close(); if (preview != null) preview.close();
-        if (scene != null) { scene.removeEventFilter(KeyEvent.KEY_PRESSED, keyCapture); scene.getProperties().remove("keyCapture"); }
+        if (keyboard != null) { keyboard.close(); }
+        if (preview != null) { preview.close(); }
+        if (scene != null) { scene.removeEventFilter(KeyEvent.KEY_PRESSED, keyCapture); scene.getProperties().remove(KEY_CAPTURE); }
         for (Node node : controls) if (node instanceof Button) ((Button) node).setOnAction(null);
         restore.setOnAction(null); back.setOnAction(null);
     }

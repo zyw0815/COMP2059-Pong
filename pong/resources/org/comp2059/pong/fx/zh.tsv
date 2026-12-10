@@ -204,3 +204,25 @@ This key is reserved or already used.	该键为保留键或已被使用。
 Saved for this session; retry before closing.	本次结果尚未保存，请在关闭前重试。
 Page	页
 Scroll: wheel / PgUp / PgDn	滚动：滚轮 / PgUp / PgDn
+Set up your match	设置本次对局
+Match preview	对局预览
+Encounter preview	挑战预览
+Three phases. One encounter.	三个阶段，一次挑战。
+View effect details	查看道具说明
+Long	变长
+Short	缩短
+Fast	加速
+Slow	减速
+CORE	核心
+SHIELD	护盾
+3 shared lives · 3 phases\nClear a phase: +1 life (max 3).	3 条共享生命 · 3 个阶段\n每过一阶段恢复 1 条生命（上限 3 条）。
+Result saved.	结果已保存。
+Not saved. Open Records to retry.	结果未保存，请前往对局记录重试。
+Choices save locally for the next visit. Restore defaults resets only the current settings category.	设置会保存在本地，下次启动继续使用；恢复默认只重置当前类别。
+Phase 1 · Clear 24 shield bricks.	第一阶段 · 清除 24 块护盾砖。
+Phase 2 · Clear 22 shield bricks and avoid warned attacks.	第二阶段 · 清除 22 块护盾砖并躲避预警攻击。
+Phase 3 · Defeat the moving core with 20 HP.	第三阶段 · 击败 20 点生命的移动核心。
+Audio is unavailable on this device.	当前设备无法播放音效。
+Long / short paddle: ×1.5 / ×0.5 for 6 active seconds.\n\nFast / slow shots charge your next hit for up to 6 active seconds. The shot ends after 6 active seconds or when the opponent returns it; walls retain it. Fast can reach 1170 px/s.\n\nScoring clears all pickups and effects. Pause freezes effect timers. Active Fast balls are blue; Slow balls are yellow; ordinary balls are white.	球拍变长 / 缩短：长度变为 1.5 / 0.5 倍，持续六秒有效比赛时间。\n\n加速 / 减速道具为下一次击球充能，充能最多保留六秒。击球后速度效果最多持续六秒，或在对手接回后结束；碰墙不会重置效果。加速球最高可达 1170 像素/秒。\n\n每次得分清除道具及效果；暂停冻结道具计时。加速球为蓝色，减速球为黄色，普通球为白色。
+Long / short paddle: ×1.5 / ×0.5 for 6 active seconds.\n\nFast / slow shots charge your next hit for up to 6 active seconds; an active shot lasts at most 6 active seconds. Fast breaks two shield bricks, then rebounds at normal speed. Slow breaks no shield bricks and rebounds at normal speed on contact. Core damage: normal 1, fast 2, slow 1.\n\nShield drops: every three bricks. Core drops: every six active seconds. A miss or hazard hit clears effects; pause freezes their timers. Active Fast balls are blue; Slow balls are yellow; ordinary balls are white.	球拍变长 / 缩短：长度变为 1.5 / 0.5 倍，持续六秒有效比赛时间。\n\n加速 / 减速为下次击球充能，最多保留六秒，击球后的效果也最多持续六秒。加速可击碎两块护盾砖后恢复普通速度；减速不能击碎护盾砖，接触后恢复普通速度。核心伤害为普通 1、加速 2、减速 1。\n\n每击碎三块砖掉落道具；核心阶段每六秒有效比赛时间掉落道具。失球或被攻击命中会清除效果；暂停冻结计时。加速球为蓝色，减速球为黄色，普通球为白色。
+Local files: pong/data/history.csv and pong/data/settings.properties.	本地文件：pong/data/history.csv 和 pong/data/settings.properties。

@@ -16,7 +16,7 @@ final class ModeLayout extends BorderPane {
     final VBox body = new VBox(22);
     final VBox preview = new VBox(12);
     final HBox actions = new HBox(24);
-    ModeLayout(String breadcrumb, String title, String subtitle) {
+    ModeLayout(String title, String subtitle) {
         MenuStyle.shell(this, "Setup", true);
         Label heading = MenuStyle.label(title, 44, MenuStyle.MENU_TEXT, true);
         Label intro = MenuStyle.label(subtitle, 16, MenuStyle.MENU_MUTED, false); intro.setWrapText(true);
@@ -32,6 +32,7 @@ final class ModeLayout extends BorderPane {
     static Button action(String text, boolean primary) {
         Button button = new Button(text); button.setMinHeight(42); button.setPrefWidth(primary ? 174 : 108);
         button.setAlignment(primary ? Pos.CENTER : Pos.CENTER_LEFT); button.setStyle("-fx-font-size: 20px;");
-        if (primary) button.getStyleClass().add("primary"); return button;
+        if (primary) { button.getStyleClass().add("primary"); }
+        return button;
     }
 }

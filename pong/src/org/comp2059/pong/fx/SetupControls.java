@@ -19,6 +19,7 @@ import org.comp2059.pong.PowerUpEffects.Type;
 
 /** Compact setup controls shared by Classic and Breakout, with explicit selected and focus states. */
 final class SetupControls {
+    private static final String ACCENT = "-accent";
     private static final String TRANSPARENT = "transparent";
 
     private SetupControls() { }
@@ -50,15 +51,11 @@ final class SetupControls {
             button.setMaxWidth(Double.MAX_VALUE);
             HBox.setHgrow(button, Priority.ALWAYS);
             button.setPrefWidth(170);
-            Runnable update = () -> {
-                String border = button.isSelected() ? MenuStyle.MENU_MINT : TRANSPARENT;
-                if (button.isFocused()) border = MenuStyle.MENU_TEXT;
-                String background = button.isHover() ? MenuStyle.BOSS_ARMOUR : MenuStyle.PREVIEW_BACKGROUND;
-                button.setStyle("-fx-font-size: 18px; -fx-padding: 6 8; -fx-background-radius: 3; "
-                        + "-fx-border-radius: 3; -fx-border-width: 1.5; -fx-cursor: hand; -fx-background-color: "
-                        + background + "; -fx-border-color: " + border + "; -fx-text-fill: "
-                        + (button.isSelected() ? MenuStyle.MENU_MINT : MenuStyle.MENU_MUTED) + ";");
-            };
+            Runnable update = () -> button.setStyle("-fx-font-family: 'Chakra Petch'; -fx-font-size: 18px; -fx-padding: 6 10; "
+                    + "-fx-background-radius: 4; -fx-border-radius: 4; -fx-border-width: 1; -fx-cursor: hand; "
+                    + "-fx-background-color: " + (button.isSelected() ? ACCENT : "-surface")
+                    + "; -fx-text-fill: " + (button.isSelected() ? "-page" : MenuStyle.MENU_TEXT)
+                    + "; -fx-border-color: " + (button.isFocused() ? ACCENT : TRANSPARENT) + ";");
             button.selectedProperty().addListener((p, old, value) -> update.run());
             button.hoverProperty().addListener((p, old, value) -> update.run());
             button.focusedProperty().addListener((p, old, value) -> update.run());
@@ -91,7 +88,7 @@ final class SetupControls {
             Runnable update = () -> {
                 knob.setTranslateX(toggle.isSelected() ? 12 : -12);
                 track.setStyle("-fx-background-radius: 20; -fx-background-color: "
-                        + (toggle.isSelected() ? MenuStyle.MENU_MINT : MenuStyle.BOSS_ARMOUR) + ";");
+                        + (toggle.isSelected() ? ACCENT : "-edge") + ";");
                 toggle.setStyle("-fx-padding: 0; -fx-background-color: transparent; -fx-border-radius: 3; "
                         + "-fx-border-color: " + (toggle.isFocused() || toggle.isHover()
                         ? MenuStyle.MENU_MUTED : TRANSPARENT) + "; -fx-cursor: hand;");
@@ -112,7 +109,7 @@ final class SetupControls {
             details.setMinHeight(32);
             Runnable linkStyle = () -> details.setStyle("-fx-font-size: 16px; -fx-text-fill: "
                     + MenuStyle.MENU_MUTED + "; -fx-background-color: transparent; -fx-padding: 0; "
-                    + "-fx-underline: true; -fx-border-radius: 2; -fx-border-color: "
+                    + "-fx-underline: false; -fx-border-radius: 2; -fx-border-color: "
                     + (details.isFocused() ? MenuStyle.MENU_MINT : TRANSPARENT) + "; -fx-cursor: hand;");
             details.focusedProperty().addListener((p, old, value) -> linkStyle.run());
             details.hoverProperty().addListener((p, old, value) -> details.setOpacity(Boolean.TRUE.equals(value) ? .75 : 1));

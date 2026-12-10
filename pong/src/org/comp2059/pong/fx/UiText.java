@@ -16,7 +16,7 @@ final class UiText {
     private static Map<String, String> load() {
         Map<String, String> result = new HashMap<>();
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(
-                UiText.class.getResourceAsStream("zh.tsv"), StandardCharsets.UTF_8))) {
+                UiResources.open("zh.tsv"), StandardCharsets.UTF_8))) {
             String line;
             while ((line = reader.readLine()) != null) {
                 int tab = line.indexOf('\t');
@@ -35,13 +35,16 @@ final class UiText {
             {"Next serve in (\\d+)", "下次发球：$1"},
             {"Final score  (.*)", "最终比分  $1"},
             {"Phase (\\d+) / 3  ·  Lives (\\d+)  ·  Score (\\d+)", "阶段 $1 / 3  ·  生命 $2  ·  得分 $3"},
-            {"Core  (.*)", "核心  $1"}
+            {"Core  (.*)", "核心  $1"},
+            {"(\\d+) result\\(s\\) not saved. Retry before closing Pong.", "$1 份结果未保存，请在关闭 Pong 前重试。"}
         };
         for (String[] pattern : patterns) if (result.matches(pattern[0])) return result.replaceFirst(pattern[0], pattern[1]);
-        for (String token : new String[] {"Classic", "Boss", "Two players", "Cooperative", "Solo", "Computer", "Easy", "Hard", "items off", "items on", "LONG", "SHORT", "FAST", "SLOW", "charged", "Ball:", " lives", " pts"}) {
+        for (String token : new String[] {"Won", "Lost", "Power-ups on", "Power-ups off", "Classic", "Boss", "Two players", "Cooperative", "Solo", "Computer", "Easy", "Hard", "items off", "items on", "LONG", "SHORT", "FAST", "SLOW", "charged", "Ball:", " lives", " pts"}) {
             String translated = CHINESE.get(token);
             if (translated == null) {
                 switch (token) {
+                    case "Power-ups on": translated = "道具开启"; break;
+                    case "Power-ups off": translated = "道具关闭"; break;
                     case "LONG": translated = "变长"; break; case "SHORT": translated = "缩短"; break;
                     case "FAST": translated = "加速"; break; case "SLOW": translated = "减速"; break;
                     case "charged": translated = "已充能"; break; case "Ball:": translated = "球："; break;

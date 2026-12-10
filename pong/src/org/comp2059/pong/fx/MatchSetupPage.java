@@ -90,10 +90,19 @@ abstract class MatchSetupPage extends FxPage {
 
     @Override final void bind(Scene scene, Stage stage) {
         this.scene = scene;
+        refreshKeys();
         controls.add(play);
         controls.add(back);
         installKeyboard(controls.get(0));
         preview.start();
+    }
+
+    final void refreshKeys() {
+        BackgroundSettings mapping = UiRuntime.settings(layout);
+        String one = mapping.keyName(0) + " / " + mapping.keyName(1);
+        String two = mapping.keyName(2) + " / " + mapping.keyName(3);
+        keys.setText(one + "     ·     " + two);
+        UiText.verbatim(keys);
     }
 
     @Override final void release() {

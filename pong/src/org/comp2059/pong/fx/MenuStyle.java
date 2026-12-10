@@ -5,7 +5,6 @@ import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.control.RadioButton;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
@@ -50,8 +49,8 @@ final class MenuStyle {
         root.setPrefSize(FxPage.WIDTH, FxPage.HEIGHT); root.setPadding(new Insets(30, 48, 24, 48));
         root.setTop(masthead(page)); root.setBottom(footer(back));
     }
-    static void layout(BorderPane root, VBox sidebar, Region content, boolean back) {
-        shell(root, back ? "Info" : "Main", back);
+    static void layout(BorderPane root, VBox sidebar, Region content) {
+        shell(root, "Main", false);
         HBox columns = new HBox(48, sidebar, content); columns.setAlignment(Pos.TOP_LEFT);
         HBox.setHgrow(content, Priority.ALWAYS); content.setMinWidth(0); content.setMaxWidth(Double.MAX_VALUE);
         root.setCenter(columns);
@@ -63,7 +62,6 @@ final class MenuStyle {
         VBox sidebar = new VBox(34, heading, choices); sidebar.setMinWidth(320); sidebar.setMaxWidth(320);
         return sidebar;
     }
-    static VBox section(Node... content) { return new VBox(10, content); }
     static Region centeredPreview(Region visual) {
         visual.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
         StackPane viewport = new StackPane(visual); viewport.setMinSize(0, 0); return viewport;
@@ -79,13 +77,9 @@ final class MenuStyle {
         button.setMaxWidth(Double.MAX_VALUE); button.setStyle("-fx-font-size: 20px;");
         if (primary) button.getStyleClass().add("primary");
     }
-    static void modeChoice(RadioButton choice) {
-        choice.setMinHeight(38); choice.setPrefSize(320, 38); choice.setAlignment(Pos.CENTER_LEFT);
-        choice.setStyle("-fx-font-size: 20px;");
-    }
-    static void setupChoice(RadioButton choice) { modeChoice(choice); choice.setPrefWidth(165); HBox.setHgrow(choice, Priority.ALWAYS); }
     static void gameButton(Button button, boolean primary) {
-        button.setMinHeight(48); button.setStyle("-fx-font-size: 22px; -fx-border-color: -edge; -fx-background-color: -surface;");
+        button.setMinHeight(48); button.setStyle("-fx-font-size: 22px; -fx-border-color: -edge; -fx-background-color: "
+                + (primary ? "-accent; -fx-text-fill: -page;" : "-surface;") );
         if (primary) button.getStyleClass().add("primary");
     }
     static void selected(Button button, boolean selected) {

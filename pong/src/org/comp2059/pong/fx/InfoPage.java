@@ -31,7 +31,8 @@ final class InfoPage extends FxPage {
         String[] topics = {"Controls", "Classic Pong", "Breakout / Boss", "Power-ups", "Records & rankings", "Settings"};
         VBox choices = new VBox(4);
         for (int i = 0; i < topics.length; i++) {
-            final int at = i; Button button = ModeLayout.action(topics[i], false); button.setPrefWidth(290);
+            final int at = i;
+            Button button = ModeLayout.action(topics[i], false); button.setPrefWidth(290);
             button.setOnAction(e -> jump(at)); choices.getChildren().add(button); controls.add(button);
             chapters.add(new VBox(12, MenuStyle.label(topics[i], 25, MenuStyle.MENU_TEXT, true)));
         }
@@ -52,10 +53,11 @@ final class InfoPage extends FxPage {
     }
     private void readHelp() {
         String[] ids = {"controls", "classic", "boss", "items", "records", "settings"};
-        try (BufferedReader reader = new BufferedReader(new InputStreamReader(InfoPage.class.getResourceAsStream("help.tsv"), StandardCharsets.UTF_8))) {
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(UiResources.open("help.tsv"), StandardCharsets.UTF_8))) {
             String line;
             while ((line = reader.readLine()) != null) {
-                String[] pair = line.split("\t", 2); int at = java.util.Arrays.asList(ids).indexOf(pair[0]);
+                String[] pair = line.split("\t", 2);
+                int at = java.util.Arrays.asList(ids).indexOf(pair[0]);
                 Label label = MenuStyle.label(pair[1], 17, MenuStyle.MENU_MUTED, false); label.setWrapText(true); label.setMaxWidth(Double.MAX_VALUE);
                 chapters.get(at).getChildren().add(label);
             }
@@ -67,10 +69,11 @@ final class InfoPage extends FxPage {
         for (int i = 0; i < chapters.size(); i++) MenuStyle.selected(controls.get(i), index == i);
     }
     @Override void bind(Scene scene, Stage stage) {
-        String keys = UiRuntime.settings(scene).keys[0].getName() + " / " + UiRuntime.settings(scene).keys[1].getName()
-                + "     ·     " + UiRuntime.settings(scene).keys[2].getName() + " / " + UiRuntime.settings(scene).keys[3].getName();
+        String keys = UiRuntime.settings(scene).keyName(0) + " / " + UiRuntime.settings(scene).keyName(1)
+                + "     ·     " + UiRuntime.settings(scene).keyName(2) + " / " + UiRuntime.settings(scene).keyName(3);
         Label mapping = MenuStyle.label(keys, 18, MenuStyle.MENU_TEXT, true); UiText.verbatim(mapping); chapters.get(0).getChildren().add(1, mapping);
         keyboard = new MenuKeyboard(scene, controls, controls.get(0), home); jump(0);
     }
-    @Override void release() { if (keyboard != null) keyboard.close(); root.setOnKeyPressed(null); for (Button button : controls) button.setOnAction(null); }
+    @Override void release() { if (keyboard != null) { keyboard.close(); }
+        root.setOnKeyPressed(null); for (Button button : controls) button.setOnAction(null); }
 }

@@ -87,8 +87,8 @@ final class PongView extends StackPane {
         point.setAlignment(Pos.CENTER);
         point.setPadding(new Insets(12, 32, 12, 32));
         point.setMaxSize(370, 116);
-        point.setStyle("-fx-background-color: #18232f; -fx-background-radius: 10; "
-                + "-fx-border-color: #79d8bc; -fx-border-radius: 10; -fx-border-width: 1;");
+        point.setStyle("-fx-background-color: -court; -fx-background-radius: 10; "
+                + "-fx-border-color: -accent; -fx-border-radius: 10; -fx-border-width: 1;");
         point.setMouseTransparent(true);
         result.setAlignment(Pos.CENTER);
         result.setPadding(new Insets(32));
@@ -118,7 +118,8 @@ final class PongView extends StackPane {
         options = state.getOptions();
         sounds.classic(state);
         leftEffects.setText(playerName(1) + UiText.text(this, effectText(state.getEffects(), 0)));
-        String rightName = options.isComputer() ? UiText.text(this, "Computer / " + (options.getDifficulty() == PongOptions.Difficulty.EASY ? "Easy" : "Hard")) : secondName;
+        String level = options.getDifficulty() == PongOptions.Difficulty.EASY ? "Easy" : "Hard";
+        String rightName = options.isComputer() ? UiText.text(this, "Computer / " + level) : secondName;
         rightEffects.setText(rightName + UiText.text(this, effectText(state.getEffects(), 1)));
         long now = presentationNow();
         if (waiting || !running || state.getGameWinner() != 0) courtEffects.clear();

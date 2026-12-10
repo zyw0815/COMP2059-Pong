@@ -281,11 +281,12 @@ final class BreakoutPage extends FxPage {
         }
         opening.setVisible(state.state == State.SERVING);
         openingNumber.setText(Long.toString(seconds(state.serveSeconds)));
-        KeyCode[] keys = UiRuntime.settings(canvas).keys;
-        String one = keys[0].getName() + " / " + keys[1].getName();
-        String two = keys[2].getName() + " / " + keys[3].getName();
-        String controls = UiRuntime.settings(canvas).chinese ? (state.cooperative ? "后拍：" + one + "     前拍：" + two : "移动：" + one)
-                : (state.cooperative ? "Rear: " + one + "     Front: " + two : "Move: " + one);
+        BackgroundSettings keys = UiRuntime.settings(canvas);
+        String one = keys.keyName(0) + " / " + keys.keyName(1);
+        String two = keys.keyName(2) + " / " + keys.keyName(3);
+        String controls;
+        if (UiRuntime.settings(canvas).chinese) controls = state.cooperative ? "后拍：" + one + "     前拍：" + two : "移动：" + one;
+        else controls = state.cooperative ? "Rear: " + one + "     Front: " + two : "Move: " + one;
         String phaseName = state.phase == 2 ? "PHASE 2  ·  SHIELDS REFORMING" : "PHASE 3  ·  CORE EXPOSED";
         openingRules.setText(phaseTransition ? phaseName : controls);
         go.setVisible(state.state == State.PLAYING && state.activeNanos < goUntil);
@@ -321,6 +322,7 @@ final class BreakoutPage extends FxPage {
         }
         if (!Double.isNaN(state.warningY)) {
             g.setStroke(Color.web(MenuStyle.HAZARD_RED));
+            g.setLineWidth(1.5);
             g.setLineDashes(5, 7);
             double edge = state.warningDirection < 0 ? 0 : BreakoutSession.WIDTH;
             g.strokeLine(edge, state.warningY, state.boss.x + state.boss.width / 2, state.warningY);

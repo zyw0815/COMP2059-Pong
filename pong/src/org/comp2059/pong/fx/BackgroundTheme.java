@@ -2,7 +2,6 @@ package org.comp2059.pong.fx;
 
 import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
-import javafx.scene.layout.Region;
 import javafx.scene.paint.Color;
 
 /** Paired page, control and court colours; actor colours retain their meaning. */
