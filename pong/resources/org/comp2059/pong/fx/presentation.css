@@ -3,7 +3,7 @@
 .button { -fx-font-family: 'Chakra Petch'; }
 .button { -fx-text-fill: -ink; -fx-background-color: transparent; -fx-padding: 8 12; -fx-background-radius: 5; -fx-border-radius: 5; -fx-border-color: transparent; -fx-cursor: hand; }
 .button:hover, .button:focused { -fx-background-color: -hover; -fx-border-color: transparent; }
-.slider:focused { -fx-border-color: -accent; }
+.slider { -fx-border-color: transparent; -fx-border-width: 0; }
 .button:selected, .button.primary { -fx-background-color: -accent; -fx-text-fill: -page; }
 .text-field { -fx-background-color: transparent; -fx-border-color: transparent transparent -edge transparent; -fx-border-width: 1; -fx-text-fill: -ink; -fx-prompt-text-fill: -muted; -fx-padding: 6 2; }
 .text-field:focused { -fx-border-color: transparent transparent -accent transparent; }

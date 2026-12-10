@@ -204,22 +204,25 @@ final class BackgroundPage extends FxPage {
         subtitle("Choose which sounds play during the game.");
         Button master = toggle(settings.sound, () -> { settings.sound = !settings.sound; save(); build(); });
         addAudioRow(row("Sound effects", "Master switch for your selected sounds.", master));
-        Slider volume = new Slider(0, 100, settings.volume * 100); volume.setPrefWidth(282);
+        Slider volume = new Slider(0, 100, settings.volume * 100);
+        volume.setMinWidth(282); volume.setPrefWidth(282); volume.setMaxWidth(282);
         Label percent = MenuStyle.label(Math.round(settings.volume * 100) + "%", 14, MenuStyle.MENU_TEXT, false);
+        percent.setMinWidth(48); percent.setPrefWidth(48); percent.setMaxWidth(48); percent.setAlignment(Pos.CENTER_RIGHT);
         volume.valueProperty().addListener((p, old, value) -> { settings.volume = value.doubleValue() / 100; settings.save(); percent.setText(Math.round(value.doubleValue()) + "%"); notice.setText(settings.notice); });
         controls.add(volume);
-        addAudioRow(row("Effects volume", "Use the slider or ← / → to adjust.", new HBox(11, volume, percent)));
-        GridPane grid = new GridPane(); grid.setHgap(12); grid.setVgap(12);
+        HBox volumeControl = new HBox(11, volume, percent); volumeControl.setAlignment(Pos.CENTER_RIGHT);
+        addAudioRow(row("Effects volume", "Use the slider or ← / → to adjust.", volumeControl));
+        GridPane grid = new GridPane(); grid.setHgap(12); grid.setVgap(8);
         SoundCue[] original = {SoundCue.BUTTON, SoundCue.PADDLE, SoundCue.WALL, SoundCue.BRICK,
                 SoundCue.SHIELD, SoundCue.CORE, SoundCue.LOST, SoundCue.VICTORY};
         for (int i = 0; i < original.length; i++) grid.add(soundChoice(original[i]), i % 4, i / 4);
-        VBox pickup = soundChoice(SoundCue.PICKUP);
+        grid.add(soundChoice(SoundCue.PICKUP), 0, 2);
         VBox about = new VBox(8, MenuStyle.label("Sound selection", 17.4, MenuStyle.MENU_TEXT, true),
                 MenuStyle.label("Mix the sounds you want.", 12.8, MenuStyle.MENU_MUTED, false),
-                MenuStyle.label("Select to preview.", 12.8, MenuStyle.MENU_MUTED, false), pickup);
-        VBox.setMargin(pickup, new Insets(12, 0, 0, 0));
+                MenuStyle.label("Select to preview.", 12.8, MenuStyle.MENU_MUTED, false));
         about.setPrefWidth(228); about.setMinWidth(228); about.setMaxWidth(228);
         HBox choices = new HBox(20.5, about, grid); choices.setAlignment(Pos.TOP_LEFT); choices.setPadding(new Insets(10, 0, 0, 0));
+        HBox.setMargin(grid, new Insets(10, 0, 0, 0));
         panel.getChildren().add(choices);
     }
     private VBox soundChoice(SoundCue cue) {
