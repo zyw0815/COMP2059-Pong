@@ -26,4 +26,11 @@ class UiTextTest {
                 UiText.translate("Q/A: Short paddle 5s / Fast shot charged", true));
     }
 
+    @Test void dataDirectoryCopyWorksForDevelopmentAndPackagedGames() {
+        assertEquals("无法读取历史记录，请检查数据目录权限。",
+                UiText.translate("History could not be read. Check data-folder permissions.", true));
+        assertEquals("本地文件：history.csv 和 settings.properties。开发版使用 pong/data；打包版使用系统的 Pong 用户数据目录。",
+                UiText.translate("Local files: history.csv and settings.properties. Development uses pong/data; packaged games use your system's Pong user-data folder.", true));
+    }
+
 }
