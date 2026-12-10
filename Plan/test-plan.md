@@ -1529,3 +1529,12 @@ The runtime-storage follow-up selects a shared history/preferences directory for
 - Native IDEA inspection used the unchanged Project Default profile and source-identical production/test/resources with resolved dependencies: **zero errors**, **14 Java warnings**, **17 weak CSS warnings**, twenty Java style and seven debugger suggestions; resources retained **49 CSS warnings** and eight style suggestions. Two duplicate-path-expression suggestions introduced during implementation were removed before this final repeat; the existing dispositions above still apply.
 
 **Follow-up scope.** This verifies storage selection and persistence, not a distributable game or installer. Native Windows packaged execution, launcher configuration and tag-triggered packaging remain separate work. Existing development data is not automatically migrated.
+
+### Tagged game packaging checks
+
+The packaging follow-up builds self-contained ZIPs for Windows x64 and macOS Apple Silicon/Intel. Tagged builds must belong to main; development validation must not create a Release. The ordinary development launch and existing gameplay contracts remain unchanged.
+
+| ID | Task | Type | Scenario / Inputs | Expected Result | Status | Test Class | Method Under Test | Actual Result |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| TC-021.1 | Game packaging | Build / regression | Build on each supported OS/architecture, archive and extract into a directory containing spaces, without a project checkout or external Java installation. | Bundled Java/JavaFX loads the actual MAIN view and packaged resources; launcher options enable packaged storage. History/preferences save and reload in isolated user storage. | Planned | Packaging smoke driver | Packaged runtime; FxPongApplication.start/stop; DataFiles.directory; production persistence | Not run. |
+| TC-021.2 | Game packaging | Workflow / regression | Validate tag/version names, architecture matching and dependency selection; run the development validation workflow. Inspect the tag-only publication gate. | Full JUnit passes before packaging; only tags on main can publish all three ZIPs with SHA-256 checksums. Development/manual validation uploads CI artifacts without publishing a Release. | Planned | Packaging helper tests; workflow validation | Packaging metadata, dependency and publication configuration | Not run. |
