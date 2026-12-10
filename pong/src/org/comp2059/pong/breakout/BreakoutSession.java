@@ -230,10 +230,12 @@ public final class BreakoutSession implements AutoCloseable {
 
     private void applyPaddleMotion(BreakoutContact hit) {
         int player = hit.body.x == paddleX(0) ? 0 : 1;
-        double adjusted = org.comp2059.pong.PaddleDeflection.vertical(vx / flightMultiplier,
+        double adjustedX = org.comp2059.pong.PaddleDeflection.horizontal(vx / flightMultiplier,
                 vy / flightMultiplier, paddleVelocity[player]) * flightMultiplier;
-        if (vx * hit.nx + adjusted * hit.ny < -1e-8) return;
-        vy = adjusted;
+        double adjustedY = org.comp2059.pong.PaddleDeflection.vertical(vx / flightMultiplier,
+                vy / flightMultiplier, paddleVelocity[player]) * flightMultiplier;
+        if (adjustedX * hit.nx + adjustedY * hit.ny < -1e-8) return;
+        vx = adjustedX; vy = adjustedY;
         double magnitude = Math.hypot(vx, vy);
         double limit = SPEED * flightMultiplier;
         if (magnitude > limit) { vx *= limit / magnitude; vy *= limit / magnitude; }

@@ -361,14 +361,18 @@ public class Ball {
     }
 
     private void applyPaddleMotion(double velocity, BallContact paddle, BallContact wall) {
-        double adjustedY = PaddleDeflection.vertical(xSpeed / flightMultiplier, ySpeed / flightMultiplier,
-                velocity * GameSession.TICK_MILLIS / 1000.0) * flightMultiplier;
-        if (pointsInto(paddle, adjustedY) || pointsInto(wall, adjustedY)) return;
+        double horizontal = xSpeed / flightMultiplier;
+        double vertical = ySpeed / flightMultiplier;
+        double movement = velocity * GameSession.TICK_MILLIS / 1000.0;
+        double adjustedX = PaddleDeflection.horizontal(horizontal, vertical, movement) * flightMultiplier;
+        double adjustedY = PaddleDeflection.vertical(horizontal, vertical, movement) * flightMultiplier;
+        if (pointsInto(paddle, adjustedX, adjustedY) || pointsInto(wall, adjustedX, adjustedY)) return;
+        xSpeed = adjustedX;
         ySpeed = adjustedY;
     }
 
-    private boolean pointsInto(BallContact contact, double vertical) {
-        return contact != null && xSpeed * contact.normalX + vertical * contact.normalY < -BallContact.EPSILON;
+    private static boolean pointsInto(BallContact contact, double horizontal, double vertical) {
+        return contact != null && horizontal * contact.normalX + vertical * contact.normalY < -BallContact.EPSILON;
     }
 
     private void reflectWallContact(BallContact wall, BallContact left, BallContact right,
