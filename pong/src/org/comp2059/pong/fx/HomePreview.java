@@ -15,14 +15,13 @@ import javafx.scene.paint.Color;
 import org.comp2059.pong.control.PongPreviewController;
 
 /** A five-mode selector: isolated live Classic variants and clearly named encounter illustrations. */
-final class HomePreview extends VBox implements MenuPreview {
+final class HomePreview extends VBox implements AutoCloseable {
     private static final String[] TITLES = {"Classic Pong", "Classic Pong (Power-ups)", "Breakout (Solo)", "Breakout (Co-op)", "Boss Encounter"};
     private final PongPreviewController game = new PongPreviewController(PongView.FIELD_WIDTH, PongView.FIELD_HEIGHT);
     private final Canvas classic = new Canvas(500, 280);
     private final ModePreview encounter = new ModePreview(true, false);
     private final Label title = MenuStyle.label(TITLES[0], 23, MenuStyle.MENU_TEXT, true);
     private final Button[] dots = new Button[5];
-    private final javafx.scene.layout.StackPane court = new javafx.scene.layout.StackPane(classic, encounter);
     private int selected;
     private long next;
     private boolean closed;
@@ -37,19 +36,22 @@ final class HomePreview extends VBox implements MenuPreview {
         super(14); setMaxSize(500, Region.USE_PREF_SIZE);
         HBox indicators = new HBox(2); indicators.setAlignment(Pos.CENTER_RIGHT);
         for (int i = 0; i < dots.length; i++) {
-            final int at = i; Button dot = new Button("●"); dots[i] = dot;
+            final int at = i;
+            Button dot = new Button("●"); dots[i] = dot;
             dot.setAccessibleText(TITLES[i]); dot.setMinSize(22, 24); dot.setMaxSize(22, 24);
             dot.setFocusTraversable(true); dot.setOnAction(e -> select(at, System.nanoTime())); indicators.getChildren().add(dot);
         }
         Region space = new Region(); HBox.setHgrow(space, Priority.ALWAYS);
         HBox heading = new HBox(8, title, space, indicators); heading.setAlignment(Pos.CENTER_LEFT);
         encounter.setWidth(500); encounter.setHeight(280);
+        javafx.scene.layout.StackPane court = new javafx.scene.layout.StackPane(classic, encounter);
         getChildren().addAll(heading, court); select(0, System.nanoTime());
     }
     private void select(int index, long now) {
         selected = index; next = now + 20_000_000_000L; title.setText(TITLES[index]);
         classic.setVisible(index < 2); encounter.setVisible(index >= 2);
-        if (index < 2) game.selectVariant(index == 1); else encounter.select(true, index == 3);
+        if (index < 2) { game.selectVariant(index == 1); game.setVisible(true); }
+        else { game.setVisible(false); encounter.select(true, index == 3); }
         for (int i = 0; i < dots.length; i++) dots[i].setStyle("-fx-padding: 0; -fx-font-size: 12px; -fx-text-fill: "
                 + (i == index ? "-accent" : "-edge") + ";");
         paint();
@@ -61,8 +63,8 @@ final class HomePreview extends VBox implements MenuPreview {
         g.setLineDashes(4, 6); g.strokeLine(250, 12, 250, 268); g.setLineDashes();
         PongArtwork.paint(g, game.snapshot(), Collections.emptyList());
     }
-    @Override public Region view() { return MenuStyle.centeredPreview(this); }
-    @Override public String modeName() { return TITLES[selected]; }
-    @Override public void start() { if (closed) throw new IllegalStateException("Preview closed"); game.start(); timer.start(); }
+    Region view() { return MenuStyle.centeredPreview(this); }
+    void start() { if (closed) { throw new IllegalStateException("Preview closed"); }
+        game.start(); timer.start(); }
     @Override public void close() { closed = true; timer.stop(); game.close(); encounter.close(); for (Button dot : dots) dot.setOnAction(null); }
 }

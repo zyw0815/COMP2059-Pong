@@ -111,6 +111,18 @@ public final class PongPreviewController implements AutoCloseable {
         resetSteering();
     }
 
+    /**
+     * Freezes the demonstration while an encounter illustration occupies the home court.
+     * @param visible whether a Classic variant is visible again
+     */
+    public void setVisible(boolean visible) {
+        if (closed || !started) return;
+        if (visible) {
+            nextVariant = clock.getAsLong() + VARIANT_NANOS;
+            game.resume(); game.start();
+        } else game.pause();
+    }
+
     private int target(Snapshot state, int side) {
         PaddleState paddle = side == 0 ? state.getLeftPaddle() : state.getRightPaddle();
         boolean incoming = side == 0 ? horizontalDirection < 0 : horizontalDirection > 0;
