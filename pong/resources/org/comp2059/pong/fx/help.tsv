@@ -1,0 +1,30 @@
+controls	Use the movement keys below. Local Classic uses both paddles; computer matches and solo Breakout use Player 1.
+controls	Use ↑ / ↓ to move through menus and Enter to confirm. Esc goes back; during play it opens or closes the pause menu.
+controls	Switching to another app pauses the game and effect timers. Choose Resume and press movement keys again to continue.
+controls	Moving a paddle during contact carries the ball vertically: moving with its vertical flight strengthens it, while moving against it reduces or reverses it. A paddle held against the court edge without moving adds no carry. This applies to all game modes; existing speed limits and power-up scaling still apply.
+controls	New Game or Retry starts over. Returning to the main menu abandons an unfinished game.
+classic	Play a single game to 11 points and win by two. At 10–10, continue until one side leads by two; there is no deuce cap.
+classic	Choose local two-player play or a computer opponent. Easy follows the ball; Hard predicts rebounds and can still misjudge. Power-ups can be switched on for either setup.
+classic	Play and New Game begin with a three-second countdown while paddles are locked. After each point, the score stays visible for three seconds before the next serve; paddles can move during this wait.
+boss	Defend the left side through three phases. Solo uses Player 1; in cooperative play Player 1 controls the rear paddle and Player 2 controls the front paddle. Both share progress and lives.
+boss	Phase 1 · Clear 24 shield bricks.
+boss	Phase 2 · Clear 22 shield bricks and avoid warned attacks.
+boss	Phase 3 · Defeat the moving core with 20 HP.
+boss	Each brick is worth 10 points. A miss or an attack hit costs one of three shared lives. Clearing a phase restores one life, up to three. Victory records lives before the final recovery.
+boss	Against the core, a normal or Slow ball deals one damage and a Fast ball deals two. Retry returns to phase one.
+items	Items appear near the centre and move toward either side. Collect them with a paddle. Blue gives an advantage; yellow applies a penalty, and each symbol identifies its effect.
+items	Long / Short changes the collecting paddle to ×1.5 / ×0.5 length for six active seconds. Only the length changes; the player colour stays the same.
+items	Fast / Slow charges the next paddle hit instead of changing the ball immediately. A blue or yellow outline shows the unused charge. The next hit applies ×1.5 / ×0.5 after normal rebound acceleration. The unused charge lasts for up to six active seconds.
+items	A speed effect ends after at most six active seconds or the opponent’s return. Wall contact does not restart its timer. Classic points clear all items and effects; Breakout life loss and phase changes do the same.
+items	In Breakout, Fast can break two shield bricks; Slow breaks none. The core still takes one damage from Slow.
+records	Enter player names before Play. Only naturally completed games are saved, once per result. Individual points, abandoned games and home-page demonstrations are not saved.
+records	History lists completed results with their date, configuration and active play time. Records are stored locally in the game’s history file. Local two-player Classic games are history-only.
+records	Computer victories rank only within matching difficulty and power-up settings: score margin first, then shorter active time.
+records	Boss victories rank only within matching solo/cooperative and power-up settings: lives before final recovery first, then shorter active time. Equal performance shares a rank; dates only order the display.
+records	If saving fails, return to Records and retry before closing the game.
+settings	Background changes menus and both courts together; player, ball and item colours keep their meaning.
+settings	Display contains window preferences, language and reduced motion. English is the default; switching language updates the interface while Pong keeps its name.
+settings	Controls changes move keys for both game modes and rejects duplicates. Menu navigation keys stay fixed.
+settings	Audio lets you combine nine event sounds. Selecting one previews it; deselecting is silent. Button click also applies to menu actions. Master mute or zero volume silences all sounds.
+settings	Choices save locally for the next visit. Restore defaults resets only the current settings category.
+records	Local files: history.csv and settings.properties. Development uses pong/data; packaged games use your system's Pong user-data folder.

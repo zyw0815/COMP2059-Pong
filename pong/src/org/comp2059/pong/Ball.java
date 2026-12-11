@@ -1,6 +1,7 @@
 package org.comp2059.pong;
 
 import java.awt.Point;
+import java.util.function.IntToDoubleFunction;
 
 /** Owns the ball centre, velocity and contact state within one playfield. */
 public class Ball {
@@ -12,10 +13,16 @@ public class Ball {
     private double yCenter;
     private double xSpeed;
     private double ySpeed;
+    private double rallySpeedIncrement;
+    private double rallySpeedCap;
+    private double flightMultiplier = 1;
+    private int flightOwner = -1;
+    private long flightNanos;
     private final int radius;
     private final PlayfieldBounds playfield;
     private ScoringLine pendingMiss;
     private boolean paddleSavedBallAtLine;
+    private final ImpactHistory impacts = new ImpactHistory();
 
     enum ScoringLine {
         LEFT, RIGHT
@@ -93,6 +100,12 @@ public class Ball {
         return new Point(centreX(), centreY());
     }
 
+    double velocityX() { return xSpeed; }
+
+    double velocityY() { return ySpeed; }
+
+    double flightScale() { return flightMultiplier; }
+
     int centreX(){
         return (int) xCenter;
     }
@@ -107,7 +120,7 @@ public class Ball {
         return radius;
     }
     /**
-     * Sets velocity components; movement applies the per-axis limit.
+     * Sets velocity components; movement applies this ball's configured speed limit.
      * @param x horizontal pixels per tick
      * @param y vertical pixels per tick
      */
@@ -126,6 +139,56 @@ public class Ball {
         pendingMiss = null;
         paddleSavedBallAtLine = false;
     }
+    /** Configures live-rally acceleration and a magnitude cap, in pixels per tick. */
+    void configureRallySpeed(double increment, double cap) {
+        rallySpeedIncrement = increment;
+        rallySpeedCap = cap;
+        speedLimitCheck();
+    }
+
+    private void setMagnitude(double magnitude) {
+        double speed = Math.hypot(xSpeed, ySpeed);
+        if (speed > BallContact.EPSILON) {
+            xSpeed *= magnitude / speed;
+            ySpeed *= magnitude / speed;
+        }
+    }
+
+    private void accelerateAfterPaddle() {
+        if (rallySpeedCap > 0) {
+            double ordinarySpeed = Math.hypot(xSpeed, ySpeed) / flightMultiplier;
+            setMagnitude(Math.min(rallySpeedCap, ordinarySpeed + rallySpeedIncrement) * flightMultiplier);
+        }
+    }
+
+    /** Removes in-flight speed scaling, retaining the underlying ordinary speed. */
+    void clearFlightEffect() {
+        if (flightOwner < 0) return;
+        setMagnitude(Math.hypot(xSpeed, ySpeed) / flightMultiplier);
+        flightMultiplier = 1;
+        flightOwner = -1;
+        flightNanos = 0;
+    }
+
+    private void advanceFlightClock() {
+        if (flightNanos == 0) return;
+        flightNanos = Math.max(0, flightNanos - GameSession.TICK_MILLIS * 1_000_000L);
+        if (flightNanos == 0) clearFlightEffect();
+    }
+
+    private void applyPaddleSpeed(int player, double scale) {
+        if (flightOwner >= 0 && flightOwner != player) clearFlightEffect();
+        accelerateAfterPaddle();
+        if (Math.abs(scale - 1) > BallContact.EPSILON) {
+            double ordinarySpeed = Math.hypot(xSpeed, ySpeed) / flightMultiplier;
+            flightMultiplier = Math.max(.5, Math.min(1.5, scale));
+            flightOwner = player;
+            flightNanos = PowerUpEffects.DURATION_NANOS;
+            setMagnitude(ordinarySpeed * flightMultiplier);
+        }
+        speedLimitCheck();
+    }
+
     private void capLegacyServeSpeed(){
         // Preserve the old positive-only cap; the removed random additions were always zero.
         int max = 10;
@@ -154,11 +217,16 @@ public class Ball {
         capLegacyServeSpeed();
     }
     /**
-     * Clamps each velocity component to the range {@code [-6, 6]} without
-     * moving the ball. Signs and components already within the limit,
-     * including zero, are preserved.
+     * Applies the current flight magnitude cap without rotating its velocity.
+     * Unconfigured controlled balls retain the independent six-pixel component
+     * bound used by the low-level movement and geometry checks.
      */
     private void speedLimitCheck(){
+        if (rallySpeedCap > 0) {
+            double cap = rallySpeedCap * flightMultiplier;
+            if (Math.hypot(xSpeed, ySpeed) > cap) setMagnitude(cap);
+            return;
+        }
         if (xSpeed > AXIS_LIMIT){
             xSpeed = AXIS_LIMIT;
         } else if (xSpeed < -AXIS_LIMIT){
@@ -176,24 +244,34 @@ public class Ball {
      *
      * @param left the left paddle
      * @param right the right paddle
-     * @return the line of a miss to score now, or null if no point is due
      */
-    ScoringLine advanceTick(Paddle left, Paddle right){
+    void advanceTick(Paddle left, Paddle right){
+        advanceTick(left, right, player -> 1, player -> 0);
+    }
+
+    ScoringLine advanceTick(Paddle left, Paddle right, IntToDoubleFunction shotMultiplier,
+                           IntToDoubleFunction paddleVelocity){
         if (pendingMiss != null){
             return pendingMiss;
         }
+        advanceFlightClock();
         if (playfield.bottom - (double) playfield.top <= 2.0 * radius){
             return null;
         }
 
         speedLimitCheck();
         double remaining = 1;
+        ContactQuery leftQuery = new PaddleContactQuery(left, playfield);
+        ContactQuery rightQuery = new PaddleContactQuery(right, playfield);
+        ContactQuery wallQuery = new WallContactQuery(playfield);
         for (int count = 0; count < MAX_CONTACTS_PER_TICK && remaining > BallContact.EPSILON; count++){
             ScoringLine lineAtStart = prepareScoringLine();
 
-            BallContact leftContact = paddleContact(left, remaining);
-            BallContact rightContact = paddleContact(right, remaining);
-            BallContact wall = wallContact(remaining);
+            ContactQuery.Motion motion = new ContactQuery.Motion(
+                    xCenter, yCenter, xSpeed, ySpeed, radius, remaining);
+            BallContact leftContact = leftQuery.find(motion);
+            BallContact rightContact = rightQuery.find(motion);
+            BallContact wall = wallQuery.find(motion);
             if (count == 0 && missedAtLine(lineAtStart, leftContact, rightContact)){
                 return lineAtStart;
             }
@@ -211,7 +289,8 @@ public class Ball {
             }
 
             translate(contactTime);
-            remaining = resolveContactsAt(contactTime, remaining - contactTime, leftContact, rightContact, wall);
+            remaining = resolveContactsAt(contactTime, remaining - contactTime,
+                    leftContact, rightContact, wall, shotMultiplier, paddleVelocity);
             speedLimitCheck();
         }
         return null;
@@ -244,22 +323,17 @@ public class Ball {
     }
 
     private double resolveContactsAt(double time, double remaining,
-                                     BallContact left, BallContact right, BallContact wall){
+                                     BallContact left, BallContact right, BallContact wall,
+                                     IntToDoubleFunction shotMultiplier, IntToDoubleFunction paddleVelocity){
         boolean hitLeft = atTime(left, time);
         boolean hitRight = atTime(right, time);
         boolean hitWall = atTime(wall, time);
-        boolean saved = hitLeft && reflect(left);
-        if (hitRight){
-            saved |= reflect(right);
-        }
-        if (hitWall){
-            reflect(wall);
-            if (hitLeft && approaching(left)){
-                redirectBetweenContacts(wall, left);
-            }
-            if (hitRight && approaching(right)){
-                redirectBetweenContacts(wall, right);
-            }
+        boolean savedLeft = hitLeft && reflect(left, ImpactHistory.Kind.PADDLE);
+        boolean savedRight = hitRight && reflect(right, ImpactHistory.Kind.PADDLE);
+        boolean saved = savedLeft || savedRight;
+        if (hitWall) reflectWallContact(wall, left, right, hitLeft, hitRight);
+        if (saved) {
+            applySavedPaddleResponse(savedLeft, hitWall, left, right, wall, shotMultiplier, paddleVelocity);
         }
         if (saved && collidesWithBoundaryVertical() && !movingOutAcrossScoringLine()){
             paddleSavedBallAtLine = true;
@@ -278,6 +352,36 @@ public class Ball {
         return remaining;
     }
 
+    private void applySavedPaddleResponse(boolean savedLeft, boolean hitWall,
+                                          BallContact left, BallContact right, BallContact wall,
+                                          IntToDoubleFunction shotMultiplier, IntToDoubleFunction paddleVelocity) {
+        int player = savedLeft ? 0 : 1;
+        applyPaddleSpeed(player, shotMultiplier.applyAsDouble(player));
+        applyPaddleMotion(paddleVelocity.applyAsDouble(player), savedLeft ? left : right, hitWall ? wall : null);
+    }
+
+    private void applyPaddleMotion(double velocity, BallContact paddle, BallContact wall) {
+        double horizontal = xSpeed / flightMultiplier;
+        double vertical = ySpeed / flightMultiplier;
+        double movement = velocity * GameSession.TICK_MILLIS / 1000.0;
+        double adjustedX = PaddleDeflection.horizontal(horizontal, vertical, movement) * flightMultiplier;
+        double adjustedY = PaddleDeflection.vertical(horizontal, vertical, movement) * flightMultiplier;
+        if (pointsInto(paddle, adjustedX, adjustedY) || pointsInto(wall, adjustedX, adjustedY)) return;
+        xSpeed = adjustedX;
+        ySpeed = adjustedY;
+    }
+
+    private static boolean pointsInto(BallContact contact, double horizontal, double vertical) {
+        return contact != null && horizontal * contact.normalX + vertical * contact.normalY < -BallContact.EPSILON;
+    }
+
+    private void reflectWallContact(BallContact wall, BallContact left, BallContact right,
+                                    boolean hitLeft, boolean hitRight) {
+        reflect(wall, ImpactHistory.Kind.WALL);
+        if (hitLeft && approaching(left)) redirectBetweenContacts(wall, left);
+        if (hitRight && approaching(right)) redirectBetweenContacts(wall, right);
+    }
+
     private void redirectBetweenContacts(BallContact wall, BallContact paddle){
         // Opposing flat surfaces leave only motion parallel to the wall.
         if (paddle.normalX == 0){
@@ -291,37 +395,6 @@ public class Ball {
         double scale = Math.hypot(xSpeed, ySpeed) / Math.hypot(outwardX, outwardY);
         xSpeed = outwardX * scale;
         ySpeed = outwardY * scale;
-    }
-
-    private BallContact paddleOverlap(Paddle paddle){
-        double centre = (playfield.left + (double) playfield.right) / 2;
-        int fieldDirection = paddle.getCenterX() <= centre ? 1 : -1;
-        return BallContact.paddleOverlap(xCenter, yCenter, radius, paddle, fieldDirection);
-    }
-
-    private BallContact paddleContact(Paddle paddle, double remaining){
-        BallContact overlap = paddleOverlap(paddle);
-        return overlap != null ? overlap
-                : BallContact.sweptPaddle(xCenter, yCenter, xSpeed, ySpeed, radius, paddle, remaining);
-    }
-
-    private BallContact wallContact(double remaining){
-        double top = playfield.top + (double) radius;
-        double bottom = playfield.bottom - (double) radius;
-        if (yCenter < top - BallContact.EPSILON){
-            return new BallContact(0, 0, 1, top - yCenter);
-        }
-        if (yCenter > bottom + BallContact.EPSILON){
-            return new BallContact(0, 0, -1, yCenter - bottom);
-        }
-        if (ySpeed != 0){
-            double plane = ySpeed < 0 ? top : bottom;
-            double time = (plane - yCenter) / ySpeed;
-            if (time >= -BallContact.EPSILON && time <= remaining){
-                return new BallContact(Math.max(0, time), 0, ySpeed < 0 ? 1 : -1, 0);
-            }
-        }
-        return null;
     }
 
     private double timeToScoringLine(){
@@ -375,15 +448,18 @@ public class Ball {
         return xSpeed * contact.normalX + ySpeed * contact.normalY < -BallContact.EPSILON;
     }
 
-    private boolean reflect(BallContact contact){
+    private boolean reflect(BallContact contact, ImpactHistory.Kind kind){
         double normalSpeed = xSpeed * contact.normalX + ySpeed * contact.normalY;
         if (normalSpeed >= -BallContact.EPSILON){
             return false;
         }
+        impacts.addContact(xCenter - contact.normalX * radius, yCenter - contact.normalY * radius, kind);
         xSpeed -= 2 * normalSpeed * contact.normalX;
         ySpeed -= 2 * normalSpeed * contact.normalY;
         return true;
     }
+
+    java.util.List<ImpactHistory.Impact> impactSnapshot() { return impacts.snapshot(); }
     /**
      * Checks whether the drawn circle overlaps a paddle.
      *
@@ -391,7 +467,7 @@ public class Ball {
      * @return whether the drawn circle overlaps the paddle
      */
     public boolean collidesWithPaddle(Paddle p){
-        return paddleOverlap(p) != null;
+        return new PaddleContactQuery(p, playfield).overlap(xCenter, yCenter, radius) != null;
     }
     /**
      * Checks the top and bottom walls of this ball's playfield.

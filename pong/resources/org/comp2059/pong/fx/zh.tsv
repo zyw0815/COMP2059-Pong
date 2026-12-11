@@ -1,0 +1,235 @@
+Main	主页
+Start →	开始 →
+Option	设置
+Info	游戏说明
+Records	对局记录
+Exit	退出
+Solo or two players · One keyboard	单人或双人，共用一副键盘
+Setup	赛前设置
+Game Mode	游戏模式
+Choose a game for this session.	选择本次对局的游戏模式。
+Classic Pong	经典 Pong
+Classic Pong (Power-ups)	经典 Pong（道具）
+Breakout / Boss	打砖块与首领战
+Breakout	打砖块
+Boss	首领
+Classic	经典
+Breakout (Solo)	打砖块（单人）
+Breakout (Co-op)	打砖块（合作）
+Boss Encounter	首领战
+Next →	下一步 →
+‹ Back	‹ 返回
+Back	返回
+Configure this match.	设置本次对局。
+Players	玩家
+Player	玩家
+Player 1	玩家 1
+Player 2	玩家 2
+Local	双人
+Computer	电脑
+Solo	单人
+Cooperative	合作
+Difficulty	难度
+Easy	简单
+Hard	困难
+Power-ups	道具
+On	开启
+Off	关闭
+Play →	开始对局 →
+Court preview	球场预览
+Opponent	对手
+Names appear in your completed game records.	完成对局后，姓名会显示在历史记录中。
+Game menu	游戏菜单
+Resume	继续比赛
+New Game	新对局
+Exit to Main Menu	返回主菜单
+Core defeated	核心已击破
+Player 1 wins	玩家 1 获胜
+Match complete	对局结束
+Result saved.	结果已保存。
+History	历史记录
+Rankings	排行榜
+Newest first · Completed games	最新在前 · 已完成对局
+Rank	名次
+Completed	完成时间
+Date	日期
+Configuration	对局配置
+Result	结果
+Active time	比赛用时
+Items off	无道具
+Items on	有道具
+items off	无道具
+items on	有道具
+Co-op	合作
+Make Pong yours.	按你的喜好设置 Pong。
+Background	背景配色
+Display	显示
+Controls	操作
+Audio	音效
+Choose a colour pairing for menus and both courts.	选择菜单与两种球场的配色。
+Player and power-up colours stay the same.	球拍和道具的颜色含义保持不变。
+Restore defaults	恢复默认
+Keep the court proportionate and the screen comfortable.	设置窗口、语言和画面效果。
+Window mode	窗口模式
+Windowed	窗口
+Fullscreen	全屏
+Fullscreen keeps the game’s original proportions.	全屏时保持原有画面比例。
+Language	语言
+Apply to every menu and message.	应用于所有菜单和界面提示。
+English	英文
+Reduce motion	减少动态效果
+Less shaking, trails and transitions.	减少震动、拖尾和过渡动画。
+Choose move keys for both game modes.	设置两种游戏模式的移动按键。
+Move up	向上移动
+Move down	向下移动
+Press a key…	请按键…
+Select a key to change it. Duplicate move keys are rejected.	点击键位即可修改，不能与其他移动键重复。
+Press a new move key. Esc cancels.	请按新的移动键，按 Esc 取消。
+Key change cancelled.	已取消修改。
+Default move keys restored.	已恢复默认移动键。
+Use a letter, number, arrow or Space. Menu keys stay reserved.	可使用字母、数字、方向键或空格；菜单确认与返回键不可修改。
+Choose which sounds play during the game.	选择游戏中需要播放的音效。
+Sound effects	游戏音效
+Master switch for your selected sounds.	所选音效的总开关。
+Effects volume	音效音量
+Use the slider or ← / → to adjust.	拖动滑块，或按 ← / → 调节。
+Sound selection	音效选择
+Mix the sounds you want.	自由组合需要的音效。
+Select to preview.	点击选中时试听。
+Button click	按钮点击
+Paddle hit	球拍击球
+Wall hit	球碰墙壁
+Brick break	砖块破碎
+Shield hit	击中护盾
+Core hit	击中核心
+Ball lost	失球
+Victory	胜利
+Could not save settings. Changes last for this session.	设置保存失败，本次修改仅在当前窗口有效。
+Move focus	切换选项
+Select	确认
+Pause	暂停
+Space	空格
+How to play	玩法说明
+Rules, controls and local records.	操作、规则与本地记录。
+Controls, pause and navigation	操作、暂停与菜单
+Rules and scoring	规则与计分
+Progression and shared lives	阶段与共享生命
+Effects and clearing	道具效果与清除
+Records & rankings	历史记录与排行榜
+Settings	设置
+Up / Down	向上 / 向下
+Scroll to read	滚动阅读
+Game history	对局历史
+Use the movement keys below. Local Classic uses both paddles; computer matches and solo Breakout use Player 1.	使用下方移动键。经典双人对局使用两支球拍；电脑对战和单人打砖块使用玩家 1。
+Use ↑ / ↓ to move through menus and Enter to confirm. Esc goes back; during play it opens or closes the pause menu.	在菜单中用 ↑ / ↓ 切换选项，按 Enter 确认、Esc 返回；比赛中按 Esc 打开或关闭暂停菜单。
+Switching to another app pauses the game and effect timers. Choose Resume and press movement keys again to continue.	切换到其他应用会暂停比赛和道具计时。选择继续比赛后，重新按下移动键即可操作。
+New Game or Retry starts over. Returning to the main menu abandons an unfinished game.	新对局或重试会从头开始；返回主菜单则放弃未完成的比赛。
+Play a single game to 11 points and win by two. At 10–10, continue until one side leads by two; there is no deuce cap.	单局决胜，先到 11 分且领先两分的一方获胜。10 平后继续比赛，直到一方领先两分，没有封顶分数。
+Choose local two-player play or a computer opponent. Easy follows the ball; Hard predicts rebounds and can still misjudge. Power-ups can be switched on for either setup.	可选择本地双人或电脑对战。简单电脑跟随球的位置，困难电脑会预判反弹，但仍可能判断失误。两种配置都可启用道具。
+Play and New Game begin with a three-second countdown while paddles are locked. After each point, the score stays visible for three seconds before the next serve; paddles can move during this wait.	开始和新对局前有三秒倒计时，期间球拍锁定。每次得分后，比分显示三秒再发下一球；这段等待中可以移动球拍。
+Defend the left side through three phases. Solo uses Player 1; in cooperative play Player 1 controls the rear paddle and Player 2 controls the front paddle. Both share progress and lives.	从左侧防守，依次完成三个阶段。单人使用玩家 1；合作时玩家 1 控制后拍、玩家 2 控制前拍，共享进度和生命。
+Phase 1 · Clear 24 shield bricks.	第一阶段 · 清除 24 块护盾砖。
+Phase 2 · Clear 22 shield bricks and avoid warned attacks.	第二阶段 · 清除 22 块护盾砖并躲避预警攻击。
+Phase 3 · Defeat the moving core with 20 HP.	第三阶段 · 击败 20 点生命的移动核心。
+Each brick is worth 10 points. A miss or an attack hit costs one of three shared lives. Clearing a phase restores one life, up to three. Victory records lives before the final recovery.	每块砖计 10 分。漏球或被攻击命中会损失一条共享生命，初始共有三条。每过一阶段恢复一条，上限三条；胜利记录使用最后一次恢复前的生命数。
+Against the core, a normal or Slow ball deals one damage and a Fast ball deals two. Retry returns to phase one.	击中核心时，普通球和减速球造成一点伤害，加速球造成两点；重试会回到第一阶段。
+Items appear near the centre and move toward either side. Collect them with a paddle. Blue gives an advantage; yellow applies a penalty, and each symbol identifies its effect.	道具从中线附近出现，向两侧移动，用球拍接取。蓝色为增益，黄色为减益，图案用于区分具体效果。
+Long / Short changes the collecting paddle to ×1.5 / ×0.5 length for six active seconds. Only the length changes; the player colour stays the same.	变长 / 缩短道具使接取者球拍变为原长的 1.5 / 0.5 倍，持续六秒有效比赛时间；只改变长度，保留玩家颜色。
+Fast / Slow charges the next paddle hit instead of changing the ball immediately. A blue or yellow outline shows the unused charge. The next hit applies ×1.5 / ×0.5 after normal rebound acceleration. The unused charge lasts for up to six active seconds.	加速 / 减速道具不会立刻改变球速，而是为接取者的下一次击球充能。蓝色或黄色描边表示待用效果；下次击球在正常加速后再乘以 1.5 / 0.5，未使用的充能最多保留六秒有效比赛时间。
+A speed effect ends after at most six active seconds or the opponent’s return. Wall contact does not restart its timer. Classic points clear all items and effects; Breakout life loss and phase changes do the same.	速度效果最多持续六秒有效比赛时间，或在对方接回球后结束；碰墙不会重置计时。经典模式每次得分、打砖块失去生命或切换阶段时，均清除道具及效果。
+In Breakout, Fast can break two shield bricks; Slow breaks none. The core still takes one damage from Slow.	打砖块中，加速球可击碎两块护盾砖，减速球不能打碎护盾砖；减速球击中核心仍造成一点伤害。
+Enter player names before Play. Only naturally completed games are saved, once per result. Individual points, abandoned games and home-page demonstrations are not saved.	开始前输入玩家姓名。仅自然结束的整局比赛会保存，每份结果只保存一次；单次得分、放弃的对局和主页演示不保存。
+History lists completed results with their date, configuration and active play time. Records are stored locally in the game’s history file. Local two-player Classic games are history-only.	历史记录显示完成日期、配置和有效比赛用时，保存在游戏的本地历史文件中。经典本地双人对局只进入历史记录。
+Computer victories rank only within matching difficulty and power-up settings: score margin first, then shorter active time.	电脑对战胜利按难度和道具设置分别排名，先比较净胜分，再比较较短的有效比赛用时。
+Boss victories rank only within matching solo/cooperative and power-up settings: lives before final recovery first, then shorter active time. Equal performance shares a rank; dates only order the display.	首领战胜利按单人 / 合作及道具设置分别排名，先比较最终恢复前的生命数，再比较较短的有效比赛用时。相同表现并列，日期仅用于显示顺序。
+If saving fails, return to Records and retry before closing the game.	保存失败时，请在关闭游戏前返回对局记录页面重试。
+Background changes menus and both courts together; player, ball and item colours keep their meaning.	背景配色同时应用于菜单和两种球场，玩家、球和道具的颜色含义保持不变。
+Display contains window preferences, language and reduced motion. English is the default; switching language updates the interface while Pong keeps its name.	显示设置包含窗口、语言和减少动态效果。默认使用英文；切换语言会更新整个界面，Pong 名称保持不变。
+Controls changes move keys for both game modes and rejects duplicates. Menu navigation keys stay fixed.	操作设置可修改两种模式的移动键，并拒绝重复键位；菜单导航键保持固定。
+Audio lets you combine nine event sounds. Selecting one previews it; deselecting is silent. Button click also applies to menu actions. Master mute or zero volume silences all sounds.	音效设置可组合九种事件音效：选中时试听，取消时静音。按钮点击音效也用于菜单操作；关闭总开关或将音量设为零后，所有音效静音。
+Choices save locally for the next visit. Restore defaults resets only the current settings category.	设置会保存在本地，下次启动继续使用；恢复默认只重置当前类别。
+Start	开始
+Play	开始对局
+Retry	重试
+GAME MENU	游戏菜单
+GAME COMPLETE	对局结束
+GO	开始
+SCORE	得分
+GET READY	准备开始
+Game complete	对局结束
+Out of lives	生命已耗尽
+Single game  ·  First to 11, win by 2	单局决胜 · 先得 11 分且领先两分
+Esc  ·  Pause	Esc  ·  暂停
+Esc  ·  Close menu	Esc  ·  关闭菜单
+Esc  ·  Main menu	Esc  ·  返回主页
+Two players	双人
+Vs Computer	对战电脑
+Power-up effects	道具效果
+Details	详细说明
+No completed games in this view yet.	此视图还没有已完成的对局。
+Retry unsaved	重试未保存结果
+Choose your game	选择游戏模式
+A classic duel on one keyboard.	共用一副键盘的经典对决。
+Breakout / Boss Challenge	打砖块与首领挑战
+Two players or vs computer	双人或对战电脑
+Solo or cooperative boss encounter	单人或合作挑战首领
+Break the shield. Face the core.	击破护盾，挑战核心。
+Slate	岩灰
+Midnight	午夜
+Forest	森林
+Plum	梅紫
+Ocean	海洋
+Burgundy	酒红
+Cocoa	可可
+Graphite	石墨
+Selected	已选
+Won	胜利
+Lost	失败
+Boss  ·  Shielded	首领 · 护盾保护中
+Move: Q / A	移动：Q / A
+Rear: Q / A     Front: ↑ / ↓	后拍：Q / A     前拍：↑ / ↓
+PHASE 2  ·  SHIELDS REFORMING	第二阶段 · 护盾重组
+PHASE 3  ·  CORE EXPOSED	第三阶段 · 核心暴露
+Use 1–24 characters per player name.	每位玩家的姓名请输入 1–24 个字符。
+Settings could not be saved. Changes last for this session.	设置保存失败，本次修改仅在当前窗口有效。
+Background preference could not be read; using Slate.	无法读取背景设置，已使用岩灰。
+Settings could not be read; defaults were restored.	无法读取设置，已恢复默认。
+Some settings could not be read; defaults were restored.	部分设置无法读取，已恢复默认。
+History could not be read. Check data-folder permissions.	无法读取历史记录，请检查数据目录权限。
+Result saved to local history.	结果已保存到本地历史。
+Victories only · Equal performance shares a rank.	仅显示胜利 · 相同表现并列
+Full screen keeps the original court proportions.	全屏时保持球场原有比例。
+This key is reserved or already used.	该键为保留键或已被使用。
+Saved for this session; retry before closing.	本次结果尚未保存，请在关闭前重试。
+Page	页
+Scroll: wheel / PgUp / PgDn	滚动：滚轮 / PgUp / PgDn
+Set up your match	设置本次对局
+Match preview	对局预览
+Encounter preview	挑战预览
+Three phases. One encounter.	三个阶段，一次挑战。
+View effect details	查看道具说明
+Long	变长
+Short	缩短
+Fast	加速
+Slow	减速
+CORE	核心
+SHIELD	护盾
+3 shared lives · 3 phases\nClear a phase: +1 life (max 3).	3 条共享生命 · 3 个阶段\n每过一阶段恢复 1 条生命（上限 3 条）。
+Not saved. Open Records to retry.	结果未保存，请前往对局记录重试。
+Audio is unavailable on this device.	当前设备无法播放音效。
+Long / short paddle: ×1.5 / ×0.5 for 6 active seconds.\n\nFast / slow shots charge your next hit for up to 6 active seconds. The shot ends after 6 active seconds or when the opponent returns it; walls retain it. Fast can reach 1170 px/s.\n\nScoring clears all pickups and effects. Pause freezes effect timers. Active Fast balls are blue; Slow balls are yellow; ordinary balls are white.	球拍变长 / 缩短：长度变为 1.5 / 0.5 倍，持续六秒有效比赛时间。\n\n加速 / 减速道具为下一次击球充能，充能最多保留六秒。击球后速度效果最多持续六秒，或在对手接回后结束；碰墙不会重置效果。加速球最高可达 1170 像素/秒。\n\n每次得分清除道具及效果；暂停冻结道具计时。加速球为蓝色，减速球为黄色，普通球为白色。
+Long / short paddle: ×1.5 / ×0.5 for 6 active seconds.\n\nFast / slow shots charge your next hit for up to 6 active seconds; an active shot lasts at most 6 active seconds. Fast breaks two shield bricks, then rebounds at normal speed. Slow breaks no shield bricks and rebounds at normal speed on contact. Core damage: normal 1, fast 2, slow 1.\n\nShield drops: every three bricks. Core drops: every six active seconds. A miss or hazard hit clears effects; pause freezes their timers. Active Fast balls are blue; Slow balls are yellow; ordinary balls are white.	球拍变长 / 缩短：长度变为 1.5 / 0.5 倍，持续六秒有效比赛时间。\n\n加速 / 减速为下次击球充能，最多保留六秒，击球后的效果也最多持续六秒。加速可击碎两块护盾砖后恢复普通速度；减速不能击碎护盾砖，接触后恢复普通速度。核心伤害为普通 1、加速 2、减速 1。\n\n每击碎三块砖掉落道具；核心阶段每六秒有效比赛时间掉落道具。失球或被攻击命中会清除效果；暂停冻结计时。加速球为蓝色，减速球为黄色，普通球为白色。
+Local files: history.csv and settings.properties. Development uses pong/data; packaged games use your system's Pong user-data folder.	本地文件：history.csv 和 settings.properties。开发版使用 pong/data；打包版使用系统的 Pong 用户数据目录。
+Player 1 name	玩家 1 姓名
+Player 2 name	玩家 2 姓名
+Breakout encounter illustration; shields and Boss on the right	打砖块挑战示意图，护盾与首领位于右侧
+Independent automatic Classic Pong demonstration	独立的经典 Pong 自动演示
+Next	下一步
+Static Breakout court preview	静态打砖块球场预览
+Static Classic Pong court preview	静态经典 Pong 球场预览
+Power-up	获得道具
+Long paddle	球拍变长
+Short paddle	球拍缩短
+Fast shot	加速击球
+Slow shot	减速击球
+Moving a paddle during contact carries the ball vertically: moving with its vertical flight strengthens it, while moving against it reduces or reverses it. A paddle held against the court edge without moving adds no carry. This applies to all game modes; existing speed limits and power-up scaling still apply.	球拍在击球时的实际移动会带动球的纵向速度：同向移动会加强，反向移动会削弱或改变方向。球拍贴住边界且未真正移动时不会产生这一效果。所有模式共用这条规则，原有球速上限和道具倍率仍然生效。

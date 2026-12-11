@@ -10,6 +10,12 @@ Import `pong/pom.xml` in IntelliJ IDEA and select JDK 26 for the project and Mav
 
 The [test plan](Plan/test-plan.md) gives the build and launch steps and records the test cases and results.
 
+## Packaged Game
+
+Portable game ZIPs include Java and JavaFX. On Windows x64, extract the whole ZIP and open `Pong/Pong.exe`; keep its adjacent directories. On macOS, choose the Apple Silicon or Intel build, extract it and open `Pong.app`. These packages are not developer-signed/notarized, so OS security confirmation may be required.
+
+Packaged history and preferences are stored in `%LOCALAPPDATA%/Pong` on Windows (with a user-home fallback) or `~/Library/Application Support/Pong` on macOS. Development launches still use `pong/data`; existing development saves are not migrated automatically.
+
 ## Team
 
 | Name | University email | Main responsibilities |

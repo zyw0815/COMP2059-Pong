@@ -8,9 +8,10 @@ public class Paddle {
     static final int DEFAULT_HEIGHT = 110;
 
     private final int width;
-    private final int height;
+    private int height;
     private int x;
     private int y;
+    private double resizeRemainder;
     private PlayfieldBounds playfield = PlayfieldBounds.UNINITIALIZED;
     private boolean enabled = true;
 
@@ -20,7 +21,7 @@ public class Paddle {
     }
 
     /**
-     * Creates a paddle with fixed dimensions at the specified location.
+     * Creates a paddle with original dimensions at the specified location.
      *
      * @param width width in pixels
      * @param height height in pixels
@@ -44,6 +45,7 @@ public class Paddle {
     public void setLocation(int xLoc, int yLoc) {
         x = xLoc;
         y = yLoc;
+        resizeRemainder = 0;
     }
 
     /**
@@ -69,6 +71,16 @@ public class Paddle {
 
     int getHeight() {
         return height;
+    }
+
+    void resize(int nextHeight) {
+        if (nextHeight == height) return;
+        double center = y + height / 2.0 + resizeRemainder;
+        height = nextHeight;
+        int top = (int) Math.round(center - nextHeight / 2.0);
+        y = Math.max(playfield.top, Math.min(top, Math.max(playfield.top, playfield.bottom - height)));
+        // Retain the half-pixel center hidden by an odd whole-pixel height.
+        resizeRemainder = y == top ? center - (y + height / 2.0) : 0;
     }
 
     double getMinX() {
@@ -123,7 +135,9 @@ public class Paddle {
     public void move(int distance) {
         if (enabled) {
             int lowestTop = Math.max(playfield.top, playfield.bottom - height);
-            y = Math.max(playfield.top, Math.min(y + distance, lowestTop));
+            int requested = y + distance;
+            y = Math.max(playfield.top, Math.min(requested, lowestTop));
+            if (y != requested) resizeRemainder = 0;
         }
     }
 
