@@ -19,6 +19,12 @@
 
 Merge the accepted stage into `main`, wait for its CI, and only then push the intended release tag. Creating a branch or pushing an ordinary development change does not publish a game.
 
+## Release checks
+
+1. After pushing the intended tag, confirm the tagged workflow succeeds and the Release contains all three platform ZIPs and `SHA256SUMS.txt`.
+2. Download the appropriate ZIP and compare its SHA-256 digest with the published checksum before opening the game.
+3. Retain the workflow logs and Release assets as the release-operation record. These checks do not require a follow-up test-plan or MR documentation commit.
+
 ## Launcher and version metadata
 
 The native launcher embeds `-Dpong.packaged=true`, resolves the linked JavaFX modules and enables their native access. The package includes its Java runtime, fonts and their OFL notices, translated help, CSS and all nine sound assets. The CI smoke driver and its test data are not shipped.
