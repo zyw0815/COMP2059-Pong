@@ -18,7 +18,7 @@ mvn javafx:run
 
 In IDEA, the same steps are available under Maven **Lifecycle → clean/test** and **Plugins → javafx → javafx:run**. The entry point is `org.comp2059.pong.fx.FxPongApplication`. Although the compiler targets Java 8, the JavaFX application cannot run on JDK 8.
 
-Player 1 moves with **W/S**, and Player 2 uses **↑/↓** by default. Navigate menus with **↑/↓**, **Enter** and **Esc**. Esc pauses play, as does switching focus to another application. Classic is first to 11, winning by two. INFO explains every mode and item.
+Default movement keys are **Q/A** (up/down) for Player 1 and **↑/↓** for Player 2. Change them under **OPTION → Controls**; the same bindings apply to Classic and Breakout/Boss. Navigate menus with **↑/↓**, **Enter** and **Esc**. Esc pauses play, as does switching focus to another application. Classic is first to 11, winning by two. INFO explains every mode and item.
 
 Portable ZIPs use [`jpackage`][packaging] to bundle Java and JavaFX. On Windows x64, extract the whole archive and open `Pong/Pong.exe`. Keep its adjacent directories. On macOS, choose the Apple Silicon or Intel build and open `Pong.app`. Packages are unsigned and not notarized.
 
