@@ -250,7 +250,7 @@ Yiwei Zhang owns the complete P09.4 delivery: model rules, countdowns, SCORE and
 
 Computer behaviour, cooperation, levels, boss design, storage presentation and other UI can be implemented directly, followed by the retained suite, necessary additional coverage and affected desktop checks. P11.1 reuses and reruns the accepted effect checks; do not manufacture a second TDD history for unchanged logic. Layout, colours and animation use visual/GUI checks. Extending TDD scope requires agreement. Concrete new cases are expanded on the active task branch; preserve existing TC IDs and historical results.
 
-**Schedule.** M05 now ends on 10 December. Its three tasks run sequentially; completion is established by actual acceptance, not the calendar. M06 ZIP verification/demonstration starts after P12.1, planned for 11–12 December; final M07 documentation/submission remains planned for 13–14 December.
+**Schedule.** M05 now ends on 10 December. Its three tasks run sequentially; completion is established by actual acceptance, not the calendar. M06 source-ZIP verification and final documentation follow P12.1, planned for 11–12 December. M07 video production and final submission are planned for 13–14 December. On 12 December, the remaining work was regrouped into two issues per milestone so that reviewed documentation precedes the completed demonstration.
 
 ### Exit criteria
 
@@ -259,7 +259,70 @@ Computer behaviour, cooperation, levels, boss design, storage presentation and o
 - All five additions are individually demonstrable, including both computer difficulties with and without items, local two-player item play, solo/cooperative Breakout and the boss. Original local two-player Pong remains playable without items.
 - History covers the agreed completed results; rankings compare compatible configurations; CSV failures do not interrupt play or duplicate/lose valid completed records.
 - The clean Maven suite, CI, strict Javadoc and full production/test scans meet the recorded rules and thresholds; justified exceptions are explicit. Both members record affected runtime and lifecycle checks on their own computers. Historical checks are not relabelled as execution of new features.
-- P12.1 consolidates actual feature/pattern scope, limitations, contributions and verification and freezes the M05 candidate for P13.1 three-environment ZIP checks. Final class diagram, Javadocs, README and video remain in M06/M07; optional polish does not replace mandatory acceptance.
+- P12.1 consolidates actual feature/pattern scope, limitations, contributions and verification and freezes the M05 candidate for P13.1 three-environment ZIP checks. P13.2 completes the class diagram, Javadocs, README and shared plans in M06. P14.1 produces the video and P14.2 checks final delivery in M07; optional polish does not replace mandatory acceptance.
+
+### Outcome
+
+M05 was accepted and integrated into main on 11 December 2026. The [shared test plan](test-plan.md) retains the consolidated feature acceptance and the original dates and scope of automated, macOS and Windows results. The accepted game remains the candidate for the separate P13.1 source-ZIP verification; M05 acceptance does not mark that check as executed.
+
+## [M06] Cross-platform verification and final documentation
+
+**Planned dates:** 11–12 December 2026
+
+### Goal
+
+Verify the accepted M05 candidate from one school GitLab source ZIP across macOS, Windows and a laboratory desktop, and complete all project documentation for the same candidate.
+
+### Planned work
+
+- Zihui Zeng owns P13.1: organise the three-environment source-ZIP checks, consolidate the actual results and resolve blocking failures. Yiwei Zhang reviews the evidence. Each result identifies its actual executor.
+- Yiwei Zhang owns P13.2: finalise README, the high-level class diagram PDF, IDE-generated Javadocs, the project plan, test evidence and actual design/contribution references. Zihui Zeng reviews the complete documentation.
+
+### Tasks and issues
+
+| Task | Issue | Scope | Assignment and review |
+| --- | --- | --- | --- |
+| P13 | [P13.1] Validate one school GitLab ZIP across three environments | Extract, build, test and play one candidate source ZIP on macOS, Windows and a laboratory desktop. Verify supported modes, resources, settings/history persistence and lifecycle behaviour. Record actual executors, environments, commands and results under TC-013; reproduce and recheck blockers. | **Assignee:** Zihui Zeng organises execution and consolidates the three-environment results. **Reviewer:** Yiwei Zhang reviews the evidence. Each participant records only checks they actually perform. |
+| P13 | [P13.2] Finalise and verify all project documentation | Complete README, the high-level class diagram PDF in `diagram/`, IDE-generated Javadocs in `javadocs/`, the project plan and consolidated test evidence. Check real design/contribution references, formats, links and the README word limit. | **Assignee:** Yiwei Zhang prepares and consolidates all project documentation. **Reviewer:** Zihui Zeng checks it against the candidate and actual evidence. |
+
+P13.1 starts from the accepted M05 candidate. P13.2 documentation preparation can proceed alongside it, but its final test summary depends on the actual P13.1 results. Coordinate edits to the [shared test plan](test-plan.md): P13.1 records the checks and P13.2 consolidates them without changing the executor, date or tested scope. Retain TC-013 as Planned / Not run until it is actually executed and accepted.
+
+### Exit criteria
+
+- The same candidate source ZIP has been extracted, built, tested and played in all three environments. TC-013 records actual environments, commands, resource loading, persistence and runtime results; blocking failures are resolved and reviewed.
+- README, diagram/ and javadocs/ are complete, readable and consistent with the candidate. README meets the 1,000-word limit, excluding test cases and tables, and retains meaningful test information.
+- The shared plans preserve real execution dates, environments, authorship and historical evidence. Documentation and actual contributions have been reviewed by Zihui Zeng.
+- The verified candidate and completed documentation are ready for P14.1 video production and P14.2 final delivery checks.
+
+## [M07] Demonstration video and final submission
+
+**Planned dates:** 13–14 December 2026
+
+### Goal
+
+Produce the assessed demonstration using the M06-verified candidate and documentation, then check every final coursework deliverable and submission requirement.
+
+### Planned work
+
+- Yiwei Zhang owns P14.1 and records the screen demonstration and narration. Zihui Zeng checks content accuracy, edits the footage and adds synchronised full subtitles; Yiwei reviews the final video.
+- Zihui Zeng owns P14.2: check the final school GitLab candidate, repository permissions, assessment branches, file formats, deliverable access and submission readiness. Yiwei Zhang reviews the final checks; both students complete their required declaration and submission actions.
+
+### Tasks and issues
+
+| Task | Issue | Scope | Assignment and review |
+| --- | --- | --- | --- |
+| P14 | [P14.1] Record, edit and review the assessed demonstration | Record gameplay and engineering explanations using the M06-verified candidate and completed documentation. Cover Git, maintenance/refactoring, MVC and five OO patterns, five additions, documentation/testing, actual contributions and the required use declaration. Export a reviewed MP4 of no more than ten minutes to `video/`. | **Assignee:** Yiwei Zhang prepares and records the screen demonstration and narration. **Contributor:** Zihui Zeng checks content accuracy, edits the footage and adds full synchronised subtitles. Yiwei reviews the final export; both confirm accuracy. |
+| P14 | [P14.2] Verify all final coursework deliverables and submission readiness | Check the final school repository, teacher permissions, retained assessment branches, all deliverable formats/paths and access, final source-ZIP consistency, declaration form and required submission status. Revalidate affected runtime inputs if changed after M06. | **Assignee:** Zihui Zeng consolidates the final checks and outstanding items. **Reviewer:** Yiwei Zhang reviews the candidate, deliverables and actual submission status. Both students sign and complete their required submission actions. |
+
+P14.1 uses accepted P13.1 results and reviewed P13.2 documentation. Gameplay and Git footage may be captured earlier; the completed video must match the final candidate and documents. P14.2 preliminary checks can start earlier, but final acceptance depends on P13.1, P13.2 and P14.1. Resolve blockers and check actual submission status before closing the task. The team target is 14 December 2026 at 10:00 China Standard Time; the official deadline is 12:00 that day.
+
+### Exit criteria
+
+- A reviewed MP4 in video/ lasts no longer than ten minutes, plays correctly and has readable visuals, clear narration and accurate full subtitles. It explains gameplay, Git usage, maintenance/refactoring, MVC and the five OO patterns, five additions, documentation/testing and actual contributions.
+- The video and declaration form accurately declare any permitted GenAI use as required by the coursework issue sheet.
+- The final school GitLab project is Private, both specified teachers are Maintainers, assessment branches are retained and all required files are accessible in the prescribed folders and formats.
+- The final source, build configuration and runtime resources are compared with the M06-tested candidate. Any changed behaviour or runtime inputs receive affected revalidation; unresolved blocking failures prevent completion.
+- Both students have signed the declaration form and the required Moodle submission status is checked. Yiwei Zhang reviews the final deliverables and actual submission status by the team target of 14 December at 10:00 China Standard Time, ahead of the course deadline at 12:00.
 
 ## Maintaining this plan
 
