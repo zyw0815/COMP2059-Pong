@@ -1,10 +1,10 @@
 # AE2DMS-CW-20721596-20721430
 
-[Run Pong](#run-pong) · [Bug fixes](#bug-fixes) · [Refactoring](#refactoring) · [Design patterns](#design-patterns) · [Additions](#additions) · [Testing](#testing) · [Team](#team) · [References](#references)
+[1. Run Pong](#1-run-pong) · [2. Bug fixes](#2-bug-fixes) · [3. Refactoring](#3-refactoring) · [3.3 Design patterns](#33-design-patterns) · [4. Additions](#4-additions) · [5. Testing](#5-testing) · [6. Team](#6-team) · [7. References](#7-references)
 
 Play Classic Pong head-to-head or team up in Breakout.
 
-## Run Pong
+## 1. Run Pong
 
 In IntelliJ IDEA, import [`pong/pom.xml`](pong/pom.xml). Set both project and Maven runner to JDK 26. From the repository root (Maven 3.9.16):
 
@@ -17,7 +17,7 @@ mvn javafx:run
 Choose **Start → Classic Pong → Next**. Select **Local**, disable **Power-ups**, then press **Play**. Up/down: **Q/A** (Player 1), **↑/↓** (Player 2). **Esc** pauses.
 
 <details>
-<summary>Builds, settings and saves</summary>
+<summary>1.1 Builds, settings and saves</summary>
 
 Extract the full ZIP. [Packages][packaging] include Java and JavaFX. They are unsigned; macOS builds are unnotarised.
 
@@ -35,7 +35,7 @@ Extract the full ZIP. [Packages][packaging] include Java and JavaFX. They are un
 
 </details>
 
-## Bug fixes
+## 2. Bug fixes
 
 The [right paddle was invisible](Plan/m01-baseline.md#observed-behaviour), but [key-handler tests](Plan/test-plan.md#p054-evidence-review) showed it moved. Aligned shots scored before contact, pointing to placement rather than rendering.
 
@@ -56,59 +56,73 @@ Legacy repairs below are from M03; the Fast regression is from P11.1.
 | [TC-004.15 and .17](Plan/test-plan.md#p068-regression-checks) · Oversized paddle; four-pixel paddle in six pixels | First moved from y=20 to 15. Second stuck at 21. | `Paddle.move` checked clearance before clamping. | First stayed at 20. Second reached 20 or 22. |
 | [TC-018.12](Plan/test-plan.md#p111-fast-budget-across-uncharged-returns-9-december-2026) · After one brick, return from either cooperative paddle.<br>No fresh Fast charge: expect 20 points total. Fresh charge: expect 30. | Both paddles gave 30 points without a fresh charge, exceeding the two-brick limit. Fresh-charge controls gave the expected 30. | Every return renewed the allowance. Zihui changed [`BreakoutSession.chargeFlight`](pong/src/org/comp2059/pong/breakout/BreakoutSession.java) so only a fresh charge resets it. | No fresh charge: 20. Fresh charge: 30, with either paddle. Yiwei [repeated all four inputs on macOS](Plan/test-plan.md#p111-macos-fast-boundary-follow-up-reported-on-9-december). All 320 checks passed on each platform. |
 
-## Refactoring
+## 3. Refactoring
+
+### 3.1 Model refactoring
 
 [Resetting another court](Plan/test-plan.md#session-isolation) triggered both boundary checks on a stationary ball. `Ball` and `Paddle` shared static edges. We [isolated each game][parnas] with immutable [`PlayfieldBounds`](pong/src/org/comp2059/pong/PlayfieldBounds.java) per [`GameSession`](pong/src/org/comp2059/pong/GameSession.java). Both checks then stayed false.
 
 Sonar measured [cognitive complexity][sonar] of 20 for [`Ball.advanceTick`](pong/src/org/comp2059/pong/Ball.java) and 38 for `BallContact.sweptPaddle`. We [extracted scoring decisions][refactoring] and moved geometry into [`BallContact.PaddleSweep`](pong/src/org/comp2059/pong/BallContact.java). In the [follow-up scan](Plan/test-plan.md#p075-cleanup-and-static-analysis-checks), no method exceeded 15.
 
-### JavaFX and MVC
+### 3.2 JavaFX and MVC
 
 Yiwei extracted game rules from Swing's `PongTable`. Zihui connected JavaFX to the [same model][mvc] so we could [compare both interfaces](Plan/test-plan.md#p075-swing-retirement-and-coverage-migration).
 
 [`MatchScore`](pong/src/org/comp2059/pong/MatchScore.java) keeps play open at [11:10](Plan/test-plan.md#p094-scoring-countdown-and-ball-feel-checks) because winning requires a two-point lead. [`PongSessionController`](pong/src/org/comp2059/pong/control/PongSessionController.java) delays the next serve until three seconds have elapsed and SCORE has disappeared. [`PongView`](pong/src/org/comp2059/pong/fx/PongView.java) renders snapshots, so repainting cannot score twice.
 
-### Design patterns
+### 3.3 Design patterns
 
-**Strategy.** [`WallContactQuery`](pong/src/org/comp2059/pong/WallContactQuery.java) and [`PaddleContactQuery`](pong/src/org/comp2059/pong/PaddleContactQuery.java) calculate different intersections through [`ContactQuery.find`](pong/src/org/comp2059/pong/ContactQuery.java). `Ball` alone [orders contacts](pong/test/org/comp2059/pong/ContactQueryTest.java), at the cost of three query objects per moving tick.
+#### 3.3.1 Strategy
 
-**Observer.** `GameSession` handles registration, notification and removal. To avoid false SCORE popups, [`ScoreObserver`](pong/src/org/comp2059/pong/ScoreObserver.java) receives [resets](pong/test/org/comp2059/pong/ScoreObserverTest.java) while [`RoundObserver`](pong/src/org/comp2059/pong/RoundObserver.java) receives only [completed rallies](pong/test/org/comp2059/pong/RallyObserverTest.java). Pages must unsubscribe on close.
+[`WallContactQuery`](pong/src/org/comp2059/pong/WallContactQuery.java) and [`PaddleContactQuery`](pong/src/org/comp2059/pong/PaddleContactQuery.java) calculate different intersections through [`ContactQuery.find`](pong/src/org/comp2059/pong/ContactQuery.java). `Ball` alone [orders contacts](pong/test/org/comp2059/pong/ContactQueryTest.java), at the cost of three query objects per moving tick.
 
-**Adapter.** [`FxInputAdapter`](pong/src/org/comp2059/pong/fx/FxInputAdapter.java) translates JavaFX keys into [`PaddleInput`](pong/src/org/comp2059/pong/control/PaddleInput.java) actions. It [clears held keys](pong/test/org/comp2059/pong/fx/FxInputAdapterTest.java) on focus loss to prevent unintended movement.
+#### 3.3.2 Observer
 
-**Factory Method.** [`ScreenCreator.show`](pong/src/org/comp2059/pong/fx/FxPongApplication.java) detaches the old page before creating its replacement. Each destination needs a creator: `GameScreenCreator` and `NavigationScreenCreator` override `createPage(Stage)` to supply [`GamePage`](pong/src/org/comp2059/pong/fx/GamePage.java) and [`NavigationPage`](pong/src/org/comp2059/pong/fx/NavigationPage.java) respectively.
+`GameSession` handles registration, notification and removal. To avoid false SCORE popups, [`ScoreObserver`](pong/src/org/comp2059/pong/ScoreObserver.java) receives [resets](pong/test/org/comp2059/pong/ScoreObserverTest.java) while [`RoundObserver`](pong/src/org/comp2059/pong/RoundObserver.java) receives only [completed rallies](pong/test/org/comp2059/pong/RallyObserverTest.java). Pages must unsubscribe on close.
 
-**Template Method.** Every [`FxPage`](pong/src/org/comp2059/pong/fx/FxPage.java) is single-use. Its final `show` and `close` methods call page-specific `bind` and `release` hooks in order. [Repeated closes](Plan/test-plan.md#p091-macos-refactoring-checks) released resources only once.
+#### 3.3.3 Adapter
+
+[`FxInputAdapter`](pong/src/org/comp2059/pong/fx/FxInputAdapter.java) translates JavaFX keys into [`PaddleInput`](pong/src/org/comp2059/pong/control/PaddleInput.java) actions. It [clears held keys](pong/test/org/comp2059/pong/fx/FxInputAdapterTest.java) on focus loss to prevent unintended movement.
+
+#### 3.3.4 Factory Method
+
+[`ScreenCreator.show`](pong/src/org/comp2059/pong/fx/FxPongApplication.java) detaches the old page before creating its replacement. Each destination needs a creator: `GameScreenCreator` and `NavigationScreenCreator` override `createPage(Stage)` to supply [`GamePage`](pong/src/org/comp2059/pong/fx/GamePage.java) and [`NavigationPage`](pong/src/org/comp2059/pong/fx/NavigationPage.java) respectively.
+
+#### 3.3.5 Template Method
+
+Every [`FxPage`](pong/src/org/comp2059/pong/fx/FxPage.java) is single-use. Its final `show` and `close` methods call page-specific `bind` and `release` hooks in order. [Repeated closes](Plan/test-plan.md#p091-macos-refactoring-checks) released resources only once.
 
 With these [five patterns][patterns], [132 existing and 23 new tests passed](Plan/test-plan.md#p091-macos-refactoring-checks). We replayed 30,000 starting states for two ticks each. Position, velocity and scoring line matched the earlier build in all 60,000 states.
 
-## Additions
+## 4. Additions
 
-### 1. Computer opponent
+### 4.1 Computer opponent
 
 Both levels share a [110 ms delay and 600 px/s limit](pong/test/org/comp2059/pong/control/ComputerOpponentTest.java). Easy tracks the ball's height. Hard [predicts its arrival][steering] after wall rebounds. To prevent jitter, we sample its [10% chance of error](pong/src/org/comp2059/pong/control/ComputerOpponent.java) once per approach.
 
-### 2. Same-side cooperation
+### 4.2 Same-side cooperation
 
 Teammates share three lives. The rear paddle (Q/A) covers misses. Its returns [pass through](Plan/test-plan.md#p111-breakout-and-boss-checks) the forward paddle (↑/↓) so teammates cannot block each other.
 
-### 3. Power-ups
+### 4.3 Power-ups
 
 [Grow and Shrink](pong/test/org/comp2059/pong/PowerUpEffectsTest.java) resize paddles for six active seconds. [Fast and Slow](pong/test/org/comp2059/pong/GameSessionPowerUpTest.java) affect the next hit, so collecting Fast preserves Grow without accelerating a ball in flight.
 
-### 4. Brick challenge
+### 4.4 Brick challenge
 
 Clear 24 bricks, then 22. Two gaps in the second shield open new angles. [Fast breaks up to two bricks](pong/test/org/comp2059/pong/breakout/BreakoutSessionTest.java) per charge; Slow breaks none.
 
-### 5. Three-phase Boss
+### 4.5 Three-phase Boss
 
 The [Boss](pong/src/org/comp2059/pong/breakout/BreakoutSession.java) starts shielded, then moves and fires. Exposing its 20 HP core shortens the red warning from one second to 0.7 seconds. Fast deals double damage.
 
-## Testing
+## 5. Testing
+
+### 5.1 Testing strategy
 
 [JUnit Jupiter 5.13.4][junit] unit tests guard against regressions in collisions and scoring. Integration tests cover rallies and persistence. See the [test plan](Plan/test-plan.md).
 
-### Test-driven development (TDD)
+### 5.2 Test-driven development (TDD)
 
 We used [TDD][tdd] selectively. At 11:10, “first to eleven” and “win by two” disagree.
 
@@ -119,7 +133,7 @@ We used [TDD][tdd] selectively. At 11:10, “first to eleven” and “win by tw
 | [P10.1 · 8 Dec](Plan/test-plan.md#p101-final-rule-development-checks) · effects and collection | The effect tests failed to compile until the API existed. The session tests then exposed missing integration methods at compile time. | 13 effect checks passed, followed by 26 session checks. | Clean suites grew from 190 to 203 and then 229 passes. We tested the computer opponent and UI after implementing them. |
 | [P12.1 · 11 Dec](Plan/test-plan.md#p121-macos-verification-11-december-2026) · save once | Replaying the test-only checkpoint gave three assertion failures in four runnable tests. | The same four passed with atomic save and retry. | 411 passed. This repeated the earlier development sequence. |
 
-### Environment and results
+### 5.3 Environment and results
 
 [M05 source ZIP, 12 December 2026](Plan/test-plan.md#p131-source-zip-verification-12-december-2026): no failures, errors or skips.
 
@@ -129,12 +143,12 @@ We used [TDD][tdd] selectively. At 11:10, “first to eleven” and “win by tw
 | B | Zihui Zeng | Windows 11 x64, Temurin 26.0.2.1 | 433/433 | 0 / 0 |
 | C | Zihui Zeng | Laboratory Windows 11 Education x64, Oracle 26.0.1 | 433/433 | 0 / 0 |
 
-### Automated test cases
+### 5.4 Automated test cases
 
 Run A: 40 classes, 326 methods. A001–A433 link to tests and summarise passing assertions.
 
 <details>
-<summary>Core: ball, contacts and paddles (125)</summary>
+<summary>5.4.1 Core: ball, contacts and paddles (125)</summary>
 
 | Test class | Cases | Shared setup and notation |
 | --- | --- | --- |
@@ -299,7 +313,7 @@ Run A: 40 classes, 326 methods. A001–A433 link to tests and summarise passing 
 </details>
 
 <details>
-<summary>Core: sessions, scores and effects (92)</summary>
+<summary>5.4.2 Core: sessions, scores and effects (92)</summary>
 
 | Test class | Cases | Shared setup and notation |
 | --- | --- | --- |
@@ -427,7 +441,7 @@ Run A: 40 classes, 326 methods. A001–A433 link to tests and summarise passing 
 </details>
 
 <details>
-<summary>Controls, timing and opponents (82)</summary>
+<summary>5.4.3 Controls, timing and opponents (82)</summary>
 
 | Test class | Cases | Shared setup and notation |
 | --- | --- | --- |
@@ -549,7 +563,7 @@ Run A: 40 classes, 326 methods. A001–A433 link to tests and summarise passing 
 </details>
 
 <details>
-<summary>Breakout, cooperation and Boss (65)</summary>
+<summary>5.4.4 Breakout, cooperation and Boss (65)</summary>
 
 | Test class | Cases | Shared setup and notation |
 | --- | --- | --- |
@@ -634,7 +648,7 @@ Run A: 40 classes, 326 methods. A001–A433 link to tests and summarise passing 
 </details>
 
 <details>
-<summary>JavaFX, menus and sound (37)</summary>
+<summary>5.4.5 JavaFX, menus and sound (37)</summary>
 
 | Test class | Cases | Shared setup and notation |
 | --- | --- | --- |
@@ -719,7 +733,7 @@ Run A: 40 classes, 326 methods. A001–A433 link to tests and summarise passing 
 </details>
 
 <details>
-<summary>History, storage and rankings (32)</summary>
+<summary>5.4.6 History, storage and rankings (32)</summary>
 
 | Test class | Cases | Shared setup and notation |
 | --- | --- | --- |
@@ -774,7 +788,7 @@ Run A: 40 classes, 326 methods. A001–A433 link to tests and summarise passing 
 
 </details>
 
-### Desktop and cross-platform checks
+### 5.5 Desktop and cross-platform checks
 
 | Run | Procedure | Expected result | Actual result |
 | --- | --- | --- | --- |
@@ -783,7 +797,7 @@ Run A: 40 classes, 326 methods. A001–A433 link to tests and summarise passing 
 | B · Persistence | Save one result, quit and relaunch. Check settings and history. | No lost settings or duplicate records. | One record remained. Both files were byte-identical. Unchanged gameplay uses the [11 December observations](Plan/test-plan.md#p121-independent-windows-verification-11-december-2026). |
 | C · Physical play | Extract the ZIP on a lab desktop. Run Classic and Boss with items off/on. Switch focus, complete games and restart. | Controls recover, play pauses, results survive restart and only eligible victories rank. | Zihui observed normal play, completion, rankings and restart. Maven was missing from PATH; calling portable Maven by its full path resolved this before compilation. |
 
-## Team
+## 6. Team
 
 We [reviewed each other's work](Plan/plan.md) before merging into `develop`.
 
@@ -792,7 +806,7 @@ We [reviewed each other's work](Plan/plan.md) before merging into `develop`.
 | **Yiwei Zhang**<br>[scyyz45@nottingham.edu.cn](mailto:scyyz45@nottingham.edu.cn) | Session model, collisions, scoring, computer opponent, items, records, settings, integration and documentation | Repeated Zihui's JavaFX and Boss checks on macOS, including [four solo/cooperative configurations](Plan/test-plan.md#p111-macos-four-configuration-completion-repeat-reported-on-9-december). |
 | **Zihui Zeng**<br>[scyzz22@nottingham.edu.cn](mailto:scyzz22@nottingham.edu.cn) | Maven setup, input and window fixes, JavaFX migration, navigation, Breakout, Boss encounters and three-environment test coordination | Reviewed the [five pattern changes](Plan/test-plan.md#p091-windows-verification-and-independent-review) that Yiwei integrated and repeated the page replacement and scoring checks on Windows. |
 
-## References
+## 7. References
 
 1. Gamma et al. (1994). [*Design Patterns*][patterns].
 2. Fowler (2018). [*Refactoring*][refactoring], 2nd ed.
