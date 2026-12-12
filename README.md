@@ -2,11 +2,11 @@
 
 ## Overview
 
-The supplied Swing Pong was maintained and migrated to JavaFX, retaining playable local two-player Pong. The original implementation remains in Git history. Production code, tests and resources are in [`pong/src/`](pong/src/), [`pong/test/`](pong/test/) and [`pong/resources/`](pong/resources/). The [project plan](Plan/plan.md) records responsibilities and milestone acceptance.
+This project updates the supplied Swing Pong game to JavaFX and retains local two-player play. The original implementation remains in Git history. Production code, tests and resources are in [`pong/src/`](pong/src/), [`pong/test/`](pong/test/) and [`pong/resources/`](pong/resources/). The [project plan](Plan/plan.md) records team responsibilities and milestone acceptance.
 
 ## Build, test and play
 
-Use **JDK 26** and Maven **3.9.16**, with dependencies downloaded on the first build. Import [`pong/pom.xml`](pong/pom.xml) in IntelliJ IDEA; set both Project SDK and Maven Runner JRE to JDK 26. Maven resolves JavaFX **26.0.2** and JUnit Jupiter **5.13.4**.
+Build with **JDK 26** and Maven **3.9.16**. Maven downloads dependencies on the first build. Import [`pong/pom.xml`](pong/pom.xml) in IntelliJ IDEA, and set both Project SDK and Maven Runner JRE to JDK 26. Maven resolves JavaFX **26.0.2** and JUnit Jupiter **5.13.4**.
 
 From the repository root:
 
@@ -16,55 +16,55 @@ mvn -B "-Djava.awt.headless=true" "-DfailIfNoTests=true" clean test
 mvn javafx:run
 ```
 
-Alternatively, use IDEA's Maven **Lifecycle → clean/test**, then **Plugins → javafx → javafx:run**. The entry point is `org.comp2059.pong.fx.FxPongApplication`. The compiler's Java 8 target does not make JavaFX runnable on JDK 8.
+In IDEA, the same steps are available under Maven **Lifecycle → clean/test** and **Plugins → javafx → javafx:run**. The entry point is `org.comp2059.pong.fx.FxPongApplication`. Although the compiler targets Java 8, the JavaFX application cannot run on JDK 8.
 
-Default movement is **W/S** for Player 1 and **↑/↓** for Player 2; menus use **↑/↓**, **Enter** and **Esc**. Esc pauses play; losing focus also pauses. Classic is first to 11, winning by two. INFO explains every mode and item.
+Player 1 moves with **W/S**, and Player 2 uses **↑/↓** by default. Navigate menus with **↑/↓**, **Enter** and **Esc**. Esc pauses play, as does switching focus to another application. Classic is first to 11, winning by two. INFO explains every mode and item.
 
-Portable ZIPs bundle Java/JavaFX using [`jpackage`][packaging]. Extract the whole Windows x64 archive and open `Pong/Pong.exe`, keeping adjacent directories; on macOS choose Apple Silicon or Intel and open `Pong.app`. Packages are unsigned/not notarized.
+Portable ZIPs use [`jpackage`][packaging] to bundle Java and JavaFX. On Windows x64, extract the whole archive and open `Pong/Pong.exe`. Keep its adjacent directories. On macOS, choose the Apple Silicon or Intel build and open `Pong.app`. Packages are unsigned and not notarized.
 
 ## Maintenance and design
 
-Maintenance corrected right-paddle placement, serve centring and missed corner contacts. Encapsulated session state, extracted collision queries and smaller controller/page responsibilities replace shared mutable state and long mixed-purpose methods. Behaviour-preserving changes follow Fowler's refactoring approach [2](#ref-2); rule changes have separate regression evidence.
+The fixes address right-paddle placement, serve centring and missed corner contacts. Session objects now encapsulate mutable game state. Collision queries, controllers and pages have separate responsibilities, replacing shared state and long methods that mixed these tasks. Behaviour-preserving changes follow Fowler's refactoring approach [2](#ref-2). Changes to game rules have separate regression records.
 
-**MVC is separate from the five OO patterns.** `GameSession` and `BreakoutSession` own rules/state; `PongSessionController` and `BreakoutController` coordinate input and time; JavaFX pages/views render snapshots. Models do not depend on JavaFX. This improves headless testing at the cost of explicit snapshot and lifecycle plumbing.
+**MVC is separate from the five OO patterns.** `GameSession` and `BreakoutSession` hold game state and apply the rules. `PongSessionController` and `BreakoutController` coordinate input and time. JavaFX pages and views render snapshots. Models do not depend on JavaFX, so model tests can run headlessly. This separation requires explicit snapshots and page lifecycle management.
 
-All five patterns below are course-taught; their terminology follows Gamma et al. [1](#ref-1).
+The course covers all five patterns below. Their terminology follows Gamma et al. [1](#ref-1).
 
-| Pattern | Actual participants and collaboration | Reason and trade-off |
+| Pattern | Participants and collaboration | Reason and trade-off |
 | --- | --- | --- |
-| Strategy | `Ball.advanceTick` calls `ContactQuery.find`; `WallContactQuery` and `PaddleContactQuery` supply different contact algorithms. | Isolates collision queries without changing earliest-contact resolution; introduces small per-tick query objects. |
-| Observer | `GameSession` explicitly registers/removes `ScoreObserver` subscribers and notifies after the complete score/reset state is ready. | Decouples score consumers from model mutation; subscriptions must be released on departure. |
-| Adapter | `FxInputAdapter` converts JavaFX key events into `PaddleInput.press/release/clearHeldControls`. | Keeps toolkit events outside game control; focus loss and disposal require explicit cleanup. |
-| Factory Method | `FxPongApplication.ScreenCreator` calls overridden `createPage(Stage)` methods in concrete creators, returning `FxPage` products. | Centralises replacement/disposal while varying page construction; adds creator classes. |
-| Template Method | Final `FxPage.show` and `close` fix the lifecycle, delegating page-specific work to `bind` and `release`. | Prevents inconsistent scene setup and repeated release; pages follow a single-use lifecycle. |
+| Strategy | `Ball.advanceTick` calls `ContactQuery.find`. `WallContactQuery` and `PaddleContactQuery` supply different contact algorithms. | Separates collision queries without changing earliest-contact resolution; creates small query objects each tick. |
+| Observer | `GameSession` registers and removes `ScoreObserver` subscribers. It notifies them after score updates and resets are complete. | Score consumers receive completed updates without controlling model mutation; subscriptions need cleanup when leaving a page. |
+| Adapter | `FxInputAdapter` translates JavaFX key events into `PaddleInput.press/release/clearHeldControls`. | Game controls remain independent of toolkit events; focus loss and disposal require input cleanup. |
+| Factory Method | `FxPongApplication.ScreenCreator` calls overridden `createPage(Stage)` methods in concrete creators. These return `FxPage` products. | Shares page replacement and disposal code while allowing different page construction; adds creator classes. |
+| Template Method | Final `FxPage.show` and `close` set the lifecycle order. Page-specific work is handled by `bind` and `release`. | Reuses scene setup and releases resources once; each page is single-use. |
 
 ## First five additions
 
-1. **Computer opponent:** Easy tracks delayed observations; Hard predicts wall-reflected arrivals with occasional stable aiming errors.
-2. **Same-side cooperation:** independently controlled rear/front paddles share lives and progress in Breakout/Boss.
-3. **Four temporary items:** long/short paddles and fast/slow next-hit charges, with expiry and reset rules.
+1. **Computer opponent:** Easy tracks delayed ball observations. Hard predicts wall-reflected arrivals and occasionally makes stable aiming errors.
+2. **Same-side cooperation:** players independently control rear and front paddles and share lives and progress in Breakout/Boss.
+3. **Four temporary items:** long and short paddles, plus fast and slow next-hit charges, follow the game's expiry and reset rules.
 4. **Brick challenge:** clear formations of 24 and 22 shield bricks.
-5. **Three-phase Boss:** visible shielded Boss, moving shields with red warnings/bullets, then an exposed moving 20-HP core.
+5. **Three-phase Boss:** a visible shielded Boss, moving shields with red warning lines and bullets, then an exposed moving 20-HP core.
 
-Supporting features include eight palettes, English/Chinese, remapping, nine selectable sound cues, history and configuration-specific rankings. Local two-player results are history-only; demos and abandoned games are excluded.
+Supporting features include eight palettes, English and Chinese, remapping, nine selectable sound cues, history and configuration-specific rankings. Local two-player results appear only in history. Demos and abandoned games are excluded.
 
 ### Techniques beyond the lectures
 
-Swept circle contacts use geometric intersection principles [3](#ref-3). Predictive interception has related background in Reynolds's pursuit [4](#ref-4); our wall-reflection calculation, AI tuning, 25% moving-paddle carry and gameplay rules are team design choices.
+Swept circle contacts use geometric intersection principles [3](#ref-3). Reynolds's pursuit provides background for predictive interception [4](#ref-4). The wall-reflection calculation, AI tuning, 25% moving-paddle carry and gameplay rules are team design choices.
 
-`CsvRows` uses RFC 4180's quote/doubled-quote conventions [5](#ref-5), but rejects multiline names. `HistoryStore` uses file locking and atomic replacement; settings load through `Properties` [6](#ref-6). Unsupported atomic moves fail visibly rather than silently overwriting history. `SoundPlayer` uses `AudioClip` [7](#ref-7). References document underlying techniques/API contracts, not authorship of project-specific code.
+`CsvRows` quotes fields and doubles embedded quotation marks, as described in RFC 4180 [5](#ref-5). It rejects multiline names. `HistoryStore` uses file locking and atomic replacement; settings load through `Properties` [6](#ref-6). If atomic replacement is unsupported, saving reports an error and leaves the existing history file in place. `SoundPlayer` uses `AudioClip` [7](#ref-7). These references describe techniques and API contracts rather than identify the authors of project-specific code.
 
 ## Local data and limitations
 
-Packaged history/preferences use `%LOCALAPPDATA%/Pong` (user-home fallback) on Windows or `~/Library/Application Support/Pong` on macOS, following per-user directory conventions [9](#ref-9). Development uses `pong/data`; `-Dpong.dataDir=...` overrides either route. Existing saves are not migrated automatically. Rankings are local, not networked; Linux packages are not provided.
+Packaged games store history and preferences in `%LOCALAPPDATA%/Pong` (user-home fallback) on Windows or `~/Library/Application Support/Pong` on macOS. These paths follow per-user directory conventions [9](#ref-9). Development uses `pong/data`; `-Dpong.dataDir=...` overrides either route. Existing saves are not migrated automatically. Rankings are local, not networked; Linux packages are not provided.
 
-Fonts are Barlow and Chakra Petch; their bundled [Barlow OFL](pong/resources/org/comp2059/pong/fx/fonts/Barlow-OFL.txt) and [Chakra Petch OFL](pong/resources/org/comp2059/pong/fx/fonts/ChakraPetch-OFL.txt) identify authors and redistribution terms.
+The interface uses Barlow and Chakra Petch. The bundled [Barlow OFL](pong/resources/org/comp2059/pong/fx/fonts/Barlow-OFL.txt) and [Chakra Petch OFL](pong/resources/org/comp2059/pong/fx/fonts/ChakraPetch-OFL.txt) identify the font authors and set out the redistribution terms.
 
 ## Verification
 
-JUnit Jupiter [10](#ref-10) tests protect geometry, scoring, effects, controller timing, lifecycle and persistence using controlled clocks/randomness and temporary files. Unit, integration, regression and desktop checks are distinguished in the [test plan](Plan/test-plan.md).
+JUnit Jupiter [10](#ref-10) tests cover geometry, scoring, effects, controller timing, lifecycle and persistence. Test clocks and random inputs are controlled; file tests use temporary files. The [test plan](Plan/test-plan.md) distinguishes unit, integration, regression and desktop checks.
 
-P13.1's **12 December 2026** source-ZIP runs passed **433 tests each**, with zero failures/errors/skips, on macOS arm64, personal Windows x64 and a laboratory Windows desktop, using JDK 26/Maven 3.9.16/JavaFX 26.0.2. [Detailed evidence](Plan/test-plan.md#p131-source-zip-verification-12-december-2026) separates controlled GUI/audio requests from physical observations and preserves earlier gameplay dates. The table summarises existing successful assertions from that regression, not a new execution.
+On **12 December 2026**, P13.1 source-ZIP runs passed **433 tests each**, with zero failures, errors or skips. The environments were macOS arm64, personal Windows x64 and a laboratory Windows desktop, using JDK 26, Maven 3.9.16 and JavaFX 26.0.2. [Detailed evidence](Plan/test-plan.md#p131-source-zip-verification-12-december-2026) distinguishes controlled GUI checks and audio playback requests from physical observations. It retains the original dates of earlier gameplay checks. The table reports successful assertions from that regression, rather than a new execution.
 
 | Case | Test class / test method | Method under test | Inputs | Expected result | Actual result |
 | --- | --- | --- | --- | --- | --- |
@@ -83,10 +83,10 @@ P13.1's **12 December 2026** source-ZIP runs passed **433 tests each**, with zer
 
 | Name | University email | Main responsibilities |
 | --- | --- | --- |
-| Yiwei Zhang | [scyyz45@nottingham.edu.cn](mailto:scyyz45@nottingham.edu.cn) | Coordination/integration; domain rules, physics, scoring, computer/items, records/settings and final documentation; macOS verification. |
-| Zihui Zeng | [scyzz22@nottingham.edu.cn](mailto:scyzz22@nottingham.edu.cn) | Toolchain; JavaFX navigation, solo/cooperative challenge and Boss; Windows/laboratory verification and documentation review. |
+| Yiwei Zhang | [scyyz45@nottingham.edu.cn](mailto:scyyz45@nottingham.edu.cn) | Project coordination and integration; domain rules, physics, scoring, computer opponents and items, records and settings, final documentation; macOS verification. |
+| Zihui Zeng | [scyzz22@nottingham.edu.cn](mailto:scyzz22@nottingham.edu.cn) | Toolchain and JavaFX navigation; solo and cooperative challenge, Boss; Windows and laboratory verification; documentation review. |
 
-Both members contribute tests, documentation and cross-review; task ownership and dated verification are recorded in the linked plans.
+Both members contribute tests, documentation and cross-review. The linked plans record task ownership and dated verification.
 
 ## References
 
