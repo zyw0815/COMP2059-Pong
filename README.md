@@ -4,6 +4,8 @@
 
 Play Classic Pong head-to-head or team up in Breakout.
 
+[Class diagram (PDF)](diagram/Pong-High-Level-Design.pdf) · [Javadocs](javadocs/index.html) (open locally).
+
 ## 1. Run Pong
 
 In IntelliJ IDEA, import [`pong/pom.xml`](pong/pom.xml). Set both project and Maven runner to JDK 26. From the repository root (Maven 3.9.16):
@@ -32,6 +34,12 @@ Extract the full ZIP. [Packages][packaging] include Java and JavaFX. They are un
 [Settings][java-properties] include English and Chinese, remappable keys, eight [contrast-tested palettes][wcag] and nine [sounds][audio]. Fonts: [Barlow](pong/resources/org/comp2059/pong/fx/fonts/Barlow-OFL.txt) and [Chakra Petch](pong/resources/org/comp2059/pong/fx/fonts/ChakraPetch-OFL.txt).
 
 [History](pong/src/org/comp2059/pong/history/HistoryStore.java) saves completed games using [CSV quoting][csv], [file locks][java-channel] and [atomic replacement][java-files]. Unsupported atomic moves leave history untouched. [Rankings](pong/test/org/comp2059/pong/history/RankingsTest.java) exclude local duels.
+
+| Presentation choice | Implementation and reason |
+| --- | --- |
+| **Live language switching** | [`UiText`](pong/src/org/comp2059/pong/fx/UiText.java) loads a [UTF-8][utf8] TSV dictionary and uses [regular-expression replacement][java-string] for recognised dynamic messages. [`RecordsPage`](pong/src/org/comp2059/pong/fx/RecordsPage.java) formats dates with the selected [locale][java-date]. Keeping player names and keycaps verbatim avoids changing user data or control labels. |
+| **Window and input state** | [`UiRuntime`](pong/src/org/comp2059/pong/fx/UiRuntime.java) applies [full screen][fx-stage] through the [FX application thread][fx-platform]. [`MenuKeyboard`](pong/src/org/comp2059/pong/fx/MenuKeyboard.java) installs and removes [scene event filters][fx-scene]; retiring a page must also retire its input. Remapping changes the key-to-action mapping, not game geometry. |
+| **Home demonstrations** | [`HomePreview`](pong/src/org/comp2059/pong/fx/HomePreview.java) advances isolated sessions using real game rules. The [steering][steering] idea is general; our preview tracks the ball without pursuing pickups, and Boss previews prefer targets clear of warnings and nearby projectiles. Hidden previews pause, and demonstration results never enter history. |
 
 </details>
 
@@ -80,9 +88,9 @@ Yiwei extracted the rules while Swing still used them. Zihui connected JavaFX to
 
 | Layer | Classes and data flow | Why this boundary matters |
 | --- | --- | --- |
-| **Model** | `GameSession`, [`MatchScore`](pong/src/org/comp2059/pong/MatchScore.java) and [`BreakoutSession`](pong/src/org/comp2059/pong/breakout/BreakoutSession.java) hold positions, scores and completion rules. They expose snapshots rather than JavaFX components. | The same rules can run in a desktop game or a controlled test. Resetting or repainting a page does not decide who scores. |
-| **Controller** | [`FxPongController`](pong/src/org/comp2059/pong/fx/FxPongController.java) translates scene input and animation pulses into `PongSessionController` actions. [`BreakoutController`](pong/src/org/comp2059/pong/breakout/BreakoutController.java) coordinates the challenge session. | Tests supply elapsed time directly. Input and clock recovery can be checked without changing collision or scoring rules. |
-| **View** | [`PongView`](pong/src/org/comp2059/pong/fx/PongView.java) draws a session snapshot; [`BreakoutPage`](pong/src/org/comp2059/pong/fx/BreakoutPage.java) displays `BreakoutSnapshot`. Concrete pages own their scene handlers and animation resources. | Drawing the same snapshot twice cannot score again. Extra snapshot and binding code buys separation, but each page must still release its JavaFX resources. |
+| **Model** | `GameSession`, [`MatchScore`](pong/src/org/comp2059/pong/MatchScore.java) and [`BreakoutSession`](pong/src/org/comp2059/pong/breakout/BreakoutSession.java) hold positions, scores and completion rules. They expose snapshots rather than JavaFX components. | The same rules can run in a desktop game or a controlled test. Resetting or repainting a page does not decide who scores. The shared 25% paddle carry and 65° limit are our arcade tuning, not a rigid-body simulation. |
+| **Controller** | [`FxPongController`](pong/src/org/comp2059/pong/fx/FxPongController.java) translates scene input and [`AnimationTimer`][fx-timer] pulses into `PongSessionController` actions. [`BreakoutController`](pong/src/org/comp2059/pong/breakout/BreakoutController.java) coordinates the challenge session. | [Bounded time steps][timestep] prevent an unbounded recovery loop after a stalled frame. Classic retains 10 ms ball ticks, with at most five catch-up ticks and 50 ms of input; the challenge caps elapsed movement at 50 ms. These limits are our tuning, not prescribed constants. An injected [monotonic clock][java-clock] makes pause and recovery tests repeatable. |
+| **View** | [`PongView`](pong/src/org/comp2059/pong/fx/PongView.java) and [`BreakoutPage`](pong/src/org/comp2059/pong/fx/BreakoutPage.java) draw snapshots using [`Canvas`][fx-canvas] and [`GraphicsContext`][fx-graphics]. [`LogicalViewport`](pong/src/org/comp2059/pong/fx/LogicalViewport.java) uses [node transforms][fx-node] to scale a fixed logical court uniformly. | Resizing changes presentation, not collision coordinates. Drawing the same snapshot twice cannot score again. Concrete pages own their scene handlers and animation resources and release them on close. |
 
 For example, [11:10](Plan/test-plan.md#p094-scoring-countdown-and-ball-feel-checks) remains in play because `MatchScore` requires a two-point lead. The controller waits for both three seconds and SCORE dismissal before serving. The view displays the result; it does not award it.
 
@@ -121,6 +129,12 @@ For challenge integration, Yiwei's [9 December macOS controlled-input repeat](Pl
 ### 5.1 Testing strategy
 
 [JUnit Jupiter 5.13.4][junit] unit tests guard against regressions in collisions and scoring. Integration tests cover rallies and persistence. See the [test plan](Plan/test-plan.md).
+
+| Mechanism | Why we use it and its limits |
+| --- | --- |
+| **Controlled fixtures** | Injected clocks and seeded randomness make deadlines and AI decisions repeatable. [`CollisionFixtures`](pong/test/org/comp2059/pong/CollisionFixtures.java) uses [reflection][java-field] to inspect private collision state without adding production getters. [Parameterized tests and temporary directories][junit] cover input sets and isolate files. |
+| **Nontermination checks** | [`BallCollisionTerminationTest`](pong/test/org/comp2059/pong/BallCollisionTerminationTest.java) starts a child JVM with [`ProcessBuilder`][java-process-builder]. Timing starts after its ready signal; a stuck handler fails the two-second deadline. A [`FutureTask`][java-future] bounds readiness waiting, and [`Process`][java-process] cleanup forcibly stops a surviving probe so one infinite loop cannot hang the suite. |
+| **School GitLab CI** | The project's [custom configuration][gitlab-config], `ci/maven-build.yml`, uses [workflow rules][gitlab-workflow] for MRs targeting `develop` or `main`, and pushes to either branch. Its `maven:3.9.16-eclipse-temurin-26` job prints the toolchain, then runs `mvn -B -Djava.awt.headless=true -DfailIfNoTests=true -f pong/pom.xml clean test`. Maven failures or [no discovered tests][surefire] fail the job. [Recorded CI evidence](Plan/test-plan.md#p101-develop-ci-verification) remains separate from desktop checks: a headless pass does not assess playability or sound. |
 
 ### 5.2 Test-driven development (TDD)
 
@@ -823,6 +837,12 @@ We [reviewed each other's work](Plan/plan.md) before merging into `develop`.
 13. Fowler (2023). [Test Driven Development][tdd].
 14. W3C. [WCAG 2.2, §§1.4.3 and 1.4.11][wcag].
 15. Campbell (2023). [*Cognitive Complexity*][sonar].
+16. Fiedler (2004). [*Fix Your Timestep!*][timestep].
+17. OpenJFX. JavaFX 26: [`AnimationTimer`][fx-timer], [`Canvas`][fx-canvas], [`GraphicsContext`][fx-graphics], [`Node`][fx-node], [`Scene`][fx-scene], [`Platform`][fx-platform], [`Stage`][fx-stage].
+18. Oracle. Java SE 26: [`UTF_8`][utf8], [`String.replaceFirst`][java-string], [`DateTimeFormatter`][java-date].
+19. Oracle. Java SE 26: [`System.nanoTime`][java-clock], [`Field`][java-field], [`ProcessBuilder`][java-process-builder], [`Process`][java-process], [`FutureTask`][java-future].
+20. GitLab. [*workflow*][gitlab-workflow]; [*Custom CI/CD configuration*][gitlab-config].
+21. Apache Maven. [*Surefire 3.5.4: failIfNoTests*][surefire].
 
 Online sources accessed 12–13 December 2026.
 
@@ -844,3 +864,22 @@ Online sources accessed 12–13 December 2026.
 [tdd]: https://martinfowler.com/bliki/TestDrivenDevelopment.html
 [wcag]: https://www.w3.org/TR/WCAG22/
 [sonar]: https://www.sonarsource.com/docs/CognitiveComplexity.pdf
+[timestep]: https://gafferongames.com/post/fix_your_timestep/
+[fx-timer]: https://openjfx.io/javadoc/26/javafx.graphics/javafx/animation/AnimationTimer.html
+[fx-canvas]: https://openjfx.io/javadoc/26/javafx.graphics/javafx/scene/canvas/Canvas.html
+[fx-graphics]: https://openjfx.io/javadoc/26/javafx.graphics/javafx/scene/canvas/GraphicsContext.html
+[fx-node]: https://openjfx.io/javadoc/26/javafx.graphics/javafx/scene/Node.html
+[fx-scene]: https://openjfx.io/javadoc/26/javafx.graphics/javafx/scene/Scene.html
+[fx-platform]: https://openjfx.io/javadoc/26/javafx.graphics/javafx/application/Platform.html
+[fx-stage]: https://openjfx.io/javadoc/26/javafx.graphics/javafx/stage/Stage.html#setFullScreen(boolean)
+[utf8]: https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/nio/charset/StandardCharsets.html#UTF_8
+[java-string]: https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/String.html#replaceFirst(java.lang.String,java.lang.String)
+[java-date]: https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/time/format/DateTimeFormatter.html#ofPattern(java.lang.String,java.util.Locale)
+[java-clock]: https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/System.html#nanoTime()
+[java-field]: https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/reflect/Field.html
+[java-process-builder]: https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/ProcessBuilder.html
+[java-process]: https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Process.html
+[java-future]: https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/FutureTask.html
+[gitlab-workflow]: https://docs.gitlab.com/ci/yaml/workflow/
+[gitlab-config]: https://docs.gitlab.com/ci/pipelines/settings/#specify-a-custom-cicd-configuration-file
+[surefire]: https://maven.apache.org/surefire-archives/surefire-3.5.4/maven-surefire-plugin/test-mojo.html#failIfNoTests
