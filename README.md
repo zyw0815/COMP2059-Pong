@@ -55,11 +55,11 @@ Both machines passed [94 of 118 baseline checks](Plan/plan.md#m02-reproducible-b
 
 **TC-006.34:** A corner hit between samples (radius 6 px).
 
-```text
-                Start        Midpoint     Unchecked end
-Centre          (22,149) --> (19,146) --> (16,143)
-Corner distance 7.07 px      5.66 px      7.07 px
-```
+| Measurement | Start | Midpoint | Unchecked end |
+| --- | --- | --- | --- |
+| Ball centre | (22,149) | (19,146) | (16,143) |
+| Distance to corner | 7.07 px | **5.66 px** | 7.07 px |
+| Contact (radius 6 px) | No | **Yes** | No |
 
 In Breakout, one Fast charge broke three bricks instead of two. Zihui changed [`BreakoutSession.chargeFlight`](pong/src/org/comp2059/pong/breakout/BreakoutSession.java) so only a fresh charge resets the limit. Yiwei [retested both paddles on macOS](Plan/test-plan.md#p111-macos-fast-boundary-follow-up-reported-on-9-december).
 
