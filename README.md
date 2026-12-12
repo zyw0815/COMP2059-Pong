@@ -41,32 +41,20 @@ The [right paddle was invisible](Plan/m01-baseline.md#observed-behaviour), but [
 
 Both machines passed [94 of 118 baseline checks](Plan/plan.md#m02-reproducible-build-and-legacy-tests). We repeated the failing inputs after each fix. Once [all 143 checks passed](Plan/plan.md#m03-confirmed-legacy-defect-fixes), we [enabled regression testing in CI](Plan/plan.md#m04-behaviour-preserving-refactoring-and-javafx-mvc).
 
-| Original test input | Before | Fix | Same input after repair (M03) |
+Legacy repairs below are from M03; the Fast regression is from P11.1.
+
+| Bug and test input | Before | Cause and fix | Same input after repair |
 | --- | --- | --- | --- |
 | [TC-006.33](Plan/test-plan.md#wall-and-paddle-collisions) · (764,188), velocity (6,6) | Right paddle at x=790. Left scored on tick four. | `PongTable.resetPaddles` subtracted the inset, gap and paddle width. | Ball rebounded left at 0:0. Paddle visible at x=775 (TC-008.2). |
 | [TC-005.20](Plan/test-plan.md#ball-movement-serve-direction-and-speed) · Serve inside x=3…787, y=3…416 | Centre (392,206) | `Ball` added the origin to each half-span. | Centre (395,209) |
 | [TC-005.13](Plan/test-plan.md#ball-movement-serve-direction-and-speed) · x=100, velocity −7, limit 6 | x=93 | `Ball.speedLimitCheck` capped velocity in both directions. | x=94. Zero and exact limits still passed. |
 | [TC-006.7](Plan/test-plan.md#wall-and-paddle-collisions) · Leave the wall from (100,7) at (3,4) | Overlap loop exceeded two seconds. | `Ball.advanceTick` bounded retries and allowed outward movement. | Cleared the wall within two seconds, vertical speed +4. |
-| [TC-006.34](Plan/test-plan.md#wall-and-paddle-collisions) · Pass the corner at (15,150) | No rebound. Tick two: (10,137). | We checked the [swept path][collision] between ticks. | P06.5: (18,137). After speed tuning, A072: (19,134). Both 0:0. |
+| [TC-006.34](Plan/test-plan.md#wall-and-paddle-collisions) · Radius-six ball passes the corner at (15,150).<br>Start: (22,149) → midpoint: (19,146) → unchecked end: (16,143). | Endpoints were 7.07 px from the corner, so endpoint checks missed the contact. No rebound; tick two: (10,137). | The midpoint was only **5.66 px** away, inside the radius. We checked the [swept path][collision] between ticks. | P06.5: (18,137). After speed tuning, A072: (19,134). Both 0:0. |
 | [TC-007.9](Plan/test-plan.md#scoring-serve-timing-and-reset) · Left miss at (−4,70), moving right at +6 | 1:0 | `PongTable.scoreSequence` used the crossed line rather than the ball's direction. | 0:1, one replacement ball. |
 | [TC-010.7](Plan/test-plan.md#keyboard-input-and-window-lifecycle) · Close during play on Windows | 46 callbacks in 500 ms | `PongTable.removeNotify` stopped the timer and cleared input. | Zero callbacks in 500 ms. Normal exit. |
 | [TC-009.3](Plan/test-plan.md#keyboard-input-and-window-lifecycle) · Hold Q, tap X twice | First tap stopped movement. Second added a step. | `PongTable.keyPressed` ignored unrelated keys. | Continuous movement on Windows and in the controlled macOS repeat. |
 | [TC-004.15 and .17](Plan/test-plan.md#p068-regression-checks) · Oversized paddle; four-pixel paddle in six pixels | First moved from y=20 to 15. Second stuck at 21. | `Paddle.move` checked clearance before clamping. | First stayed at 20. Second reached 20 or 22. |
-
-**TC-006.34:** A corner hit between samples (radius 6 px).
-
-| Measurement | Start | Midpoint | Unchecked end |
-| --- | --- | --- | --- |
-| Ball centre | (22,149) | (19,146) | (16,143) |
-| Distance to corner | 7.07 px | **5.66 px** | 7.07 px |
-| Contact (radius 6 px) | No | **Yes** | No |
-
-In Breakout, one Fast charge broke three bricks instead of two. Zihui changed [`BreakoutSession.chargeFlight`](pong/src/org/comp2059/pong/breakout/BreakoutSession.java) so only a fresh charge resets the limit. Yiwei [retested both paddles on macOS](Plan/test-plan.md#p111-macos-fast-boundary-follow-up-reported-on-9-december).
-
-| [TC-018.12](Plan/test-plan.md#p111-fast-budget-across-uncharged-returns-9-december-2026) · After one brick, 9 Dec | Expected | Before | After |
-| --- | --- | --- | --- |
-| Rear or front paddle returns without a charge | 20 points total | 30 with either paddle | 20 with either paddle |
-| Rear or front paddle spends a fresh Fast charge | 30 points total | 30 with either paddle | 30 with either paddle; all 320 checks passed on each platform |
+| [TC-018.12](Plan/test-plan.md#p111-fast-budget-across-uncharged-returns-9-december-2026) · After one brick, return from either cooperative paddle.<br>No fresh Fast charge: expect 20 points total. Fresh charge: expect 30. | Both paddles gave 30 points without a fresh charge, exceeding the two-brick limit. Fresh-charge controls gave the expected 30. | Every return renewed the allowance. Zihui changed [`BreakoutSession.chargeFlight`](pong/src/org/comp2059/pong/breakout/BreakoutSession.java) so only a fresh charge resets it. | No fresh charge: 20. Fresh charge: 30, with either paddle. Yiwei [repeated all four inputs on macOS](Plan/test-plan.md#p111-macos-fast-boundary-follow-up-reported-on-9-december). All 320 checks passed on each platform. |
 
 ## Refactoring
 
