@@ -16,8 +16,8 @@ final class ClassicSetupPage extends MatchSetupPage {
     private NameInputs names;
 
     /**
-     * Creates classic match choices from the retained navigation setup.
-     * @param navigation owner of the selected player, difficulty and power-up options
+     * Creates classic setup using the retained options.
+     * @param navigation stores the selected player, difficulty and power-up options
      * @param start action invoked by Play
      * @param back action invoked by Back or Escape
      */
@@ -40,9 +40,9 @@ final class ClassicSetupPage extends MatchSetupPage {
     }
 
     /**
-     * Creates classic setup with participant names validated before Play.
-     * @param navigation owner of the retained match options
-     * @param start action invoked after valid names are confirmed
+     * Creates classic setup with name validation before Play.
+     * @param navigation stores the retained match options
+     * @param start runs when Play is pressed with valid names
      * @param back action invoked by Back or Escape
      * @param first initial player-one name
      * @param second initial player-two name

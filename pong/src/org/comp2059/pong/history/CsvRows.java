@@ -8,7 +8,7 @@ final class CsvRows {
     private CsvRows() { }
 
     /**
-     * Encodes every field as quoted CSV, doubling embedded quote characters.
+     * Writes quoted CSV fields, doubling any embedded quotes.
      * @param fields non-null fields in column order
      * @return one physical row without a line terminator
      */
@@ -19,7 +19,7 @@ final class CsvRows {
     }
 
     /**
-     * Decodes one physical CSV row, accepting quoted and unquoted fields.
+     * Reads one CSV row with quoted or unquoted fields.
      * @param line row without its line terminator
      * @return decoded fields in column order, including empty fields
      * @throws IllegalArgumentException for malformed quoting

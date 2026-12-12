@@ -3,7 +3,7 @@ package org.comp2059.pong;
 /** Queries one obstacle without moving the ball or resolving the resulting contact. */
 interface ContactQuery {
     /**
-     * Finds this obstacle's first relevant contact without resolving it.
+     * Queries contact without moving the ball or changing the obstacle.
      * @param motion immutable ball trajectory and remaining tick budget
      * @return contact data, or null if the trajectory is clear
      */
@@ -25,7 +25,7 @@ interface ContactQuery {
         final double remaining;
 
         /**
-         * Captures a trajectory for reuse by each obstacle query.
+         * Creates the trajectory input used by obstacle queries.
          * @param x starting ball-centre X in pixels
          * @param y starting ball-centre Y in pixels
          * @param dx horizontal displacement per full tick

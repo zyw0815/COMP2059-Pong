@@ -23,7 +23,7 @@ final class BossArtwork {
     private BossArtwork() { }
 
     /**
-     * Paints one shield panel within its model hit bounds.
+     * Paints a shield panel within its collision bounds.
      * @param g drawing context in model coordinates
      * @param body shield-brick rectangle in pixels
      */
@@ -42,7 +42,7 @@ final class BossArtwork {
     }
 
     /**
-     * Paints the mechanical core, phase label and segmented health indicator.
+     * Paints the core, phase label and health indicator.
      * @param g drawing context in model coordinates
      * @param state current Boss geometry, phase and health
      */

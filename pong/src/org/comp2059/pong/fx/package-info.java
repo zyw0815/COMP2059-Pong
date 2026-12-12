@@ -1,15 +1,13 @@
 /**
- * Builds the JavaFX interface and manages window-owned presentation resources.
+ * JavaFX pages, rendering, input adapters and window settings.
  *
- * <p>{@link org.comp2059.pong.fx.FxPongApplication} creates pages and coordinates
- * navigation. Page subclasses share the display and release lifecycle defined
- * by {@link org.comp2059.pong.fx.FxPage}. Input adapters translate JavaFX events
- * into logical actions, while game views draw immutable model snapshots.
+ * <p>{@link org.comp2059.pong.fx.FxPongApplication} creates pages and handles
+ * navigation. {@link org.comp2059.pong.fx.FxPage} defines when pages bind and
+ * release their resources. Input adapters pass logical actions to controllers;
+ * views draw model snapshots.
  *
- * <p>This package contains menus, setup forms, live demonstrations, artwork,
- * themes, language, key mappings and sound. It also connects completed games to
- * the history service. Pages release their timers, event handlers and callbacks
- * when closed. These responsibilities stay on the JavaFX application thread,
- * separate from gameplay rules and CSV encoding.
+ * <p>Pages provide setup, previews, help, records, themes, language, key mappings
+ * and sound. They send completed results to the history service and release
+ * timers, handlers and callbacks on close. Presentation runs on the JavaFX thread.
  */
 package org.comp2059.pong.fx;

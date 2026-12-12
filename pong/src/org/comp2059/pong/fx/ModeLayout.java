@@ -12,18 +12,18 @@ import javafx.scene.layout.VBox;
 
 /** Aligned title, form and vertically centred court shared by the setup pages. */
 final class ModeLayout extends BorderPane {
-    /** Stack of setup sections below the title. */
+    /** Setup sections below the title. */
     final VBox body = new VBox(22);
-    /** Right column containing the court preview and optional name fields. */
+    /** Court preview and optional name fields. */
     final VBox preview = new VBox(15);
-    /** Bottom action row for Play and Back. */
+    /** Play and Back action row. */
     final HBox actions = new HBox(18);
-    /** Fixed-width title, form and action column. */
+    /** Title, form and actions in the fixed-width left column. */
     final VBox left;
-    /** Expanding spacer that keeps actions below the setup form. */
+    /** Spacer that pushes actions below the form. */
     final Region space = new Region();
     /**
-     * Creates the common setup-page shell and aligned columns.
+     * Creates the setup-page shell and columns.
      * @param title mode heading
      * @param subtitle supporting setup explanation
      */
@@ -39,14 +39,14 @@ final class ModeLayout extends BorderPane {
         setCenter(new HBox(MenuStyle.GUTTER, left, centered));
     }
     /**
-     * Groups a setup control under a compact secondary label.
+     * Adds a label above a setup control.
      * @param title section label
      * @param content control or control group
      * @return a new labelled section
      */
     static VBox section(String title, Node content) { return new VBox(6, MenuStyle.label(title, 13, MenuStyle.MENU_MUTED, false), content); }
     /**
-     * Creates a setup action with the shared compact style.
+     * Creates a setup action button.
      * @param text action label
      * @param primary whether to use the primary style and trailing arrow
      * @return a new action button

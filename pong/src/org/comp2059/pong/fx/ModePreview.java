@@ -14,7 +14,7 @@ final class ModePreview extends Canvas implements AutoCloseable {
     private BreakoutSnapshot encounter;
     private boolean closed;
     /**
-     * Creates an unanimated preview using real model geometry.
+     * Creates a static preview from game-model geometry.
      * @param breakout true for the Boss/brick court; false for classic Pong
      * @param cooperative whether the Boss sample includes both same-side paddles
      */
@@ -27,8 +27,8 @@ final class ModePreview extends Canvas implements AutoCloseable {
         select(breakout, cooperative);
     }
     /**
-     * Replaces the static sample with a fresh snapshot from the selected model.
-     * Closed previews ignore this request.
+     * Replaces the static sample with a fresh model snapshot.
+     * Does nothing after the preview closes.
      * @param breakout true for the Boss/brick court; false for classic Pong
      * @param cooperative whether the Boss sample includes both same-side paddles
      */
@@ -44,16 +44,16 @@ final class ModePreview extends Canvas implements AutoCloseable {
         refreshAppearance();
     }
     /**
-     * Displays a classic snapshot without owning or advancing its session.
-     * @param state immutable classic rendering state
+     * Draws a supplied classic snapshot without advancing its game.
+     * @param state classic game snapshot
      */
     void render(GameSession.Snapshot state) { classic = state; encounter = null; refreshAppearance(); }
     /**
-     * Displays an encounter snapshot without owning or advancing its session.
-     * @param state immutable Boss/brick rendering state
+     * Draws a supplied Boss snapshot without advancing its game.
+     * @param state encounter snapshot
      */
     void render(BreakoutSnapshot state) { encounter = state; classic = null; refreshAppearance(); }
-    /** Redraws the retained snapshot with the current theme and canvas dimensions. */
+    /** Redraws the snapshot using the current theme and canvas size. */
     void refreshAppearance() {
         if (closed) return;
         GraphicsContext g = getGraphicsContext2D();

@@ -39,8 +39,8 @@ final class RecordsPage extends FxPage {
     private boolean ranking;
 
     /**
-     * Creates the history and rankings browser with pending-save retry controls.
-     * @param records window-owned history and completion boundary
+     * Creates the history and rankings page with save-retry controls.
+     * @param records history store and pending result captures
      * @param home action invoked by Back or Escape
      */
     RecordsPage(LocalRecords records, Runnable home) { this(new BorderPane(), records, home); }

@@ -24,7 +24,7 @@ public class Ball {
     private boolean paddleSavedBallAtLine;
     private final ImpactHistory impacts = new ImpactHistory();
 
-    /** Identifies the scoring line reached by a missed ball. */
+    /** Scoring lines at the left and right edges of the court. */
     enum ScoringLine {
         /** Left scoring line, reached by a miss at the left paddle. */
         LEFT,
@@ -105,25 +105,25 @@ public class Ball {
     }
 
     /**
-     * Returns horizontal velocity used by the next ball tick.
+     * Returns the horizontal ball velocity.
      * @return signed pixels per tick; positive means right
      */
     double velocityX() { return xSpeed; }
 
     /**
-     * Returns vertical velocity used by the next ball tick.
+     * Returns the vertical ball velocity.
      * @return signed pixels per tick; positive means down
      */
     double velocityY() { return ySpeed; }
 
     /**
-     * Returns the speed scaling applied to the current flight.
+     * Returns the current flight-speed multiplier.
      * @return 1 for ordinary flight, 1.5 for Fast or 0.5 for Slow
      */
     double flightScale() { return flightMultiplier; }
 
     /**
-     * Returns the horizontal drawing coordinate of the centre.
+     * Returns the ball centre X for drawing.
      * @return centre X truncated to whole pixels
      */
     int centreX(){
@@ -131,7 +131,7 @@ public class Ball {
     }
 
     /**
-     * Returns the vertical drawing coordinate of the centre.
+     * Returns the ball centre Y for drawing.
      * @return centre Y truncated to whole pixels
      */
     int centreY(){
@@ -279,9 +279,9 @@ public class Ball {
     }
 
     /**
-     * Advances one tick with paddle charges and motion-dependent deflection.
-     * A newly crossed scoring line is retained for the next tick; a pending miss
-     * is returned without advancing the ball.
+     * Advances the ball with shot-speed effects and moving-paddle deflection.
+     * A new scoring-line crossing is reported on the next tick. An already pending
+     * miss is returned without further movement.
      * @param left left paddle
      * @param right right paddle
      * @param shotMultiplier supplies and consumes the hitting paddle's shot multiplier;
@@ -501,7 +501,7 @@ public class Ball {
     }
 
     /**
-     * Captures the retained resolved contacts for presentation.
+     * Returns the retained contact history.
      * @return an immutable list of up to 32 contacts in occurrence order
      */
     java.util.List<ImpactHistory.Impact> impactSnapshot() { return impacts.snapshot(); }
@@ -532,7 +532,7 @@ public class Ball {
     }
 
     /**
-     * Checks the current circle against the scoring lines, testing left first.
+     * Checks whether the ball touches or crosses a scoring line, testing left first.
      * @return the touched or crossed line, or null while clear of both lines
      */
     ScoringLine scoringLineAtPosition(){

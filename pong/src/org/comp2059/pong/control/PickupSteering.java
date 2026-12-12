@@ -30,9 +30,8 @@ final class PickupSteering {
     }
 
     /**
-     * Adjusts a ball-tracking target for a reachable pickup without sacrificing the return.
-     * Beneficial items are pursued only with sufficient travel time; harmful items
-     * are avoided only when ball coverage remains safe.
+     * Adjusts the ball target to collect a beneficial pickup or avoid a harmful one.
+     * An adjustment is used only when the paddle can still return the ball.
      * @param state observed game snapshot
      * @param paddle current geometry of the paddle being steered
      * @param side 0 for left or 1 for right

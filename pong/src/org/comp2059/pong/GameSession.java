@@ -68,7 +68,7 @@ public final class GameSession {
     }
 
     /**
-     * Creates a session with an injectable random source for pickup scheduling.
+     * Creates a session with a supplied random source for pickups.
      * @param options fixed match setup
      * @param random source of pickup types, destinations and spawn delays
      * @throws NullPointerException if either argument is null
@@ -298,7 +298,7 @@ public final class GameSession {
     }
 
     /**
-     * Checks a held control on the owning thread.
+     * Checks whether a movement control is held.
      * @param control movement control to inspect
      * @return whether that control is currently held
      */
@@ -363,7 +363,7 @@ public final class GameSession {
     }
 
     /**
-     * Provides package-level access to the owned ball for model collaboration.
+     * Returns this session's ball.
      * @return the live ball, replaced when positions reset
      */
     Ball ball() {
@@ -371,7 +371,7 @@ public final class GameSession {
     }
 
     /**
-     * Provides package-level access to one owned paddle.
+     * Returns one of this session's paddles.
      * @param index 0 for left or 1 for right
      * @return the live paddle at that index
      * @throws ArrayIndexOutOfBoundsException if the index is outside 0..1
@@ -381,7 +381,7 @@ public final class GameSession {
     }
 
     /**
-     * Returns the current left-player score.
+     * Returns the left player's score.
      * @return points awarded to the left player since reset
      */
     int leftScore() {
@@ -389,7 +389,7 @@ public final class GameSession {
     }
 
     /**
-     * Returns the current right-player score.
+     * Returns the right player's score.
      * @return points awarded to the right player since reset
      */
     int rightScore() {

@@ -9,7 +9,7 @@ final class LogicalViewport extends Pane {
     private final Parent content;
     private final Group group;
     /**
-     * Wraps content in a uniformly scaled 1024 by 650 logical viewport.
+     * Scales page content within a fixed 1024 by 650 logical viewport.
      * @param content page content whose logical coordinates must stay fixed
      */
     LogicalViewport(Parent content) {

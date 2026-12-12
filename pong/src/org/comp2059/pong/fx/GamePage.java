@@ -15,8 +15,8 @@ final class GamePage extends FxPage {
     private org.comp2059.pong.RoundObserver recordedRound;
 
     /**
-     * Creates a classic gameplay page without persistent result capture.
-     * @param game fresh session controller owned by this page
+     * Creates a classic game page without saving results.
+     * @param game fresh session controller, closed when the page closes
      * @param newGame action that replaces the current match
      * @param home action that returns to the main menu
      */
@@ -33,11 +33,11 @@ final class GamePage extends FxPage {
     }
 
     /**
-     * Creates a classic page with captured participant names and once-only saving.
-     * @param game fresh session controller owned by this page
+     * Creates a classic game page with display names and result saving.
+     * @param game fresh session controller, closed when the page closes
      * @param newGame action that replaces the current match
      * @param home action that returns to the main menu
-     * @param capture completion boundary for this match
+     * @param capture result capture for this match
      */
     GamePage(PongSessionController game, Runnable newGame, Runnable home, LocalRecords.Capture capture) {
         this(game, newGame, home);

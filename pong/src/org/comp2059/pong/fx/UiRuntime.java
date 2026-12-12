@@ -15,11 +15,11 @@ import javafx.scene.input.KeyCombination;
 /** Window-local presentation services, independent of gameplay and persistent history. */
 final class UiRuntime  {
     private static final BackgroundSettings DEFAULTS = new BackgroundSettings(null);
-    /** Live preferences shared by pages within this application window. */
+    /** Preferences used by this window's pages. */
     final BackgroundSettings preferences;
     private static final String VERBATIM = "verbatim";
     private static final String COPY_SOURCE = "copySource";
-    /** Window-owned sound output that applies current cue selections and volume. */
+    /** Sound player for this window. */
     final SoundPlayer sounds;
     private final Stage stage;
     private boolean translating;
@@ -27,7 +27,7 @@ final class UiRuntime  {
         if (Boolean.TRUE.equals(focused)) applyWindowMode();
     };
     /**
-     * Loads interface fonts and creates services tied to one window.
+     * Loads fonts and sets up the window's presentation services.
      * @param stage owning window
      * @param settings live preferences used by its pages
      */
@@ -43,8 +43,8 @@ final class UiRuntime  {
         catch (java.io.IOException e) { throw new IllegalStateException("Cannot load interface font", e); }
     }
     /**
-     * Registers the runtime, shared stylesheet and button-click audio filter.
-     * @param scene shared window scene; install once when the scene is created
+     * Installs runtime lookup, styles and button-click sounds on a new scene.
+     * @param scene window scene; install once when the scene is created
      */
     void install(Scene scene) {
         scene.getProperties().put(UiRuntime.class, this);
@@ -54,8 +54,7 @@ final class UiRuntime  {
         });
     }
     /**
-     * Applies the current theme, window mode and language to attached content.
-     * New child nodes are observed so later interface text is translated as well.
+     * Applies theme, window mode and language, and observes new child nodes.
      * @param scene window scene to refresh
      */
     void apply(Scene scene) {
@@ -116,34 +115,34 @@ final class UiRuntime  {
         if (node instanceof Parent) for (Node child : ((Parent) node).getChildrenUnmodifiable()) refresh(child);
     }
     /**
-     * Finds the services installed on a scene.
+     * Finds the runtime installed on a scene.
      * @param scene scene to inspect, or null
      * @return its runtime, or null before installation
      */
     static UiRuntime current(Scene scene) { return scene == null ? null : (UiRuntime) scene.getProperties().get(UiRuntime.class); }
     /**
-     * Finds preferences through a node's scene.
+     * Finds settings through a node's scene.
      * @param node attached node, or null
      * @return window preferences, or shared in-memory defaults before attachment
      */
     static BackgroundSettings settings(Node node) { return settings(node == null ? null : node.getScene()); }
     /**
-     * Finds preferences associated with a scene.
+     * Finds settings for a scene.
      * @param scene scene to inspect, or null
      * @return installed preferences, or shared in-memory defaults
      */
     static BackgroundSettings settings(Scene scene) { UiRuntime runtime = current(scene); return runtime == null ? DEFAULTS : runtime.preferences; }
     /**
-     * Routes a sound request through the node's window when a runtime is installed.
+     * Plays a cue through the node's window, if a runtime is installed.
      * @param node node belonging to the requesting page
      * @param cue requested sound event
      */
     static void sound(Node node, SoundCue cue) { UiRuntime runtime = current(node.getScene()); if (runtime != null) runtime.sounds.play(cue); }
     /**
-     * Excludes a control from the scene's automatic button-click sound filter.
+     * Disables automatic click audio for a control that handles its own sounds.
      * @param node control whose action has its own audio behaviour
      */
     static void silent(Node node) { node.getProperties().put("silentAction", true); }
-    /** Detaches the window-focus listener and stops all owned audio clips. */
+    /** Removes the window-focus listener and stops audio. */
     void close() { stage.focusedProperty().removeListener(windowFocus); sounds.close(); }
 }

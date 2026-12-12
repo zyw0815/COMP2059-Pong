@@ -12,7 +12,7 @@ public final class BreakoutResult {
     public final long activeNanos;
 
     /**
-     * Captures the outcome before any phase-clear life recovery is applied.
+     * Copies the final outcome before phase-clear life recovery.
      * @param cooperative whether both same-side paddles were enabled
      * @param itemsEnabled whether the encounter permitted power-up drops
      * @param victory true when the exposed core was destroyed; false for life exhaustion

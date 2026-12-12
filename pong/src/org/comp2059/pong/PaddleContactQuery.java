@@ -6,7 +6,7 @@ final class PaddleContactQuery implements ContactQuery {
     private final PlayfieldBounds playfield;
 
     /**
-     * Binds an obstacle to the playfield used to choose its field-facing side.
+     * Creates a query using the paddle and its playfield.
      * @param paddle paddle to query
      * @param playfield owning table's bounds
      */
@@ -23,7 +23,7 @@ final class PaddleContactQuery implements ContactQuery {
     }
 
     /**
-     * Checks strict overlap and chooses an outward separation normal.
+     * Checks overlap and chooses the separation direction.
      * @param x ball-centre X in pixels
      * @param y ball-centre Y in pixels
      * @param radius ball radius in pixels

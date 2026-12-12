@@ -7,12 +7,12 @@ import org.comp2059.pong.history.MatchIdentity.Mode;
 
 /** Versioned CSV mapping kept outside model and view classes. */
 final class RecordCsv {
-    /** Fixed fourteen-column schema, including the mode-specific rules-version identifier. */
+    /** Fourteen-column header, including the rules-version field. */
     static final String HEADER = "id,completedAt,first,second,mode,difficulty,items,points,opponent,phase,lives,victory,activeNanos,rules";
     private RecordCsv() { }
 
     /**
-     * Encodes a completed game using the current versioned CSV schema.
+     * Writes a game record in the current CSV format.
      * @param r immutable game record
      * @return one quoted CSV row without a line terminator
      */
@@ -25,7 +25,7 @@ final class RecordCsv {
     }
 
     /**
-     * Decodes and validates a completed-game row and its rules version.
+     * Reads a record and checks its fields and rules version.
      * @param row one physical CSV row without a line terminator
      * @return an immutable record with validated identity and score fields
      * @throws IllegalArgumentException for malformed CSV, invalid fields or unsupported rules

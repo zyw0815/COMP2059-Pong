@@ -23,7 +23,7 @@ final class ComputerOpponent {
     private double aimError;
 
     /**
-     * Creates right-paddle steering using the session's fixed difficulty.
+     * Creates right-paddle control using the selected difficulty.
      * @param session game whose right held controls will be updated
      * @param random source of occasional Hard-mode aim errors
      */
@@ -35,8 +35,8 @@ final class ComputerOpponent {
     }
 
     /**
-     * Samples delayed ball observations and updates the right held controls.
-     * Own-paddle feedback remains current so steering can stop at the target.
+     * Updates the right held controls from delayed ball observations.
+     * The paddle position is current so movement stops at the target.
      * @param elapsed simulated elapsed time in nanoseconds
      * @param waiting whether the current observation was taken during a serve wait
      */

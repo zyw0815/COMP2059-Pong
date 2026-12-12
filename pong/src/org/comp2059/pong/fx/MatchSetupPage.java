@@ -11,23 +11,23 @@ import javafx.stage.Stage;
 
 /** Owns the shared setup form, name capture and independent preview lifetime. */
 abstract class MatchSetupPage extends FxPage {
-    /** Shared setup shell owned by this page. */
+    /** Setup-page layout. */
     final ModeLayout layout;
-    /** Input and action nodes in keyboard-navigation order. */
+    /** Controls in keyboard-navigation order. */
     final List<javafx.scene.Node> controls = new ArrayList<>();
-    /** Starts the configured match after the concrete page validates its fields. */
+    /** Play action; the concrete page handles validation. */
     final Button play = ModeLayout.action("Play", true);
-    /** Returns to mode selection. */
+    /** Back action for mode selection. */
     final Button back = ModeLayout.action("Back", false);
-    /** Independent static court preview owned by this page. */
+    /** Static court preview, closed when this page closes. */
     final ModePreview preview;
     private final Runnable returnToModes;
     private MenuKeyboard keyboard;
 
     /**
-     * Wires the common preview and Back action into a setup shell.
+     * Adds the preview and Back action to the setup layout.
      * @param layout page shell to own
-     * @param preview isolated court preview to display and close
+     * @param preview court preview to display and close
      * @param returnToModes action invoked by Back and Escape
      */
     MatchSetupPage(ModeLayout layout, ModePreview preview, Runnable returnToModes) {
@@ -37,7 +37,7 @@ abstract class MatchSetupPage extends FxPage {
         back.setOnAction(event -> returnToModes.run());
     }
     /**
-     * Creates name fields, adds them below the preview and registers navigation.
+     * Creates and adds name fields below the preview.
      * @param first initial player-one name
      * @param second initial player-two name
      * @param change callback receiving edited names
@@ -47,7 +47,7 @@ abstract class MatchSetupPage extends FxPage {
         NameInputs names = new NameInputs(first, second, change); addNames(names); return names;
     }
     /**
-     * Adds an existing name-field group below the preview.
+     * Adds name fields below the preview and includes them in keyboard navigation.
      * @param names fields to display and register for keyboard navigation
      */
     void addNames(NameInputs names) {
@@ -55,7 +55,7 @@ abstract class MatchSetupPage extends FxPage {
         layout.preview.getChildren().add(names); controls.add(names.first); controls.add(names.second);
     }
     /**
-     * Adds the power-up choice as a setup section and registers its buttons.
+     * Adds power-up choices to the form and keyboard navigation.
      * @param items mutually exclusive On/Off controls
      */
     void addPowerUps(SetupControls.PowerUps items) {

@@ -62,9 +62,8 @@ public final class BreakoutPreviewController implements AutoCloseable {
         return Math.abs(error) < 4 ? 0 : (int) Math.signum(error);
     }
     /**
-     * Chooses a paddle-centre target near the ball while avoiding attack lanes.
-     * If no safe candidate exists, retains the clamped ball target; pickups do not
-     * influence the choice.
+     * Chooses a ball-tracking target clear of warnings and nearby projectiles.
+     * If no candidate is safe, uses the clamped ball target. It does not pursue pickups.
      * @param state current isolated encounter snapshot
      * @param paddle paddle being steered
      * @param ballTarget desired ball-tracking centre Y in pixels

@@ -1,15 +1,13 @@
 /**
- * Coordinates classic Pong sessions, logical input, computer opponents and live previews.
+ * Session timing, logical input, computer steering and classic-game previews.
  *
- * <p>{@link org.comp2059.pong.control.PongSessionController} converts monotonic
- * clock readings into ball ticks and continuous paddle movement.
- * {@link org.comp2059.pong.control.PaddleInput} accepts logical actions without
- * depending on JavaFX key events. Game flow and navigation replace sessions and
- * close their resources when the user leaves a game.
+ * <p>{@link org.comp2059.pong.control.PongSessionController} uses a monotonic
+ * clock to advance ball ticks and paddle movement.
+ * {@link org.comp2059.pong.control.PaddleInput} accepts movement actions
+ * without JavaFX events. Game flow and navigation close sessions when replacing them.
  *
- * <p>Computer steering and home previews use the same model rules as playable
- * sessions. Previews own isolated games and do not save results. All operations
- * run on the caller's owning thread, keeping timing and input separate from
- * scene construction and drawing.
+ * <p>The computer and previews use the playable model's rules. Previews run
+ * separate games and do not save results. Calls run on the caller's thread;
+ * scene layout and drawing remain in the JavaFX package.
  */
 package org.comp2059.pong.control;

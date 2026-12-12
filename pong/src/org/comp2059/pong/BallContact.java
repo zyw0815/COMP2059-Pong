@@ -15,7 +15,7 @@ final class BallContact {
     final double depth;
 
     /**
-     * Stores a contact without changing either participant.
+     * Creates a contact with its time, normal and overlap depth.
      * @param time contact time in ball-tick units
      * @param normalX horizontal outward unit-normal component
      * @param normalY vertical outward unit-normal component
@@ -29,9 +29,8 @@ final class BallContact {
     }
 
     /**
-     * Finds a strict circle/paddle overlap; tangency alone is not an overlap.
-     * An embedded centre prefers escape towards the playing field when the nearest
-     * exit is horizontal.
+     * Finds a circle/paddle overlap, excluding tangency.
+     * If the centre is embedded, a horizontal exit points towards the playing field.
      * @param x ball-centre X in pixels
      * @param y ball-centre Y in pixels
      * @param radius ball radius in pixels
@@ -67,7 +66,7 @@ final class BallContact {
     }
 
     /**
-     * Finds the first face or rounded-corner contact along a ball trajectory.
+     * Finds the earliest paddle-face or corner contact within the remaining tick.
      * @param x starting ball-centre X in pixels
      * @param y starting ball-centre Y in pixels
      * @param vx horizontal displacement per full ball tick

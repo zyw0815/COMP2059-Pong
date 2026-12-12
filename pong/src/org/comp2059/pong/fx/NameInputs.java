@@ -9,9 +9,9 @@ import org.comp2059.pong.history.MatchIdentity;
 
 /** Two compact, labelled setup inputs; game identities validate and capture their values only on Play. */
 final class NameInputs extends VBox {
-    /** Player-one name field; entered names are retained verbatim. */
+    /** Player-one name, displayed verbatim. */
     final TextField first = field("Player 1 name");
-    /** Player-two name field, hidden or disabled for solo and computer setups. */
+    /** Player-two name, hidden or disabled for solo and computer modes. */
     final TextField second = field("Player 2 name");
     private final Label error = MenuStyle.label("", 13, MenuStyle.MENU_APRICOT, false);
     private final VBox secondBox;
@@ -21,7 +21,7 @@ final class NameInputs extends VBox {
     private boolean computer;
 
     /**
-     * Creates labelled name fields and reports subsequent edits.
+     * Creates name fields and callbacks for edits.
      * @param one initial player-one name
      * @param two initial player-two name
      * @param change callback receiving both current names after either is edited
@@ -45,7 +45,7 @@ final class NameInputs extends VBox {
     }
 
     /**
-     * Shows only the name inputs required by the selected setup.
+     * Shows the name fields required by the selected mode.
      * @param solo true to hide the second participant column
      * @param computer true to replace the second name field with a Computer label
      */
@@ -59,7 +59,7 @@ final class NameInputs extends VBox {
     }
 
     /**
-     * Validates the currently required names and updates the inline error.
+     * Validates required names and displays any error.
      * @return true when the names satisfy the match-identity rules
      */
     boolean valid() {

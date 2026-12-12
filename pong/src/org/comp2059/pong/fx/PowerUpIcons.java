@@ -10,7 +10,7 @@ final class PowerUpIcons {
     private PowerUpIcons() { }
 
     /**
-     * Returns the English interface name of a pickup effect.
+     * Returns the pickup's English display name.
      * @param type pickup effect
      * @return source copy for translation and labels
      */
@@ -25,7 +25,7 @@ final class PowerUpIcons {
     }
 
     /**
-     * Chooses the shared effect colour without relying on colour alone for identity.
+     * Returns the pickup colour.
      * @param type pickup effect
      * @return blue for an increasing multiplier or yellow for a decreasing multiplier
      */
@@ -34,7 +34,7 @@ final class PowerUpIcons {
     }
 
     /**
-     * Chooses the ball colour for its active flight scaling.
+     * Returns the ball colour for its current speed effect.
      * @param multiplier current shot-speed multiplier
      * @return ordinary ink, Fast blue or Slow yellow
      */
@@ -44,9 +44,9 @@ final class PowerUpIcons {
     }
 
     /**
-     * Paints a classic paddle and its unused-shot outline from a snapshot.
+     * Paints a classic paddle and any unused shot charge.
      * @param graphics court drawing context
-     * @param state immutable classic game snapshot
+     * @param state classic game snapshot
      * @param side 0 for left or 1 for right
      */
     static void paintPaddle(GraphicsContext graphics, GameSession.Snapshot state, int side) {
@@ -56,7 +56,7 @@ final class PowerUpIcons {
     }
 
     /**
-     * Paints a paddle in the shared player colour with an optional charged-shot outline.
+     * Paints a paddle with an outline when a shot charge is present.
      * @param graphics court drawing context
      * @param x left edge in pixels
      * @param y top edge in pixels
@@ -87,7 +87,7 @@ final class PowerUpIcons {
     }
 
     /**
-     * Paints a compact pickup with a type-specific symbol at the requested centre.
+     * Paints a pickup icon centred at the given position.
      * @param graphics court drawing context
      * @param type effect represented by the icon
      * @param x centre X in pixels

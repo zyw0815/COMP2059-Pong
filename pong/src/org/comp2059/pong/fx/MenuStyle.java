@@ -15,44 +15,44 @@ import javafx.scene.shape.Rectangle;
 
 /** Shared typography, aligned page shell and theme-aware interaction states. */
 final class MenuStyle {
-    /** Fixed left-column width in logical layout pixels. */
+    /** Left-column width in logical pixels. */
     static final double LEFT = 322.2;
-    /** Horizontal gap between setup columns in logical pixels. */
+    /** Gap between the setup columns in logical pixels. */
     static final double GUTTER = 55.2;
     /** Preferred preview width in logical pixels. */
     static final double PREVIEW_WIDTH = 543.2;
     /** Preferred preview height in logical pixels. */
     static final double PREVIEW_HEIGHT = 263.1;
-    /** Default page colour before a scene palette is installed. */
+    /** Fallback page background before the scene theme is applied. */
     static final String MENU_BACKGROUND = "#18232B";
-    /** Default raised-surface colour for previews. */
+    /** Default preview-surface colour. */
     static final String PREVIEW_BACKGROUND = "#26363F";
-    /** Semantic bright-text token, mapped to the current theme ink by label(). */
+    /** Bright-text colour; label() maps this value to the current theme ink. */
     static final String MENU_TEXT = "#f3f5f7";
-    /** Semantic secondary-text token, mapped to the current theme muted colour by label(). */
+    /** Secondary-text colour; label() maps this value to the current theme muted colour. */
     static final String MENU_MUTED = "#c0c6ca";
-    /** Mint semantic accent for friendly actors and beneficial effects. */
+    /** Mint accent for player one and score feedback. */
     static final String MENU_MINT = "#79d8bc";
-    /** Apricot semantic accent for contrasting actors and effects. */
+    /** Apricot accent for player two and secondary highlights. */
     static final String MENU_APRICOT = "#f0b77b";
     /** Dark blue fill for Boss shield bricks. */
     static final String SHIELD_BLUE = "#17375e";
     /** Blue edge colour for Boss shield bricks. */
     static final String SHIELD_EDGE = "#3d75a5";
-    /** Muted steel fill for mechanical Boss armour. */
+    /** Steel fill for Boss armour. */
     static final String BOSS_ARMOUR = "#455665";
-    /** Light steel detail colour for mechanical Boss artwork. */
+    /** Light steel colour for Boss details. */
     static final String BOSS_LIGHT = "#a2b7c7";
-    /** Red semantic warning colour shared by Boss projectiles and attack lanes. */
+    /** Red used by Boss projectiles and warning lines. */
     static final String HAZARD_RED = "#ff737d";
     private MenuStyle() { }
     /**
-     * Applies the shared root font and theme-aware page background.
+     * Sets the page background and base font.
      * @param root page region to style
      */
     static void pageRoot(Region root) { root.setStyle("-fx-background-color: -page; -fx-font-family: 'Barlow';"); }
     /**
-     * Builds the Pong brand, section label and fixed-height header rule.
+     * Builds the Pong brand, section label and header rule.
      * @param page English section label used by translation lookup
      * @return a new masthead with the standard bottom spacing
      */
@@ -73,7 +73,7 @@ final class MenuStyle {
         VBox box = new VBox(line); box.setPadding(new Insets(0, 0, 25, 0)); return box;
     }
     /**
-     * Builds keyboard hints and the current theme-name placeholder.
+     * Builds keyboard hints and a theme-name label.
      * @param back whether to include the Escape/Back hint
      * @return a new fixed-height footer
      */
@@ -94,7 +94,7 @@ final class MenuStyle {
     }
     private static Label key(String text) { Label key = label(text, 12, MENU_TEXT, false); key.getStyleClass().add("keycap"); UiText.verbatim(key); return key; }
     /**
-     * Installs the shared header, footer and page insets.
+     * Adds the header, footer and page margins.
      * @param root page shell to configure
      * @param page section label for the masthead
      * @param back whether the footer should show the Back hint
@@ -105,7 +105,7 @@ final class MenuStyle {
         BorderPane.setMargin(root.getBottom(), new Insets(25, 0, 0, 0));
     }
     /**
-     * Arranges a main-menu sidebar and expanding content inside the shared shell.
+     * Places the sidebar and content in the main-menu shell.
      * @param root page container
      * @param sidebar left navigation column
      * @param content right content region
@@ -117,7 +117,7 @@ final class MenuStyle {
         root.setCenter(columns);
     }
     /**
-     * Builds a large heading with its wrapped supporting description.
+     * Creates a heading and wrapped description.
      * @param title main heading text
      * @param description explanation displayed below the heading
      * @return a new title block
@@ -129,7 +129,7 @@ final class MenuStyle {
         return new VBox(9.7, heading, intro);
     }
     /**
-     * Builds a fixed-width navigation column below a title block.
+     * Creates a fixed-width sidebar with its title and navigation controls.
      * @param title main heading text
      * @param description supporting description
      * @param content navigation nodes in display order
@@ -142,7 +142,7 @@ final class MenuStyle {
         return sidebar;
     }
     /**
-     * Centres a visual at its preferred size within an expandable viewport.
+     * Centres a preview without stretching it beyond its preferred size.
      * @param visual preview region
      * @return a wrapper that can shrink without stretching the visual
      */
@@ -151,7 +151,7 @@ final class MenuStyle {
         StackPane viewport = new StackPane(visual); viewport.setMinSize(0, 0); return viewport;
     }
     /**
-     * Creates a label using the shared font hierarchy and semantic text colours.
+     * Creates a label using the menu fonts and theme colours.
      * @param text initial text
      * @param size font size in logical pixels
      * @param colour CSS colour or a shared text-colour token
@@ -168,7 +168,7 @@ final class MenuStyle {
                 + "px; -fx-font-weight: " + (bold ? "600" : "normal") + ";"); return label;
     }
     /**
-     * Applies the shared left-aligned navigation-button dimensions.
+     * Sizes and left-aligns a navigation button.
      * @param button navigation action to style
      */
     static void navigationButton(Button button) {
@@ -176,8 +176,8 @@ final class MenuStyle {
         button.setMaxWidth(Double.MAX_VALUE); button.setStyle("-fx-font-size: 18.4px;");
     }
     /**
-     * Replaces button content with bound text and a right-aligned symbol.
-     * @param button action whose text, font and fill remain the source of truth
+     * Adds bound button text and a right-aligned arrow.
+     * @param button button supplying the text, font and text colour
      * @param symbol trailing symbol, kept outside translation
      * @return the arrow label so callers can control its visibility
      */
@@ -198,7 +198,7 @@ final class MenuStyle {
         return arrow;
     }
     /**
-     * Groups buttons as compact segmented choices.
+     * Groups buttons into compact segmented choices.
      * @param buttons choices in visual order
      * @return a new segment container
      */
@@ -208,7 +208,7 @@ final class MenuStyle {
         return group;
     }
     /**
-     * Styles a large pause or result action.
+     * Styles a pause-menu or result action.
      * @param button action to style
      * @param primary whether to add the primary-action style
      */
@@ -218,7 +218,7 @@ final class MenuStyle {
         if (primary) button.getStyleClass().add("primary");
     }
     /**
-     * Updates the shared selected pseudo-class independently of pointer hover.
+     * Sets the selected pseudo-class without changing hover state.
      * @param button choice to update
      * @param selected whether the choice is active
      */

@@ -17,7 +17,7 @@ final class BreakoutContact {
     final int kind;
 
     /**
-     * Stores a resolved sweep candidate without changing the obstacle.
+     * Creates a contact found by a sweep query.
      * @param time contact time in seconds
      * @param nx horizontal outward unit-normal component
      * @param ny vertical outward unit-normal component
@@ -33,7 +33,7 @@ final class BreakoutContact {
     }
 
     /**
-     * Chooses the earlier candidate, retaining the first for ties within tolerance.
+     * Chooses the earlier contact, keeping the first when times differ only by tolerance.
      * @param first candidate already retained, or null
      * @param next candidate to compare, or null
      * @return the earliest non-null candidate, or null if both are absent
@@ -42,7 +42,7 @@ final class BreakoutContact {
         return next != null && (first == null || next.time < first.time - EPSILON) ? next : first;
     }
 
-    /** Immutable ball trajectory reused for face and rounded-corner contact queries. */
+    /** Ball trajectory used to query rectangle faces and corners. */
     static final class Sweep {
         private final double x;
         private final double y;
@@ -51,7 +51,7 @@ final class BreakoutContact {
         private final double radius;
 
         /**
-         * Captures a circular ball's continuous trajectory.
+         * Creates a circular ball trajectory.
          * @param x starting centre X in pixels
          * @param y starting centre Y in pixels
          * @param vx horizontal velocity in pixels per second
@@ -67,7 +67,7 @@ final class BreakoutContact {
         }
 
         /**
-         * Finds the first approaching face or corner contact in the given interval.
+         * Finds the first approaching contact during the available travel time.
          * @param body rectangular obstacle bounds
          * @param duration available travel time in seconds
          * @param kind obstacle tag to retain in the result

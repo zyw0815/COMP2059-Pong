@@ -16,14 +16,14 @@ import javafx.scene.shape.Circle;
 final class SetupControls {
     private static final String HIGHLIGHT = "choice-highlight";
     private SetupControls() { }
-    /** Two mutually exclusive labelled choices with radio markers and temporary focus highlighting. */
+    /** Two radio-style choices with one retained selection. */
     static final class Choice extends HBox {
-        /** Left choice, represented by false in the change callback. */
+        /** Left option; reports false to the change callback. */
         final ToggleButton first;
-        /** Right choice, represented by true in the change callback. */
+        /** Right option; reports true to the change callback. */
         final ToggleButton second;
         /**
-         * Builds a two-way choice that always retains a selection.
+         * Creates a two-way choice with one initially selected option.
          * @param left left option label
          * @param right right option label
          * @param chooseRight whether the right option starts selected
@@ -42,7 +42,7 @@ final class SetupControls {
             getChildren().addAll(first, second);
         }
         /**
-         * Returns the choices in keyboard-navigation order.
+         * Returns the choices in navigation order.
          * @return the left button followed by the right button
          */
         List<ButtonBase> controls() { return Arrays.asList(first, second); }
@@ -66,14 +66,14 @@ final class SetupControls {
             return button;
         }
     }
-    /** On/Off adapter for the shared two-way power-up choice. */
+    /** On/Off choice for power-ups. */
     static final class PowerUps extends HBox {
-        /** On choice for enabling power-ups. */
+        /** Power-ups On option. */
         final ToggleButton toggle;
-        /** Off choice for disabling power-ups. */
+        /** Power-ups Off option. */
         final ToggleButton off;
         /**
-         * Creates an On/Off choice using the current power-up setting.
+         * Creates the power-up On/Off choice.
          * @param selected whether power-ups start enabled
          * @param changed receives true when On is selected and false when Off is selected
          */

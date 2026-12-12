@@ -13,8 +13,8 @@ final class MatchScore {
     MatchScore() { }
 
     /**
-     * Awards one point and captures the resulting rally outcome.
-     * A game finishes at eleven or more points with a lead of at least two.
+     * Awards a point unless the game has finished.
+     * A player wins with at least eleven points and a lead of two or more.
      * @param left true to award the left player; false for the right
      * @return the new result, or null if the game was already complete
      */
@@ -30,7 +30,7 @@ final class MatchScore {
         return lastResult;
     }
 
-    /** Starts scorekeeping afresh, clearing points, winner, rally count and last result. */
+    /** Clears both scores, the winner and the rally history. */
     void reset() {
         leftScore = 0;
         rightScore = 0;
@@ -40,22 +40,22 @@ final class MatchScore {
     }
 
     /**
-     * Returns points awarded to the left player.
-     * @return the left point total
+     * Returns the left player's score.
+     * @return points since reset
      */
     int leftScore() { return leftScore; }
     /**
-     * Returns points awarded to the right player.
-     * @return the right point total
+     * Returns the right player's score.
+     * @return points since reset
      */
     int rightScore() { return rightScore; }
     /**
-     * Identifies the completed game winner.
+     * Returns the game winner.
      * @return 1 for left, 2 for right, or 0 while incomplete
      */
     int gameWinner() { return gameWinner; }
     /**
-     * Returns the most recent captured rally outcome.
+     * Returns the last completed rally.
      * @return the last result, or null before a point or after reset
      */
     RoundResult lastResult() { return lastResult; }

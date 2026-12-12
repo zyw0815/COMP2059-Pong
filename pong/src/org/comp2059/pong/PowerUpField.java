@@ -19,7 +19,7 @@ public final class PowerUpField {
     private long collections;
 
     /**
-     * Creates an empty field and schedules its first spawn delay.
+     * Creates an empty field and schedules the first pickup.
      * @param random source of spawn delays, effect types and destination sides
      * @throws NullPointerException if random is null
      */
@@ -29,9 +29,9 @@ public final class PowerUpField {
     }
 
     /**
-     * Advances one active ball tick, spawning or moving the sole pickup.
-     * A paddle crossing activates its effect and increments the collection count;
-     * a pickup that leaves the field is discarded.
+     * Spawns or moves the pickup for one ball tick.
+     * Collection activates the effect and increments the collection count.
+     * Pickups are removed after collection or after leaving the field.
      * @param bounds owning playfield bounds
      * @param left left collecting paddle
      * @param right right collecting paddle
@@ -66,7 +66,7 @@ public final class PowerUpField {
         untilSpawn = nextDelay();
     }
 
-    /** Removes the current pickup and schedules a new delay, retaining the collection count. */
+    /** Removes the pickup and reschedules spawning; keeps the collection count. */
     void clear() {
         type = null;
         untilSpawn = nextDelay();
@@ -75,16 +75,16 @@ public final class PowerUpField {
     private long nextDelay() { return 5_000_000_000L + random.nextInt(3001) * 1_000_000L; }
 
     /**
-     * Returns collections since the last explicit collection reset.
+     * Returns the pickup collection count.
      * @return the number of pickups caught by either paddle
      */
     long collections() { return collections; }
-    /** Resets the collection sequence for a new game without changing the live pickup. */
+    /** Clears the collection count without changing the current pickup. */
     void resetCollections() { collections = 0; }
 
     /**
-     * Captures the currently visible pickup.
-     * @return independent immutable drawing data, or null when the field is empty
+     * Returns the pickup currently on the field.
+     * @return an immutable pickup snapshot, or null when the field is empty
      */
     Item snapshot() { return type == null ? null : new Item(type, x, y); }
 

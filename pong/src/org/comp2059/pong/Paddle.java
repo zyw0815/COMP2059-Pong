@@ -4,9 +4,9 @@ import java.awt.Rectangle;
 
 /** Owns a paddle's position, dimensions and vertical movement within its playfield. */
 public class Paddle {
-    /** Original paddle width in pixels, before any layout changes. */
+    /** Default paddle width in pixels. */
     static final int DEFAULT_WIDTH = 10;
-    /** Ordinary paddle height in pixels, before size effects. */
+    /** Paddle height in pixels before size effects. */
     static final int DEFAULT_HEIGHT = 110;
 
     private final int width;
@@ -60,7 +60,7 @@ public class Paddle {
     }
 
     /**
-     * Returns the left drawing edge.
+     * Returns the left edge.
      * @return X coordinate in pixels
      */
     int getX() {
@@ -68,7 +68,7 @@ public class Paddle {
     }
 
     /**
-     * Returns the top drawing edge.
+     * Returns the top edge.
      * @return Y coordinate in pixels
      */
     int getY() {
@@ -76,7 +76,7 @@ public class Paddle {
     }
 
     /**
-     * Returns the horizontal extent.
+     * Returns the paddle width.
      * @return width in pixels
      */
     int getWidth() {
@@ -84,7 +84,7 @@ public class Paddle {
     }
 
     /**
-     * Returns the current vertical extent, including size effects.
+     * Returns the height after size effects.
      * @return height in pixels
      */
     int getHeight() {
@@ -139,7 +139,7 @@ public class Paddle {
     }
 
     /**
-     * Returns the horizontal centre without whole-pixel truncation.
+     * Returns the horizontal centre.
      * @return centre X in pixels
      */
     double getCenterX() {
@@ -147,7 +147,7 @@ public class Paddle {
     }
 
     /**
-     * Checks whether the paddle has any collision area.
+     * Checks for zero or negative paddle dimensions.
      * @return true if width or height is non-positive
      */
     boolean isEmpty() {

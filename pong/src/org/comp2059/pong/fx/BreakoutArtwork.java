@@ -12,18 +12,18 @@ import org.comp2059.pong.breakout.BreakoutSnapshot.Projectile;
 final class BreakoutArtwork {
     private BreakoutArtwork() { }
     /**
-     * Paints undestroyed shield bricks and the mechanical Boss.
+     * Paints the remaining shield bricks and Boss.
      * @param g drawing context in model coordinates
-     * @param state immutable encounter geometry and phase
+     * @param state encounter snapshot
      */
     static void formation(GraphicsContext g, BreakoutSnapshot state) {
         for (Body brick : state.bricks) BossArtwork.shield(g, brick);
         BossArtwork.paint(g, state);
     }
     /**
-     * Paints paddles, pickups, hazards and ball with shared game artwork.
+     * Paints paddles, pickups, hazards and the ball.
      * @param g drawing context in model coordinates
-     * @param state immutable encounter snapshot
+     * @param state encounter snapshot
      */
     static void actors(GraphicsContext g, BreakoutSnapshot state) {
         for (int i = 0; i < state.paddles.size(); i++) {
@@ -39,9 +39,9 @@ final class BreakoutArtwork {
     }
 
     /**
-     * Paints directed red projectiles and any pending red attack lane.
+     * Paints red projectiles and any pending attack warning.
      * @param g drawing context in model coordinates
-     * @param state immutable hazard and warning data
+     * @param state encounter snapshot containing hazards and warnings
      */
     static void hazards(GraphicsContext g, BreakoutSnapshot state) {
         for (Projectile hazard : state.hazards) {

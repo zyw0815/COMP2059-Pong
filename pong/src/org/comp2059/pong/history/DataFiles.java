@@ -33,8 +33,7 @@ public final class DataFiles {
     }
 
     /**
-     * Searches enclosing directories for the development Maven project.
-     * No files or directories are created.
+     * Finds the enclosing Maven project and returns its data path without creating it.
      * @param location code-source location from which to search upwards
      * @return the absolute normalized data path beside pom.xml, or under pong when
      *         the enclosing directory contains pong/pom.xml
@@ -49,8 +48,8 @@ public final class DataFiles {
     }
 
     /**
-     * Resolves the packaged game's Windows or macOS data directory.
-     * An absolute Windows LOCALAPPDATA takes priority over the home-directory fallback.
+     * Finds the packaged game's data path without creating it.
+     * On Windows, an absolute LOCALAPPDATA takes priority over the home fallback.
      * @param osName operating-system name, matched case-insensitively
      * @param home absolute user-home path, required when no usable Windows override exists
      * @param localAppData Windows local application-data path, or null when unavailable

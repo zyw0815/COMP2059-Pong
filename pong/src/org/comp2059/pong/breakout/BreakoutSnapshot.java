@@ -57,8 +57,8 @@ public final class BreakoutSnapshot {
     public final long pickupSequence;
 
     /**
-     * Copies the current encounter into immutable presentation data.
-     * @param game owning encounter, read on its simulation thread
+     * Copies the encounter state for rendering.
+     * @param game encounter to read on its simulation thread
      */
     BreakoutSnapshot(BreakoutSession game) {
         state = game.state;
@@ -99,11 +99,11 @@ public final class BreakoutSnapshot {
         /** Height. */ public final double height;
 
         /**
-         * Stores rectangular drawing bounds without modifying their coordinates.
+         * Creates a rectangle in playfield coordinates.
          * @param x left edge in pixels
          * @param y top edge in pixels
-         * @param width horizontal extent in pixels
-         * @param height vertical extent in pixels
+         * @param width width in pixels
+         * @param height height in pixels
          */
         Body(double x, double y, double width, double height) {
             this.x = x;
@@ -120,7 +120,7 @@ public final class BreakoutSnapshot {
         /** Horizontal travel direction, either -1 or 1. */ public final int direction;
 
         /**
-         * Creates a pickup travelling left toward the paddles.
+         * Creates a pickup travelling left.
          * @param body pickup bounds in pixels
          * @param type effect to activate on collection
          */
@@ -129,7 +129,7 @@ public final class BreakoutSnapshot {
         }
 
         /**
-         * Captures a pickup's geometry, effect and direction.
+         * Creates pickup data for rendering.
          * @param body pickup bounds in pixels
          * @param type effect to activate on collection
          * @param direction -1 for left or 1 for right
@@ -147,7 +147,7 @@ public final class BreakoutSnapshot {
         /** Horizontal travel direction, either -1 or 1. */ public final int direction;
 
         /**
-         * Captures a directed Boss projectile.
+         * Creates projectile data for rendering.
          * @param body projectile bounds in pixels
          * @param direction -1 for left or 1 for right
          */

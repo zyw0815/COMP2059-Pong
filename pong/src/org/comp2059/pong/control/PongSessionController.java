@@ -44,7 +44,7 @@ public final class PongSessionController implements PaddleInput, AutoCloseable {
     }
 
     /**
-     * Creates a stopped default game with a configurable opening wait.
+     * Creates a stopped default game with a specified opening wait.
      * @param width playfield width in pixels
      * @param height playfield height in pixels
      * @param clock monotonic time source in nanoseconds
@@ -55,7 +55,7 @@ public final class PongSessionController implements PaddleInput, AutoCloseable {
     }
 
     /**
-     * Creates and lays out a stopped game with its own input and scheduling state.
+     * Creates and lays out a stopped game using the selected options.
      * @param width playfield width in pixels
      * @param height playfield height in pixels
      * @param clock monotonic time source in nanoseconds

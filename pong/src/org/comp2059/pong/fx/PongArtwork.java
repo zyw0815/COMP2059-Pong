@@ -17,9 +17,9 @@ final class PongArtwork {
     private PongArtwork() { }
 
     /**
-     * Paints classic actors and their trail inside the menu court's insets.
+     * Paints classic actors and their trail within the preview court.
      * @param canvas destination preview canvas
-     * @param state immutable model geometry
+     * @param state classic game snapshot
      * @param trail prior ball-centre positions in model pixels
      */
     static void paintPreview(Canvas canvas, GameSession.Snapshot state, List<Point2D> trail) {
@@ -32,7 +32,7 @@ final class PongArtwork {
     }
 
     /**
-     * Maps the playable court into the inset preview rectangle.
+     * Maps the playable court into the inset preview area.
      * @param width preview-canvas width in pixels
      * @param height preview-canvas height in pixels
      * @return a transform with independent horizontal and vertical scales
@@ -43,7 +43,7 @@ final class PongArtwork {
     }
 
     /**
-     * Paints progressively brighter dots from oldest to newest.
+     * Paints trail dots from oldest to newest, increasing their opacity.
      * @param graphics court drawing context
      * @param trail ball-centre positions in drawing order
      * @param radius dot radius in model pixels
@@ -57,9 +57,9 @@ final class PongArtwork {
     }
 
     /**
-     * Paints both paddles, the current pickup and ball using actual model bounds.
+     * Paints both paddles, the live pickup and the ball at model positions.
      * @param graphics drawing context in model coordinates
-     * @param state immutable classic game snapshot
+     * @param state classic game snapshot
      */
     static void paintActors(GraphicsContext graphics, GameSession.Snapshot state) {
         PowerUpIcons.paintPaddle(graphics, state, 0);

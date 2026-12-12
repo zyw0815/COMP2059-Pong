@@ -1,15 +1,14 @@
 /**
- * Stores completed games and derives history and comparable ranking groups.
+ * Completed-game storage, history and rankings.
  *
- * <p>Immutable match identities and game records capture player names, rules
- * and outcomes. {@link org.comp2059.pong.history.CompletionRecorder} captures
- * one terminal result and retries that same record after a failed save.
- * {@link org.comp2059.pong.history.HistoryStore} reads and writes versioned
- * UTF-8 CSV, checks record identities and replaces files atomically under a
- * save lock. Ranking rules compare compatible games without changing records.
+ * <p>Match identities and records capture names, rules and outcomes.
+ * {@link org.comp2059.pong.history.CompletionRecorder} saves one terminal result
+ * and retains it for retry after a write failure.
+ * {@link org.comp2059.pong.history.HistoryStore} validates record IDs and reads
+ * versioned UTF-8 CSV. Saves use a lock and atomic file replacement.
  *
- * <p>{@link org.comp2059.pong.history.DataFiles} resolves storage locations for
- * development and packaged launches. File formats and persistence policy stay
- * outside the gameplay models and JavaFX pages.
+ * <p>Ranking rules group comparable games without changing stored records.
+ * {@link org.comp2059.pong.history.DataFiles} selects data paths for development
+ * and packaged launches. Game models and views do not handle CSV encoding.
  */
 package org.comp2059.pong.history;

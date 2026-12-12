@@ -1,13 +1,12 @@
 /**
- * Models classic Pong physics, scoring and power-up state independently of JavaFX.
+ * Classic Pong physics, scores, held controls and power-up rules.
  *
- * <p>{@link org.comp2059.pong.GameSession} owns one game's ball, paddles, scores
- * and held controls. Collision queries and paddle deflection keep contact rules
- * separate from rendering. Immutable snapshots expose the current state, while
- * score and round observers report completed changes on the owning thread.
+ * <p>{@link org.comp2059.pong.GameSession} manages the ball, paddles and scores
+ * for one game. Contact queries and paddle deflection handle collisions.
+ * Views read snapshots; score and round observers receive completed changes.
  *
- * <p>The challenge mode reuses effect and deflection rules from this package,
- * but each session retains its own mutable state. Controllers supply input and
- * elapsed time; the model does not create timers or write game records.
+ * <p>Boss encounters reuse the effect and deflection rules, with separate game
+ * state. Controllers drive input and time on the same thread. The model does
+ * not schedule timers or save results.
  */
 package org.comp2059.pong;

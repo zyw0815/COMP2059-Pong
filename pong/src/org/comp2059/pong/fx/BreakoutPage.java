@@ -76,7 +76,7 @@ final class BreakoutPage extends FxPage {
     private boolean escapeDown;
 
     /**
-     * Creates a fresh solo or cooperative encounter page without result storage.
+     * Creates a solo or cooperative encounter page without saving results.
      * @param cooperative whether both same-side paddles are enabled
      * @param items whether power-up drops are enabled
      * @param newGame action that replaces the current encounter
@@ -125,12 +125,12 @@ final class BreakoutPage extends FxPage {
     }
 
     /**
-     * Creates a fresh encounter page with once-only result capture.
+     * Creates an encounter page with result saving.
      * @param cooperative whether both same-side paddles are enabled
      * @param items whether power-up drops are enabled
      * @param newGame action that replaces the current encounter
      * @param mainMenu action that returns to the main menu
-     * @param capture completion boundary for this match
+     * @param capture result capture for this match
      */
     BreakoutPage(boolean cooperative, boolean items, Runnable newGame, Runnable mainMenu, LocalRecords.Capture capture) {
         this(cooperative, items, newGame, mainMenu);

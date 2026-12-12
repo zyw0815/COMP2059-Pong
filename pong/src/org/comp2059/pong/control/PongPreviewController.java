@@ -38,7 +38,7 @@ public final class PongPreviewController implements AutoCloseable {
     }
 
     /**
-     * Creates independent plain and powered demonstrations with no opening wait.
+     * Creates separate plain and powered previews without an opening wait.
      * @param width classic playfield width in pixels
      * @param height classic playfield height in pixels
      * @param clock monotonic time source in nanoseconds

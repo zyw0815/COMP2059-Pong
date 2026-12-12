@@ -7,12 +7,12 @@ import javafx.scene.layout.VBox;
 
 /** Common pause and ready presentation shared by classic and Boss gameplay. */
 final class GameOverlays {
-    /** Shared translucent dark background used by pause and result overlays. */
+    /** Translucent background used by pause and result overlays. */
     static final String MODAL_BACKGROUND = "-fx-background-color: rgba(13,18,25,0.84);";
     private GameOverlays() { }
 
     /**
-     * Builds an initially hidden pause menu around caller-owned actions.
+     * Builds an initially hidden pause menu using the supplied buttons.
      * @param resume action to resume the current game
      * @param newGame action to replace the game
      * @param home action to return to the main menu
@@ -34,7 +34,7 @@ final class GameOverlays {
     }
 
     /**
-     * Builds a mouse-transparent opening-countdown overlay.
+     * Builds a countdown overlay that does not intercept mouse input.
      * @param number caller-updated countdown label
      * @param rules caller-supplied controls or rules label
      * @return a centred ready overlay

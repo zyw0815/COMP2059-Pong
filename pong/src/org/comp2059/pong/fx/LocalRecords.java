@@ -15,30 +15,30 @@ import org.comp2059.pong.history.MatchIdentity;
 
 /** Window-owned completion boundary; failed records survive page replacement and can be retried from Records. */
 final class LocalRecords {
-    /** Window-owned store used to persist completed games and load Records. */
+    /** Store used by result capture and the Records page. */
     final HistoryStore store;
     private final List<Capture> pending = new ArrayList<>();
 
     /**
-     * Creates the completion boundary shared across page replacements.
+     * Creates result tracking that survives page changes.
      * @param store persistent completed-game store
      */
     LocalRecords(HistoryStore store) { this.store = store; }
 
     /**
-     * Allocates a stable identity and once-only recorder for a new playable game.
+     * Starts a per-game capture with a stable record ID.
      * @param match captured participant names and match setup
-     * @return a new per-game capture
+     * @return a new capture for the match
      */
     Capture begin(MatchIdentity match) { return new Capture(match); }
 
     /**
-     * Summarises results still awaiting storage.
+     * Reports how many completed results still need saving.
      * @return a retry message, or an empty string when none are pending
      */
     String pendingMessage() { return pending.isEmpty() ? "" : pending.size() + " result(s) not saved. Retry before closing Pong."; }
 
-    /** Retries every pending capture, retaining any that still fail to save. */
+    /** Retries pending saves and keeps any that still fail. */
     void retry() {
         for (Capture capture : new ArrayList<>(pending)) {
             try { capture.recorder.retry(); capture.notice = "Result saved."; pending.remove(capture); }
@@ -46,22 +46,22 @@ final class LocalRecords {
         }
     }
 
-    /** Per-game identity and completion recorder; a failed save remains owned by the window. */
+    /** Tracks one game's record ID, save status and retry data. */
     final class Capture {
-        /** Participant names and setup captured when Play was activated. */
+        /** Names and setup captured when Play was pressed. */
         final MatchIdentity match;
         private final String id = UUID.randomUUID().toString();
         private final CompletionRecorder recorder = new CompletionRecorder(store);
         private String notice = "";
 
         /**
-         * Allocates a stable record ID and once-only recorder for one game.
-         * @param match immutable participant names and setup
+         * Creates a stable ID and once-only recorder for a game.
+         * @param match captured participant names and setup
          */
         Capture(MatchIdentity match) { this.match = match; }
 
         /**
-         * Records a classic result only when its rally also completes the game.
+         * Saves a classic result if the rally ended the game.
          * @param result completed-rally result; nonterminal rallies are ignored
          * @param activeNanos simulated active-play time, excluding waits and pause
          */
@@ -71,7 +71,7 @@ final class LocalRecords {
         }
 
         /**
-         * Records a naturally completed Boss encounter once.
+         * Saves a completed Boss encounter once.
          * @param result terminal encounter result, or null before completion
          */
         void boss(BreakoutResult result) {
@@ -80,7 +80,7 @@ final class LocalRecords {
         }
 
         /**
-         * Returns the latest save or retry feedback for this game.
+         * Returns this game's save status.
          * @return status text, or an empty string before a save attempt
          */
         String notice() { return notice; }

@@ -17,12 +17,12 @@ final class GameSounds {
     private int lives = 3;
     private boolean finished;
     /**
-     * Creates event-to-sound tracking for one playable game.
+     * Creates sound-event tracking for one game.
      * @param play destination for enabled sound requests
      */
     GameSounds(Consumer<SoundCue> play) { this.play = play; }
     /**
-     * Requests one sound per newly observed resolved contact.
+     * Plays each newly observed contact once.
      * @param impacts retained model contacts in sequence order
      */
     void contacts(List<Impact> impacts) {
@@ -33,10 +33,10 @@ final class GameSounds {
         }
     }
     /**
-     * Consumes classic-game scoring, pickup, contact and completion changes.
-     * Against a computer, only the human's missed ball triggers loss audio and only
-     * a human win triggers victory audio.
-     * @param state current immutable game snapshot
+     * Plays sounds for classic-game events.
+     * In computer mode, loss audio is limited to human misses and victory audio
+     * to human wins.
+     * @param state current game snapshot
      */
     void classic(GameSession.Snapshot state) {
         int score = state.getLeftScore() + state.getRightScore();
@@ -57,8 +57,8 @@ final class GameSounds {
         while (pickupSequence < sequence) { pickupSequence++; play.accept(SoundCue.PICKUP); }
     }
     /**
-     * Consumes encounter pickups, contacts, lost lives and first victory.
-     * @param state current immutable Boss encounter snapshot
+     * Plays sounds for encounter contacts, pickups, lost lives and the first victory.
+     * @param state current Boss snapshot
      */
     void boss(BreakoutSnapshot state) {
         pickups(state.pickupSequence);

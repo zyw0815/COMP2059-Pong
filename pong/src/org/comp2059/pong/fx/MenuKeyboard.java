@@ -30,7 +30,7 @@ final class MenuKeyboard implements AutoCloseable {
     private boolean closed;
 
     /**
-     * Installs menu navigation with immediate Enter activation.
+     * Installs menu navigation that activates buttons on Enter press.
      * @param scene scene to receive keyboard filters
      * @param controls eligible controls in navigation order
      * @param initialFocus control to focus initially
@@ -41,9 +41,9 @@ final class MenuKeyboard implements AutoCloseable {
         this(scene, controls, initialFocus, back, false);
     }
     /**
-     * Installs keyboard navigation and optional press/release confirmation.
-     * Release confirmation also links pointer movement to the single focus highlight
-     * and cancels armed actions on focus loss.
+     * Installs menu navigation with optional activation on Enter release.
+     * In release mode, pointer movement updates focus and focus loss cancels
+     * any armed button.
      * @param scene scene to receive filters and focus listeners
      * @param controls eligible controls in navigation order
      * @param initialFocus control to focus initially

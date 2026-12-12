@@ -22,24 +22,24 @@ enum BackgroundTheme {
     COCOA("Cocoa", "#392E26", "#493A30", "#29211C", "#EBCDA4", "#826E60"),
     /** Neutral charcoal palette with a light grey accent. */
     GRAPHITE("Graphite", "#2B2C2E", "#37393B", "#202224", "#D5D8D9", "#6C7377");
-    /** English palette name used by the selector and translation lookup. */
+    /** English name used by the colour selector. */
     final String title;
-    /** Hexadecimal colour of the outer page background. */
+    /** Page background colour in hexadecimal notation. */
     final String page;
-    /** Hexadecimal colour of raised controls and preview surfaces. */
+    /** Control and preview-surface colour in hexadecimal notation. */
     final String surface;
-    /** Hexadecimal colour of the playing court. */
+    /** Court colour in hexadecimal notation. */
     final String court;
-    /** Hexadecimal accent colour for highlights and derived theme colours. */
+    /** Accent colour used to derive highlights. */
     final String accent;
-    /** Hexadecimal edge colour for theme-aware borders. */
+    /** Border colour in hexadecimal notation. */
     final String edge;
     BackgroundTheme(String title, String page, String surface, String court, String accent, String edge) {
         this.title = title; this.page = page; this.surface = surface; this.court = court;
         this.accent = accent; this.edge = edge;
     }
     /**
-     * Installs this palette's looked-up colours on the scene and updates theme labels.
+     * Applies the palette to the scene and updates the theme labels.
      * @param scene window scene whose root receives the theme variables
      */
     void apply(Scene scene) {
@@ -59,13 +59,13 @@ enum BackgroundTheme {
                 Math.round(value.getGreen() * 255), Math.round(value.getBlue() * 255));
     }
     /**
-     * Resolves a canvas's court background from its scene palette.
+     * Returns the court colour for the canvas's scene.
      * @param canvas court canvas; it may not yet be attached to a scene
      * @return the selected court colour, or Slate's court colour before attachment
      */
     static Color courtColour(Canvas canvas) { return Color.web(current(canvas.getScene()).court); }
     /**
-     * Reads the palette installed on a scene.
+     * Returns the scene's selected palette.
      * @param scene scene to inspect, or null before attachment
      * @return its installed palette, falling back to Slate
      */

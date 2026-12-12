@@ -23,7 +23,7 @@ public final class PongGameFlow implements AutoCloseable {
     }
 
     /**
-     * Creates a session owner with an injectable monotonic clock.
+     * Creates a game flow with a supplied clock.
      * @param width playfield width in pixels
      * @param height playfield height in pixels
      * @param clock time source in nanoseconds

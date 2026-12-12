@@ -49,8 +49,8 @@ final class BackgroundPage extends FxPage {
     private boolean previewBoss;
 
     /**
-     * Creates the Background, Display, Controls and Audio settings page.
-     * @param settings window-owned preferences to edit and persist
+     * Creates the four-category settings page.
+     * @param settings preferences to edit and save
      * @param home action invoked by Back or Escape
      */
     BackgroundPage(BackgroundSettings settings, Runnable home) { this(new BorderPane(), settings, home); }

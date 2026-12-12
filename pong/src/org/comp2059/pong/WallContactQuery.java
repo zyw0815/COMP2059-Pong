@@ -5,7 +5,7 @@ final class WallContactQuery implements ContactQuery {
     private final PlayfieldBounds playfield;
 
     /**
-     * Binds the top and bottom wall planes of one table.
+     * Creates a query for the playfield's top and bottom walls.
      * @param playfield owning table's immutable bounds
      */
     WallContactQuery(PlayfieldBounds playfield) {

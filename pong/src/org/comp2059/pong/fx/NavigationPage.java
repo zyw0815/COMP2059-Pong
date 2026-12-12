@@ -14,7 +14,7 @@ final class NavigationPage extends FxPage {
     private final List<Button> buttons = new ArrayList<>();
     private final HomePreview preview = new HomePreview();
     private MenuKeyboard keyboard;
-    /** Main-menu destinations supplied by the application navigation owner. */
+    /** Actions for the main-menu buttons. */
     static final class Actions {
         /** Opens mode selection. */
         final Runnable start;
@@ -22,12 +22,12 @@ final class NavigationPage extends FxPage {
         final Runnable options;
         /** Opens the help page. */
         final Runnable info;
-        /** Closes the application through its owner. */
+        /** Closes the application. */
         final Runnable exit;
         /** Opens completed-game records; defaults to a no-op until configured. */
         Runnable records = () -> { };
         /**
-         * Captures the required main-menu destinations.
+         * Sets the four required menu actions.
          * @param start action for Start
          * @param options action for Option
          * @param info action for Info
@@ -38,7 +38,7 @@ final class NavigationPage extends FxPage {
         }
     }
     /**
-     * Creates main navigation with isolated live demonstrations.
+     * Creates the main menu and its live previews.
      * @param actions menu destinations; Records may be configured on the action bundle
      */
     NavigationPage(Actions actions) { this(new BorderPane(), actions); }

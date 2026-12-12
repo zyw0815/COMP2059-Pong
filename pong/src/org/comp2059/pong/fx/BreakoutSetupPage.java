@@ -10,7 +10,7 @@ final class BreakoutSetupPage extends MatchSetupPage {
     private NameInputs names;
 
     /**
-     * Creates encounter choices without starting a playable session.
+     * Creates encounter setup without starting the game.
      * @param coop whether Cooperative starts selected instead of Solo
      * @param withItems whether power-ups start enabled
      * @param changed receives the cooperative and power-up choices after an edit
@@ -32,11 +32,11 @@ final class BreakoutSetupPage extends MatchSetupPage {
     }
 
     /**
-     * Creates encounter choices with name validation before Play.
+     * Creates encounter setup with name validation before Play.
      * @param coop whether Cooperative starts selected instead of Solo
      * @param withItems whether power-ups start enabled
      * @param changed receives the cooperative and power-up choices after an edit
-     * @param start action invoked after valid names are confirmed
+     * @param start runs when Play is pressed with valid names
      * @param back action invoked by Back or Escape
      * @param names participant fields to add below the preview
      */

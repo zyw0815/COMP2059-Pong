@@ -30,7 +30,7 @@ final class InfoPage extends FxPage {
     private int highlighted = -1;
     private MenuKeyboard keyboard;
     /**
-     * Creates the scrollable six-topic help page with linked navigation.
+     * Creates help with six linked topics.
      * @param home action invoked by Back or Escape
      */
     InfoPage(Runnable home) { this(new BorderPane(), home); }

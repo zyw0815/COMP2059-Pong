@@ -14,7 +14,7 @@ final class FxInputAdapter implements EventHandler<KeyEvent>, AutoCloseable {
     private final BackgroundSettings settings;
 
     /**
-     * Maps default Q/A and arrow bindings to logical held input.
+     * Maps the default Q/A and arrow keys to held controls.
      * @param input game input destination
      * @param refresh view refresh requested after an accepted key press
      */
@@ -23,7 +23,7 @@ final class FxInputAdapter implements EventHandler<KeyEvent>, AutoCloseable {
     }
 
     /**
-     * Maps the window's configurable bindings to logical held input.
+     * Maps configured keys to held controls.
      * @param input game input destination
      * @param refresh view refresh requested after an accepted key press
      * @param settings live key mappings
@@ -51,7 +51,7 @@ final class FxInputAdapter implements EventHandler<KeyEvent>, AutoCloseable {
     }
 
     /**
-     * Clears held input when an open adapter's window loses focus.
+     * Clears held controls when window focus is lost.
      * @param focused whether the window currently has focus
      */
     void focusChanged(boolean focused) {

@@ -9,7 +9,7 @@ public final class RoundResult {
     private final boolean gameComplete;
 
     /**
-     * Captures score and completion immediately after a point is awarded.
+     * Copies the score and completion status after a point.
      * @param roundNumber one-based rally sequence within the game
      * @param scoringPlayer 1 for left or 2 for right
      * @param score scorekeeper whose current totals and winner are copied

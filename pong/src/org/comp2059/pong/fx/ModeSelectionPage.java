@@ -21,7 +21,7 @@ final class ModeSelectionPage extends FxPage {
     private MenuKeyboard keyboard;
 
     /**
-     * Creates explicit classic/Boss selection with an independent static preview.
+     * Creates classic/Boss selection and a static court preview.
      * @param breakout whether Breakout/Boss starts selected
      * @param selection receives true for Breakout/Boss or false for classic
      * @param classicAction action invoked by Next when classic is selected

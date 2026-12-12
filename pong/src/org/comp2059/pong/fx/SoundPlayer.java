@@ -12,18 +12,18 @@ final class SoundPlayer implements AutoCloseable {
     private final BiConsumer<SoundCue, Double> sink;
     private boolean closed;
     /**
-     * Creates a window-owned player that lazily loads packaged audio clips.
+     * Creates a sound player that loads clips when first needed.
      * @param settings live sound selections and master volume
      */
     SoundPlayer(BackgroundSettings settings) { this.settings = settings; sink = this::playClip; }
     /**
-     * Creates a player with an injectable output sink for audio-boundary checks.
+     * Creates a player using a supplied output function, for testing.
      * @param settings live sound selections and master volume
      * @param sink receives the cue and current gain instead of playing a clip
      */
     SoundPlayer(BackgroundSettings settings, BiConsumer<SoundCue, Double> sink) { this.settings = settings; this.sink = sink; }
     /**
-     * Requests audio only while open and enabled by the current preferences.
+     * Plays a cue if the player is open and the current settings enable it.
      * @param cue sound event to play
      */
     void play(SoundCue cue) {

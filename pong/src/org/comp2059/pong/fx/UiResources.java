@@ -8,14 +8,14 @@ import java.util.Objects;
 final class UiResources {
     private UiResources() { }
     /**
-     * Locates a packaged interface resource relative to this class's package.
+     * Finds a packaged interface asset.
      * @param path relative asset path, or an absolute classpath resource path
      * @return resource URL
      * @throws NullPointerException if the asset is missing
      */
     static URL url(String path) { return Objects.requireNonNull(UiResources.class.getResource(path), "Missing interface asset: " + path); }
     /**
-     * Opens a packaged interface resource for reading.
+     * Opens a packaged interface asset.
      * @param path relative asset path, or an absolute classpath resource path
      * @return a stream that the caller must close
      * @throws NullPointerException if the asset is missing

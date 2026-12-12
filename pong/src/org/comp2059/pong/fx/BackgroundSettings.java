@@ -14,28 +14,28 @@ import javafx.scene.input.KeyCode;
 /** Window-owned preferences; unavailable storage never prevents playing. */
 final class BackgroundSettings {
     private final Path file;
-    /** Coordinated page, control and court palette; Slate by default. */
+    /** Selected palette; Slate by default. */
     BackgroundTheme theme = BackgroundTheme.SLATE;
-    /** Whether interface text is Chinese rather than the default English. */
+    /** Whether the interface uses Chinese instead of English. */
     boolean chinese;
-    /** Whether the window should use fullscreen presentation. */
+    /** Whether fullscreen is enabled. */
     boolean fullscreen;
-    /** Whether optional interface motion should be reduced. */
+    /** Whether optional interface motion is reduced. */
     boolean reducedMotion;
-    /** Master enable switch for interface and gameplay sounds. */
+    /** Master sound switch. */
     boolean sound = true;
     /** Master audio gain from 0 (silent) to 1 (full volume). */
     double volume = .6;
-    /** Individually enabled sound events, subject to the master switch. */
+    /** Sound events enabled under the master switch. */
     final EnumSet<SoundCue> cues = EnumSet.allOf(SoundCue.class);
-    /** Movement bindings in player-one up/down, player-two up/down order. */
+    /** Keys for player-one up/down, followed by player-two up/down. */
     final KeyCode[] keys = {KeyCode.Q, KeyCode.A, KeyCode.UP, KeyCode.DOWN};
     /** User-facing storage warning, or an empty string after a successful save. */
     String notice = "";
 
     /**
-     * Loads stored preferences over the defaults when a settings file exists.
-     * Read failures are reported through notice so the game can still open.
+     * Loads preferences from a file when it exists.
+     * Read failures set a notice and allow the game to open.
      * @param file preferences path, or null for in-memory defaults
      */
     BackgroundSettings(Path file) {
@@ -85,13 +85,13 @@ final class BackgroundSettings {
     }
 
     /**
-     * Selects the coordinated palette and persists the current settings.
+     * Changes the palette and saves settings.
      * @param selection palette chosen in the Background category
      */
     void select(BackgroundTheme selection) { theme = selection; save(); }
 
     /**
-     * Reassigns a movement key if it is permitted and not used by another movement.
+     * Assigns a movement key if it is allowed and not assigned to another control.
      * @param index binding index: player-one up/down, then player-two up/down
      * @param code proposed key code
      * @return true when assigned and a save was attempted; false for a reserved or duplicate key
@@ -104,7 +104,7 @@ final class BackgroundSettings {
     }
 
     /**
-     * Formats a binding for a keycap without translating its identity.
+     * Formats a movement binding for display on a keycap.
      * @param index binding index from 0 to 3
      * @return an arrow glyph or the key's display name
      * @throws ArrayIndexOutOfBoundsException if index is outside 0..3
@@ -120,7 +120,7 @@ final class BackgroundSettings {
     }
 
     /**
-     * Checks whether a key is unavailable for movement remapping.
+     * Checks whether a key is excluded from movement remapping.
      * @param code proposed code, which may be null
      * @return false only for letters, digits, arrows or Space
      */
@@ -129,7 +129,7 @@ final class BackgroundSettings {
     }
 
     /**
-     * Restores one category's defaults and persists the settings.
+     * Restores and saves defaults for one settings category.
      * @param category Background, Display, Controls or Audio
      * @throws IllegalArgumentException if the category is unknown
      */
@@ -147,9 +147,8 @@ final class BackgroundSettings {
     }
 
     /**
-     * Writes preferences through a temporary file and atomic replacement.
-     * In-memory settings skip storage; failures leave a user-facing notice rather
-     * than interrupting play.
+     * Saves through a temporary file and atomic replacement.
+     * A null file path skips saving. Write failures set a notice for the user.
      */
     void save() {
         if (file == null) return;
