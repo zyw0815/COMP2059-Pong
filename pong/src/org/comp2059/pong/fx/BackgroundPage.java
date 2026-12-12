@@ -48,6 +48,11 @@ final class BackgroundPage extends FxPage {
     private ModePreview preview;
     private boolean previewBoss;
 
+    /**
+     * Creates the Background, Display, Controls and Audio settings page.
+     * @param settings window-owned preferences to edit and persist
+     * @param home action invoked by Back or Escape
+     */
     BackgroundPage(BackgroundSettings settings, Runnable home) { this(new BorderPane(), settings, home); }
     private BackgroundPage(BorderPane root, BackgroundSettings settings, Runnable home) {
         super(root); this.settings = settings; this.home = home;

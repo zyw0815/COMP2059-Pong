@@ -16,6 +16,12 @@ final class PongArtwork {
 
     private PongArtwork() { }
 
+    /**
+     * Paints classic actors and their trail inside the menu court's insets.
+     * @param canvas destination preview canvas
+     * @param state immutable model geometry
+     * @param trail prior ball-centre positions in model pixels
+     */
     static void paintPreview(Canvas canvas, GameSession.Snapshot state, List<Point2D> trail) {
         GraphicsContext graphics = canvas.getGraphicsContext2D();
         graphics.save();
@@ -25,11 +31,23 @@ final class PongArtwork {
         graphics.restore();
     }
 
+    /**
+     * Maps the playable court into the inset preview rectangle.
+     * @param width preview-canvas width in pixels
+     * @param height preview-canvas height in pixels
+     * @return a transform with independent horizontal and vertical scales
+     */
     static Affine previewTransform(double width, double height) {
         return new Affine((width - HORIZONTAL_INSET * 2) / PongView.FIELD_WIDTH, 0, HORIZONTAL_INSET,
                 0, (height - VERTICAL_INSET * 2) / PongView.FIELD_HEIGHT, VERTICAL_INSET);
     }
 
+    /**
+     * Paints progressively brighter dots from oldest to newest.
+     * @param graphics court drawing context
+     * @param trail ball-centre positions in drawing order
+     * @param radius dot radius in model pixels
+     */
     static void paintTrail(GraphicsContext graphics, List<Point2D> trail, double radius) {
         for (int i = 0; i < trail.size(); i++) {
             Point2D point = trail.get(i);
@@ -38,6 +56,11 @@ final class PongArtwork {
         }
     }
 
+    /**
+     * Paints both paddles, the current pickup and ball using actual model bounds.
+     * @param graphics drawing context in model coordinates
+     * @param state immutable classic game snapshot
+     */
     static void paintActors(GraphicsContext graphics, GameSession.Snapshot state) {
         PowerUpIcons.paintPaddle(graphics, state, 0);
         PowerUpIcons.paintPaddle(graphics, state, 1);

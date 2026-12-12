@@ -28,6 +28,14 @@ final class FxPongController implements AutoCloseable {
     private MenuKeyboard overlayKeys;
     private int overlayMode;
 
+    /**
+     * Attaches one classic game's input, round presentation and window-focus handling.
+     * The animation timer is started separately by start().
+     * @param game session controller to drive
+     * @param view snapshot renderer and overlay owner
+     * @param scene shared window scene receiving key filters
+     * @param stage window whose focus loss pauses play
+     */
     FxPongController(PongSessionController game, PongView view, Scene scene, Stage stage) {
         this.game = game;
         input = new FxInputAdapter(game, this::render, UiRuntime.settings(scene));

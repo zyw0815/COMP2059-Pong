@@ -38,31 +38,56 @@ public final class BreakoutSession implements AutoCloseable {
     private static final int PADDLE = 1;
     private static final int BRICK = 2;
     private static final int CORE = 3;
+    /** Whether a forward player-two paddle accompanies the rear player-one paddle. */
     final boolean cooperative;
+    /** Collector-owned size effects and unused shot charges for this encounter. */
     final PowerUpEffects effects = new PowerUpEffects();
+    /** Bounded history of resolved contacts for presentation. */
     final ImpactHistory impacts = new ImpactHistory();
+    /** Undestroyed bricks in the current shield formation. */
     final List<Body> bricks = new ArrayList<>();
+    /** Live directed Boss projectiles. */
     final List<Projectile> hazards = new ArrayList<>();
+    /** Live collectible power-ups. */
     final List<Pickup> pickups = new ArrayList<>();
+    /** Ball radius in playfield pixels. */
     static final double RADIUS = 6;
+    /** Paddle-centre Y coordinates in pixels; index 0 is rear and index 1 is forward. */
     final double[] paddleY = { HEIGHT / 2.0, HEIGHT / 2.0 };
     private final double[] paddleVelocity = new double[2];
+    /** Current encounter lifecycle, initially the opening countdown. */
     State state = State.SERVING;
+    /** Current one-based Boss phase, from 1 to 3. */
     int phase;
+    /** Shared lives remaining, initially three. */
     int lives = MAX_LIVES;
+    /** Accumulated shield-brick points. */
     int score;
+    /** Remaining exposed-core health; shield hits do not reduce it. */
     int bossHealth = CORE_HEALTH;
+    /** Ball-centre X coordinate in pixels. */
     double x;
+    /** Ball-centre Y coordinate in pixels. */
     double y;
+    /** Horizontal ball velocity in pixels per second. */
     double vx;
+    /** Vertical ball velocity in pixels per second. */
     double vy;
+    /** Mechanical core centre Y coordinate in pixels. */
     double bossY = HEIGHT / 2.0;
+    /** Pending horizontal attack lane Y in pixels, or NaN when no warning is active. */
     double warningY = Double.NaN;
+    /** Pending attack direction: negative toward left, positive toward right; consult warningY for activity. */
     int warningDirection = -1;
+    /** Current flight-speed multiplier; 1 means ordinary flight. */
     double flightMultiplier = 1;
+    /** Nanoseconds remaining in the serve countdown. */
     long serveNanos = WAIT;
+    /** Active-play nanoseconds remaining on the current Fast or Slow flight. */
     long flightNanos;
+    /** Natural completion captured once, or null before victory or life exhaustion. */
     BreakoutResult result;
+    /** Whether shield destruction and the exposed core can supply power-ups. */
     final boolean itemsEnabled;
     private State beforePause;
     private int penetrations;
@@ -70,7 +95,9 @@ public final class BreakoutSession implements AutoCloseable {
     private double bossDirection = 1;
     private long attackNanos;
     private long warningNanos;
+    /** Simulated active-play nanoseconds, excluding countdowns and pause. */
     long activeNanos;
+    /** Number of collected pickups in this encounter, retained across life loss. */
     long pickupSequence;
     private long coreItemNanos;
     private int nextCoreItem;
@@ -88,6 +115,14 @@ public final class BreakoutSession implements AutoCloseable {
     }
 
     // Only the isolated home demonstration starts at the exposed-core phase.
+    /**
+     * Starts a normal encounter or an isolated exposed-core demonstration.
+     * Phase-three demonstrations start with the points earned by clearing both shields.
+     * @param cooperative whether both same-side paddles are enabled
+     * @param itemsEnabled whether power-up drops are permitted
+     * @param openingPhase 1 for normal play or 3 for the exposed-core demonstration
+     * @throws IllegalArgumentException if openingPhase is neither 1 nor 3
+     */
     BreakoutSession(boolean cooperative, boolean itemsEnabled, int openingPhase) {
         if (openingPhase != 1 && openingPhase != 3) throw new IllegalArgumentException("Unsupported demo phase");
         phase = openingPhase;
@@ -143,6 +178,10 @@ public final class BreakoutSession implements AutoCloseable {
         paddleVelocity[player] = (paddleY[player] - before) / seconds;
     }
 
+    /**
+     * Builds current paddle geometry, including size effects.
+     * @return a fresh list containing the rear paddle and, in cooperative play, the forward paddle
+     */
     List<Body> paddleBodies() {
         List<Body> paddles = new ArrayList<>();
         for (int player = 0; player < (cooperative ? 2 : 1); player++) {
@@ -156,6 +195,10 @@ public final class BreakoutSession implements AutoCloseable {
         return player == 0 ? 30 : 80;
     }
 
+    /**
+     * Captures the current mechanical core geometry.
+     * @return fresh rectangular bounds in playfield pixels
+     */
     Body bossBody() {
         return new Body(WIDTH - 56.0, bossY - 50, 30, 100);
     }

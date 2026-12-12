@@ -8,6 +8,10 @@ import javafx.scene.layout.Pane;
 final class LogicalViewport extends Pane {
     private final Parent content;
     private final Group group;
+    /**
+     * Wraps content in a uniformly scaled 1024 by 650 logical viewport.
+     * @param content page content whose logical coordinates must stay fixed
+     */
     LogicalViewport(Parent content) {
         this.content = content; group = new Group(content); group.setAutoSizeChildren(false); getChildren().add(group);
         setPrefSize(FxPage.WIDTH, FxPage.HEIGHT);

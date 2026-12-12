@@ -37,6 +37,12 @@ public final class PongPreviewController implements AutoCloseable {
         this(width, height, System::nanoTime);
     }
 
+    /**
+     * Creates independent plain and powered demonstrations with no opening wait.
+     * @param width classic playfield width in pixels
+     * @param height classic playfield height in pixels
+     * @param clock monotonic time source in nanoseconds
+     */
     PongPreviewController(int width, int height, LongSupplier clock) {
         this.clock = clock;
         plain = new PongSessionController(width, height, clock, 0);

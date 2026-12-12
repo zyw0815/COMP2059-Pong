@@ -9,6 +9,14 @@ final class BreakoutSetupPage extends MatchSetupPage {
     private final BiConsumer<Boolean, Boolean> changed;
     private NameInputs names;
 
+    /**
+     * Creates encounter choices without starting a playable session.
+     * @param coop whether Cooperative starts selected instead of Solo
+     * @param withItems whether power-ups start enabled
+     * @param changed receives the cooperative and power-up choices after an edit
+     * @param start action invoked by Play
+     * @param back action invoked by Back or Escape
+     */
     BreakoutSetupPage(boolean coop, boolean withItems, BiConsumer<Boolean, Boolean> changed,
                       Runnable start, Runnable back) {
         super(new ModeLayout("Breakout", "Configure this match."),
@@ -23,6 +31,15 @@ final class BreakoutSetupPage extends MatchSetupPage {
         refresh();
     }
 
+    /**
+     * Creates encounter choices with name validation before Play.
+     * @param coop whether Cooperative starts selected instead of Solo
+     * @param withItems whether power-ups start enabled
+     * @param changed receives the cooperative and power-up choices after an edit
+     * @param start action invoked after valid names are confirmed
+     * @param back action invoked by Back or Escape
+     * @param names participant fields to add below the preview
+     */
     BreakoutSetupPage(boolean coop, boolean withItems, BiConsumer<Boolean, Boolean> changed,
                       Runnable start, Runnable back, NameInputs names) {
         this(coop, withItems, changed, start, back);

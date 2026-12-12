@@ -9,6 +9,11 @@ import org.comp2059.pong.GameSession;
 final class PowerUpIcons {
     private PowerUpIcons() { }
 
+    /**
+     * Returns the English interface name of a pickup effect.
+     * @param type pickup effect
+     * @return source copy for translation and labels
+     */
     static String name(Type type) {
         switch (type) {
             case GROW: return "Long paddle";
@@ -19,21 +24,47 @@ final class PowerUpIcons {
         }
     }
 
+    /**
+     * Chooses the shared effect colour without relying on colour alone for identity.
+     * @param type pickup effect
+     * @return blue for an increasing multiplier or yellow for a decreasing multiplier
+     */
     static Color colour(Type type) {
         return Color.web(type.getMultiplier() > 1 ? "#83b7ff" : "#f5e66d");
     }
 
+    /**
+     * Chooses the ball colour for its active flight scaling.
+     * @param multiplier current shot-speed multiplier
+     * @return ordinary ink, Fast blue or Slow yellow
+     */
     static Color ballColour(double multiplier) {
         if (multiplier == 1) return Color.web(MenuStyle.MENU_TEXT);
         return colour(multiplier > 1 ? Type.FAST : Type.SLOW);
     }
 
+    /**
+     * Paints a classic paddle and its unused-shot outline from a snapshot.
+     * @param graphics court drawing context
+     * @param state immutable classic game snapshot
+     * @param side 0 for left or 1 for right
+     */
     static void paintPaddle(GraphicsContext graphics, GameSession.Snapshot state, int side) {
         GameSession.PaddleState paddle = side == 0 ? state.getLeftPaddle() : state.getRightPaddle();
         paintPaddle(graphics, paddle.getX(), paddle.getY(), paddle.getWidth(), paddle.getHeight(),
                 side, state.getEffects().getShotType(side));
     }
 
+    /**
+     * Paints a paddle in the shared player colour with an optional charged-shot outline.
+     * @param graphics court drawing context
+     * @param x left edge in pixels
+     * @param y top edge in pixels
+     * @param width paddle width in pixels
+     * @param height paddle height in pixels
+     * @param side 0 for player one or 1 for player two
+     * @param shot unused Fast or Slow charge, or null when uncharged
+     */
     static void paintPaddle(GraphicsContext graphics, double x, double y, double width, double height,
                             int side, Type shot) {
         graphics.save();
@@ -55,6 +86,14 @@ final class PowerUpIcons {
         graphics.strokeRoundRect(x - 2, y - 2, width + 4, height + 4, 6, 6);
     }
 
+    /**
+     * Paints a compact pickup with a type-specific symbol at the requested centre.
+     * @param graphics court drawing context
+     * @param type effect represented by the icon
+     * @param x centre X in pixels
+     * @param y centre Y in pixels
+     * @param size icon width and height in pixels
+     */
     static void paint(GraphicsContext graphics, Type type, double x, double y, double size) {
         graphics.save();
         graphics.translate(x - size / 2, y - size / 2);

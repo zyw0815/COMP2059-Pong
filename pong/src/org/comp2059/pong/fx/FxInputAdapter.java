@@ -13,10 +13,21 @@ final class FxInputAdapter implements EventHandler<KeyEvent>, AutoCloseable {
     private boolean closed;
     private final BackgroundSettings settings;
 
+    /**
+     * Maps default Q/A and arrow bindings to logical held input.
+     * @param input game input destination
+     * @param refresh view refresh requested after an accepted key press
+     */
     FxInputAdapter(PaddleInput input, Runnable refresh) {
         this(input, refresh, new BackgroundSettings(null));
     }
 
+    /**
+     * Maps the window's configurable bindings to logical held input.
+     * @param input game input destination
+     * @param refresh view refresh requested after an accepted key press
+     * @param settings live key mappings
+     */
     FxInputAdapter(PaddleInput input, Runnable refresh, BackgroundSettings settings) {
         this.settings = settings;
         this.input = input;
@@ -39,6 +50,10 @@ final class FxInputAdapter implements EventHandler<KeyEvent>, AutoCloseable {
         }
     }
 
+    /**
+     * Clears held input when an open adapter's window loses focus.
+     * @param focused whether the window currently has focus
+     */
     void focusChanged(boolean focused) {
         if (!closed && !focused) {
             input.clearHeldControls();

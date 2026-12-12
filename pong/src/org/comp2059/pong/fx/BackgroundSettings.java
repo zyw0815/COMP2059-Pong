@@ -14,16 +14,30 @@ import javafx.scene.input.KeyCode;
 /** Window-owned preferences; unavailable storage never prevents playing. */
 final class BackgroundSettings {
     private final Path file;
+    /** Coordinated page, control and court palette; Slate by default. */
     BackgroundTheme theme = BackgroundTheme.SLATE;
+    /** Whether interface text is Chinese rather than the default English. */
     boolean chinese;
+    /** Whether the window should use fullscreen presentation. */
     boolean fullscreen;
+    /** Whether optional interface motion should be reduced. */
     boolean reducedMotion;
+    /** Master enable switch for interface and gameplay sounds. */
     boolean sound = true;
+    /** Master audio gain from 0 (silent) to 1 (full volume). */
     double volume = .6;
+    /** Individually enabled sound events, subject to the master switch. */
     final EnumSet<SoundCue> cues = EnumSet.allOf(SoundCue.class);
+    /** Movement bindings in player-one up/down, player-two up/down order. */
     final KeyCode[] keys = {KeyCode.Q, KeyCode.A, KeyCode.UP, KeyCode.DOWN};
+    /** User-facing storage warning, or an empty string after a successful save. */
     String notice = "";
 
+    /**
+     * Loads stored preferences over the defaults when a settings file exists.
+     * Read failures are reported through notice so the game can still open.
+     * @param file preferences path, or null for in-memory defaults
+     */
     BackgroundSettings(Path file) {
         this.file = file;
         if (file == null || !Files.exists(file)) return;
@@ -70,14 +84,31 @@ final class BackgroundSettings {
         } catch (IllegalArgumentException e) { notice = "Some settings could not be read; defaults were restored."; }
     }
 
+    /**
+     * Selects the coordinated palette and persists the current settings.
+     * @param selection palette chosen in the Background category
+     */
     void select(BackgroundTheme selection) { theme = selection; save(); }
 
+    /**
+     * Reassigns a movement key if it is permitted and not used by another movement.
+     * @param index binding index: player-one up/down, then player-two up/down
+     * @param code proposed key code
+     * @return true when assigned and a save was attempted; false for a reserved or duplicate key
+     * @throws ArrayIndexOutOfBoundsException if an accepted key is supplied with an invalid index
+     */
     boolean remap(int index, KeyCode code) {
         if (reserved(code)) return false;
         for (int i = 0; i < keys.length; i++) if (i != index && keys[i] == code) return false;
         keys[index] = code; save(); return true;
     }
 
+    /**
+     * Formats a binding for a keycap without translating its identity.
+     * @param index binding index from 0 to 3
+     * @return an arrow glyph or the key's display name
+     * @throws ArrayIndexOutOfBoundsException if index is outside 0..3
+     */
     String keyName(int index) {
         switch (keys[index]) {
             case UP: return "↑";
@@ -88,10 +119,20 @@ final class BackgroundSettings {
         }
     }
 
+    /**
+     * Checks whether a key is unavailable for movement remapping.
+     * @param code proposed code, which may be null
+     * @return false only for letters, digits, arrows or Space
+     */
     static boolean reserved(KeyCode code) {
         return code == null || !(code.isLetterKey() || code.isDigitKey() || code.isArrowKey() || code == KeyCode.SPACE);
     }
 
+    /**
+     * Restores one category's defaults and persists the settings.
+     * @param category Background, Display, Controls or Audio
+     * @throws IllegalArgumentException if the category is unknown
+     */
     void defaults(String category) {
         switch (category) {
             case "Background": theme = BackgroundTheme.SLATE; break;
@@ -105,6 +146,11 @@ final class BackgroundSettings {
         save();
     }
 
+    /**
+     * Writes preferences through a temporary file and atomic replacement.
+     * In-memory settings skip storage; failures leave a user-facing notice rather
+     * than interrupting play.
+     */
     void save() {
         if (file == null) return;
         Path temporary = null;

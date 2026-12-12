@@ -20,6 +20,14 @@ final class ModeSelectionPage extends FxPage {
     private final Runnable home;
     private MenuKeyboard keyboard;
 
+    /**
+     * Creates explicit classic/Boss selection with an independent static preview.
+     * @param breakout whether Breakout/Boss starts selected
+     * @param selection receives true for Breakout/Boss or false for classic
+     * @param classicAction action invoked by Next when classic is selected
+     * @param breakoutAction action invoked by Next when Breakout/Boss is selected
+     * @param home action invoked by Back or Escape
+     */
     ModeSelectionPage(boolean breakout, Consumer<Boolean> selection, Runnable classicAction, Runnable breakoutAction, Runnable home) {
         this(new ModeLayout("Game Mode", "Choose a game for this session."), breakout, selection, classicAction, breakoutAction, home);
     }

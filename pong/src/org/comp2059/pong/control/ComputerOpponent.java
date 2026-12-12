@@ -22,6 +22,11 @@ final class ComputerOpponent {
     private boolean incoming;
     private double aimError;
 
+    /**
+     * Creates right-paddle steering using the session's fixed difficulty.
+     * @param session game whose right held controls will be updated
+     * @param random source of occasional Hard-mode aim errors
+     */
     ComputerOpponent(GameSession session, Random random) {
         this.session = session;
         difficulty = session.snapshot().getOptions().getDifficulty();
@@ -29,6 +34,12 @@ final class ComputerOpponent {
         reset();
     }
 
+    /**
+     * Samples delayed ball observations and updates the right held controls.
+     * Own-paddle feedback remains current so steering can stop at the target.
+     * @param elapsed simulated elapsed time in nanoseconds
+     * @param waiting whether the current observation was taken during a serve wait
+     */
     void update(long elapsed, boolean waiting) {
         time += elapsed;
         GameSession.Snapshot current = session.snapshot();
@@ -94,6 +105,7 @@ final class ComputerOpponent {
         else session.release(control);
     }
 
+    /** Clears delayed observations and recentres the target for a new game or serve. */
     void reset() {
         observations.clear();
         time = 0;

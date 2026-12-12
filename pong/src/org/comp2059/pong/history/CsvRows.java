@@ -7,12 +7,23 @@ import java.util.List;
 final class CsvRows {
     private CsvRows() { }
 
+    /**
+     * Encodes every field as quoted CSV, doubling embedded quote characters.
+     * @param fields non-null fields in column order
+     * @return one physical row without a line terminator
+     */
     static String write(List<String> fields) {
         List<String> quoted = new ArrayList<>();
         for (String field : fields) quoted.add("\"" + field.replace("\"", "\"\"") + "\"");
         return String.join(",", quoted);
     }
 
+    /**
+     * Decodes one physical CSV row, accepting quoted and unquoted fields.
+     * @param line row without its line terminator
+     * @return decoded fields in column order, including empty fields
+     * @throws IllegalArgumentException for malformed quoting
+     */
     static List<String> read(String line) {
         List<String> result = new ArrayList<>();
         int position = 0;

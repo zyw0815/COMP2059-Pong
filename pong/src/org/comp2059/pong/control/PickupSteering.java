@@ -29,6 +29,18 @@ final class PickupSteering {
         lag = delayMillis / 1000.0;
     }
 
+    /**
+     * Adjusts a ball-tracking target for a reachable pickup without sacrificing the return.
+     * Beneficial items are pursued only with sufficient travel time; harmful items
+     * are avoided only when ball coverage remains safe.
+     * @param state observed game snapshot
+     * @param paddle current geometry of the paddle being steered
+     * @param side 0 for left or 1 for right
+     * @param ballTarget desired paddle-centre Y for ball tracking, in pixels
+     * @param speed paddle travel speed in pixels per second
+     * @param delayMillis observation reaction delay in milliseconds
+     * @return the adjusted centre Y, or ballTarget when no safe adjustment exists
+     */
     static double target(Snapshot state, PaddleState paddle, int side,
                          double ballTarget, int speed, int delayMillis) {
         Item item = state.getItem();

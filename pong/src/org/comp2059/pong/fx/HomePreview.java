@@ -35,6 +35,7 @@ final class HomePreview extends VBox implements AutoCloseable {
             refreshAppearance();
         }
     };
+    /** Creates five silent, isolated demonstrations with manual dot selectors and a twenty-second cycle. */
     HomePreview() {
         super(11); setMaxSize(COURT_WIDTH, Region.USE_PREF_SIZE);
         HBox indicators = new HBox(0); indicators.setAlignment(Pos.CENTER_RIGHT);
@@ -70,13 +71,26 @@ final class HomePreview extends VBox implements AutoCloseable {
             circle.setFill(Color.web(colour));
         }
     }
+    /** Redraws the current real-game snapshot and dot states using the selected theme. */
     void refreshAppearance() {
         if (closed) return;
         updateDots();
         if (selected < 2) court.render(game.snapshot()); else court.render(encounters[selected - 2].snapshot());
     }
+    /**
+     * Returns the manual selectors in demonstration order.
+     * @return the five dot buttons for menu keyboard navigation
+     */
     java.util.List<Button> controls() { return java.util.Arrays.asList(dots); }
+    /**
+     * Wraps this preview at its preferred size in a centred content region.
+     * @return a new expanding wrapper around this preview
+     */
     Region view() { return MenuStyle.centeredPreview(this); }
+    /**
+     * Starts the classic demonstration and animation timer.
+     * @throws IllegalStateException if this preview has been closed
+     */
     void start() {
         if (closed) throw new IllegalStateException("Preview closed");
         game.start(); timer.start();

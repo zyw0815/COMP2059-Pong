@@ -22,6 +22,13 @@ public final class PongGameFlow implements AutoCloseable {
         this(width, height, System::nanoTime);
     }
 
+    /**
+     * Creates a session owner with an injectable monotonic clock.
+     * @param width playfield width in pixels
+     * @param height playfield height in pixels
+     * @param clock time source in nanoseconds
+     * @throws NullPointerException if clock is null
+     */
     PongGameFlow(int width, int height, LongSupplier clock) {
         this.width = width;
         this.height = height;

@@ -13,6 +13,11 @@ final class ModePreview extends Canvas implements AutoCloseable {
     private GameSession.Snapshot classic;
     private BreakoutSnapshot encounter;
     private boolean closed;
+    /**
+     * Creates an unanimated preview using real model geometry.
+     * @param breakout true for the Boss/brick court; false for classic Pong
+     * @param cooperative whether the Boss sample includes both same-side paddles
+     */
     ModePreview(boolean breakout, boolean cooperative) {
         super(MenuStyle.PREVIEW_WIDTH, MenuStyle.PREVIEW_HEIGHT);
         setMouseTransparent(true);
@@ -21,6 +26,12 @@ final class ModePreview extends Canvas implements AutoCloseable {
         sceneProperty().addListener((p, old, value) -> refreshAppearance());
         select(breakout, cooperative);
     }
+    /**
+     * Replaces the static sample with a fresh snapshot from the selected model.
+     * Closed previews ignore this request.
+     * @param breakout true for the Boss/brick court; false for classic Pong
+     * @param cooperative whether the Boss sample includes both same-side paddles
+     */
     void select(boolean breakout, boolean cooperative) {
         if (closed) return;
         if (breakout) {
@@ -32,8 +43,17 @@ final class ModePreview extends Canvas implements AutoCloseable {
         }
         refreshAppearance();
     }
+    /**
+     * Displays a classic snapshot without owning or advancing its session.
+     * @param state immutable classic rendering state
+     */
     void render(GameSession.Snapshot state) { classic = state; encounter = null; refreshAppearance(); }
+    /**
+     * Displays an encounter snapshot without owning or advancing its session.
+     * @param state immutable Boss/brick rendering state
+     */
     void render(BreakoutSnapshot state) { encounter = state; classic = null; refreshAppearance(); }
+    /** Redraws the retained snapshot with the current theme and canvas dimensions. */
     void refreshAppearance() {
         if (closed) return;
         GraphicsContext g = getGraphicsContext2D();

@@ -11,10 +11,20 @@ import org.comp2059.pong.breakout.BreakoutSnapshot.Projectile;
 /** Actual encounter shapes shared by playable courts and menu previews. */
 final class BreakoutArtwork {
     private BreakoutArtwork() { }
+    /**
+     * Paints undestroyed shield bricks and the mechanical Boss.
+     * @param g drawing context in model coordinates
+     * @param state immutable encounter geometry and phase
+     */
     static void formation(GraphicsContext g, BreakoutSnapshot state) {
         for (Body brick : state.bricks) BossArtwork.shield(g, brick);
         BossArtwork.paint(g, state);
     }
+    /**
+     * Paints paddles, pickups, hazards and ball with shared game artwork.
+     * @param g drawing context in model coordinates
+     * @param state immutable encounter snapshot
+     */
     static void actors(GraphicsContext g, BreakoutSnapshot state) {
         for (int i = 0; i < state.paddles.size(); i++) {
             Body paddle = state.paddles.get(i);
@@ -28,6 +38,11 @@ final class BreakoutArtwork {
         g.fillOval(state.ball.x, state.ball.y, state.ball.width, state.ball.height);
     }
 
+    /**
+     * Paints directed red projectiles and any pending red attack lane.
+     * @param g drawing context in model coordinates
+     * @param state immutable hazard and warning data
+     */
     static void hazards(GraphicsContext g, BreakoutSnapshot state) {
         for (Projectile hazard : state.hazards) {
             Body body = hazard.body;

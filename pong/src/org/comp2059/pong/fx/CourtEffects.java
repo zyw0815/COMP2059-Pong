@@ -18,6 +18,18 @@ final class CourtEffects {
     private long lastImpact;
     private long now;
 
+    /** Creates an empty, view-owned trail and ripple history. */
+    CourtEffects() { }
+
+    /**
+     * Samples movement and consumes each new contact sequence once.
+     * Expired trail dots and ripples are removed using the pause-aware presentation clock.
+     * @param x current ball-centre X in pixels
+     * @param y current ball-centre Y in pixels
+     * @param contacts retained immutable model contacts
+     * @param time current presentation time in nanoseconds
+     * @param moving whether active ball motion should add trail samples
+     */
     void update(double x, double y, List<Impact> contacts, long time, boolean moving) {
         now = time;
         Point2D position = new Point2D(x, y);
@@ -37,12 +49,21 @@ final class CourtEffects {
         ripples.removeIf(ripple -> time - ripple.created >= RIPPLE_LIFETIME);
     }
 
+    /**
+     * Paints the retained ball trail behind the current actors.
+     * @param graphics court drawing context
+     * @param radius ball radius in pixels before the trail's size reduction
+     */
     void paintTrail(GraphicsContext graphics, double radius) {
         List<Point2D> points = new ArrayList<>();
         for (Dot dot : trail) points.add(dot.point);
         PongArtwork.paintTrail(graphics, points, radius * .8);
     }
 
+    /**
+     * Paints expanding, fading ripples for recent resolved contacts.
+     * @param graphics court drawing context
+     */
     void paintRipples(GraphicsContext graphics) {
         graphics.save();
         graphics.setLineWidth(1.2);
@@ -57,6 +78,7 @@ final class CourtEffects {
         graphics.restore();
     }
 
+    /** Clears samples and contact-sequence tracking for a new game or presentation. */
     void clear() {
         trail.clear();
         ripples.clear();

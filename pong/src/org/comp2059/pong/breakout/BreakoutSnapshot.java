@@ -56,6 +56,10 @@ public final class BreakoutSnapshot {
     /** Monotonic count of collected items in this encounter; life loss does not reset it. */
     public final long pickupSequence;
 
+    /**
+     * Copies the current encounter into immutable presentation data.
+     * @param game owning encounter, read on its simulation thread
+     */
     BreakoutSnapshot(BreakoutSession game) {
         state = game.state;
         phase = game.phase;
@@ -94,6 +98,13 @@ public final class BreakoutSnapshot {
         /** Width. */ public final double width;
         /** Height. */ public final double height;
 
+        /**
+         * Stores rectangular drawing bounds without modifying their coordinates.
+         * @param x left edge in pixels
+         * @param y top edge in pixels
+         * @param width horizontal extent in pixels
+         * @param height vertical extent in pixels
+         */
         Body(double x, double y, double width, double height) {
             this.x = x;
             this.y = y;
@@ -108,10 +119,21 @@ public final class BreakoutSnapshot {
         /** Effect charged on collection. */ public final Type type;
         /** Horizontal travel direction, either -1 or 1. */ public final int direction;
 
+        /**
+         * Creates a pickup travelling left toward the paddles.
+         * @param body pickup bounds in pixels
+         * @param type effect to activate on collection
+         */
         Pickup(Body body, Type type) {
             this(body, type, -1);
         }
 
+        /**
+         * Captures a pickup's geometry, effect and direction.
+         * @param body pickup bounds in pixels
+         * @param type effect to activate on collection
+         * @param direction -1 for left or 1 for right
+         */
         Pickup(Body body, Type type, int direction) {
             this.body = body;
             this.type = type;
@@ -124,6 +146,11 @@ public final class BreakoutSnapshot {
         /** Projectile bounds. */ public final Body body;
         /** Horizontal travel direction, either -1 or 1. */ public final int direction;
 
+        /**
+         * Captures a directed Boss projectile.
+         * @param body projectile bounds in pixels
+         * @param direction -1 for left or 1 for right
+         */
         Projectile(Body body, int direction) {
             this.body = body;
             this.direction = direction;

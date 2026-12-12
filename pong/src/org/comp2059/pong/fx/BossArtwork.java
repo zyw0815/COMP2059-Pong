@@ -22,6 +22,11 @@ final class BossArtwork {
 
     private BossArtwork() { }
 
+    /**
+     * Paints one shield panel within its model hit bounds.
+     * @param g drawing context in model coordinates
+     * @param body shield-brick rectangle in pixels
+     */
     static void shield(GraphicsContext g, Body body) {
         g.save();
         g.setFill(SHIELD);
@@ -36,6 +41,11 @@ final class BossArtwork {
         g.restore();
     }
 
+    /**
+     * Paints the mechanical core, phase label and segmented health indicator.
+     * @param g drawing context in model coordinates
+     * @param state current Boss geometry, phase and health
+     */
     static void paint(GraphicsContext g, BreakoutSnapshot state) {
         Body body = state.boss;
         double x = body.x;
