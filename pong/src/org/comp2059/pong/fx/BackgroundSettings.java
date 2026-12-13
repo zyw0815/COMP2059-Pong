@@ -14,16 +14,30 @@ import javafx.scene.input.KeyCode;
 /** Window-owned preferences; unavailable storage never prevents playing. */
 final class BackgroundSettings {
     private final Path file;
+    /** Selected palette; Slate by default. */
     BackgroundTheme theme = BackgroundTheme.SLATE;
+    /** Whether the interface uses Chinese instead of English. */
     boolean chinese;
+    /** Whether fullscreen is enabled. */
     boolean fullscreen;
+    /** Whether optional interface motion is reduced. */
     boolean reducedMotion;
+    /** Master sound switch. */
     boolean sound = true;
+    /** Master audio gain from 0 (silent) to 1 (full volume). */
     double volume = .6;
+    /** Sound events enabled under the master switch. */
     final EnumSet<SoundCue> cues = EnumSet.allOf(SoundCue.class);
+    /** Keys for player-one up/down, followed by player-two up/down. */
     final KeyCode[] keys = {KeyCode.Q, KeyCode.A, KeyCode.UP, KeyCode.DOWN};
+    /** User-facing storage warning, or an empty string after a successful save. */
     String notice = "";
 
+    /**
+     * Loads preferences from a file when it exists.
+     * Read failures set a notice and allow the game to open.
+     * @param file preferences path, or null for in-memory defaults
+     */
     BackgroundSettings(Path file) {
         this.file = file;
         if (file == null || !Files.exists(file)) return;
@@ -70,14 +84,31 @@ final class BackgroundSettings {
         } catch (IllegalArgumentException e) { notice = "Some settings could not be read; defaults were restored."; }
     }
 
+    /**
+     * Changes the palette and saves settings.
+     * @param selection palette chosen in the Background category
+     */
     void select(BackgroundTheme selection) { theme = selection; save(); }
 
+    /**
+     * Assigns a movement key if it is allowed and not assigned to another control.
+     * @param index binding index: player-one up/down, then player-two up/down
+     * @param code proposed key code
+     * @return true when assigned and a save was attempted; false for a reserved or duplicate key
+     * @throws ArrayIndexOutOfBoundsException if an accepted key is supplied with an invalid index
+     */
     boolean remap(int index, KeyCode code) {
         if (reserved(code)) return false;
         for (int i = 0; i < keys.length; i++) if (i != index && keys[i] == code) return false;
         keys[index] = code; save(); return true;
     }
 
+    /**
+     * Formats a movement binding for display on a keycap.
+     * @param index binding index from 0 to 3
+     * @return an arrow glyph or the key's display name
+     * @throws ArrayIndexOutOfBoundsException if index is outside 0..3
+     */
     String keyName(int index) {
         switch (keys[index]) {
             case UP: return "↑";
@@ -88,10 +119,20 @@ final class BackgroundSettings {
         }
     }
 
+    /**
+     * Checks whether a key is excluded from movement remapping.
+     * @param code proposed code, which may be null
+     * @return false only for letters, digits, arrows or Space
+     */
     static boolean reserved(KeyCode code) {
         return code == null || !(code.isLetterKey() || code.isDigitKey() || code.isArrowKey() || code == KeyCode.SPACE);
     }
 
+    /**
+     * Restores and saves defaults for one settings category.
+     * @param category Background, Display, Controls or Audio
+     * @throws IllegalArgumentException if the category is unknown
+     */
     void defaults(String category) {
         switch (category) {
             case "Background": theme = BackgroundTheme.SLATE; break;
@@ -105,6 +146,10 @@ final class BackgroundSettings {
         save();
     }
 
+    /**
+     * Saves through a temporary file and atomic replacement.
+     * A null file path skips saving. Write failures set a notice for the user.
+     */
     void save() {
         if (file == null) return;
         Path temporary = null;

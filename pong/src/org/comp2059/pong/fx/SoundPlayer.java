@@ -11,8 +11,21 @@ final class SoundPlayer implements AutoCloseable {
     private final Map<SoundCue, AudioClip> clips = new EnumMap<>(SoundCue.class);
     private final BiConsumer<SoundCue, Double> sink;
     private boolean closed;
+    /**
+     * Creates a sound player that loads clips when first needed.
+     * @param settings live sound selections and master volume
+     */
     SoundPlayer(BackgroundSettings settings) { this.settings = settings; sink = this::playClip; }
+    /**
+     * Creates a player using a supplied output function, for testing.
+     * @param settings live sound selections and master volume
+     * @param sink receives the cue and current gain instead of playing a clip
+     */
     SoundPlayer(BackgroundSettings settings, BiConsumer<SoundCue, Double> sink) { this.settings = settings; this.sink = sink; }
+    /**
+     * Plays a cue if the player is open and the current settings enable it.
+     * @param cue sound event to play
+     */
     void play(SoundCue cue) {
         if (!closed && settings.sound && settings.volume > 0 && settings.cues.contains(cue)) sink.accept(cue, settings.volume);
     }

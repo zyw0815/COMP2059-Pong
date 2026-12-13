@@ -75,6 +75,13 @@ final class BreakoutPage extends FxPage {
     private State displayed;
     private boolean escapeDown;
 
+    /**
+     * Creates a solo or cooperative encounter page without saving results.
+     * @param cooperative whether both same-side paddles are enabled
+     * @param items whether power-up drops are enabled
+     * @param newGame action that replaces the current encounter
+     * @param mainMenu action that returns to the main menu
+     */
     BreakoutPage(boolean cooperative, boolean items, Runnable newGame, Runnable mainMenu) {
         this(new StackPane(), cooperative, items, newGame, mainMenu);
     }
@@ -117,6 +124,14 @@ final class BreakoutPage extends FxPage {
         root.getChildren().addAll(content, modal);
     }
 
+    /**
+     * Creates an encounter page with result saving.
+     * @param cooperative whether both same-side paddles are enabled
+     * @param items whether power-up drops are enabled
+     * @param newGame action that replaces the current encounter
+     * @param mainMenu action that returns to the main menu
+     * @param capture result capture for this match
+     */
     BreakoutPage(boolean cooperative, boolean items, Runnable newGame, Runnable mainMenu, LocalRecords.Capture capture) {
         this(cooperative, items, newGame, mainMenu);
         this.capture = capture;

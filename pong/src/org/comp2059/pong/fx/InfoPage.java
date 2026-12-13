@@ -29,6 +29,10 @@ final class InfoPage extends FxPage {
     private final Runnable home;
     private int highlighted = -1;
     private MenuKeyboard keyboard;
+    /**
+     * Creates help with six linked topics.
+     * @param home action invoked by Back or Escape
+     */
     InfoPage(Runnable home) { this(new BorderPane(), home); }
     private InfoPage(BorderPane root, Runnable home) {
         super(root); this.root = root; this.home = home; MenuStyle.shell(root, "Info", true);

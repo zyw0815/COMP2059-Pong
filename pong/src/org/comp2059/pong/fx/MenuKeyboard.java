@@ -29,10 +29,27 @@ final class MenuKeyboard implements AutoCloseable {
     private Runnable back;
     private boolean closed;
 
+    /**
+     * Installs menu navigation that activates buttons on Enter press.
+     * @param scene scene to receive keyboard filters
+     * @param controls eligible controls in navigation order
+     * @param initialFocus control to focus initially
+     * @param back Escape action, or null when there is no Back action
+     */
     MenuKeyboard(Scene scene, List<? extends Node> controls,
                  Node initialFocus, Runnable back) {
         this(scene, controls, initialFocus, back, false);
     }
+    /**
+     * Installs menu navigation with optional activation on Enter release.
+     * In release mode, pointer movement updates focus and focus loss cancels
+     * any armed button.
+     * @param scene scene to receive filters and focus listeners
+     * @param controls eligible controls in navigation order
+     * @param initialFocus control to focus initially
+     * @param back Escape action, or null when there is no Back action
+     * @param confirmOnRelease true to arm on Enter press and fire on release
+     */
     MenuKeyboard(Scene scene, List<? extends Node> controls,
                  Node initialFocus, Runnable back, boolean confirmOnRelease) {
         this.scene = scene;

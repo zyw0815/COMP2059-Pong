@@ -4,7 +4,9 @@ import java.awt.Rectangle;
 
 /** Owns a paddle's position, dimensions and vertical movement within its playfield. */
 public class Paddle {
+    /** Default paddle width in pixels. */
     static final int DEFAULT_WIDTH = 10;
+    /** Paddle height in pixels before size effects. */
     static final int DEFAULT_HEIGHT = 110;
 
     private final int width;
@@ -57,22 +59,43 @@ public class Paddle {
         return new Rectangle(x, y, width, height);
     }
 
+    /**
+     * Returns the left edge.
+     * @return X coordinate in pixels
+     */
     int getX() {
         return x;
     }
 
+    /**
+     * Returns the top edge.
+     * @return Y coordinate in pixels
+     */
     int getY() {
         return y;
     }
 
+    /**
+     * Returns the paddle width.
+     * @return width in pixels
+     */
     int getWidth() {
         return width;
     }
 
+    /**
+     * Returns the height after size effects.
+     * @return height in pixels
+     */
     int getHeight() {
         return height;
     }
 
+    /**
+     * Changes height around the current centre, clamping to the playfield.
+     * Retains the fractional centre hidden by odd heights when no clamp is needed.
+     * @param nextHeight replacement height in pixels
+     */
     void resize(int nextHeight) {
         if (nextHeight == height) return;
         double center = y + height / 2.0 + resizeRemainder;
@@ -83,26 +106,50 @@ public class Paddle {
         resizeRemainder = y == top ? center - (y + height / 2.0) : 0;
     }
 
+    /**
+     * Returns the left collision edge.
+     * @return minimum X in pixels
+     */
     double getMinX() {
         return x;
     }
 
+    /**
+     * Returns the right collision edge.
+     * @return left X plus width, in pixels
+     */
     double getMaxX() {
         return x + (double) width;
     }
 
+    /**
+     * Returns the top collision edge.
+     * @return minimum Y in pixels
+     */
     double getMinY() {
         return y;
     }
 
+    /**
+     * Returns the bottom collision edge.
+     * @return top Y plus height, in pixels
+     */
     double getMaxY() {
         return y + (double) height;
     }
 
+    /**
+     * Returns the horizontal centre.
+     * @return centre X in pixels
+     */
     double getCenterX() {
         return x + width / 2.0;
     }
 
+    /**
+     * Checks for zero or negative paddle dimensions.
+     * @return true if width or height is non-positive
+     */
     boolean isEmpty() {
         return width <= 0 || height <= 0;
     }

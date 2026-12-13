@@ -16,9 +16,19 @@ import javafx.scene.shape.Circle;
 final class SetupControls {
     private static final String HIGHLIGHT = "choice-highlight";
     private SetupControls() { }
+    /** Two radio-style choices with one retained selection. */
     static final class Choice extends HBox {
+        /** Left option; reports false to the change callback. */
         final ToggleButton first;
+        /** Right option; reports true to the change callback. */
         final ToggleButton second;
+        /**
+         * Creates a two-way choice with one initially selected option.
+         * @param left left option label
+         * @param right right option label
+         * @param chooseRight whether the right option starts selected
+         * @param changed receives true for the right selection or false for the left
+         */
         Choice(String left, String right, boolean chooseRight, Consumer<Boolean> changed) {
             super(14); setAlignment(Pos.CENTER_LEFT);
             first = option(left); second = option(right);
@@ -31,6 +41,10 @@ final class SetupControls {
             second.setOnAction(event -> changed.accept(second.isSelected()));
             getChildren().addAll(first, second);
         }
+        /**
+         * Returns the choices in navigation order.
+         * @return the left button followed by the right button
+         */
         List<ButtonBase> controls() { return Arrays.asList(first, second); }
         private static void highlight(ToggleButton button, boolean active) {
             if (active && !button.getStyleClass().contains(HIGHLIGHT)) button.getStyleClass().add(HIGHLIGHT);
@@ -52,9 +66,17 @@ final class SetupControls {
             return button;
         }
     }
+    /** On/Off choice for power-ups. */
     static final class PowerUps extends HBox {
+        /** Power-ups On option. */
         final ToggleButton toggle;
+        /** Power-ups Off option. */
         final ToggleButton off;
+        /**
+         * Creates the power-up On/Off choice.
+         * @param selected whether power-ups start enabled
+         * @param changed receives true when On is selected and false when Off is selected
+         */
         PowerUps(boolean selected, Consumer<Boolean> changed) {
             Choice choice = new Choice("On", "Off", !selected, value -> changed.accept(!value));
             toggle = choice.first; off = choice.second;

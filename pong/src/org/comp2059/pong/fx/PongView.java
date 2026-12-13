@@ -23,16 +23,24 @@ import org.comp2059.pong.PowerUpEffects.Type;
 
 /** Draws immutable game data and owns the finite SCORE presentation, never scoring rules. */
 final class PongView extends StackPane {
+    /** Classic court width in model pixels. */
     static final int FIELD_WIDTH = 790;
+    /** Classic court height in model pixels. */
     static final int FIELD_HEIGHT = 419;
     private static final long SCORE_NANOS = 3_000_000_000L;
     private static final long ENTER_NANOS = 200_000_000L;
     private static final long EXIT_NANOS = 300_000_000L;
+    /** Court canvas and gameplay focus target. */
     final Canvas canvas = new Canvas(FIELD_WIDTH, FIELD_HEIGHT);
+    /** Pause-menu action that resumes the current game. */
     final Button resume = new Button("Resume");
+    /** Pause-menu action that replaces the current game. */
     final Button newGame = new Button("New Game");
+    /** Pause-menu action that leaves for the main menu. */
     final Button home = new Button("Exit to Main Menu");
+    /** Result action for starting a new game. */
     final Button continueGame = new Button("New Game");
+    /** Result action for returning home. */
     final Button mainMenu = new Button("Exit to Main Menu");
     private final BorderPane content = new BorderPane();
     private final Label leftName = MenuStyle.label("", 13, MenuStyle.MENU_MUTED, false);
@@ -67,8 +75,13 @@ final class PongView extends StackPane {
     private long goUntil;
     private boolean wasWaiting;
 
+    /** Creates the view using the system clock. */
     PongView() { this(System::nanoTime); }
 
+    /**
+     * Creates the court and overlays using a supplied clock.
+     * @param clock monotonic time source in nanoseconds; menu pauses are subtracted internally
+     */
     PongView(LongSupplier clock) {
         this.clock = clock;
         result.getChildren().add(recordNotice);
@@ -121,6 +134,14 @@ final class PongView extends StackPane {
         clearPresentation();
     }
 
+    /**
+     * Draws the current game and updates countdown, SCORE and result overlays.
+     * Processes new contacts and sound events on the JavaFX thread.
+     * @param state current classic game snapshot
+     * @param running whether the controller is running
+     * @param waiting whether the controller is waiting to serve
+     * @param seconds whole countdown seconds remaining
+     */
     void render(GameSession.Snapshot state, boolean running, boolean waiting, int seconds) {
         options = state.getOptions();
         sounds.classic(state);
@@ -146,6 +167,10 @@ final class PongView extends StackPane {
         updateBackdrop();
     }
 
+    /**
+     * Starts the SCORE overlay for a completed rally.
+     * @param completed immutable result delivered by the round observer
+     */
     void showRound(RoundResult completed) {
         courtEffects.clear();
         activeResult = completed;
@@ -187,9 +212,18 @@ final class PongView extends StackPane {
         if (first && !menu.isVisible()) continueGame.requestFocus();
     }
 
+    /**
+     * Checks whether the SCORE overlay is hidden.
+     * @return true when the point overlay is hidden
+     */
     boolean isScoreHidden() { return !point.isVisible(); }
+    /**
+     * Checks whether the final result is visible.
+     * @return visibility of the result overlay
+     */
     boolean isResultVisible() { return result.isVisible(); }
 
+    /** Clears court effects and score, result and opening feedback. */
     void clearPresentation() {
         courtEffects.clear();
         activeResult = null;
@@ -202,8 +236,16 @@ final class PongView extends StackPane {
         updateBackdrop();
     }
 
+    /**
+     * Checks whether the pause menu is visible.
+     * @return visibility of the game menu
+     */
     boolean isMenuVisible() { return menu.isVisible(); }
 
+    /**
+     * Shows or hides the pause menu, freezing or resuming presentation time.
+     * @param visible whether to display the menu
+     */
     void setMenuVisible(boolean visible) {
         if (visible == menu.isVisible()) return;
         if (visible) pausedAt = clock.getAsLong();
@@ -245,8 +287,17 @@ final class PongView extends StackPane {
         if (!UiRuntime.settings(this).reducedMotion) courtEffects.paintRipples(graphics);
     }
 
+    /**
+     * Sets display names without translating them.
+     * @param first player-one name
+     * @param second player-two name, used when the opponent is not a computer
+     */
     void setNames(String first, String second) { firstName = first; secondName = second; }
 
+    /**
+     * Sets the save-status message shown with the result.
+     * @param text save or retry notice, or an empty string to clear it
+     */
     void setRecordNotice(String text) { recordNotice.setText(text); }
 
     private String playerName(int player) { return player == 1 ? firstName : secondName; }

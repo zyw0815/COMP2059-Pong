@@ -48,6 +48,11 @@ final class BackgroundPage extends FxPage {
     private ModePreview preview;
     private boolean previewBoss;
 
+    /**
+     * Creates the four-category settings page.
+     * @param settings preferences to edit and save
+     * @param home action invoked by Back or Escape
+     */
     BackgroundPage(BackgroundSettings settings, Runnable home) { this(new BorderPane(), settings, home); }
     private BackgroundPage(BorderPane root, BackgroundSettings settings, Runnable home) {
         super(root); this.settings = settings; this.home = home;
