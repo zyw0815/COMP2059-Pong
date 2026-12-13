@@ -8,7 +8,7 @@
 
 ## 1 阶段与进度
 
-**当前进度（12 月 13 日）：M06 已完成阶段审核并合入 main，进入 M07 视频与正式交付阶段，TC-013 为 Pass。** GitHub [M05 阶段 MR](https://github.com/zyw0815/COMP2059-Pong/pull/84) 已获批准并于 12 月 11 日合入 main，阶段里程碑已关闭。TC-019 为 18 Pass／0 Planned，保留原测试日期与构建范围。Zihui 完成实验室和个人 Windows 验证，Yiwei 在 macOS 独立解压并确认 136 个运行相关文件与 M05 一致；三端各 433 项通过，各两种退出均为 0。实验室实体清单、个人 Windows 存储与重启补测，以及 macOS 十配置和 240 状态受控界面、独立 JVM 存储及生产页面重启检查均通过。未改玩法沿用 12 月 11 日适用记录；macOS 受控通关与音频请求不扩写成人工完整 Boss 通关或听音验收。诊断按实际范围保留。P13.1 已于 12 月 12 日经 Yiwei 批准并合入 develop；P13.2 已于 12 月 13 日经 Zihui 批准并合入 develop，README、无成员高层类图及 IDE 生成的 Javadocs 已交付，两项 Issue 均已关闭。合并后 CI 433 项通过，评估分支保留；M06 阶段 MR 已经 Zihui 批准并按 Yiwei 授权合入 main，main CI 433 项通过，里程碑已关闭；develop 已接回 main 的合并历史，P14.1 已开始录制准备，P14.2 最终交付检查随后推进。M06 由 Zihui 主责三端验证、Yiwei 主责全部项目文档；M07 由 Yiwei 录制、Zihui 剪辑字幕，Zihui 主责最终交付检查、Yiwei 复核。
+**当前进度（12 月 13 日）：M06 已完成阶段审核并合入 main，进入 M07 视频与正式交付阶段，TC-013 为 Pass。** GitHub [M05 阶段 MR](https://github.com/zyw0815/COMP2059-Pong/pull/84) 已获批准并于 12 月 11 日合入 main，阶段里程碑已关闭。TC-019 为 18 Pass／0 Planned，保留原测试日期与构建范围。Zihui 完成实验室和个人 Windows 验证，Yiwei 在 macOS 独立解压并确认 136 个运行相关文件与 M05 一致；三端各 433 项通过，各两种退出均为 0。实验室实体清单、个人 Windows 存储与重启补测，以及 macOS 十配置和 240 状态受控界面、独立 JVM 存储及生产页面重启检查均通过。未改玩法沿用 12 月 11 日适用记录；macOS 受控通关与音频请求不扩写成人工完整 Boss 通关或听音验收。诊断按实际范围保留。P13.1 已于 12 月 12 日经 Yiwei 批准并合入 develop；P13.2 已于 12 月 13 日经 Zihui 批准并合入 develop，README、无成员高层类图及 IDE 生成的 Javadocs 已交付，两项 Issue 均已关闭。合并后 CI 433 项通过，评估分支保留；M06 阶段 MR 已经 Zihui 批准并按 Yiwei 授权合入 main，main CI 433 项通过，里程碑已关闭；develop 已接回 main 的合并历史，P14.1 已开始录制准备，P14.2 最终交付检查随后推进。M06 由 Zihui 主责三端验证、Yiwei 主责全部项目文档；M07 由 Zihui 录制并讲解游戏功能演示，Yiwei 录制并讲解其余部分；Zihui 剪辑字幕并主责最终交付检查，Yiwei 复核。
 
 **P10.1 历史交接（12 月 8 日）：GitHub P09.1、P09.2、P09.4、P10.1 已完成。** P10.1 经 Zihui 正式批准后按 Yiwei 授权合入 develop，五项验收已完成，Issue 已关闭，合并后全套 CI 通过；评估分支及真实 TDD 提交保留。两台 Maven 套件各 262 项，P10.1 的 16 条 TC 及受影响的 TC-012.4.3–TC-012.4.4 均为 Pass。下一项为 P11.1（Zihui，单人／合作闯关与 Boss），再到 P12.1（Yiwei，CSV 榜单／历史、八色设置与 M05 验收）；按顺序验收合并后才开始下一项。M05 截止仍为 12 月 10 日，尚未整体验收。学校 P09.4 合并及计划补记已由 Yiwei 报告完成；M05 重新规划和 P10.1 尚未同步，下一轮先按授权核对学校实际状态。
 
@@ -37,7 +37,7 @@ macOS 的一次正常退出出现 InvokeLaterDispatcher 线程异常，后续同
 | M04 · Behaviour-preserving refactoring and JavaFX MVC | 11/29–12/03 | GitHub 阶段 MR 已于 12 月 5 日合入 main，后续 main/develop CI 均通过 | CI 执行全套 JUnit。不同尺寸的两局相互独立，模型可脱离界面测试。原双人 Pong 通过 JavaFX MVC 在两台电脑运行；连续输入、代码质量检查、设计和验证证据齐全 |
 | M05 · Pattern-based refactoring, game features and acceptance | 12/03–12/10 | GitHub 阶段 MR 于 12 月 11 日合入 main，阶段里程碑已关闭 | 先在一个 Issue 完成已有 Pong 的五模式重构，再交付基础界面、高分榜／历史和五项新增，核对实际设计及测试后冻结范围 |
 | M06 · Cross-platform verification and final documentation | 12/11–12/12 | 12 月 13 日阶段 MR 合入 main，里程碑已关闭 | Zihui 主责同一学校源码 ZIP 三端验证，Yiwei 主责全部项目文档，双方交叉复核 |
-| M07 · Demonstration video and final submission | 12/13–12/14 10:00 | P14.1 已开录制准备分支；录制、剪辑、字幕和验收待完成 | Yiwei 录制，Zihui 剪辑和字幕；Zihui 主责全部交付检查，Yiwei 复核 |
+| M07 · Demonstration video and final submission | 12/13–12/14 10:00 | P14.1 已开录制准备分支；录制、剪辑、字幕和验收待完成 | Zihui 讲解游戏功能演示，Yiwei 讲解其余部分；Zihui 剪辑字幕并主责交付检查，Yiwei 复核 |
 
 **推进顺序。** 旧版行为／缺陷复现 → 修复与复测 → M04 基础重构与 JavaFX 迁移 → M05 已有代码的五模式重构 → 基础界面与新增玩法。新规则随实现测试和互审，仅 P09.4 回合结算、P10.1 道具时效／恢复及 P12.1 结果只存一次这三组核心规则采用 TDD；其他功能直接开发后常规验证。M06 完成同一源码 ZIP 三端验证及全部项目文档，M07 完成视频和交付；最终源码、构建或运行资源改变时补受影响复测。M05 延至 12 月 10 日，M06 为 11–12 日，M07 交付日期不变。
 
@@ -198,14 +198,14 @@ GitHub [M05](https://github.com/zyw0815/COMP2059-Pong/milestone/6) 截止延至 
 
 | 英文 Issue 标题 | 依赖 | 范围和验收 | 主责 / 复核 | 标签 |
 | --- | --- | --- | --- | --- |
-| [P14.1] Record, edit and review the assessed demonstration | P13.1、P13.2 | Yiwei 准备并录制画面和讲解；Zihui 核对事实、剪辑和加完整同步字幕。覆盖游戏、Git、维护／重构、MVC 与五个 OO 模式、五项新增、文档测试、真实贡献及规范要求的使用声明。MP4 放 `video/`，不超过十分钟，音画和字幕清楚 | Yiwei 领单录制；Zihui 复核内容、剪辑和字幕；Yiwei 看完整片复核导出，双方确认事实 | `M07`, `documentation` |
+| [P14.1] Record, edit and review the assessed demonstration | P13.1、P13.2 | Zihui 录制并讲解游戏功能演示，Yiwei 录制并讲解 Git、文档、设计、实现、测试和贡献部分；Zihui 核对事实、剪辑和加完整同步字幕。覆盖游戏、Git、维护／重构、MVC 与五个 OO 模式、五项新增、文档测试、真实贡献及规范要求的使用声明。MP4 放 `video/`，不超过十分钟，音画和字幕清楚 | Yiwei 领单统筹，两人按上述分工录制并讲解；Zihui 复核内容、剪辑和字幕；Yiwei 看完整片复核导出，双方确认事实 | `M07`, `documentation` |
 | [P14.2] Verify all final coursework deliverables and submission readiness | 最终验收依赖 P13.1、P13.2、P14.1 | 核对学校最终候选、Private、两位教师 Maintainer、评估分支、所有文件格式／目录／链接和可访问性，比较最终 ZIP 与 M06 运行相关输入；变更处补受影响复测。检查误入的私有／本机文件及玩家数据、双方声明表和 Moodle 实际提交状态 | Zihui / Yiwei。Zihui 汇总所有待交付检查，Yiwei 复核最终版本、交付文件和实际提交状态；双方本人签署并完成所需提交 | `M07`, `documentation`, `test` |
 
 原独立演示准备、视频及三个文档候选合并到上述四项；旧候选不另开 Issue。GitHub 已核对的任务为：P13.1 [#87](https://github.com/zyw0815/COMP2059-Pong/issues/87)；P13.2 [#88](https://github.com/zyw0815/COMP2059-Pong/issues/88)；P14.1 [#89](https://github.com/zyw0815/COMP2059-Pong/issues/89)；P14.2 [#90](https://github.com/zyw0815/COMP2059-Pong/issues/90)。里程碑：[M06](https://github.com/zyw0815/COMP2059-Pong/milestone/7)，[M07](https://github.com/zyw0815/COMP2059-Pong/milestone/8)。学校对应单按后续授权另行安排，编号分别核对。
 
 #### P14.1 录制准备 · 12 月 13 日
 
-**当前状态。** 已核对 GitHub P14.1 Issue 的分工和验收，并从最新 `origin/develop` 建立 `yiwei-zhang/p14.1-record-assessed-demonstration`。录制相关的源码、测试、资源、README、类图 PDF、Javadocs、测试计划和基线共 449 个文件，与学校本地已合入 P13.2 的候选逐项一致；VPP 按 Yiwei 的决定只留 GitHub。学校 M06 阶段审核单独推进。当前为录制准备，画面、本人录音、剪辑、字幕及完整成片复核待完成。
+**当前状态。** 已核对 GitHub P14.1 Issue 的分工和验收，并从最新 `origin/develop` 建立 `yiwei-zhang/p14.1-record-assessed-demonstration`。录制相关的源码、测试、资源、README、类图 PDF、Javadocs、测试计划和基线共 449 个文件，与学校本地已合入 P13.2 的候选逐项一致；VPP 按 Yiwei 的决定只留 GitHub。学校 M06 阶段审核单独推进。当前为录制准备，两人分段录制的画面、本人录音、剪辑、字幕及完整成片复核待完成。
 
 **录制依据。** 详细规范 §05 要求依次展示：游戏；Git；文档、设计与新增；个人贡献。评分表的高分视频要求完整字幕、音频讲解及清楚的工程解释。Issue Sheet 的 `Uses of Generative AI` 栏要求在视频和声明表中如实说明相应使用。目标成片 **9:35**，上限 **10:00**，片头、过渡、片尾均计入。下列时间是剪辑预算，须试读后按真实语速调整。
 
@@ -215,7 +215,7 @@ GitHub [M05](https://github.com/zyw0815/COMP2059-Pong/milestone/6) 截止延至 
 - 推荐 1920×1080、30 fps，代码和浏览器文字放大到录后可读。先录一段十秒样片，确认本人讲解能听清、游戏音效不盖住人声、代码和字幕不挤在一起。
 - 游戏使用默认英文；按录制用设置检查实际键位。默认 P1 为 **Q/A**，P2 为 **↑/↓**，不是 W/S。录制前确认名字、音量、背景和道具开关。用独立数据目录准备演示记录，保留自己的正常存档。
 - 游戏长过程分段录制，保留真实的道具拾取、两块砖／零块砖、Boss 三阶段和结束画面。剪去等待；阶段跳切用字幕标注，不改代码、改存档或把首页自动演示当作手动实玩。
-- 每段先录干净画面，再录本人讲解，方便 Zihui 剪辑。原始片段按下表编号命名，交接时注明采用的段落与重录项；原片保存在仓库外，只有最终 MP4 放 `video/`。
+- Zihui 录制并讲解 `01-game`；Yiwei 录制并讲解 `02-git` 至 `06-contributions`。每人先录干净画面，再录本人讲解，方便 Zihui 剪辑。原始片段按下表编号命名，交接时注明采用的段落与重录项；原片保存在仓库外，只有最终 MP4 放 `video/`。
 
 | 素材 | 必须拍到的内容 | 对应证据 |
 | --- | --- | --- |
@@ -227,6 +227,8 @@ GitHub [M05](https://github.com/zyw0815/COMP2059-Pong/milestone/6) 截止延至 
 | 06-contributions | 两人的实际分工及一项交叉复核例子；核实后的实际辅助使用说明 | README §1；P11.1 Fast-shot 修复与 macOS 四输入复测；双方最终声明表 |
 
 ##### 2. 成片顺序与时间预算
+
+**主讲分工：00:00–02:10 为 Zihui 的游戏功能演示；02:10–09:25 已写定的其余讲解段由 Yiwei 负责。**
 
 | 时间 | 画面及必须讲清的内容 |
 | --- | --- |
@@ -246,11 +248,11 @@ GitHub [M05](https://github.com/zyw0815/COMP2059-Pong/milestone/6) 截止延至 
 
 ##### 3. 英文讲解草稿
 
-下列是供 Yiwei 试读和修改的第一稿，源码标识符在画面上指给老师看，不必逐个拼读。Zihui 核对技术和贡献表述后，按最终本人录音制作同步字幕。
+下列第一稿由 Zihui 试读游戏功能演示段，Yiwei 试读其余讲解段。源码标识符在画面上指给老师看，不必逐个拼读。Zihui 核对技术和贡献表述后，按两人的最终本人录音制作同步字幕。
 
-**00:00–02:10 · Game demonstration**
+**00:00–02:10 · Game demonstration · Zihui**
 
-> This is our maintained version of Pong. Main leads to the game, settings, instructions and local records. Settings include background colours, language, key mappings and individual sound effects. History and rankings show completed games.
+> I am Zihui Zeng. I will demonstrate our maintained version of Pong. Main leads to the game, settings, instructions and local records. Settings include background colours, language, key mappings and individual sound effects. History and rankings show completed games.
 >
 > Classic keeps the original local two-player game. The default controls are Q and A for player one, and the arrow keys for player two. Each rally shows SCORE before the next serve. A game needs at least eleven points and a two-point lead. Moving the paddle during contact changes the ball's vertical velocity. Escape pauses the game without consuming active-play time.
 >
@@ -258,49 +260,49 @@ GitHub [M05](https://github.com/zyw0815/COMP2059-Pong/milestone/6) 截止延至 
 >
 > In cooperative Breakout, both players defend the same side. The rear paddle's outgoing return passes through the front paddle. Normal shots break one brick, a Fast charge allows two, and Slow rebounds without destroying one.
 >
-> The Boss has three phases. It starts behind a shield, then moves and fires, and finally exposes a moving core. The red warning shows the attack lane before a bullet is fired. Players must return the ball and dodge. These clips show the actual progression and result.
+> The Boss has three phases. It starts behind a shield, then moves and fires, and finally exposes a moving core. The red warning shows the attack lane before a bullet is fired. Players must return the ball and dodge. These clips show the actual progression and result. I will now hand over to Yiwei for the development process and design.
 
-**02:10–03:15 · Git usage**
+**02:10–03:15 · Git usage · Yiwei**
 
-> We planned work through milestones and issues with owners, labels and acceptance checks. This issue connects the requested work to its verification and review. Each task branched from develop. We kept test, fix and refactoring commits separate where they had different purposes.
+> I am Yiwei Zhang. We planned work through milestones and issues with owners, labels and acceptance checks. This issue connects the requested work to its verification and review. Each task branched from develop. We kept test, fix and refactoring commits separate where they had different purposes.
 >
 > This collision change moves contact calculations behind a shared interface. Its diff shows a structural change rather than a new scoring rule. The related checks compare the previous and refactored behaviour.
 >
 > This merge request shows the actual changes, the other member's review and the passed pipeline. Reviewed tasks went into develop; accepted milestone versions went into main. We retained assessment branches. The ignore file excludes generated build outputs and local IDE files. CI checks the build and tests, while desktop records cover gameplay and platform-specific behaviour.
 
-**03:15–04:00 · Architecture and principles**
+**03:15–04:00 · Architecture and principles · Yiwei**
 
 > This high-level diagram groups the final classes and interfaces by package and shows their relationships. MVC is separate from our five OO patterns. GameSession and BreakoutSession hold rules and state. Controllers translate input and advance the game. Views draw snapshots.
 >
 > This follows single responsibility: repainting cannot award a point, and a rule test does not need a window. Private geometry protects paddle state. Input interfaces separate logical movement from JavaFX key events. The extra classes require more wiring, but let us test and change these responsibilities separately.
 
-**04:00–04:35 · Maintenance and refactoring**
+**04:00–04:35 · Maintenance and refactoring · Yiwei**
 
 > We separated bug fixes from refactoring. The invisible right paddle still received input, so tests led us to its position rather than the drawing code. We corrected the inset and reran the same collision case.
 >
 > For refactoring, static playfield edges let one game affect another. Each session now owns immutable PlayfieldBounds. We must pass those bounds consistently, but a smaller court no longer changes another game's collision checks. The session-isolation test checks that case.
 
-**04:35–05:00 · Strategy**
+**04:35–05:00 · Strategy · Yiwei**
 
 > Wall and paddle contacts need different geometry calculations. WallContactQuery and PaddleContactQuery implement ContactQuery.find. Ball asks them for possible contact times, then chooses contact order and scoring priority. We can change a calculation without changing the tick's decisions. The cost is extra query objects. Contact tests check corners, overlaps and timing.
 
-**05:00–05:25 · Observer**
+**05:00–05:25 · Observer · Yiwei**
 
 > GameSession owns our custom observer registration, removal and notification code. ScoreObserver receives score changes; RoundObserver receives completed rallies. They are separate because Reset changes scores without completing a rally. The model does not call a particular view. Pages must unsubscribe when released, and tests check removal and one notification per completion.
 
-**05:25–05:50 · Adapter**
+**05:25–05:50 · Adapter · Yiwei**
 
 > FxInputAdapter converts JavaFX key presses and releases into PaddleInput actions. This lets us remap controls without changing movement rules. It also clears held input on focus loss and close. The cost is that the adapter must manage event consumption and input lifetime. Tests cover remapping, simultaneous keys and closed adapters.
 
-**05:50–06:15 · Factory Method**
+**05:50–06:15 · Factory Method · Yiwei**
 
 > ScreenCreator.show replaces the old page and calls createPage. GameScreenCreator and NavigationScreenCreator override that method to construct different FxPage objects. Page construction can change without rewriting the replacement steps. This adds creator subclasses, so we checked both the returned page types and repeated page replacement.
 
-**06:15–06:40 · Template Method**
+**06:15–06:40 · Template Method · Yiwei**
 
 > FxPage.show and close define the page lifecycle. Concrete pages provide bind and release. The fixed order stops pages from reopening after closure and runs release once. Factory Method chooses which page to create; Template Method controls how a page opens and closes. Each page must still release its own listeners, input and animation.
 
-**06:40–07:45 · Addition implementation**
+**06:40–07:45 · Addition implementation · Yiwei**
 
 > ComputerOpponent.update uses delayed observations. Its target calculation predicts reflected shots on Hard; PickupSteering only takes an item detour when defence remains possible.
 >
@@ -312,7 +314,7 @@ GitHub [M05](https://github.com/zyw0815/COMP2059-Pong/milestone/6) 截止延至 
 >
 > updateAttack controls the Boss warnings and shots. The session applies core damage and captures the winning result before the final life reward, so that reward cannot inflate ranking lives.
 
-**07:45–08:55 · Javadocs and testing**
+**07:45–08:55 · Javadocs and testing · Yiwei**
 
 > The generated Javadocs explain class responsibilities and API behaviour. For activate, the parameter and exception tags define valid player indices and pickup types. takeShotMultiplier documents its return value and the fact that it consumes a charge. These details help callers use the API correctly.
 >
@@ -322,9 +324,9 @@ GitHub [M05](https://github.com/zyw0815/COMP2059-Pong/milestone/6) 截止延至 
 >
 > The recorded M06 source-ZIP runs passed all 433 tests on macOS, personal Windows and a lab desktop. The records retain their actual dates and testers. Automated passes and CI do not replace the separately recorded desktop checks.
 
-**08:55–09:25 · Personal contributions**
+**08:55–09:25 · Personal contributions · Yiwei**
 
-> I am Yiwei Zhang. I worked on session rules, collisions, scoring, the computer opponent, items, records, settings, integration and documentation. Zihui Zeng worked on the build setup, JavaFX migration and navigation, Breakout, Boss encounters and three-environment test coordination. We reviewed each other's work. For example, after Zihui fixed the Fast-shot allowance, I repeated the four cases on macOS.
+> I worked on session rules, collisions, scoring, the computer opponent, items, records, settings, integration and documentation. Zihui Zeng worked on the build setup, JavaFX migration and navigation, Breakout, Boss encounters and three-environment test coordination. We reviewed each other's work. For example, after Zihui fixed the Fast-shot allowance, I repeated the four cases on macOS.
 
 **09:25–09:35 · Actual use statement**
 
@@ -351,7 +353,7 @@ GitHub [M05](https://github.com/zyw0815/COMP2059-Pong/milestone/6) 截止延至 
 ##### 5. 给 Zihui 的剪辑与回片要求
 
 1. 按上面的四大段顺序剪；五种模式和五项新增都要留下“为什么＋在哪里”的讲解及对应画面。不要只保留名称或以快速滚屏代替解释。
-2. 使用 Yiwei 本人最终录音做完整同步英文字幕，保留类／方法拼写。字幕放在预留区，不挡关键代码、计分或道具状态；同一句太长就拆开。
+2. 使用 Zihui 游戏功能演示段和 Yiwei 其余段落的本人最终录音制作完整同步英文字幕，保留类／方法拼写；统一两段人声音量。字幕放在预留区，不挡关键代码、计分或道具状态；同一句太长就拆开。
 3. 原片里的等待、导航失误和重录段可剪去；不拼接成并未发生的连续通关或新测试。历史测试和 CI 画面保留适用日期／范围。
 4. 输出 H.264 视频、AAC 音频的 MP4，建议文件名 `Pong-Demonstration.mp4`；最终以课程明确命名要求为准。总时长目标 9:35，字幕、片尾及媒体尾部均算时长。用 `ffprobe` 读取实际时长和流，再完整播放检查同步、音量及代码清晰度。
 5. Yiwei 看完整个导出文件，双方确认事实、贡献、实际使用说明和字幕。最终文件放 `video/` 后再按 P14.1 发 MR；录制、剪辑或复核尚未完成时不勾选验收项。
@@ -546,7 +548,7 @@ P06.1 从编译检查起步，P07.1 已切换为干净的无头 Maven 全套 JUn
 | `README.md` | 根目录文件名保持不变，按详细规范最多 1,000 个英文单词，测试用例和表格不计。正文写实际开发和重大改动，用行内代码标记文件、类和方法，文字说明保留 |
 | `diagram/` | P13.2 由 Yiwei 交最终高层类图 PDF，Zihui 审核。只画相关类、接口及真实关系，表现包和主要协作，可打开且与最终代码匹配 |
 | `javadocs/` | P13.2 由 Yiwei 从最终源码用 IDE 生成，Zihui 审核，抽查可用入口、类职责和公开方法的实际契约 |
-| `video/` | P14.1 由 Yiwei 录制、Zihui 剪辑和加字幕，交最长十分钟的 MP4；覆盖游戏、Git、维护／重构、模式、新增、文档测试、真实个人贡献和必要使用声明 |
+| `video/` | P14.1 由 Zihui 录制并讲解游戏功能演示、Yiwei 录制并讲解其余部分；Zihui 剪辑和加字幕，交最长十分钟的 MP4；覆盖游戏、Git、维护／重构、模式、新增、文档测试、真实个人贡献和必要使用声明 |
 | 学校 GitLab | 核对仓库为 Private、指定老师有 Maintainer 权限，并保留所有供评估的任务分支 |
 | 格式风险 | 规范列明错误文档或媒体格式每项扣 5 分，错误文件名、文件夹名或目录结构每项扣 2 分。README 超限每多一词扣 1 分，视频超时扣 2 分。零分情形见正式规范，包括用新游戏替换原代码、公开仓库、缺任一指定老师及违规使用 GenAI |
 
@@ -556,8 +558,8 @@ P06.1 从编译检查起步，P07.1 已切换为干净的无头 Maven 全套 JUn
 
 | 成员 | 主要责任 |
 | --- | --- |
-| Yiwei Zhang（20721596，`zyw0815`） | 协调、领域状态、球拍/碰撞/计分、五模式重构整合、电脑难度／道具与对应界面测试，P12.1 的 CSV 榜单／历史、背景设置及 M05 验收。M06 的 P13.2 负责全部项目文档；M07 的 P14.1 负责录制并复核成片，复核三端验证和最终交付；保留对 Zihui 单人／合作关卡和 Boss 的复核职责 |
-| Zihui Zeng（20721430，`xinguangjun`） | 主导 Maven/JUnit 工具链、键盘与窗口、JavaFX 迁移、本次输入 Adapter／页面创建与显示重构的独立复核、共享 UI 与导航；P11.1 完整负责单人／合作打砖块、道具接入和 Boss 的规则、测试和界面。M06 的 P13.1 主责三端验证并审核 Yiwei 的全部文档；M07 剪辑视频和加字幕，P14.2 主责最终交付检查；保留对 Yiwei 电脑／道具、持久化／设置和验收的复核职责 |
+| Yiwei Zhang（20721596，`zyw0815`） | 协调、领域状态、球拍/碰撞/计分、五模式重构整合、电脑难度／道具与对应界面测试，P12.1 的 CSV 榜单／历史、背景设置及 M05 验收。M06 的 P13.2 负责全部项目文档；M07 的 P14.1 统筹录制、讲解游戏功能演示以外的部分并复核成片，复核三端验证和最终交付；保留对 Zihui 单人／合作关卡和 Boss 的复核职责 |
+| Zihui Zeng（20721430，`xinguangjun`） | 主导 Maven/JUnit 工具链、键盘与窗口、JavaFX 迁移、本次输入 Adapter／页面创建与显示重构的独立复核、共享 UI 与导航；P11.1 完整负责单人／合作打砖块、道具接入和 Boss 的规则、测试和界面。M06 的 P13.1 主责三端验证并审核 Yiwei 的全部文档；M07 录制并讲解游戏功能演示、剪辑视频和加字幕，P14.2 主责最终交付检查；保留对 Yiwei 电脑／道具、持久化／设置和验收的复核职责 |
 | 两人 | 先约定共享接口和所有权，再按 P10.1 → P11.1 → P12.1 串行开发；另一人复核当前任务。分别运行和记录自己的环境与结果，各自真实提交、交叉审查。一起验证候选、演示和学校 GitLab 的最终交付 |
 
 建议每周安排一次接口或联调、一次互审和一次共同验收，具体时段由两人协调。共享文件约定章节负责人和接入顺序。遇到工期变化，先保住原版回归、已确认缺陷修复、课程必做界面、跨平台验证和正式交付。M05 先保证选定玩法各自完整，未完成的候选单独记录。
@@ -569,7 +571,7 @@ P06.1 从编译检查起步，P07.1 已切换为干净的无头 Maven 全套 JUn
 - **当前下一步。** M05 已验收并合入 GitHub main，按上方四项推进 M06／M07；不要继续使用 P10.1 或 P11.1 尚未完成的历史交接作为当前状态。
 - **文档和提交。** 本轮在 develop 同次更新英文 `Plan/plan.md` 的 M06／M07 及测试计划的相关任务引用，使用英文提交；`AGENTS.md` 和本计划单独中文提交。README、类图和 Javadocs 的实际制作属于 P13.2，不把本轮计划调整登记为已完成交付物。
 - **学校待授权同步。** 本轮新增的共享改动为 `Plan/plan.md`、`Plan/test-plan.md`；四条 Issue 和两个里程碑也需按学校实际编号、标签、负责人和日期建立或调整。`AGENTS.md`、本计划和平台 CI 保持私有／平台独立。学校本地修改、提交与推送继续由 Yiwei 逐笔安排。
-- **证据和接入。** P13.1 由 Zihui 汇总真实三端结果，P13.2 由 Yiwei 在其后整理测试证据；保留实际执行人、日期和被测范围，TC-013 未实测前维持 Planned／Not run。视频由 Yiwei 录制、Zihui 剪辑字幕，不再沿用两人各录本人内容的旧分工。
+- **证据和接入。** P13.1 由 Zihui 汇总真实三端结果，P13.2 由 Yiwei 在其后整理测试证据；保留实际执行人、日期和被测范围，TC-013 未实测前维持 Planned／Not run。12 月 13 日视频分工更新为 Zihui 录制并讲解游戏功能演示、Yiwei 录制并讲解其余部分，Zihui 继续负责剪辑字幕。
 
 ### P09.1 学校同步安排
 
