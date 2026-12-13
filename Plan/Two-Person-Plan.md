@@ -8,7 +8,7 @@
 
 ## 1 阶段与进度
 
-**当前进度（12 月 12 日）：M05 已验收，P13.1 三端源码 ZIP 证据已汇总，TC-013 为 Pass，待正式审阅。** GitHub [M05 阶段 MR](https://github.com/zyw0815/COMP2059-Pong/pull/84) 已获批准并于 12 月 11 日合入 main，阶段里程碑已关闭。TC-019 为 18 Pass／0 Planned，保留原测试日期与构建范围。Zihui 完成实验室和个人 Windows 验证，Yiwei 在 macOS 独立解压并确认 136 个运行相关文件与 M05 一致；三端各 433 项通过，各两种退出均为 0。实验室实体清单、个人 Windows 存储与重启补测，以及 macOS 十配置和 240 状态受控界面、独立 JVM 存储及生产页面重启检查均通过。未改玩法沿用 12 月 11 日适用记录；macOS 受控通关与音频请求不扩写成人工完整 Boss 通关或听音验收。诊断按实际范围保留。P13.1 结果已可交 Yiwei 正式审阅，P13.2 可据此整理最终文档；不提前登记 M06 整体验收。M06 由 Zihui 主责三端验证、Yiwei 主责全部项目文档；M07 由 Yiwei 录制、Zihui 剪辑字幕，Zihui 主责最终交付检查、Yiwei 复核。
+**当前进度（12 月 13 日）：M05 已验收，P13.1、P13.2 已独立复核并合入 develop，TC-013 为 Pass，待 M06 阶段 MR 验收。** GitHub [M05 阶段 MR](https://github.com/zyw0815/COMP2059-Pong/pull/84) 已获批准并于 12 月 11 日合入 main，阶段里程碑已关闭。TC-019 为 18 Pass／0 Planned，保留原测试日期与构建范围。Zihui 完成实验室和个人 Windows 验证，Yiwei 在 macOS 独立解压并确认 136 个运行相关文件与 M05 一致；三端各 433 项通过，各两种退出均为 0。实验室实体清单、个人 Windows 存储与重启补测，以及 macOS 十配置和 240 状态受控界面、独立 JVM 存储及生产页面重启检查均通过。未改玩法沿用 12 月 11 日适用记录；macOS 受控通关与音频请求不扩写成人工完整 Boss 通关或听音验收。诊断按实际范围保留。P13.1 已于 12 月 12 日经 Yiwei 批准并合入 develop；P13.2 已于 12 月 13 日经 Zihui 批准并合入 develop，README、无成员高层类图及 IDE 生成的 Javadocs 已交付，两项 Issue 均已关闭。合并后 CI 433 项通过，评估分支保留；M06 整体验收仍须通过 develop → main 阶段 MR 后登记。M06 由 Zihui 主责三端验证、Yiwei 主责全部项目文档；M07 由 Yiwei 录制、Zihui 剪辑字幕，Zihui 主责最终交付检查、Yiwei 复核。
 
 **P10.1 历史交接（12 月 8 日）：GitHub P09.1、P09.2、P09.4、P10.1 已完成。** P10.1 经 Zihui 正式批准后按 Yiwei 授权合入 develop，五项验收已完成，Issue 已关闭，合并后全套 CI 通过；评估分支及真实 TDD 提交保留。两台 Maven 套件各 262 项，P10.1 的 16 条 TC 及受影响的 TC-012.4.3–TC-012.4.4 均为 Pass。下一项为 P11.1（Zihui，单人／合作闯关与 Boss），再到 P12.1（Yiwei，CSV 榜单／历史、八色设置与 M05 验收）；按顺序验收合并后才开始下一项。M05 截止仍为 12 月 10 日，尚未整体验收。学校 P09.4 合并及计划补记已由 Yiwei 报告完成；M05 重新规划和 P10.1 尚未同步，下一轮先按授权核对学校实际状态。
 
@@ -36,7 +36,7 @@ macOS 的一次正常退出出现 InvokeLaterDispatcher 线程异常，后续同
 | M03 · Confirmed legacy defect fixes | 11/22–11/27 | 11 月 28 日完成双机验收并合入两边的 `main` | 逐项修复已确认的旧版缺陷。每项都有修前复现、修后结果和回归。对待验证问题给出实测结论或继续跟踪的理由 |
 | M04 · Behaviour-preserving refactoring and JavaFX MVC | 11/29–12/03 | GitHub 阶段 MR 已于 12 月 5 日合入 main，后续 main/develop CI 均通过 | CI 执行全套 JUnit。不同尺寸的两局相互独立，模型可脱离界面测试。原双人 Pong 通过 JavaFX MVC 在两台电脑运行；连续输入、代码质量检查、设计和验证证据齐全 |
 | M05 · Pattern-based refactoring, game features and acceptance | 12/03–12/10 | GitHub 阶段 MR 于 12 月 11 日合入 main，阶段里程碑已关闭 | 先在一个 Issue 完成已有 Pong 的五模式重构，再交付基础界面、高分榜／历史和五项新增，核对实际设计及测试后冻结范围 |
-| M06 · Cross-platform verification and final documentation | 12/11–12/12 | 已建两项 Issue，验收待执行 | Zihui 主责同一学校源码 ZIP 三端验证，Yiwei 主责全部项目文档，双方交叉复核 |
+| M06 · Cross-platform verification and final documentation | 12/11–12/12 | P13.1、P13.2 已合入 develop，阶段验收待审 | Zihui 主责同一学校源码 ZIP 三端验证，Yiwei 主责全部项目文档，双方交叉复核 |
 | M07 · Demonstration video and final submission | 12/13–12/14 10:00 | 已建两项 Issue，验收待执行 | Yiwei 录制，Zihui 剪辑和字幕；Zihui 主责全部交付检查，Yiwei 复核 |
 
 **推进顺序。** 旧版行为／缺陷复现 → 修复与复测 → M04 基础重构与 JavaFX 迁移 → M05 已有代码的五模式重构 → 基础界面与新增玩法。新规则随实现测试和互审，仅 P09.4 回合结算、P10.1 道具时效／恢复及 P12.1 结果只存一次这三组核心规则采用 TDD；其他功能直接开发后常规验证。M06 完成同一源码 ZIP 三端验证及全部项目文档，M07 完成视频和交付；最终源码、构建或运行资源改变时补受影响复测。M05 延至 12 月 10 日，M06 为 11–12 日，M07 交付日期不变。
