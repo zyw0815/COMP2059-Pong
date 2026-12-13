@@ -289,7 +289,7 @@ P13.1 starts from the accepted M05 candidate. P13.2 documentation preparation ca
 
 **P13.1 progress, 12 December 2026:** Zihui Zeng completed the laboratory and personal Windows checks on the accepted M05 source ZIP. Yiwei Zhang independently verified the matching M05 runtime inputs from the supplied source ZIP on macOS. Each clean suite passed 433 tests with zero failures, errors or skips. The recorded desktop, storage/restart and lifecycle checks passed, including both closure routes returning 0 in each environment. [TC-013](test-plan.md#p131-source-zip-verification-12-december-2026) is Pass and preserves the actual environments, controlled/physical methods, retained 11 December observations and diagnostics. Yiwei Zhang reviewed and approved P13.1, which was merged into develop on 12 December 2026. The original execution dates and verification scope remain unchanged.
 
-**P13.2 progress, 13 December 2026:** Zihui Zeng reviewed and approved the final documentation, and P13.2 was merged into develop. The README contains 949 counted words excluding tables and test cases; the member-free class diagram retains all five OO pattern collaborations; IDE-generated Javadocs and the shared evidence remain consistent with the implementation. Both tasks are integrated; M06 stage acceptance still requires the develop-to-main stage MR review.
+**P13.2 progress, 13 December 2026:** Zihui Zeng reviewed and approved the final documentation, and P13.2 was merged into develop. The README contains 949 counted words excluding tables and test cases; the member-free class diagram retains all five OO pattern collaborations; IDE-generated Javadocs and the shared evidence remain consistent with the implementation. Both task MRs are integrated; the M06 stage outcome is recorded below.
 
 ### Exit criteria
 
@@ -297,6 +297,10 @@ P13.1 starts from the accepted M05 candidate. P13.2 documentation preparation ca
 - README, diagram/ and javadocs/ are complete, readable and consistent with the candidate. README meets the 1,000-word limit, excluding test cases and tables, and retains meaningful test information.
 - The shared plans preserve real execution dates, environments, authorship and historical evidence. Documentation and actual contributions have been reviewed by Zihui Zeng.
 - The verified candidate and completed documentation are ready for P14.1 video production and P14.2 final delivery checks.
+
+### Outcome
+
+On 13 December 2026, Zihui Zeng approved the M06 stage candidate and Yiwei Zhang authorised its merge from develop into main. The merged main CI passed all 433 tests with zero failures, errors or skips. The P13.1 and P13.2 records retain their actual dates, executors and verification scope. The accepted candidate and documentation are ready for P14.1 video production and P14.2 final delivery checks.
 
 ## [M07] Demonstration video and final submission
 
