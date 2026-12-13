@@ -33,14 +33,36 @@ public final class PongSessionController implements PaddleInput, AutoCloseable {
     private long serveGeneration;
     private boolean presentationComplete = true;
 
+    /**
+     * Creates a stopped default game with the normal opening countdown.
+     * @param width playfield width in pixels
+     * @param height playfield height in pixels
+     * @param clock monotonic time source in nanoseconds
+     */
     PongSessionController(int width, int height, LongSupplier clock) {
         this(width, height, clock, GameSession.SERVE_DELAY_MILLIS);
     }
 
+    /**
+     * Creates a stopped default game with a specified opening wait.
+     * @param width playfield width in pixels
+     * @param height playfield height in pixels
+     * @param clock monotonic time source in nanoseconds
+     * @param openingDelayMillis opening wait in milliseconds; zero for an immediate preview
+     */
     PongSessionController(int width, int height, LongSupplier clock, int openingDelayMillis) {
         this(width, height, clock, openingDelayMillis, PongOptions.DEFAULT);
     }
 
+    /**
+     * Creates and lays out a stopped game using the selected options.
+     * @param width playfield width in pixels
+     * @param height playfield height in pixels
+     * @param clock monotonic time source in nanoseconds
+     * @param openingDelayMillis opening wait in milliseconds
+     * @param options immutable match setup; computer steering is created when selected
+     * @throws NullPointerException if options is null
+     */
     PongSessionController(int width, int height, LongSupplier clock, int openingDelayMillis,
                           PongOptions options) {
         session = new GameSession(options);

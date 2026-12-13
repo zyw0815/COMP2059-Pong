@@ -9,7 +9,9 @@ import org.comp2059.pong.history.MatchIdentity;
 
 /** Two compact, labelled setup inputs; game identities validate and capture their values only on Play. */
 final class NameInputs extends VBox {
+    /** Player-one name, displayed verbatim. */
     final TextField first = field("Player 1 name");
+    /** Player-two name, hidden or disabled for solo and computer modes. */
     final TextField second = field("Player 2 name");
     private final Label error = MenuStyle.label("", 13, MenuStyle.MENU_APRICOT, false);
     private final VBox secondBox;
@@ -18,6 +20,12 @@ final class NameInputs extends VBox {
     private boolean solo;
     private boolean computer;
 
+    /**
+     * Creates name fields and callbacks for edits.
+     * @param one initial player-one name
+     * @param two initial player-two name
+     * @param change callback receiving both current names after either is edited
+     */
     NameInputs(String one, String two, BiConsumer<String, String> change) {
         super(12);
         first.setText(one); second.setText(two);
@@ -36,6 +44,11 @@ final class NameInputs extends VBox {
         error.setWrapText(true);
     }
 
+    /**
+     * Shows the name fields required by the selected mode.
+     * @param solo true to hide the second participant column
+     * @param computer true to replace the second name field with a Computer label
+     */
     void configuration(boolean solo, boolean computer) {
         this.solo = solo; this.computer = computer;
         secondRole.setText(computer ? "Opponent" : "Player 2");
@@ -45,6 +58,10 @@ final class NameInputs extends VBox {
         second.setDisable(solo || computer);
     }
 
+    /**
+     * Validates required names and displays any error.
+     * @return true when the names satisfy the match-identity rules
+     */
     boolean valid() {
         try {
             MatchIdentity.Mode mode = solo ? MatchIdentity.Mode.SOLO : MatchIdentity.Mode.LOCAL;

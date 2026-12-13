@@ -5,12 +5,25 @@ import org.comp2059.pong.breakout.BreakoutSnapshot.Body;
 /** Sweeps a circular ball against rectangle faces and rounded corners without polling overlap. */
 final class BreakoutContact {
     private static final double EPSILON = 1e-8;
+    /** Elapsed seconds from the start of the queried trajectory to contact. */
     final double time;
+    /** Horizontal component of the outward unit normal. */
     final double nx;
+    /** Vertical component of the outward unit normal. */
     final double ny;
+    /** Immutable obstacle bounds at the time of the query. */
     final Body body;
+    /** Caller-supplied obstacle tag: 1 for paddle, 2 for brick or 3 for core. */
     final int kind;
 
+    /**
+     * Creates a contact found by a sweep query.
+     * @param time contact time in seconds
+     * @param nx horizontal outward unit-normal component
+     * @param ny vertical outward unit-normal component
+     * @param body contacted obstacle bounds
+     * @param kind caller-supplied obstacle tag
+     */
     BreakoutContact(double time, double nx, double ny, Body body, int kind) {
         this.time = time;
         this.nx = nx;
@@ -19,10 +32,17 @@ final class BreakoutContact {
         this.kind = kind;
     }
 
+    /**
+     * Chooses the earlier contact, keeping the first when times differ only by tolerance.
+     * @param first candidate already retained, or null
+     * @param next candidate to compare, or null
+     * @return the earliest non-null candidate, or null if both are absent
+     */
     static BreakoutContact earliest(BreakoutContact first, BreakoutContact next) {
         return next != null && (first == null || next.time < first.time - EPSILON) ? next : first;
     }
 
+    /** Ball trajectory used to query rectangle faces and corners. */
     static final class Sweep {
         private final double x;
         private final double y;
@@ -30,6 +50,14 @@ final class BreakoutContact {
         private final double vy;
         private final double radius;
 
+        /**
+         * Creates a circular ball trajectory.
+         * @param x starting centre X in pixels
+         * @param y starting centre Y in pixels
+         * @param vx horizontal velocity in pixels per second
+         * @param vy vertical velocity in pixels per second
+         * @param radius circle radius in pixels
+         */
         Sweep(double x, double y, double vx, double vy, double radius) {
             this.x = x;
             this.y = y;
@@ -38,6 +66,13 @@ final class BreakoutContact {
             this.radius = radius;
         }
 
+        /**
+         * Finds the first approaching contact during the available travel time.
+         * @param body rectangular obstacle bounds
+         * @param duration available travel time in seconds
+         * @param kind obstacle tag to retain in the result
+         * @return the earliest contact within the interval, or null
+         */
         BreakoutContact against(Body body, double duration, int kind) {
             BreakoutContact best = null;
             if (vx > 0) best = face((body.x - radius - x) / vx, -1, 0, body, duration, kind);

@@ -38,6 +38,11 @@ final class RecordsPage extends FxPage {
     private final Label explanation = MenuStyle.label("", 13, MenuStyle.MENU_MUTED, false);
     private boolean ranking;
 
+    /**
+     * Creates the history and rankings page with save-retry controls.
+     * @param records history store and pending result captures
+     * @param home action invoked by Back or Escape
+     */
     RecordsPage(LocalRecords records, Runnable home) { this(new BorderPane(), records, home); }
 
     private RecordsPage(BorderPane root, LocalRecords records, Runnable home) {

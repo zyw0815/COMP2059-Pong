@@ -61,6 +61,14 @@ public final class BreakoutPreviewController implements AutoCloseable {
         double error = target(state, paddle, ballTarget) - (paddle.y + paddle.height / 2);
         return Math.abs(error) < 4 ? 0 : (int) Math.signum(error);
     }
+    /**
+     * Chooses a ball-tracking target clear of warnings and nearby projectiles.
+     * If no candidate is safe, uses the clamped ball target. It does not pursue pickups.
+     * @param state current isolated encounter snapshot
+     * @param paddle paddle being steered
+     * @param ballTarget desired ball-tracking centre Y in pixels
+     * @return an in-bounds target centre Y in pixels
+     */
     static double target(BreakoutSnapshot state, Body paddle, double ballTarget) {
         List<Double> threats = threats(state, paddle);
         double half = paddle.height / 2;

@@ -8,6 +8,12 @@ public final class RoundResult {
     private final int rightScore;
     private final boolean gameComplete;
 
+    /**
+     * Copies the score and completion status after a point.
+     * @param roundNumber one-based rally sequence within the game
+     * @param scoringPlayer 1 for left or 2 for right
+     * @param score scorekeeper whose current totals and winner are copied
+     */
     RoundResult(long roundNumber, int scoringPlayer, MatchScore score) {
         this.roundNumber = roundNumber;
         this.scoringPlayer = scoringPlayer;

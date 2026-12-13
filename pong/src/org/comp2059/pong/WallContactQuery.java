@@ -4,6 +4,10 @@ package org.comp2059.pong;
 final class WallContactQuery implements ContactQuery {
     private final PlayfieldBounds playfield;
 
+    /**
+     * Creates a query for the playfield's top and bottom walls.
+     * @param playfield owning table's immutable bounds
+     */
     WallContactQuery(PlayfieldBounds playfield) {
         this.playfield = playfield;
     }

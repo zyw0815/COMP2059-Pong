@@ -2,13 +2,25 @@ package org.comp2059.pong;
 
 /** The time, outward normal and separation distance of a ball contact. */
 final class BallContact {
+    /** Tolerance for contact-time, overlap and approach comparisons. */
     static final double EPSILON = 1e-9;
 
+    /** Time from the query origin, measured as a fraction of one ball tick. */
     final double time;
+    /** Horizontal component of the outward unit normal. */
     final double normalX;
+    /** Vertical component of the outward unit normal. */
     final double normalY;
+    /** Distance in pixels needed to separate an initial overlap along the normal. */
     final double depth;
 
+    /**
+     * Creates a contact with its time, normal and overlap depth.
+     * @param time contact time in ball-tick units
+     * @param normalX horizontal outward unit-normal component
+     * @param normalY vertical outward unit-normal component
+     * @param depth overlap separation distance in pixels; zero for a swept contact
+     */
     BallContact(double time, double normalX, double normalY, double depth) {
         this.time = time;
         this.normalX = normalX;
@@ -16,6 +28,16 @@ final class BallContact {
         this.depth = depth;
     }
 
+    /**
+     * Finds a circle/paddle overlap, excluding tangency.
+     * If the centre is embedded, a horizontal exit points towards the playing field.
+     * @param x ball-centre X in pixels
+     * @param y ball-centre Y in pixels
+     * @param radius ball radius in pixels
+     * @param paddle obstacle geometry
+     * @param fieldDirection 1 if the field is to the paddle's right, otherwise -1
+     * @return a zero-time separation contact, or null for no overlap or an empty paddle
+     */
     static BallContact paddleOverlap(double x, double y, int radius, Paddle paddle, int fieldDirection) {
         if (paddle.isEmpty()) {
             return null;
@@ -43,6 +65,17 @@ final class BallContact {
         return new BallContact(0, 0, top <= bottom ? -1 : 1, radius + Math.min(top, bottom));
     }
 
+    /**
+     * Finds the earliest paddle-face or corner contact within the remaining tick.
+     * @param x starting ball-centre X in pixels
+     * @param y starting ball-centre Y in pixels
+     * @param vx horizontal displacement per full ball tick
+     * @param vy vertical displacement per full ball tick
+     * @param radius ball radius in pixels
+     * @param paddle obstacle geometry
+     * @param remaining fraction of the tick still available
+     * @return the earliest contact within that interval, or null
+     */
     static BallContact sweptPaddle(double x, double y, double vx, double vy,
                                    int radius, Paddle paddle, double remaining) {
         if (paddle.isEmpty() || (vx == 0 && vy == 0)) {

@@ -1,6 +1,13 @@
-# Specification Sheet
+# COMP2059 — AE2DMS Coursework Specification Sheet
 
-*Coursework*
+**Updated:** September 2026
+
+**Module convenors:**
+
+- BOON GIIN LEE — boon-giin.lee@nottingham.edu.cn
+- Nazia Anwar — nazia.anwar@nottingham.edu.cn
+
+Sections 1–4 follow the supplied September 2026 specification text, with spacing, line breaks and Markdown formatting normalised.
 
 ## Introduction
 
@@ -8,22 +15,25 @@ This coursework focuses on maintaining and expanding a reimagined version of the
 
 Even though the current implementation works, the code is imperfect and lacks maintainability. The aim of this coursework is to refactor the code based on the design principles and patterns for maintainable software.
 
-*Illustration, p. 1.* Apply design principles and patterns to the supplied Pong game. The figure identifies duplicated code, magic numbers, long methods and global state. It lists readability, testability, modularity and extensibility as maintainability goals.
+- **Issue date:** 05 October 2026
+- **Submission date:** 14 December 2026 (Monday, 12 noon)
+- **Late policy:** Standard Policy
+- **Feedback date:** 11 January 2027 (subject to change)
+- **Feedback method:** Moodle
+- **Format:** Team-based, with **TWO students per team**.
 
 ## Setup
 
-1. Create a remote git repository on the school's [GITLAB SERVER](https://csprojects2.nottingham.edu.cn/). Ensure that the **"Initialise repository with a README"** option is selected. Use this naming convention for the remote repository, **AE2DMS-CW-ID1-ID2** (e.g. AE2DMS-CW-20711035-20712059).
-2. Set the repository visibility level to **PRIVATE"**.
+1. Create a remote git repository on the school's [GITLAB SERVER](https://csprojects2.nottingham.edu.cn/). Ensure that the **"Initialise repository with a README"** option is selected. Use this naming convention for the remote repository, **AE2DMS-CW-ID1-ID2** (e.g. AE2DMS-CW-20511035-20512059).
+2. Set the repository visibility level to **PRIVATE**.
 3. Refer to "[Add Users to Group](https://csprojects2.nottingham.edu.cn/help/user/group/index.md)" instructions to add two members, **z2019017** (Bryan) and **z2025091** (Nazia Anwar), as **"Maintainers"** in your repository.
 4. Use `git clone` to clone the remote repository to your local machine (local repository).
 5. Download the legacy code from the Coursework section on Moodle ([HERE](https://moodle.nottingham.ac.uk/mod/resource/view.php?id=9184938)).
 6. Extract the compressed file to obtain the **"pong"** folder. Move this folder to your local repository.
-7. Launch IntelliJ IDEA IDE and open the **"pong"** folder as a project. Configure the SDK and ensure that the programme runs successfully.
+7. Launch IntelliJ IDEA IDE and open the **"pong"** folder as a project. Configure the SDK and ensure that the game runs successfully.
 8. Create three additional folders in your local repository, including **"diagram"**, **"javadocs"**, and **"video"**.
 9. Push (`git add`, `git commit` and `git push`) your changes to the remote repository.
-10. Verify that your remote repository has been successfully updated (see the screenshot below). Note that the folders **"diagram"**, **"javadocs"**, and **"video"** will only appear in the remote repository if they contain files.
-
-*Illustrations, p. 5.* The setup diagram shows the sequence from creating the private repository to verifying the push. The example repository shows `diagram/`, `javadocs/`, `pong/`, `video/`, and `README.md` at the root.
+10. Verify that your remote repository has been successfully updated. Note that the folders **"diagram"**, **"javadocs"**, and **"video"** will only appear in the remote repository if they contain files.
 
 ## Assessment/Grading
 
@@ -38,8 +48,6 @@ The grading criteria for this coursework are assigned as follows (see the markin
 | 05 VIDEO - 10% (Bryan) | Descriptive video that highlights the work done, in MP4 format. |
 
 **Note:** Bryan is responsible for the assessment of Git use, documentation and the video, while Nazia is responsible for refactoring and additions. If you have any questions, please email the relevant convenor and cc the other. For example, if your question concerns refactoring, please email Nazia and cc Bryan.
-
-*Illustration, p. 7.* The five grading components add up to 100%.
 
 ### To Pass (40%+)
 
@@ -63,13 +71,11 @@ In addition to the tasks in "To Pass":
 
 - Improve game code maintainability through refactoring using **design principles and patterns**.
 - Implement **GUI design patterns** such as Model-View-Controller (MVC).
-- Display the **high-score board/history**, which shows each player's name, the date, and any other details. You can store this information in a file.
+- Implement a **high-score board/history**, which shows each player's name, the date, and any other details. You can store this information in a file.
 - Create meaningful **JUnit tests** (evaluated as part of the `README.md` test cases).
 - Use **build files**, such as Maven or Gradle, to ensure successful project builds. Evaluate tests during refactoring.
 - Add **innovative/creative game features**.
 - Demonstrate **professional Git usage**, including branching, merging, clear commit messages, and repository features (label, milestone, issues). For assessment purposes, please **DO NOT DELETE the branches**.
-
-*Illustration, p. 8.* The figure compares the pass requirements and the higher-mark criteria. It includes branches and merge requests and reiterates keeping the branches for assessment.
 
 ## Deliverables
 
@@ -80,18 +86,120 @@ Your remote repository must include the following deliverables:
 | No. | Deliverable | Format or limit |
 | --- | --- | --- |
 | 01 | Refactored source code | Project |
-| 02 | High-level class diagram | Diagram |
-| 03 | Javadocs | Documentation |
-| 04 | `README.md` | Maximum 1,000 words |
-| 05 | Screen-recorded video | Maximum 10 minutes |
+| 02 | High-level class diagram | Final project structure: classes, interfaces and relevant relationships |
+| 03 | Javadocs | Meaningful and professional API documentation |
+| 04 | `README.md` | Maximum 1,000 words, excluding test cases and tables |
+| 05 | Screen-recorded video | Maximum 10 minutes; MP4 format |
 
 ### 01 Refactored source code
 
-Submit the refactored source code for the Pong project. If you use branches, please **DO NOT DELETE** them, as they may be needed for assessment purposes.
+Submit the refactored source code for the Pong project.
 
-*Illustration, p. 9.* The `README.md` word limit excludes test cases and tables. The video is in MP4 format. Keep assessment branches and follow the required folders and formats.
+### 02 High-level class diagram
+
+Provide a high-level class diagram showing the **final project structure**, including **only classes and interfaces, together with their relevant relationships**.
+
+### 03 Javadocs
+
+Provide meaningful and professional Javadocs documentation.
+
+### 04 README.md
+
+The `README.md` must contain a **maximum of 1,000 words, excluding test cases and tables**.
+
+It must provide a **detailed textual account of the project's development**. Do not substitute images or screenshots for written descriptions. Document all significant modifications, refactoring efforts, maintenance activities and added features implemented beyond the core requirements.
+
+All code snippets, class names, method names and file references must be formatted correctly using **inline code blocks**.
+
+#### Added game features
+
+For **each added game feature**, provide:
+
+- A clear explanation of what the feature is and its function within the game.
+- A list of the classes and key methods where the feature is implemented, with all class and method names formatted using inline code blocks.
+
+You may implement more than five additions, but **only the FIRST FIVE distinct features detailed in `README.md` will be assessed**. List them in the order you wish them to be evaluated.
+
+#### Applied design patterns
+
+Explicitly specify the applied design patterns, **excluding the GUI MVC pattern**. For **each pattern**, provide:
+
+- The justification for applying it, such as addressing a specific problem, improving flexibility or reducing coupling.
+- The classes and methods that implement it, with all class and method names formatted using inline code blocks.
+
+You may implement more than five patterns, but **only the FIRST FIVE distinct patterns detailed in `README.md` will be assessed**. The five patterns should include **at least four patterns taught in this module**.
+
+If you use the **Observer pattern**, you must implement your **own custom version**. Built-in event listeners, such as the JavaFX `InvalidationListener`, may not be used to satisfy this requirement.
+
+Likewise, for **all design patterns**, hand-code the required classes rather than relying on implementations provided by existing libraries.
+
+#### Software testing
+
+If software testing is implemented, provide a **summary of the test strategy**. Detail the approach to ensuring software quality by including:
+
+- The **testing framework** used, such as JUnit 5.
+- A **standard test plan** outlining:
+  - The testing objectives.
+  - The types of testing performed, such as unit, integration or system testing.
+  - A brief description of the testing environment.
+- **Test cases for refactored or added classes and methods**. For each test case, provide all five items:
+  1. **Test class**, e.g. `PlayerJumpTest`.
+  2. **Method under test**, e.g. `PlayerJump.jumpHeight()`.
+  3. **Input(s)**.
+  4. **Expected result**.
+  5. **Actual result**.
+
+### 05 Screen-recorded video
+
+Provide a **10-minute screen-recorded video**, in **MP4 format**, presenting a comprehensive overview of the game and its development journey.
+
+You must **explicitly explain and demonstrate all key aspects that are subject to assessment**. Any implemented component, such as refactoring, design principles and patterns, Git usage or added game features, that is **not clearly presented and described will be excluded from the assessment**.
+
+The video must cover the following items **in sequence**:
+
+#### 1. Game demonstration
+
+Begin with a detailed demonstration of the game, illustrating its:
+
+- Gameplay.
+- Core features.
+- Mechanics.
+- User interface.
+
+#### 2. Git usage
+
+Then:
+
+- Showcase the Git history to demonstrate professional practice.
+- Highlight how branches were used.
+- Demonstrate the use of milestones, labels and issues for project management.
+- Discuss meaningful commit messages that explain the rationale behind significant changes, including refactoring and new additions.
+
+#### 3. Documentation, design and additions
+
+Next:
+
+- **Explain the high-level class diagram**, detailing how it illustrates the overall architecture of the game and the main design principles and patterns.
+- **Showcase the Javadocs**, specifying content such as class descriptions, `@param` and `@return` tags for methods, in order to establish a clear API reference.
+- **Clearly explain the applied design principles and design patterns listed in `README.md`**:
+  - Explain **why** they are applied, including the rationale for their use.
+  - Explain **where** they are applied, including the specific classes and methods involved.
+- **Present the added game features**:
+  - Describe each feature.
+  - Show where it is implemented, including the classes and methods involved.
+
+#### 4. Personal contributions
+
+Finally, clearly highlight your personal contributions to:
+
+- The codebase.
+- Refactoring efforts.
+- Documentation.
+- Feature development.
 
 ## Penalties
+
+*The penalty list below is retained from the previous local specification record. It was not included in the text supplied for this update.*
 
 These penalties apply in addition to the standard late policy:
 

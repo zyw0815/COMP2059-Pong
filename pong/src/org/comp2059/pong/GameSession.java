@@ -67,6 +67,12 @@ public final class GameSession {
         this(options, new Random());
     }
 
+    /**
+     * Creates a session with a supplied random source for pickups.
+     * @param options fixed match setup
+     * @param random source of pickup types, destinations and spawn delays
+     * @throws NullPointerException if either argument is null
+     */
     GameSession(PongOptions options, Random random) {
         items = new PowerUpField(random);
         score = new MatchScore();
@@ -291,6 +297,11 @@ public final class GameSession {
         rightPaddleRemainder = 0;
     }
 
+    /**
+     * Checks whether a movement control is held.
+     * @param control movement control to inspect
+     * @return whether that control is currently held
+     */
     boolean isHeld(Control control) {
         return held.contains(control);
     }
@@ -351,18 +362,36 @@ public final class GameSession {
         updatePaddleSizes();
     }
 
+    /**
+     * Returns this session's ball.
+     * @return the live ball, replaced when positions reset
+     */
     Ball ball() {
         return ball;
     }
 
+    /**
+     * Returns one of this session's paddles.
+     * @param index 0 for left or 1 for right
+     * @return the live paddle at that index
+     * @throws ArrayIndexOutOfBoundsException if the index is outside 0..1
+     */
     Paddle paddle(int index) {
         return paddles[index];
     }
 
+    /**
+     * Returns the left player's score.
+     * @return points awarded to the left player since reset
+     */
     int leftScore() {
         return score.leftScore();
     }
 
+    /**
+     * Returns the right player's score.
+     * @return points awarded to the right player since reset
+     */
     int rightScore() {
         return score.rightScore();
     }

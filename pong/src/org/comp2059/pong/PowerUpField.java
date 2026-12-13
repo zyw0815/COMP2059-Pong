@@ -18,11 +18,25 @@ public final class PowerUpField {
     private int side;
     private long collections;
 
+    /**
+     * Creates an empty field and schedules the first pickup.
+     * @param random source of spawn delays, effect types and destination sides
+     * @throws NullPointerException if random is null
+     */
     PowerUpField(Random random) {
         this.random = Objects.requireNonNull(random, "random");
         clear();
     }
 
+    /**
+     * Spawns or moves the pickup for one ball tick.
+     * Collection activates the effect and increments the collection count.
+     * Pickups are removed after collection or after leaving the field.
+     * @param bounds owning playfield bounds
+     * @param left left collecting paddle
+     * @param right right collecting paddle
+     * @param effects effect state to update on collection
+     */
     void advanceTick(PlayfieldBounds bounds, Paddle left, Paddle right, PowerUpEffects effects) {
         long elapsed = GameSession.TICK_MILLIS * 1_000_000L;
         untilSpawn = Math.max(0, untilSpawn - elapsed);
@@ -52,6 +66,7 @@ public final class PowerUpField {
         untilSpawn = nextDelay();
     }
 
+    /** Removes the pickup and reschedules spawning; keeps the collection count. */
     void clear() {
         type = null;
         untilSpawn = nextDelay();
@@ -59,9 +74,18 @@ public final class PowerUpField {
 
     private long nextDelay() { return 5_000_000_000L + random.nextInt(3001) * 1_000_000L; }
 
+    /**
+     * Returns the pickup collection count.
+     * @return the number of pickups caught by either paddle
+     */
     long collections() { return collections; }
+    /** Clears the collection count without changing the current pickup. */
     void resetCollections() { collections = 0; }
 
+    /**
+     * Returns the pickup currently on the field.
+     * @return an immutable pickup snapshot, or null when the field is empty
+     */
     Item snapshot() { return type == null ? null : new Item(type, x, y); }
 
     /** Immutable drawing data for a live pickup; never exposes the field's random or timer state. */

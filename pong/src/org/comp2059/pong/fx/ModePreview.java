@@ -13,6 +13,11 @@ final class ModePreview extends Canvas implements AutoCloseable {
     private GameSession.Snapshot classic;
     private BreakoutSnapshot encounter;
     private boolean closed;
+    /**
+     * Creates a static preview from game-model geometry.
+     * @param breakout true for the Boss/brick court; false for classic Pong
+     * @param cooperative whether the Boss sample includes both same-side paddles
+     */
     ModePreview(boolean breakout, boolean cooperative) {
         super(MenuStyle.PREVIEW_WIDTH, MenuStyle.PREVIEW_HEIGHT);
         setMouseTransparent(true);
@@ -21,6 +26,12 @@ final class ModePreview extends Canvas implements AutoCloseable {
         sceneProperty().addListener((p, old, value) -> refreshAppearance());
         select(breakout, cooperative);
     }
+    /**
+     * Replaces the static sample with a fresh model snapshot.
+     * Does nothing after the preview closes.
+     * @param breakout true for the Boss/brick court; false for classic Pong
+     * @param cooperative whether the Boss sample includes both same-side paddles
+     */
     void select(boolean breakout, boolean cooperative) {
         if (closed) return;
         if (breakout) {
@@ -32,8 +43,17 @@ final class ModePreview extends Canvas implements AutoCloseable {
         }
         refreshAppearance();
     }
+    /**
+     * Draws a supplied classic snapshot without advancing its game.
+     * @param state classic game snapshot
+     */
     void render(GameSession.Snapshot state) { classic = state; encounter = null; refreshAppearance(); }
+    /**
+     * Draws a supplied Boss snapshot without advancing its game.
+     * @param state encounter snapshot
+     */
     void render(BreakoutSnapshot state) { encounter = state; classic = null; refreshAppearance(); }
+    /** Redraws the snapshot using the current theme and canvas size. */
     void refreshAppearance() {
         if (closed) return;
         GraphicsContext g = getGraphicsContext2D();

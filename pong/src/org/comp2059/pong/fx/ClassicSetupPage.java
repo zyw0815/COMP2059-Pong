@@ -15,6 +15,12 @@ final class ClassicSetupPage extends MatchSetupPage {
     private final VBox difficultySection;
     private NameInputs names;
 
+    /**
+     * Creates classic setup using the retained options.
+     * @param navigation stores the selected player, difficulty and power-up options
+     * @param start action invoked by Play
+     * @param back action invoked by Back or Escape
+     */
     ClassicSetupPage(PongNavigation navigation, Runnable start, Runnable back) {
         super(new ModeLayout("Classic Pong", "Configure this match."),
                 new ModePreview(false, false), back);
@@ -33,6 +39,15 @@ final class ClassicSetupPage extends MatchSetupPage {
         refresh();
     }
 
+    /**
+     * Creates classic setup with name validation before Play.
+     * @param navigation stores the retained match options
+     * @param start runs when Play is pressed with valid names
+     * @param back action invoked by Back or Escape
+     * @param first initial player-one name
+     * @param second initial player-two name
+     * @param change callback receiving both names after edits
+     */
     ClassicSetupPage(PongNavigation navigation, Runnable start, Runnable back,
                      String first, String second, java.util.function.BiConsumer<String, String> change) {
         this(navigation, start, back);

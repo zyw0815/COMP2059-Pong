@@ -24,8 +24,12 @@ public class Ball {
     private boolean paddleSavedBallAtLine;
     private final ImpactHistory impacts = new ImpactHistory();
 
+    /** Scoring lines at the left and right edges of the court. */
     enum ScoringLine {
-        LEFT, RIGHT
+        /** Left scoring line, reached by a miss at the left paddle. */
+        LEFT,
+        /** Right scoring line, reached by a miss at the right paddle. */
+        RIGHT
     }
 
     /**
@@ -100,16 +104,36 @@ public class Ball {
         return new Point(centreX(), centreY());
     }
 
+    /**
+     * Returns the horizontal ball velocity.
+     * @return signed pixels per tick; positive means right
+     */
     double velocityX() { return xSpeed; }
 
+    /**
+     * Returns the vertical ball velocity.
+     * @return signed pixels per tick; positive means down
+     */
     double velocityY() { return ySpeed; }
 
+    /**
+     * Returns the current flight-speed multiplier.
+     * @return 1 for ordinary flight, 1.5 for Fast or 0.5 for Slow
+     */
     double flightScale() { return flightMultiplier; }
 
+    /**
+     * Returns the ball centre X for drawing.
+     * @return centre X truncated to whole pixels
+     */
     int centreX(){
         return (int) xCenter;
     }
 
+    /**
+     * Returns the ball centre Y for drawing.
+     * @return centre Y truncated to whole pixels
+     */
     int centreY(){
         return (int) yCenter;
     }
@@ -139,7 +163,12 @@ public class Ball {
         pendingMiss = null;
         paddleSavedBallAtLine = false;
     }
-    /** Configures live-rally acceleration and a magnitude cap, in pixels per tick. */
+    /**
+     * Configures live-rally acceleration and applies the current magnitude cap.
+     * @param increment ordinary speed added after each paddle return, in pixels per tick
+     * @param cap ordinary speed-magnitude ceiling in pixels per tick; a non-positive
+     *        value retains the legacy per-axis limit
+     */
     void configureRallySpeed(double increment, double cap) {
         rallySpeedIncrement = increment;
         rallySpeedCap = cap;
@@ -249,6 +278,18 @@ public class Ball {
         advanceTick(left, right, player -> 1, player -> 0);
     }
 
+    /**
+     * Advances the ball with shot-speed effects and moving-paddle deflection.
+     * A new scoring-line crossing is reported on the next tick. An already pending
+     * miss is returned without further movement.
+     * @param left left paddle
+     * @param right right paddle
+     * @param shotMultiplier supplies and consumes the hitting paddle's shot multiplier;
+     *        player indices are 0 for left and 1 for right
+     * @param paddleVelocity supplies actual vertical paddle velocity in pixels per second,
+     *        using the same player indices
+     * @return the missed scoring line when due for reporting, or null
+     */
     ScoringLine advanceTick(Paddle left, Paddle right, IntToDoubleFunction shotMultiplier,
                            IntToDoubleFunction paddleVelocity){
         if (pendingMiss != null){
@@ -459,6 +500,10 @@ public class Ball {
         return true;
     }
 
+    /**
+     * Returns the retained contact history.
+     * @return an immutable list of up to 32 contacts in occurrence order
+     */
     java.util.List<ImpactHistory.Impact> impactSnapshot() { return impacts.snapshot(); }
     /**
      * Checks whether the drawn circle overlaps a paddle.
@@ -486,6 +531,10 @@ public class Ball {
         return scoringLineAtPosition() != null;
     }
 
+    /**
+     * Checks whether the ball touches or crosses a scoring line, testing left first.
+     * @return the touched or crossed line, or null while clear of both lines
+     */
     ScoringLine scoringLineAtPosition(){
         if (xCenter - radius <= playfield.left){
             return ScoringLine.LEFT;

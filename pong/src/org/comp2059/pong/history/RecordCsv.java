@@ -7,9 +7,15 @@ import org.comp2059.pong.history.MatchIdentity.Mode;
 
 /** Versioned CSV mapping kept outside model and view classes. */
 final class RecordCsv {
+    /** Fourteen-column header, including the rules-version field. */
     static final String HEADER = "id,completedAt,first,second,mode,difficulty,items,points,opponent,phase,lives,victory,activeNanos,rules";
     private RecordCsv() { }
 
+    /**
+     * Writes a game record in the current CSV format.
+     * @param r immutable game record
+     * @return one quoted CSV row without a line terminator
+     */
     static String write(GameRecord r) {
         return CsvRows.write(Arrays.asList(r.id, r.completedAt.toString(), r.match.first, r.match.second,
                 r.match.mode.name(), r.match.difficulty, Boolean.toString(r.match.items),
@@ -18,6 +24,13 @@ final class RecordCsv {
                 Long.toString(r.score.activeNanos), rules(r.match.mode)));
     }
 
+    /**
+     * Reads a record and checks its fields and rules version.
+     * @param row one physical CSV row without a line terminator
+     * @return an immutable record with validated identity and score fields
+     * @throws IllegalArgumentException for malformed CSV, invalid fields or unsupported rules
+     * @throws java.time.format.DateTimeParseException if the completion time is not an ISO instant
+     */
     static GameRecord read(String row) {
         List<String> f = CsvRows.read(row);
         if (f.size() != 14) throw new IllegalArgumentException("Expected 14 fields");

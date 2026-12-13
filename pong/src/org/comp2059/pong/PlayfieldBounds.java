@@ -5,11 +5,16 @@ package org.comp2059.pong;
  * The table creates new bounds on reset using its own dimensions.
  */
 public final class PlayfieldBounds {
+    /** Zero-sized bounds used before a session is laid out. */
     static final PlayfieldBounds UNINITIALIZED = new PlayfieldBounds(0, 0, 0, 0);
 
+    /** Left scoring-line X coordinate in pixels. */
     final int left;
+    /** Right scoring-line X coordinate in pixels. */
     final int right;
+    /** Top wall Y coordinate in pixels. */
     final int top;
+    /** Bottom wall Y coordinate in pixels. */
     final int bottom;
 
     /**

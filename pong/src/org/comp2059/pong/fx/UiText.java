@@ -25,7 +25,20 @@ final class UiText {
         } catch (IOException e) { throw new IllegalStateException("Missing interface copy", e); }
         return result;
     }
+    /**
+     * Translates text using the node's window language.
+     * @param node node used to locate window preferences, or null
+     * @param source English text
+     * @return the translated copy, with null preserved
+     */
     static String text(Node node, String source) { return translate(source, UiRuntime.settings(node).chinese); }
+    /**
+     * Translates dictionary entries and recognised dynamic messages.
+     * Other copy is unchanged. Player names must not be passed through translation.
+     * @param source English text, which may be null
+     * @param chinese whether Chinese output is enabled
+     * @return translated copy, unchanged English copy when disabled, or null for null input
+     */
     static String translate(String source, boolean chinese) {
         if (!chinese || source == null || source.isEmpty()) return source;
         String exact = CHINESE.get(source);
@@ -55,5 +68,9 @@ final class UiText {
         }
         return result;
     }
+    /**
+     * Marks a label as untranslated, for player names and keycaps.
+     * @param label label whose displayed text must remain verbatim
+     */
     static void verbatim(Labeled label) { label.getProperties().put("verbatim", true); }
 }

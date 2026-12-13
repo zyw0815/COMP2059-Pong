@@ -32,6 +32,13 @@ public final class DataFiles {
         } catch (URISyntaxException e) { throw new IllegalStateException("Cannot locate application data", e); }
     }
 
+    /**
+     * Finds the enclosing Maven project and returns its data path without creating it.
+     * @param location code-source location from which to search upwards
+     * @return the absolute normalized data path beside pom.xml, or under pong when
+     *         the enclosing directory contains pong/pom.xml
+     * @throws IllegalStateException if no enclosing Maven project is found
+     */
     static Path projectDirectory(Path location) {
         for (Path p = location; p != null; p = p.getParent()) {
             if (Files.isRegularFile(p.resolve("pom.xml"))) return p.resolve("data").toAbsolutePath().normalize();
@@ -40,6 +47,16 @@ public final class DataFiles {
         throw new IllegalStateException("Launch from the Maven project or set -Dpong.packaged=true");
     }
 
+    /**
+     * Finds the packaged game's data path without creating it.
+     * On Windows, an absolute LOCALAPPDATA takes priority over the home fallback.
+     * @param osName operating-system name, matched case-insensitively
+     * @param home absolute user-home path, required when no usable Windows override exists
+     * @param localAppData Windows local application-data path, or null when unavailable
+     * @return normalized absolute Pong data directory without creating it
+     * @throws IllegalStateException for an unsupported OS or a missing absolute home
+     *         when that home is required
+     */
     static Path userDirectory(String osName, String home, String localAppData) {
         String os = osName.toLowerCase(Locale.ROOT);
         if (os.startsWith("windows")) {
